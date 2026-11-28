@@ -564,9 +564,10 @@
   .kefe-editor #kefe-settings-panel .kefe-workspace #lyricEffectOptions,
   .kefe-editor .kefe-ms-host #lyricEffectOptions {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    height: 336px;
-    min-height: 336px;
-    max-height: 336px;
+    /* Three rows of 112px cards plus two 8px gaps: show all six cards without clipping. */
+    height: 352px;
+    min-height: 352px;
+    max-height: 352px;
   }
 
   :is(#kefe-settings-panel, .kefe-ms-host) .kv-gallery {
