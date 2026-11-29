@@ -2367,7 +2367,7 @@
             if(i===0&&rl){try{rl.stepRenderLoops(virtualBase-1000/planFps);}catch(_){}}
             spectrum.update(t);
             if(bg?.offlineFrame)await bg.offlineFrame(t);
-            if(usesProjectVideo)await engine.seekVideo(video,t);
+
             if(rl){
               try{rl.stepRenderLoops(virtualBase+t*1000);stepErrors=0;}
               catch(error){if(++stepErrors>30)throw error;}
@@ -2384,7 +2384,7 @@
         window.kefeAudioGraph?.setOfflineSource?.(null);
         rl?.endOffline();
         bg?.offlineEnd?.();
-        if(usesProjectVideo)engine.resetSeek?.(video);
+
       }
     }
 
