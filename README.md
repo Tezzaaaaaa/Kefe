@@ -14,7 +14,7 @@ KEFE is a browser-based music visualiser and lyric-video editor for creating lyr
 
 The editor foundation, lyric timing, canvas-based lyric/title-card composition and export pipeline are implemented. KEFE remains under active development: connected workflows still need verification and refinement, particularly song identification, automatic artwork and lyrics retrieval, lyric timing and rendering, effect controls, visualiser settings, responsive behaviour and export.
 
-The preview combines the lyric/title-card canvas with a dedicated visualiser canvas. The title card is designed to show the selected track's title, artist, album/year details and artwork, remain visible as the lyrics begin, and then move to a compact position above the lyrics. Behaviour can depend on the selected track, browser and available media services.
+The preview currently uses the lyric/title-card canvas. The shared audio-analysis and visualiser-host infrastructure remains ready for the replacement scene library. The title card is designed to show the selected track's title, artist, album/year details and artwork, remain visible as the lyrics begin, and then move to a compact position above the lyrics. Behaviour can depend on the selected track, browser and available media services.
 
 ## Features
 
@@ -41,7 +41,7 @@ The preview combines the lyric/title-card canvas with a dedicated visualiser can
 
 The previous lyric-effect and visualiser libraries have been cleared in preparation for the replacement libraries.
 
-Effects provide different animation and typography treatments. Available controls depend on the selected effect. Use the shared style controls for colours, text size, placement, outline and glow, with font overrides where available.
+The effect registry is intentionally empty while the replacement library is prepared. Shared typography and style controls remain in the editor for the replacement effects.
 
 ### Navigation
 
