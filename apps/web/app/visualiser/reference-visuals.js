@@ -24,7 +24,14 @@
       group('Audio response', [field('Audio reactivity','react',0,2,.05,v=>v.toFixed(2)+'×')]);
       group('Appearance', [field('Intensity','gain',.4,2.2,.05,v=>v.toFixed(2)+'×'), field('Motion speed','speed',.05,1.5,.01,v=>v.toFixed(2)+'×'), field('Detail','detail',.4,2,.05,v=>v.toFixed(2)+'×')]);
     },
-    _draw({ gl, loc, cfg, dt, audio, width, height, reducedMotion, advance }) {\n      const r = cfg.react, bass = audio[0], mids = (audio[1] + audio[2]) * .5, highs = audio[3];\n      const t = advance(dt * cfg.speed * (reducedMotion ? .5 : 1) * (1 + bass * r * .22));\n      gl.uniform2f(loc.R, width, height); gl.uniform1f(loc.T, t);\n      gl.uniform1f(loc.B, bass * r); gl.uniform1f(loc.M, mids * r); gl.uniform1f(loc.H, highs * r);\n      gl.uniform1f(loc.GAIN, cfg.gain); gl.uniform1f(loc.SPEED, cfg.speed); gl.uniform1f(loc.DETAIL, cfg.detail);\n      gl.uniform3f(loc.AUDIO, bass * r, mids * r, highs * r);\n    }
+    draw({ gl, loc, cfg, dt, audio, width, height, reducedMotion, advance }) {
+      const r = cfg.react, bass = audio[0], mids = (audio[1] + audio[2]) * .5, highs = audio[3];
+      const t = advance(dt * cfg.speed * (reducedMotion ? .5 : 1) * (1 + bass * r * .22));
+      gl.uniform2f(loc.R, width, height); gl.uniform1f(loc.T, t);
+      gl.uniform1f(loc.B, bass * r); gl.uniform1f(loc.M, mids * r); gl.uniform1f(loc.H, highs * r);
+      gl.uniform1f(loc.GAIN, cfg.gain); gl.uniform1f(loc.SPEED, cfg.speed); gl.uniform1f(loc.DETAIL, cfg.detail);
+      gl.uniform3f(loc.AUDIO, bass * r, mids * r, highs * r);
+    }
   });
 
   const emerald = `
@@ -104,14 +111,14 @@ void main(){
   };
   register(common('emerald-silk','Emerald Silk','≋','kefeEmeraldSilkCanvas',emerald,
     {gain:1.15,speed:.42,detail:1.0},
-    [{id:'silk',label:'Silk Flow',values:{gain:1.15,speed:.42,detail:1.0}},{id:'surge',label:'Green Surge',values:{gain:1.55,speed:.72,detail:1.3}}],
-    ));
+    [{id:'silk',label:'Silk Flow',values:{gain:1.15,speed:.42,detail:1.0}},{id:'surge',label:'Green Surge',values:{gain:1.55,speed:.72,detail:1.3}}]
+    ]));
   register(common('filament','Filament','◎','kefeFilamentCanvas',filament,
     {gain:1.2,speed:.32,detail:1.0},
-    [{id:'silver',label:'Silver Thread',values:{gain:1.2,speed:.32,detail:1.0}},{id:'orbit',label:'Orbiting Mesh',values:{gain:1.65,speed:.58,detail:1.35}}],
-    null,null));
+    [{id:'silver',label:'Silver Thread',values:{gain:1.2,speed:.32,detail:1.0}},{id:'orbit',label:'Orbiting Mesh',values:{gain:1.65,speed:.58,detail:1.35}}]
+    ]));
   register(common('prismatic-halo','Prismatic Halo','◌','kefePrismaticHaloCanvas',halo,
     {gain:1.15,speed:.24,detail:1.0},
-    [{id:'spectral',label:'Spectral',values:{gain:1.15,speed:.24,detail:1.0}},{id:'bloom',label:'Soft Bloom',values:{gain:1.7,speed:.38,detail:1.5}}],
-    null,null));
+    [{id:'spectral',label:'Spectral',values:{gain:1.15,speed:.24,detail:1.0}},{id:'bloom',label:'Soft Bloom',values:{gain:1.7,speed:.38,detail:1.5}}]
+    ]));
 })();
