@@ -47,11 +47,6 @@ for (const entry of ["app", "fonts"]) {
   }
 }
 
-// The standalone demo is built from its source template at its public URL.
-const standaloneSource = resolve(output, "apple-lyrics-standalone.source.html");
-cpSync(standaloneSource, resolve(output, "apple-lyrics-standalone.html"), { force: true });
-unlinkSync(standaloneSource);
-
 // Legal pages are built from legal-src; publish them at their stable public URLs.
 const legalOutput = resolve(output, "legal");
 mkdirSync(legalOutput, { recursive: true });

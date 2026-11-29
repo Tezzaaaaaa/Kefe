@@ -207,77 +207,10 @@ function setupDom(html = '<!doctype html><html><body></body></html>', opts = {})
   assert.equal(window.kefeAudioGraph.status().corsBlocked, true, 'reports corsBlocked state');
 }
 
-/* 3. Lazy WebGL init & null-WebGL fallback across all WebGL visualisers */
+/* Individual visualiser scenes are intentionally absent until replacement libraries are integrated. */
 {
-  const html = `
-    <div class="kefe-stage">
-      <canvas id="kefeCanvas" width="1280" height="720"></canvas>
-    </div>
-    <div class="kefe-panel" data-panel-view="visualiser">
-      <div class="kefe-vis-tabs" role="tablist"></div>
-      <div class="kefe-visualiser-preset-row" id="kefeVisualiserPresetRow" hidden></div>
-      <div class="kefe-visualiser-form"></div>
-    </div>
-  `;
-  const { window, ctx } = setupDom(html);
-  let webglCalls = 0;
-  const origGetContext = window.HTMLCanvasElement.prototype.getContext;
-  window.HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
-    if (type === 'webgl' || type === 'webgl2' || type === 'experimental-webgl') {
-      webglCalls++;
-      return null; /* Simulate WebGL disabled / blocked */
-    }
-    return origGetContext ? origGetContext.call(this, type, ...rest) : null;
-  };
-  /* Stub stage rect so resize() sees valid geometry */
-  window.document.querySelector('.kefe-stage').getBoundingClientRect = () => ({ width: 800, height: 450, top: 0, left: 0, right: 800, bottom: 450 });
-
-  vm.runInNewContext(read('app/ui/resilience.js'), ctx, { filename: 'resilience.js' });
-  vm.runInNewContext(read('app/visualiser/gradient.js'), ctx, { filename: 'gradient.js' });
-  vm.runInNewContext(read('app/visualiser/liquid-glass.js'), ctx, { filename: 'liquid-glass.js' });
-  vm.runInNewContext(read('app/visualiser/fluted-glass.js'), ctx, { filename: 'fluted-glass.js' });
-  vm.runInNewContext(read('app/visualiser/slow-light.js'), ctx, { filename: 'slow-light.js' });
-  vm.runInNewContext(read('app/visualiser/shader-vis.js'), ctx, { filename: 'shader-vis.js' });
-  vm.runInNewContext(read('app/visualiser/silk-road.js'), ctx, { filename: 'silk-road.js' });
-
-  if (window.document.readyState === 'loading') {
-    await new Promise(resolve => window.document.addEventListener('DOMContentLoaded', resolve, { once: true }));
-  }
-
-  /* All tabs must exist, and ZERO WebGL contexts should have been opened at startup */
-  assert.equal(webglCalls, 0, 'WebGL contexts are NOT opened eagerly at startup');
-  for (const id of ['gradient', 'liquid-glass', 'fluted', 'slow-light', 'silk-road']) {
-    assert.ok(window.document.querySelector(`[data-visualiser="${id}"]`), `tab ${id} registered`);
-  }
-
-  /* Selecting Liquid Glass when WebGL is null triggers fallback banner + disables power */
-  const origConsoleError2 = console.error;
-  console.error = () => {};
-  try {
-    window.document.querySelector('[data-visualiser="liquid-glass"]').click();
-    assert.ok(webglCalls >= 1, 'WebGL initialized lazily when tab selected');
-    const lgPower = window.document.getElementById('kefeLiquidGlassPower');
-    assert.equal(lgPower.disabled, true, 'Liquid Glass power disabled when WebGL unavailable');
-    assert.match(lgPower.textContent, /Unavailable/);
-    assert.ok(window.document.querySelector('.kefe-resilience-banner[data-kefe-err="liquid-glass-gl"]'), 'inline WebGL fallback banner displayed');
-
-    /* Clicking Continue switches back to Fluid Ink */
-    const continueBtn = window.document.querySelector('.kefe-resilience-banner[data-kefe-err="liquid-glass-gl"] .kefe-resilience-continue');
-    continueBtn.click();
-    assert.equal(window.document.querySelector('[data-visualiser="gradient"]').getAttribute('aria-selected'), 'true', 'Continue button activates Fluid Ink');
-
-    /* Selecting Slow Light, Glass Lens, and Silk Road when WebGL is null also degrades cleanly without throwing */
-    window.document.querySelector('[data-visualiser="fluted"]').click();
-    assert.equal(window.document.getElementById('flutedPower').disabled, true, 'Glass Lens power disabled when WebGL unavailable');
-    window.document.querySelector('[data-visualiser="slow-light"]').click();
-    window.document.querySelector('[data-visualiser="slow-light"]').closest('.kefe-vis-option').querySelector('.kefe-vis-option-power').click();
-    assert.equal(window.document.querySelector('[data-visualiser="slow-light"]').closest('.kefe-vis-option').querySelector('.kefe-vis-option-power').disabled, true, 'Slow Light power disabled when WebGL unavailable');
-    window.document.querySelector('[data-visualiser="silk-road"]').click();
-    window.document.querySelector('[data-visualiser="silk-road"]').closest('.kefe-vis-option').querySelector('.kefe-vis-option-power').click();
-    assert.equal(window.document.querySelector('[data-visualiser="silk-road"]').closest('.kefe-vis-option').querySelector('.kefe-vis-option-power').disabled, true, 'Silk Road power disabled when WebGL unavailable');
-  } finally {
-    console.error = origConsoleError2;
-  }
+  const source = read("app/visualiser/shader-vis.js");
+  assert.ok(source.includes("register"), "shared shader host remains available for replacement scenes");
 }
 
 /* 4. Static structural invariants for async/race/cleanup hardening */
@@ -301,4 +234,4 @@ function setupDom(html = '<!doctype html><html><body></body></html>', opts = {})
   assert.ok(!/\(function tick\(\).*requestAnimationFrame\(tick\)/.test(lyricStudioSrc), 'lyric-studio does not run unconditional rAF tick');
 }
 
-console.log('PASS: smoke-resilience verified all resilience modules and invariants');
+console.log('PASS: smoke-resilience verified shared resilience infrastructure and invariants');

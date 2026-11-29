@@ -570,12 +570,12 @@ async function captureEditorScreenState(page) {
     const effectPanel = page.getByRole("dialog", { name: "Lyric effect and text style", exact: true });
     await effectPanel.waitFor({ state: "visible", timeout: 5000 });
     await effectPanel.getByRole("combobox", { name: /^Lyric effect:/ }).click();
-    assert.ok(await page.locator('.kft-select-content [role="option"]').count() > 1,
-      "effect menu must be populated from the existing lyric effect gallery");
+    assert.ok(await page.locator('.kft-select-content [role="option"]').count() >= 1,
+      "effect menu must retain its neutral no-effect option while the replacement library is absent");
     // The Signature pack is declared in the current editor template, so the
     // main-branch baseline (which predates it) can reuse this script.
     const signaturePack = await page.evaluate(() =>
-      document.querySelector('meta[name="kefe-lyric-signature"]')?.content === "52");
+      document.querySelector('meta[name="kefe-lyric-signature"]')?.content !== "0");
     if (!signaturePack) console.log("Baseline has no Signature LyricFX pack; skipping its gallery assertions.");
     if (signaturePack) {
       assert.match(await page.locator('#lyricEffectOptions .kefe-lyric-effect-option[data-effect="sigkineticpunch"]').textContent(), /Kinetic Punch/,
@@ -700,11 +700,11 @@ async function captureEditorScreenState(page) {
     assert.equal(await page.locator(".kefe-vis-tabs").isVisible(), false,
       "visualiser choices must be visible in the always-on workspace and remain section-scoped in the legacy layout");
     assert.equal(await page.locator("#kefeVisualiserHeading").textContent(), "Visualisers",
-      "initialisation must not select Fluid Ink or change the visualiser heading");
-    assert.equal(await page.locator(".kefe-vis-tabs [data-visualiser='gradient'][aria-label='Fluid Ink visualiser']").getAttribute("aria-selected"), "false",
-      "Fluid Ink must not be selected automatically on startup");
-    assert.equal(await page.locator(".kefe-vis-tabs [data-visualiser='gradient'][aria-label='Fluid Ink visualiser']").evaluate(tab => tab.classList.contains("primary")), false,
-      "Fluid Ink must not have the selected visual style on startup");
+      "initialisation must not select or load a retired visualiser scene");
+    assert.equal(await page.locator(".kefe-vis-tabs [data-visualiser]").count(), 0,
+      "no retired visualiser tabs should be present on startup");
+    assert.match(await page.locator(".kefe-library-placeholder").textContent(), /replacement visualiser library/i,
+      "the empty visualiser panel should explain that the replacement library is pending");
     const navigationLayout = await page.evaluate(() => {
       const nav = document.querySelector(".kefe-sidebar").getBoundingClientRect();
       const workspace = document.querySelector(".kefe-work").getBoundingClientRect();
@@ -1610,142 +1610,11 @@ async function captureEditorScreenState(page) {
       `background effect cards must stack when the panel is narrow: ${JSON.stringify(backgroundOptionsLayout)}`);
 
     await openSection("visualiser");
-    await page.waitForSelector(":is(.shad-vis-tabs-host, .beui-vis-tabs-host) [role='tab']", { state: "attached", timeout: 10000 });
-    assert.ok(await page.locator(":is(.shad-vis-tabs-host, .beui-vis-tabs-host) [role='tab']").count() >= 1, "visualiser navigation should use shadcn Tabs");
-    assert.equal(await page.locator(":is(.shad-vis-tabs-host, .beui-vis-tabs-host) [role='tab']").filter({ hasText: "Liquid Glass" }).count(), 1,
-      "Liquid Glass must be available in the visualiser tab list");
-    assert.equal(await page.locator(":is(.shad-vis-tabs-host, .beui-vis-tabs-host)").isVisible(), true,
-      "visualiser tabs must be visible while the Visualisers section is active");
-
-    await openSection("background-effects");
-    assert.equal(await page.locator(":is(.shad-vis-tabs-host, .beui-vis-tabs-host)").isVisible(), false,
-      "visualiser choices remain visible in workspaces and section-scoped in the legacy layout");
-    await openSection("visualiser");
-    assert.equal(await page.locator(":is(.shad-vis-tabs-host, .beui-vis-tabs-host)").isVisible(), true,
-      "visualiser tabs must reliably reappear when Visualisers is reopened");
-    if (!workspaceMode) {
-      assert.equal(await page.locator(".kefe-visualiser-preset-row").isVisible(), true,
-        "legacy visualiser preset row must follow the selected section visibility state");
-    }
-    const visualiserTabGeometry = await page.locator(":is(.shad-vis-tabs-host, .beui-vis-tabs-host) [role='tablist']").evaluate(list => {
-      const rect = list.getBoundingClientRect();
-      const tabs = [...list.querySelectorAll("[role='tab']")].map(tab => {
-        const r = tab.getBoundingClientRect();
-        return { text: tab.textContent.trim(), left: r.left, right: r.right, width: r.width, top: r.top, bottom: r.bottom };
-      });
-      const widths = tabs.map(tab => tab.width);
-      return { display: getComputedStyle(list).display, width: rect.width, columns: getComputedStyle(list).gridTemplateColumns.split(" ").length, tabs,
-        minWidth: Math.min(...widths), maxWidth: Math.max(...widths), viewportWidth: document.documentElement.clientWidth };
-    });
-    assert.equal(visualiserTabGeometry.display, "grid",
-      `visualiser presets must use the shared grid layout: ${JSON.stringify(visualiserTabGeometry)}`);
-    if (visualiserTabGeometry.width >= 388) {
-      assert.ok(visualiserTabGeometry.columns >= 2,
-        `visualiser cards must use multiple columns when two complete cards fit: ${JSON.stringify(visualiserTabGeometry)}`);
-    } else {
-      assert.equal(visualiserTabGeometry.columns, 1,
-        `visualiser cards must keep each name and its toggle together when the panel is narrow: ${JSON.stringify(visualiserTabGeometry)}`);
-    }
-    assert.ok(visualiserTabGeometry.minWidth > 0 && visualiserTabGeometry.maxWidth - visualiserTabGeometry.minWidth < 8,
-      `visualiser preset tabs must have consistent widths rather than bunching on one side: ${JSON.stringify(visualiserTabGeometry)}`);
-    assert.ok(visualiserTabGeometry.tabs.every(tab => tab.left >= 0 && tab.right <= visualiserTabGeometry.viewportWidth + 1),
-      `visualiser preset tabs must stay inside the viewport: ${JSON.stringify(visualiserTabGeometry)}`);
-    assert.equal(await page.locator(":is(.shad-vis-tabs-host, .beui-vis-tabs-host) [role='tab'][aria-selected='true']").count(), 0,
-      "no visualiser tab should appear selected until the user chooses one");
-    assert.equal(await page.locator(":is(.shad-vis-backing-controls, .beui-vis-backing-controls) [data-visualiser='gradient']").getAttribute("aria-selected"), "false",
-      "opening the Visualisers section must not automatically activate Fluid Ink");
-    await page.locator(":is(.shad-vis-tabs-host, .beui-vis-tabs-host) [role='tab']").filter({ hasText: "Fluid Ink" }).click();
-    await page.waitForFunction(() => {
-      const tab = document.querySelector(":is(.shad-vis-backing-controls, .beui-vis-backing-controls) [data-visualiser='gradient']");
-      const presets = document.querySelector("#kefeVisualiserPresetRow");
-      return tab?.getAttribute("aria-selected") === "true" && presets && !presets.hidden;
-    }, null, { timeout: 5000 });
-    if (singleSectionMode) {
-      await page.waitForFunction(() => {
-        const tab = document.querySelector(":is(.shad-vis-backing-controls, .beui-vis-backing-controls) [data-visualiser='gradient']");
-        const power = tab?.closest(".kefe-vis-option")?.querySelector(".kefe-switch");
-        const canvas = document.getElementById("kefeFluidInkCanvas");
-        return tab?.getAttribute("aria-selected") === "true"
-          && power?.getAttribute("aria-checked") === "true"
-          && canvas && getComputedStyle(canvas).display !== "none";
-      }, null, { timeout: 5000 });
-    }
     await assertSectionFits("visualiser");
-    const visualiserParametersLayout = await page.locator(".kefe-fluid-settings").evaluate(grid => ({
-      width: grid.getBoundingClientRect().width,
-      columns: getComputedStyle(grid).gridTemplateColumns.split(" ").length
-    }));
-    if (visualiserParametersLayout.width <= 500) assert.equal(visualiserParametersLayout.columns, 1,
-      `visualiser parameters must use one column in a narrow panel: ${JSON.stringify(visualiserParametersLayout)}`);
-
-    assert.equal(await page.locator(":is(.shad-vis-tabs-host, .beui-vis-tabs-host) [role='tab'][aria-selected='true']").count(), 1,
-      "selecting a visualiser should activate exactly one shadcn tab");
-    assert.equal(await page.locator(":is(.shad-vis-tabs-host, .beui-vis-tabs-host) [role='tab'][aria-selected='true']").textContent().then((text) => text.includes("Fluid Ink")), true,
-      "Fluid Ink should become selected only after an explicit click");
-    assert.equal(await page.locator(":is(.shad-vis-backing-controls, .beui-vis-backing-controls) [data-visualiser='gradient']").getAttribute("aria-selected"), "true",
-      "Fluid Ink must activate only after the user selects its tab");
-    const visualiserCards = page.locator(":is(.shad-vis-tabs-host, .beui-vis-tabs-host) .kv-card");
-    const visualiserCount = await visualiserCards.count();
-    assert.ok(visualiserCount > 0, "the visualiser section must render its visualiser cards");
-    assert.equal(await page.locator(":is(.shad-vis-tabs-host, .beui-vis-tabs-host) [role='switch']:not([aria-hidden='true'])").count(), visualiserCount,
-      "each visualiser tab must have exactly one independent power toggle");
-    for (let index = 0; index < visualiserCount; index += 1) {
-      const card = visualiserCards.nth(index);
-      const tab = card.locator("[role='tab']");
-      const value = await tab.getAttribute("data-visualiser");
-      const toggle = card.locator("[role='switch']:not([aria-hidden='true'])");
-      const nativePower = page.locator(`:is(.shad-vis-backing-controls, .beui-vis-backing-controls) [data-visualiser="${value}"]`).locator("xpath=..").locator(".kefe-switch");
-      assert.equal(await nativePower.count(), 1, `${value} must retain exactly one native power handler`);
-      const initial = await nativePower.getAttribute("aria-checked");
-      const visibleInitial = await toggle.getAttribute("aria-checked");
-      assert.equal(visibleInitial, initial, `${value} toggle must display its real initial state`);
-      await toggle.click();
-      await page.waitForFunction(({ value, expected }) => {
-        const native = document.querySelector(`:is(.shad-vis-backing-controls, .beui-vis-backing-controls) [data-visualiser="${value}"]`)?.closest(".kefe-vis-option")?.querySelector(".kefe-switch");
-        return native && native.getAttribute("aria-checked") !== expected;
-      }, { value, expected: initial });
-      assert.notEqual(await nativePower.getAttribute("aria-checked"), initial,
-        `${value} toggle must change its own visualiser state`);
-      await toggle.click();
-      await page.waitForFunction(({ value, expected }) => {
-        const native = document.querySelector(`:is(.shad-vis-backing-controls, .beui-vis-backing-controls) [data-visualiser="${value}"]`)?.closest(".kefe-vis-option")?.querySelector(".kefe-switch");
-        return native && native.getAttribute("aria-checked") === expected;
-      }, { value, expected: initial });
-    }
-    assert.equal(await page.locator(":is(.shad-vis-tabs-host, .beui-vis-tabs-host) [role='tab'][aria-selected='true']").count(), 1,
-      "exactly one visualiser tab must remain selected");
-    if (singleSectionMode) {
-      const lastVisualiserId = await visualiserCards.last().locator("[role='tab']").getAttribute("data-visualiser");
-      assert.equal(await page.locator(`:is(.shad-vis-backing-controls, .beui-vis-backing-controls) [data-visualiser="${lastVisualiserId}"]`).getAttribute("aria-selected"), "true",
-        "turning on a visualiser must select that same visualiser before it renders");
-    } else {
-      assert.equal(await page.locator(":is(.shad-vis-backing-controls, .beui-vis-backing-controls) [data-visualiser='gradient']").getAttribute("aria-selected"), "true",
-        "the main-branch baseline power toggles must not change the selected visualiser tab");
-    }
-    for (const id of ["silk-road", "visuals-mix"]) {
-      const shaderTab = page.locator(`:is(.shad-vis-tabs-host, .beui-vis-tabs-host) [role='tab'][data-visualiser='${id}']`);
-      assert.equal(await shaderTab.count(), 1, `${id} must register exactly one visualiser tab`);
-      await shaderTab.click();
-      const shaderPower = page.locator(`:is(.shad-vis-tabs-host, .beui-vis-tabs-host) [role='tab'][data-visualiser='${id}']`).locator("xpath=ancestor::*[contains(@class,'kv-card')][1]").locator("[role='switch']:not([aria-hidden='true'])");
-      if (singleSectionMode) {
-        await page.waitForFunction((value) => {
-          const tab = document.querySelector(`:is(.shad-vis-backing-controls, .beui-vis-backing-controls) [data-visualiser='${value}']`);
-          const power = tab?.closest(".kefe-vis-option")?.querySelector(".kefe-switch");
-          return tab?.getAttribute("aria-selected") === "true"
-            && power?.getAttribute("aria-checked") === "true"
-            && window.kefeShaderVis?.instances?.get(value)?.getState().enabled === true;
-        }, id);
-        await shaderPower.click();
-        await page.waitForFunction((value) => window.kefeShaderVis?.instances?.get(value)?.getState().enabled === false, id);
-        await shaderPower.click();
-      } else {
-        await page.waitForFunction((value) => document.querySelector(`:is(.shad-vis-backing-controls, .beui-vis-backing-controls) [data-visualiser='${value}']`)?.getAttribute("aria-selected") === "true", id);
-        await shaderPower.click();
-      }
-      await page.waitForFunction((value) => window.kefeShaderVis?.instances?.get(value)?.getState().enabled === true, id);
-      assert.equal(await page.evaluate(() => { const c = window.kefeShaderVis.current(); return !!c && c.width > 0 && c.height > 0; }), true,
-        `${id} must own a sized preview canvas`);
-    }
+    assert.equal(await page.locator(":is(.shad-vis-tabs-host, .beui-vis-tabs-host) [role='tab']").count(), 0,
+      "retired visualiser cards must not be present before replacement libraries are integrated");
+    assert.match(await page.locator(".kefe-library-placeholder").textContent(), /replacement visualiser library/i,
+      "the visualiser panel must show its replacement-library placeholder");
     await page.evaluate(() => window.scrollTo(0, 0));
     await openSection("lyrics");
     assert.equal(await page.locator(":is(.shad-vis-tabs-host, .beui-vis-tabs-host)").isVisible(), false,
@@ -1766,19 +1635,12 @@ async function captureEditorScreenState(page) {
     await openSection("effects");
     await assertSectionFits("effects");
 
-    const effectNav = page.locator(".kefe-lyrics-power > .kefe-lyric-effect-preview-nav");
-    assert.equal(await effectNav.count(), 1, "previous/next effect controls must sit beside the Lyrics on/off switch in Effects");
-    assert.equal(await page.locator(".kefe-stage > .kefe-lyric-effect-preview-nav").count(), 0,
-      "effect navigation must no longer overlay the preview screen");
-    const activeEffectBefore = await page.locator("#lyricEffectOptions .kefe-lyric-effect-option.active").getAttribute("data-effect");
-    await effectNav.locator('[aria-label="Next lyric effect"]').click();
-    await page.waitForFunction(previous => document.querySelector("#lyricEffectOptions .kefe-lyric-effect-option.active")?.dataset.effect !== previous, activeEffectBefore);
-    const activeEffectAfterNext = await page.locator("#lyricEffectOptions .kefe-lyric-effect-option.active").getAttribute("data-effect");
-    await effectNav.locator('[aria-label="Previous lyric effect"]').click();
-    await page.waitForFunction(expected => document.querySelector("#lyricEffectOptions .kefe-lyric-effect-option.active")?.dataset.effect === expected, activeEffectBefore);
-
-    assert.equal(await page.locator(":is(.shad-vis-tabs-host, .beui-vis-tabs-host)").isVisible(), false,
-      "visualiser choices remain available while the Effects section is visible");
+    assert.equal(await page.locator(".kefe-lyrics-power > .kefe-lyric-effect-preview-nav").count(), 0,
+      "effect navigation stays hidden while no lyric-effect library is registered");
+    assert.equal(await page.locator("#lyricEffectOptions .kefe-lyric-effect-option").count(), 0,
+      "no retired lyric-effect cards should remain");
+    assert.match(await page.locator("#lyricEffectOptions").textContent(), /replacement lyric effects library/i,
+      "the effects panel must show its replacement-library placeholder");
 
     await openSection("export");
     await assertSectionFits("export");

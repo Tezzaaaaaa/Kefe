@@ -105,94 +105,26 @@
     <header class="topbar">
       <a class="wordmark" href="#top" aria-label="KEFE home"><img src="./apps/web/assets/favicon-BWppFTml.svg" alt="">KEFE</a>
       <nav class="topbar-right" aria-label="Main navigation">
-        <a class="top-link" href="#effects">Effects</a>
+        
         <a class="shad-btn shad-btn--outline" data-slot="button" href="./apps/web/editor.html">Open editor <span aria-hidden="true">↗</span></a>
       </nav>
     </header>
     <main id="top">
       <section class="hero">
-        <div class="lumina-backdrop kefe-stage" data-visualiser="lumina" aria-hidden="true"></div>
-        <div class="kefe-demo-runtime" aria-hidden="true"><div class="kefe-vis-tabs"></div><div id="kefeVisualiserPresetRow" class="kefe-visualiser-preset-row"></div><div class="kefe-visualiser-form"></div></div>
+        <div class="lumina-backdrop" aria-hidden="true"></div>
         <div class="hero-copy">
           <p class="eyebrow">A visual studio for music</p>
           <h1>Give every lyric<br><span>its own feeling.</span></h1>
-          <p class="lead">Shape the typography, sync the words and build an atmosphere that belongs to the track.</p>
+          <p class="lead">Bring your music, shape your lyrics and export a video that feels like yours.</p>
           <div class="hero-actions">
             <a class="shad-btn shad-btn--primary" data-slot="button" href="./apps/web/editor.html">Create with KEFE <span aria-hidden="true">↗</span></a>
-            <a class="top-link" href="#effects">Explore effects ↓</a>
+            
           </div>
         </div>
-        <p class="hero-note">Type · Motion · Sound</p>
+        <p class="hero-note">Create · Sync · Export</p>
       </section>
-      <section class="showcase" id="effects" aria-labelledby="effects-title">
-        <div class="showcase-head">
-          <div><p class="section-label">Made to be seen</p><h2 id="effects-title">Three ways in.<br>One unmistakable voice.</h2></div>
-          <p>Live previews from the KEFE lyric-effects engine. Each treatment is rendered in motion, not shown as a static mock-up.</p>
-        </div>
-        <div class="effect-grid">
-          <article class="effect-card" data-slot="card"><canvas class="effect-renderer" data-effect="sigbrat" aria-label="Live Brat lyric effect preview"></canvas><div class="effect-caption"><strong>01 &nbsp; Brat</strong><span>Unfiltered typography</span></div></article>
-          <article class="effect-card" data-slot="card"><canvas class="effect-renderer" data-effect="apple" aria-label="Live Apple Lyrics effect preview"></canvas><div class="effect-caption"><strong>02 &nbsp; Apple Lyrics</strong><span>Soft focus / fluid motion</span></div></article>
-          <article class="effect-card" data-slot="card"><canvas class="effect-renderer" data-effect="sigpresscycle" aria-label="Live Press Cycle lyric effect preview"></canvas><div class="effect-caption"><strong>03 &nbsp; Press Cycle</strong><span>Editorial / line-led</span></div></article>
-        </div>
-      </section>
-    </main>
+</main>
     <footer class="closing"><a class="wordmark" href="#top">KEFE</a><p>Lyric video, made yours.</p></footer>
   </div>
-<script src="./apps/web/app/ui/resilience.js?v=landing-shadcn-20261126-1"></script>
-<script src="./apps/web/app/ui/typography.js?v=landing-shadcn-20261126-1"></script>
-<script src="./apps/web/app/effects/core.js?v=landing-shadcn-20261126-1"></script>
-<script src="./apps/web/app/effects/lyric-premium-kit.js?v=landing-shadcn-20261126-1"></script>
-<script src="./apps/web/app/effects/lyric-apple.js?v=landing-shadcn-20261126-1"></script>
-<script src="./apps/web/app/effects/lyric-signature-four.js?v=landing-shadcn-20261126-1"></script>
-<script src="./apps/web/app/effects/lyric-signature-pack.js?v=press-cycle-line-20261126-1"></script>
-<script src="./apps/web/app/visualiser/shader-vis.js?v=landing-shadcn-20261126-1"></script>
-<script src="./apps/web/app/visualiser/silk-road.js?v=shader-vis-20261029-1"></script>
-<script>
-(() => {
-  'use strict';
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const samples = {
-    sigbrat: [{time:0,endTime:3.6,text:"it's so confusing",words:[{text:"it's",time:0,endTime:.8},{text:"so",time:.8,endTime:1.5},{text:"confusing",time:1.5,endTime:3.6}]}],
-    apple: [
-      {time:0,endTime:3.4,text:"We found love",words:[{text:"We",time:0,endTime:.45},{text:"found",time:.45,endTime:1.35},{text:"love",time:1.35,endTime:3.4}]},
-      {time:3.4,endTime:7,text:"in a hopeless place",words:[{text:"in",time:3.4,endTime:3.75},{text:"a",time:3.75,endTime:4},{text:"hopeless",time:4,endTime:5.5},{text:"place",time:5.5,endTime:7}]}
-    ],
-    sigpresscycle: [
-      {time:0,endTime:3.5,text:"THE NIGHT IS YOUNG"},
-      {time:3.5,endTime:7,text:"WE OWN THE MOMENT"},
-      {time:7,endTime:10.5,text:"MAKE IT LAST"}
-    ]
-  };
-  const styles = {sigbrat:{effect:'sigbrat',fontSize:116},apple:{effect:'apple'},sigpresscycle:{effect:'sigpresscycle',fontSize:104}};
-  const canvases = [...document.querySelectorAll('.effect-renderer')];
-  const started = performance.now();
-  function render(now) {
-    const t = reduceMotion ? 2.2 : ((now-started)/1000)%10.5;
-    canvases.forEach(canvas => {
-      const effect=canvas.dataset.effect, draw=window.kefeEffects?.[effect];
-      if(typeof draw!=='function') return;
-      const rect=canvas.getBoundingClientRect();
-      if(rect.width<2||rect.height<2) return;
-      const dpr=Math.min(window.devicePixelRatio||1,2),width=Math.round(rect.width*dpr),height=Math.round(rect.height*dpr);
-      if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
-      const ctx=canvas.getContext('2d'); if(!ctx)return;
-      ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,rect.width,rect.height);
-      if(effect==='apple'){const bg=ctx.createLinearGradient(0,0,rect.width,rect.height);bg.addColorStop(0,'#253344');bg.addColorStop(.55,'#111a26');bg.addColorStop(1,'#080c12');ctx.fillStyle=bg;ctx.fillRect(0,0,rect.width,rect.height);}
-      else if(effect==='sigpresscycle'){ctx.fillStyle='#0b1017';ctx.fillRect(0,0,rect.width,rect.height);}
-      try{draw(ctx,rect.width,rect.height,styles[effect],samples[effect],t);}catch(error){console.error('[KEFE landing preview]',effect,error);}
-    });
-    if(!reduceMotion)requestAnimationFrame(render);
-  }
-  requestAnimationFrame(render);
-  const lumina=()=>{
-    const inst=window.kefeShaderVis?.instances?.get('silk-road');
-    if(!inst){requestAnimationFrame(lumina);return;}
-    const preset=document.querySelector('#kefesilk-roadPresetSet [data-preset="lumina"]');
-    if(preset)preset.click();
-    inst.setActive(true);inst.setEnabled(true);
-  };
-  requestAnimationFrame(lumina);
-})();
-</script>
 </body>
 </html>

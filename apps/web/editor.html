@@ -6,9 +6,9 @@
 <meta name="description" content="KEFE — a browser-based lyric visualiser for creating lyric videos and audio-reactive visuals.">
 <meta name="kefe-settings-tabs" content="single">
 <meta name="kefe-ui-system" content="shadcn-migration">
-<meta name="kefe-lyric-signature" content="56">
-<meta name="kefe-typography-effects" content="97">
-<meta name="kefe-lyricfx-effects" content="50">
+<meta name="kefe-lyric-signature" content="0">
+<meta name="kefe-typography-effects" content="0">
+<meta name="kefe-lyricfx-effects" content="0">
 <title>KEFE — Lyric Visualiser</title>
 <script>
 /* Boot gate: the legacy shell is built synchronously and the control bridges enhance it afterwards.
@@ -81,17 +81,6 @@ html.kefe-ready body > .kefe-floating-toolbar { animation: kefeReveal 200ms cubi
 <script src="./app/effects/manifest.js?v=press-cycle-line-20261126-1"></script>
 <script src="./app/effects/core.js?v=wrap-intact-words-20261017-1"></script>
 
-<script src="./app/effects/lyric-apple.js?v=cleanup-20261101-1"></script>
-<script src="./app/effects/lyric-dot-matrix.js?v=dot-matrix-20261127-1"></script>
-<script src="./app/effects/lyric-karaoke.js?v=karaoke-picker-repair-20261101-1"></script>
-<script src="./app/effects/lyric-premium-kit.js?v=premium-kit-isolated-20261126-1"></script>
-<script src="./app/effects/lyric-signature-pack.js?v=press-cycle-line-20261126-1"></script>
-<script src="./app/effects/lyric-signature-four.js?v=signature-typography-20261126-1"></script>
-<script src="./app/effects/lyric-typography-pack.js?v=typography-pack-20261115-2"></script>
-<script src="./app/effects/lyricfx-matrix-pack.js?v=lyricfx-matrix-20261115-2"></script>
-<script src="./app/effects/lyric-text-swap.js?v=text-swap-20261106-1"></script>
-<script src="./app/effects/lyric-pull.js?v=lyric-pull-20261106-1"></script>
-
 <script src="./app/lyrics/lyric-model.js?v=enhanced-lrc-word-timing-20261017-1"></script>
 <script src="./app/settings.beui.js?v=settings-no-fps-cap-20261126-1"></script>
 <script src="./app/vendor/mp4-muxer/mp4-muxer.js?v=5.2.2"></script>
@@ -108,13 +97,7 @@ html.kefe-ready body > .kefe-floating-toolbar { animation: kefeReveal 200ms cubi
 <script defer src="./app/visualiser/background.js?v=bg-export-verified-motion-20261126-6"></script>
 <script defer src="./app/visualiser/audio-overlay.js?v=preview-fps-60-20261126-1"></script>
 <script defer src="./app/media-carousel.js?v=bg-upload-top-20261114-1"></script>
-<script defer src="./app/visualiser/gradient.js?v=shadcn-gallery-20261108-1"></script>
-<script defer src="./app/visualiser/liquid-flow.js?v=preview-fps-60-20261126-1"></script>
-<script defer src="./app/visualiser/fluted-glass.js?v=shadcn-gallery-20261108-1"></script>
 <script defer src="./app/visualiser/shader-vis.js?v=shadcn-gallery-20261108-1"></script>
-<script defer src="./app/visualiser/silk-road.js?v=shader-vis-20261029-1"></script>
-<script defer src="./app/visualiser/apple-fx.js?v=apple-fx-20261101-1"></script>
-<script defer src="./app/visualiser/visuals-mix.js?v=shader-vis-20261029-1"></script>
 <script>
 (() => {
   const root = document.documentElement;

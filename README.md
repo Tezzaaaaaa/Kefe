@@ -12,7 +12,7 @@ KEFE is a browser-based music visualiser and lyric-video editor for creating lyr
 
 ## Current state
 
-The editor foundation, lyric-effect system, canvas-based lyric/title-card composition and visualiser engines are implemented. KEFE remains under active development: connected workflows still need verification and refinement, particularly song identification, automatic artwork and lyrics retrieval, lyric timing and rendering, effect controls, visualiser settings, responsive behaviour and export.
+The editor foundation, lyric timing, canvas-based lyric/title-card composition and export pipeline are implemented. KEFE remains under active development: connected workflows still need verification and refinement, particularly song identification, automatic artwork and lyrics retrieval, lyric timing and rendering, effect controls, visualiser settings, responsive behaviour and export.
 
 The preview combines the lyric/title-card canvas with a dedicated visualiser canvas. The title card is designed to show the selected track's title, artist, album/year details and artwork, remain visible as the lyrics begin, and then move to a compact position above the lyrics. Behaviour can depend on the selected track, browser and available media services.
 
@@ -39,7 +39,7 @@ The preview combines the lyric/title-card canvas with a dedicated visualiser can
 
 ### Lyric effects
 
-The editor includes 53 lyric effects: Karaoke, Bounce Karaoke, Apple, and 50 Signature LyricFX effects grouped as Kinetic Dynamics, Glow Shaders, Cyber Networks, Rare Gem Treatments, Liquid & Organic, and Dimensional Depth.
+The previous lyric-effect and visualiser libraries have been cleared in preparation for the replacement libraries.
 
 Effects provide different animation and typography treatments. Available controls depend on the selected effect. Use the shared style controls for colours, text size, placement, outline and glow, with font overrides where available.
 
@@ -52,9 +52,7 @@ Effects provide different animation and typography treatments. Available control
 
 - Preview playback, scrub through the timeline and view the composition fullscreen.
 - Switch the composition aspect ratio between 16:9, 9:16 and 1:1.
-- Switch between the Liquid Glass, Slow Light, Fluid Ink, Glass Lens, Silk Road and Visuals Mix visualisers.
-- Use the available presets and controls for each visualiser.
-- Visualiser output responds to source audio where supported and is included in video exports.
+- Shared audio analysis, background handling and export infrastructure remain in place for the replacement visualiser library.
 
 ### Mobile editing sidebar
 
@@ -107,6 +105,6 @@ To prepare a draft, open **Actions → Package KEFE release → Run workflow** a
 
 ## Development status
 
-The next priority is verifying and refining the connected systems end to end: media identification, lyrics and artwork retrieval, consistent lyric/title-card layout across aspect ratios, effect controls, visualiser presets and parameters, mobile layout, and reliable export.
+The next priority is integrating and verifying the replacement visualiser and lyric-effect libraries, then testing the full editor and export workflow.
 
 KEFE is a creative music visualiser and lyric-video editor, not a music chart application.

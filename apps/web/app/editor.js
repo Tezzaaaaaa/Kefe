@@ -130,7 +130,7 @@
 
   const effectDefinitions=Array.isArray(window.KEFE_EFFECTS)?window.KEFE_EFFECTS.map(e=>[e.key,e.label]):[];
 
-  let state={effect:'apple',fontOverride:'',lines:[],appleLines:[],time:0};
+  let state={effect:'none',fontOverride:'',lines:[],appleLines:[],time:0};
   const canvas=document.getElementById('kefeCanvas'),ctx=canvas?.getContext?.('2d')||null;
   if(!canvas||!ctx){
     window.kefeResilience?.panelError('effects',{id:'kefe-main-canvas',title:'Preview canvas unavailable',message:'2D canvas rendering could not start in this browser.'});
@@ -928,15 +928,20 @@
     button.addEventListener('click',()=>setEffect(id));
     lyricEffectOptions.appendChild(button);
   }
-  addLyricEffectOption('karaoke','Karaoke');
-  addLyricEffectOption('bounce','Bounce Karaoke');
   const lyricsEnabledToggle=document.getElementById('lyricsEnabledToggle');
   function syncLyricsEnabledToggle(){if(!lyricsEnabledToggle)return;lyricsEnabledToggle.classList.toggle('is-on',lyricsEnabled);lyricsEnabledToggle.setAttribute('aria-checked',String(lyricsEnabled));const state=lyricsEnabledToggle.querySelector('.kefe-switch-state');if(state)state.textContent=lyricsEnabled?'On':'Off';lyricsEnabledToggle.title=lyricsEnabled?'Turn lyrics off':'Turn lyrics on';}
   lyricsEnabledToggle?.addEventListener('click',()=>{lyricsEnabled=!lyricsEnabled;syncLyricsEnabledToggle();draw();});
   syncLyricsEnabledToggle();
 
 
-  effectDefinitions.filter(([id])=>id!=='karaoke'&&id!=='bounce').forEach(([id,label])=>addLyricEffectOption(id,label));
+  effectDefinitions.forEach(([id,label])=>addLyricEffectOption(id,label));
+  if(lyricEffectOptions && effectDefinitions.length===0){
+    const empty=document.createElement('div');
+    empty.className='kefe-empty-panel kefe-library-placeholder';
+    empty.textContent='Premium lyric effects library will be connected here.';
+    empty.setAttribute('role','status');
+    lyricEffectOptions.appendChild(empty);
+  }
 
   /* Compact beUI-style horizontal lyric-effect carousel. Keep the existing effect
      buttons and selection logic; only change how the gallery is presented/navigation works. */
@@ -985,7 +990,7 @@
      away from the canvas or requiring the user to return to the effect gallery. */
   (() => {
     const stage=document.querySelector('.kefe-stage');
-    if(!stage||stage.querySelector('.kefe-lyric-effect-preview-nav'))return;
+    if(!stage||stage.querySelector('.kefe-lyric-effect-preview-nav')||!lyricEffectOptions?.querySelector('.kefe-lyric-effect-option'))return;
     const nav=document.createElement('div');
     nav.className='kefe-lyric-effect-preview-nav';
     nav.setAttribute('role','group');
@@ -2163,7 +2168,7 @@
   let visualiserZoom=1,visualiserPanX=0,visualiserPanY=0;
   const applyVisualiserPreviewTransform=()=>{
     const transform=`translate3d(${visualiserPanX}px,${visualiserPanY}px,0) scale(${visualiserZoom})`;
-    [document.getElementById('kefeFluidInkCanvas'),document.getElementById('kefeFlutedGlassCanvas'),document.getElementById('kefeSlowLightCanvas'),...(window.kefeShaderVis?.canvases?.()||[])].forEach(el=>{if(el)el.style.transform=transform;});
+    (window.kefeShaderVis?.canvases?.()||[]).forEach(el=>{if(el)el.style.transform=transform;});
   };
   if(previewStage){
     previewStage.style.touchAction='none';
@@ -2252,10 +2257,6 @@
   function activeVisualiserLayer(){
     const shader=window.kefeShaderVis?.current?.();
     if(shader)return {canvas:shader,blend:'source-over',isReady:()=>true};
-    if(window.kefeSlowLight?.getState?.().enabled)return {canvas:document.getElementById('kefeSlowLightCanvas'),blend:'source-over',isReady:()=>window.kefeSlowLight?.isReady?.()!==false};
-    if(window.kefeFlutedGlassActive&&window.kefeFlutedGlassEnabled!==false)return {canvas:document.getElementById('kefeFlutedGlassCanvas'),blend:'source-over',isReady:()=>window.kefeFlutedGlassExport?.isReady?.()!==false};
-    if(window.kefeLiquidGlassActive&&window.kefeLiquidGlassEnabled!==false)return {canvas:document.getElementById('kefeLiquidGlassCanvas'),blend:'source-over',isReady:()=>window.kefeLiquidGlassExport?.isReady?.()!==false};
-    if(window.kefeGradientLayer?.state?.().on)return {canvas:document.getElementById('kefeFluidInkCanvas'),blend:window.kefeBackground?window.kefeBackground.blend():'source-over',isReady:()=>true};
     return null;
   }
   document.getElementById('exportButton').addEventListener('click',async()=>{
@@ -2321,9 +2322,6 @@
           const k=Math.max(dims[0]/vw,dims[1]/vh),dw=vw*k,dh=vh*k,stageRect=previewStage?.getBoundingClientRect(),sx=stageRect?.width?dims[0]/stageRect.width:1,sy=stageRect?.height?dims[1]/stageRect.height:1;
           compositeCtx.save();compositeCtx.globalAlpha=ls.alpha;compositeCtx.globalCompositeOperation=blend;compositeCtx.translate(dims[0]/2+visualiserPanX*sx,dims[1]/2+visualiserPanY*sy);compositeCtx.scale(visualiserZoom,visualiserZoom);compositeCtx.drawImage(visualiserCanvas,-dw/2,-dh/2,dw,dh);compositeCtx.restore();
         }
-        /* Fluid Ink is already composited from its own canvas above; repainting it here would double it up. */
-        const fluidInkComposited=!!(visualiserCanvas&&visualiserCanvas.id==='kefeFluidInkCanvas');
-        if(window.kefeGradientLayer&&!fluidInkComposited)window.kefeGradientLayer.paint(compositeCtx,dims[0],dims[1],state.time);
         if(window.kefeAudioOverlay)window.kefeAudioOverlay.paint(compositeCtx,dims[0],dims[1]);
         if(window.kefeBackground)window.kefeBackground.paintTransparency(compositeCtx,dims[0],dims[1]);
         compositeCtx.drawImage(canvas,0,0,dims[0],dims[1]);
@@ -2335,9 +2333,7 @@
        and sound are locked together and the result does not depend on how fast this machine is. */
     async function runEngine(res,signal,decoded){
       const dims=dimsForRes(res),frame=makeCompositor(dims),rl=window.kefeResilience,bg=window.kefeBackground;
-      const isFluid=!!visualiserCanvas&&visualiserCanvas.id==='kefeFluidInkCanvas';
-      const usesProjectVideo=!!visualiserCanvas&&(visualiserCanvas.id==='kefeFlutedGlassCanvas'||visualiserCanvas.id==='kefeLiquidGlassCanvas')&&video&&video.src;
-      const fluidScale=Math.min(1,1920/Math.max(dims[0],dims[1])),fluidW=Math.max(2,Math.round(dims[0]*fluidScale)),fluidH=Math.max(2,Math.round(dims[1]*fluidScale));
+      const usesProjectVideo=false;
       const channelData=[];
       for(let c=0;c<Math.min(2,decoded.numberOfChannels);c++)channelData.push(decoded.getChannelData(c));
       let spectrum=null,virtualBase=performance.now(),planFps=exportFps,stepErrors=0;
@@ -2347,7 +2343,6 @@
         setExportProgress(1,'Preparing background');
         if(bg?.offlinePrepare)await bg.offlinePrepare();
         if(usesProjectVideo)try{video.pause();}catch(_){}
-        if(isFluid)window.kefeFluidInk?.reset?.();
         canvas.width=dims[0];canvas.height=dims[1];
         const result=await engine.run({
           slowGuard:legacyOk,format:wantMp4?'mp4':'webm',width:dims[0],height:dims[1],fps:exportFps,audioBuffer:decoded,signal,start:clip?clip.start:0,length:clip?clip.length:0,
@@ -2371,13 +2366,11 @@
             if(activeLayer?.isReady&&!activeLayer.isReady())throw new Error('The visualiser graphics stopped during export.');
             state.time=t;
             if(canvas.width!==dims[0]||canvas.height!==dims[1]){canvas.width=dims[0];canvas.height=dims[1];}
-            if(i===0&&rl&&!isFluid){try{rl.stepRenderLoops(virtualBase-1000/planFps);}catch(_){}}
+            if(i===0&&rl){try{rl.stepRenderLoops(virtualBase-1000/planFps);}catch(_){}}
             spectrum.update(t);
             if(bg?.offlineFrame)await bg.offlineFrame(t);
             if(usesProjectVideo)await engine.seekVideo(video,t);
-            if(isFluid){
-              window.kefeGradientLayer.render(null,fluidW,fluidH,t);
-            }else if(rl){
+            if(rl){
               try{rl.stepRenderLoops(virtualBase+t*1000);stepErrors=0;}
               catch(error){if(++stepErrors>30)throw error;}
             }
@@ -2416,7 +2409,6 @@
         try{audio.currentTime=clip?clip.start:0;}catch(error){console.warn('[KEFE export seek]',error);}
         if(signal.aborted)throw new DOMException('Export cancelled','AbortError');
         state.time=clip?clip.start:0;range.value=state.time;updateTime();draw();
-        if(visualiserCanvas&&visualiserCanvas.id==='kefeFluidInkCanvas'&&visualiserCanvas.width<2)window.kefeGradientLayer?.render?.(null,dims[0],dims[1],0);
         /* Record the decoded track itself, not whatever the playing <audio> element happens to route through the
            browser's audio graph (that tap goes silent on Safari/iOS and whenever the context is suspended). */
         if(decoded){
@@ -2713,5 +2705,5 @@
     },
     redraw:()=>draw()
   };
-  canvas.width=1920;canvas.height=1080;parseLyrics();setEffect('apple');updateTitleCard();updateTime();updatePlayButton();fitPreviewStage();ensureLyricsTools();applySettingsDefaults();
+  canvas.width=1920;canvas.height=1080;parseLyrics();setEffect('none');updateTitleCard();updateTime();updatePlayButton();fitPreviewStage();ensureLyricsTools();applySettingsDefaults();
 })();
