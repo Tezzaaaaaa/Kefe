@@ -24,14 +24,7 @@
       group('Audio response', [field('Audio reactivity','react',0,2,.05,v=>v.toFixed(2)+'×')]);
       group('Appearance', [field('Intensity','gain',.4,2.2,.05,v=>v.toFixed(2)+'×'), field('Motion speed','speed',.05,1.5,.01,v=>v.toFixed(2)+'×'), field('Detail','detail',.4,2,.05,v=>v.toFixed(2)+'×')]);
     },
-    draw({ gl, loc, cfg, dt, audio, width, height, reducedMotion, advance }) {
-      const r = cfg.react, bass = audio[0], mids = (audio[1] + audio[2]) * .5, highs = audio[3];
-      const t = advance(dt * cfg.speed * (reducedMotion ? .5 : 1) * (1 + bass * r * .22));
-      gl.uniform2f(loc.R, width, height); gl.uniform1f(loc.T, t);
-      gl.uniform1f(loc.B, bass * r); gl.uniform1f(loc.M, mids * r); gl.uniform1f(loc.H, highs * r);
-      gl.uniform1f(loc.GAIN, cfg.gain); gl.uniform1f(loc.SPEED, cfg.speed); gl.uniform1f(loc.DETAIL, cfg.detail);
-      gl.uniform3f(loc.AUDIO, bass * r, mids * r, highs * r);
-    }
+
   });
 
   const emerald = `
@@ -109,7 +102,7 @@ void main(){
     publicDef.draw = _draw;
     window.kefeShaderVis.register(publicDef);
   };
-  register(common('emerald-silk','Emerald Silk','≋','kefeEmeraldSilkCanvas',emerald,
+  window.kefeShaderVis.register(common('emerald-silk','Emerald Silk','≋','kefeEmeraldSilkCanvas',emerald,
     {gain:1.15,speed:.42,detail:1.0},
     [{id:'silk',label:'Silk Flow',values:{gain:1.15,speed:.42,detail:1.0}},{id:'surge',label:'Green Surge',values:{gain:1.55,speed:.72,detail:1.3}}]
     ]));
