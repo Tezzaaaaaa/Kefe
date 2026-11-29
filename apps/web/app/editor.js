@@ -2333,7 +2333,6 @@
        and sound are locked together and the result does not depend on how fast this machine is. */
     async function runEngine(res,signal,decoded){
       const dims=dimsForRes(res),frame=makeCompositor(dims),rl=window.kefeResilience,bg=window.kefeBackground;
-      const usesProjectVideo=false;
       const channelData=[];
       for(let c=0;c<Math.min(2,decoded.numberOfChannels);c++)channelData.push(decoded.getChannelData(c));
       let spectrum=null,virtualBase=performance.now(),planFps=exportFps,stepErrors=0;
@@ -2342,7 +2341,6 @@
       try{
         setExportProgress(1,'Preparing background');
         if(bg?.offlinePrepare)await bg.offlinePrepare();
-        if(usesProjectVideo)try{video.pause();}catch(_){}
         canvas.width=dims[0];canvas.height=dims[1];
         const result=await engine.run({
           slowGuard:legacyOk,format:wantMp4?'mp4':'webm',width:dims[0],height:dims[1],fps:exportFps,audioBuffer:decoded,signal,start:clip?clip.start:0,length:clip?clip.length:0,
