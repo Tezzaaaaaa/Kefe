@@ -38,7 +38,7 @@ catalog:
   drizzle-orm: ^0.45.2
   # Shared React runtime for the generated API client package.
   react: 19.1.0
-  vite: ^7.3.2
+  vite: 7.3.6
   zod: ^3.25.76
 
 autoInstallPeers: false

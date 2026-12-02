@@ -80,7 +80,7 @@ const server = http.createServer((req, res) => {
       const video = bg.locator('[data-background-mode="video"]');
       assert.equal(await video.isDisabled(), true);
       const gradient = bg.locator('[data-background-mode="gradient"]');
-      await gradient.click();
+      await page.locator('.kbc-pick:has([data-background-mode="gradient"])').click();
       await page.waitForFunction(() => window.kefeBackground.mode() === 'gradient');
       assert.equal(await gradient.getAttribute('aria-pressed'), 'true');
       await page.locator('[data-workspace-tab="design"]').evaluate(node => node.click());

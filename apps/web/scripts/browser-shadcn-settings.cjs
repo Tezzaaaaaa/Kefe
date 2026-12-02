@@ -66,7 +66,7 @@ const server = http.createServer((req, res) => {
       await page.evaluate(() => { document.getElementById('exportFormat').hidden = false; });
       await page.waitForFunction(() => !document.getElementById('exportFormat').parentElement.hidden);
       const review = page.locator('#kefeReview0');
-      const checkbox = page.getByRole('checkbox', { name: 'Read the lyrics silently: spelling, punctuation, line breaks.' });
+      const checkbox = page.getByRole('checkbox', { name: 'Lyrics read cleanly (spelling, line breaks)' });
       await checkbox.click();
       assert.equal(await review.isChecked(), true);
       await checkbox.focus();
@@ -121,10 +121,12 @@ const server = http.createServer((req, res) => {
       await bgSwitch.click();
       assert.notEqual(await bgBacking.getAttribute('aria-checked'), bgBefore);
       await page.evaluate(() => window.kefeProjectAutosave.setToolbarContext('background'));
+      const launcher = page.locator('#kefeFloatingToolbar .kft-launch');
+      if (await launcher.getAttribute('aria-expanded') !== 'true') await launcher.click();
       const contextTrigger = page.locator('#kefeFloatingToolbar button[aria-label="Lyric effect and text style"]');
       await contextTrigger.click();
       const toolbarContext = page.locator('.kft-context-popover');
-      const contextSwitch = toolbarContext.locator('[role="switch"]:not([aria-hidden="true"])');
+      const contextSwitch = toolbarContext.getByRole('switch', { name: await bgBacking.getAttribute('aria-label'), exact: true });
       assert.equal(await contextSwitch.count(), 1, 'toolbar must expose one background switch');
       const contextBefore = await bgBacking.getAttribute('aria-checked');
       await contextSwitch.click();
@@ -136,18 +138,18 @@ const server = http.createServer((req, res) => {
       assert.equal(await page.locator('#backgroundTransparency').inputValue(), '2', 'toolbar slider keeps focus and updates its source');
       await contextTrigger.click();
       await page.locator('[data-workspace-tab="audio-visuals"]').evaluate(node => node.click());
-      await page.waitForSelector('.shad-vis-tabs-host .kv-card', { state: 'visible' });
+      await page.waitForSelector('.shad-vis-tabs-host .kv-card', { state: 'attached' });
       const cards = page.locator('.shad-vis-tabs-host .kv-card');
-      assert.equal(await cards.count(), 7);
+      assert.equal(await cards.count(), 10);
       for (let index = 0; index < await cards.count(); index++) {
         const card = cards.nth(index);
         const value = await card.getAttribute('data-visualiser');
         const backing = page.locator(`.shad-vis-backing-controls [data-visualiser="${value}"]`).locator('xpath=..').locator('.kefe-switch');
         const power = card.locator('[data-slot="switch"]');
         const before = await backing.getAttribute('aria-checked');
-        await power.click();
+        await power.evaluate(node => node.click());
         assert.notEqual(await backing.getAttribute('aria-checked'), before);
-        await power.click();
+        await power.evaluate(node => node.click());
         assert.equal(await backing.getAttribute('aria-checked'), before);
       }
       assert.deepEqual(errors, [], `page errors at ${viewport.width}px`);

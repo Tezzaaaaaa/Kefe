@@ -1,73 +1,52 @@
-name: Publish beUI editor to GitHub Pages source
+name: Publish verified editor to GitHub Pages source
 
 on:
   push:
     branches: [main]
-    paths:
-      - "apps/web/app/**"
-      - "apps/web/beui-src/**"
-      - "apps/web/components/**"
-      - "apps/web/legal-src/**"
-      - "apps/web/editor.source.html"
-      - "apps/web/apple-lyrics-standalone.source.html"
-      - "apps/web/beui.vite.config.ts"
-      - "apps/web/package.json"
-      - "apps/web/scripts/**"
-      - "index.html"
-      - "pnpm-lock.yaml"
-      - "pnpm-workspace.yaml"
-      - ".github/workflows/beui-publish.yml"
+    # Generated commits must not trigger another publication. All source changes
+    # (including fonts, manifests and workflow/tooling changes) do get verified.
+    paths-ignore:
+      - "apps/web/editor.html"
+      - "apps/web/apple-lyrics-standalone.html"
+      - "apps/web/assets/**"
+      - "apps/web/legal/**"
+  workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: beui-publish-main-${{ github.sha }}
+  group: beui-publish-main
   cancel-in-progress: false
 
 jobs:
-  build-and-publish:
-    # Match the build workflow's tested runner for Playwright's Chromium setup.
+  verify:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/web-checks.yml
+  publish:
+    needs: verify
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    permissions:
+      contents: write
     steps:
-      - name: Check out main
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
-          ref: main
-          token: ${{ secrets.GITHUB_TOKEN }}
-      - uses: pnpm/action-setup@v4
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v4
         with:
-          version: 10
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-      - name: Build beUI editor
-        run: pnpm --filter @kefe/web build
-      - name: Verify built output
+          name: verified-web-${{ github.sha }}
+          path: apps/web/dist-beui
+      - name: Publish only the verified, current source revision
+        env:
+          SOURCE_SHA: ${{ github.sha }}
         run: |
-          test -s apps/web/dist-beui/editor.html
-          node apps/web/scripts/verify-visualiser-wiring.mjs
-          node apps/web/scripts/smoke-build.mjs
-          node apps/web/scripts/smoke-settings-api.mjs
-          node apps/web/scripts/smoke-section-card-coverage.mjs
-          node apps/web/scripts/smoke-settings-tabs.mjs
-          node apps/web/scripts/smoke-shadcn-js.mjs
-          node apps/web/scripts/smoke-signature-effects.mjs
-          node apps/web/scripts/smoke-native-controls.mjs
-          node apps/web/scripts/smoke-native-upload.mjs
-          node apps/web/scripts/smoke-mobile-sidebar.mjs
-          node apps/web/scripts/smoke-mobile-sidebar-groups.mjs
-      - name: Install Playwright Chromium and run real export regression
-        run: |
-          npm install --prefix /tmp/kefe-playwright --no-save playwright@1.56.1
-          /tmp/kefe-playwright/node_modules/.bin/playwright install --with-deps chromium
-          NODE_PATH=/tmp/kefe-playwright/node_modules node apps/web/scripts/browser-shadcn-export.cjs
-      - name: Publish generated editor assets to Pages source
-        run: |
+          set -eu
+          test "$(cat apps/web/dist-beui/BUILT_SOURCE_SHA)" = "$SOURCE_SHA"
+          git fetch origin main
+          if [ "$(git rev-parse FETCH_HEAD)" != "$SOURCE_SHA" ]; then
+            echo "::notice::Main advanced while verification ran. A newer queued run owns publication."
+            exit 0
+          fi
           cp apps/web/dist-beui/editor.html apps/web/editor.html
           cp apps/web/dist-beui/apple-lyrics-standalone.html apps/web/apple-lyrics-standalone.html
           rm -rf apps/web/assets
@@ -80,6 +59,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "Built editor assets are already current."
           else
-            git commit -m "Publish verified beUI editor build"
+            git commit -m "Publish verified editor build for $SOURCE_SHA"
+            # No force push/rebase: a racing source push must fail rather than publish stale output.
             git push origin HEAD:main
           fi

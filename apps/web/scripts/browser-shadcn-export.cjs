@@ -171,6 +171,34 @@ async function backgroundVideoFixture(page, moving = true) {
       assert.ok(fs.statSync(await download.path()).size > 0, 'the recorded video is downloaded');
       await complete.getByRole('button', { name: 'Close' }).click();
       await page.waitForFunction(() => document.activeElement?.id === 'exportButton');
+      // A completed render must not download if Cancel is pressed during inspection,
+      // even if a non-cooperative inspector returns a successful result afterward.
+      if (width === 1440) {
+        const cancelledDownloads = [];
+        const onDownload = download => cancelledDownloads.push(download);
+        page.on('download', onDownload);
+        await page.evaluate(() => {
+          window.__inspectOutput = window.kefeExportEngine.inspectOutput;
+          window.kefeExportEngine.inspectOutput = (_blob, options) => new Promise(resolve => {
+            window.__inspectionSignal = options.signal;
+            window.__finishInspection = () => resolve({ duration: 4, audio: 'ok', audioSeconds: 4, motion: 'ok' });
+          });
+        });
+        await exportButton.click();
+        await page.waitForFunction(() => window.__finishInspection, null, { timeout: 120000 });
+        await page.getByRole('button', { name: 'Cancel export', exact: true }).click();
+        assert.equal(await page.evaluate(() => window.__inspectionSignal.aborted), true);
+        await page.evaluate(() => window.__finishInspection());
+        const cancelled = page.getByRole('dialog', { name: 'Export cancelled' });
+        await cancelled.waitFor();
+        assert.match(await page.locator('#exportStatus').textContent(), /cancelled/i);
+        assert.equal(await page.locator('#kefeExportDownload:visible').count(), 0);
+        assert.deepEqual(cancelledDownloads, [], 'cancelled inspection never delivers a file');
+        assert.equal(await exportButton.isEnabled(), true);
+        await cancelled.getByRole('button', { name: 'Close' }).click();
+        await page.evaluate(() => { window.kefeExportEngine.inspectOutput = window.__inspectOutput; });
+        page.off('download', onDownload);
+      }
       assert.deepEqual(errors, [], `no page errors at ${width}px`);
       await page.locator('#bgVideoInput').setInputFiles({ name: 'frozen-background.webm', mimeType: 'video/webm', buffer: await backgroundVideoFixture(page, false) });
       await page.waitForFunction(() => document.getElementById('bgVideoFileStatus')?.textContent === 'Ready to use' && window.kefeBackground?.mode?.() === 'video', null, { timeout: 20000 });

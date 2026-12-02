@@ -37,7 +37,7 @@ const server = http.createServer((req, res) => {
         assert.equal(await button.getAttribute('data-slot'), 'button');
         assert.equal(await button.getAttribute('data-variant'), 'ghost');
         const box = await button.boundingBox();
-        assert.ok(box && box.x >= 0 && box.x + box.width <= width + 1 && box.height >= 30, `${id} fits ${width}px layout`);
+        assert.ok(box && box.x >= 0 && box.x + box.width <= width + 1 && box.height >= 30, `${id} fits ${width}px layout: ${JSON.stringify(box)}`);
       }
       const theme = page.locator('#kefeThemeToggle');
       const beforeTheme = await page.locator('html').getAttribute('data-theme');

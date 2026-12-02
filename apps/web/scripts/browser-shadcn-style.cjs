@@ -88,6 +88,8 @@ const server = http.createServer((req, res) => {
       assert.ok(layout.width > 0 && layout.scroll <= layout.width + 1, `palette fits at ${width}px`);
       assert.ok(layout.buttons.every(([w, h]) => w >= 20 && h >= 20), 'colour swatches remain usable');
       await page.evaluate(() => window.kefeProjectAutosave.setToolbarContext('lyric'));
+      const launcher = page.locator('#kefeFloatingToolbar .kft-launch');
+      if (await launcher.getAttribute('aria-expanded') !== 'true') await launcher.click();
       await page.locator('#kefeFloatingToolbar button[aria-label="Lyric effect and text style"]').click();
       const hex = page.locator('.kft-panel input[aria-label="Hex colour"]');
       await hex.fill('#234567');

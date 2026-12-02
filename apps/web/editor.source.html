@@ -68,7 +68,7 @@ html.kefe-ready body > .kefe-floating-toolbar { animation: kefeReveal 200ms cubi
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
 <link rel="stylesheet" href="./app/ui/styles.css?v=layout-refactor-20261109-1">
-<link rel="stylesheet" href="./app/ui/toolbar.css?v=layout-refactor-20261109-1">
+<link rel="stylesheet" href="./app/ui/toolbar.css?v=review-hardening-20261202-1">
 <link rel="stylesheet" href="./app/ui/carousel-dots.css?v=carousel-dots-20261101-1">
 <link rel="stylesheet" href="./app/ui/section-dropdowns.css?v=shadcn-select-20261108-2">
 <link rel="stylesheet" href="./app/ui/media-search.css?v=uploaded-audio-identification-confirm-20261109-3">
@@ -103,20 +103,20 @@ html.kefe-ready body > .kefe-floating-toolbar { animation: kefeReveal 200ms cubi
 <script src="./app/effects/lyric-text-swap.js?v=text-swap-20261106-1"></script>
 <script src="./app/effects/lyric-pull.js?v=lyric-pull-20261106-1"></script>
 
-<script src="./app/lyrics/lyric-model.js?v=enhanced-lrc-word-timing-20261017-1"></script>
+<script src="./app/lyrics/lyric-model.js?v=review-hardening-20261202-1"></script>
 <script src="./app/settings.beui.js?v=settings-no-fps-cap-20261126-1"></script>
 <script src="./app/vendor/mp4-muxer/mp4-muxer.js?v=5.2.2"></script>
 <script src="./app/vendor/webm-muxer/webm-muxer.js?v=5.1.4"></script>
-<script src="./app/export/export-engine.js?v=bg-export-verified-motion-20261126-6"></script>
-<script src="./app/editor.js?v=bg-export-verified-motion-20261126-6"></script>
+<script src="./app/export/export-engine.js?v=review-hardening-20261202-1"></script>
+<script src="./app/editor.js?v=review-hardening-20261202-1"></script>
 <script src="./app/ui/toolbar.js?v=phone-strip-closed-20261120-1"></script>
 <script defer src="./app/ui/carousel-dots.js?v=carousel-dots-20261101-1"></script>
 <script defer src="./app/ui/quick-reel.js?v=quick-reel-20261121-1"></script>
 <script defer src="./app/ios-lockscreen.js?v=ios-lockscreen-mediasession-20261017-1"></script>
 <script defer src="./app/ui/style-layer.js?v=effect-style-isolation-20261126-3"></script>
-<script defer src="./app/lyrics/lyric-studio.js?v=lyric-clean-20261122-1"></script>
+<script defer src="./app/lyrics/lyric-studio.js?v=review-hardening-20261202-1"></script>
 <script defer src="./app/lyrics/auto-sync.js?v=autosync-20261122-2"></script>
-<script defer src="./app/visualiser/background.js?v=bg-export-verified-motion-20261126-6"></script>
+<script defer src="./app/visualiser/background.js?v=review-hardening-20261202-1"></script>
 <script defer src="./app/visualiser/audio-overlay.js?v=preview-fps-60-20261126-1"></script>
 <script defer src="./app/media-carousel.js?v=bg-upload-top-20261114-1"></script>
 <script defer src="./app/visualiser/gradient.js?v=shadcn-gallery-20261108-1"></script>
@@ -128,7 +128,7 @@ html.kefe-ready body > .kefe-floating-toolbar { animation: kefeReveal 200ms cubi
 <script defer src="./app/visualiser/silk-road.js?v=shader-vis-20261029-1"></script>
 <script defer src="./app/visualiser/apple-fx.js?v=apple-fx-20261101-1"></script>
 <script defer src="./app/visualiser/visuals-mix.js?v=shader-vis-20261029-1"></script>
-<script defer src="./app/visualiser/reference-visuals.js?v=reference-visuals-20261129-1"></script>
+<script defer src="./app/visualiser/reference-visuals.js?v=review-hardening-20261202-1"></script>
 <script>
 (() => {
   const root = document.documentElement;
@@ -233,7 +233,7 @@ html.kefe-ready body > .kefe-floating-toolbar { animation: kefeReveal 200ms cubi
 </script>
 <script>
 // PWA: register the service worker (HTTPS or localhost only; skipped inside the iOS WKWebView companion).
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+if (!window.KEFE_DEV && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   window.addEventListener('load', () => {
     try { navigator.serviceWorker.register('./sw.js').catch(() => {}); } catch (error) { /* ignore */ }
   });
@@ -276,7 +276,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 <script type="module" src="./app/settings/panel-adapter.js?v=export-workspace-shadcn-20261109-1"></script>
 <script defer src="./app/ui/section-layout.js?v=section-layout-20261102-1"></script>
 <script defer src="./app/ui/background-carousel.js?v=bg-carousel-20261122-1"></script>
-<script defer src="./app/ui/workspace-state.js?v=shadcn-bridges-20261108-2"></script>
+<script defer src="./app/ui/workspace-state.js?v=review-hardening-20261202-1"></script>
 <script defer src="./app/ui/mobile-steps.js?v=mobile-steps-20261126-2"></script>
 </body>
 </html>

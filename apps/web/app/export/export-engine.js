@@ -26,11 +26,22 @@
   function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
   function hex2(n) { return (n < 16 ? '0' : '') + n.toString(16); }
 
-  function withTimeout(promise, ms, message, kind) {
+  // Stop waiting immediately on cancellation, while still observing late rejections.
+  function withAbort(promise, signal) {
     return new Promise(function (resolve, reject) {
-      var timer = setTimeout(function () { reject(tagged(message, kind || 'stall')); }, ms);
-      promise.then(function (v) { clearTimeout(timer); resolve(v); }, function (e) { clearTimeout(timer); reject(e); });
+      function cleanup() { if (signal) signal.removeEventListener('abort', cancel); }
+      function cancel() { cleanup(); reject(abortError()); }
+      Promise.resolve(promise).then(function (value) { cleanup(); resolve(value); }, function (error) { cleanup(); reject(error); });
+      if (signal) { signal.addEventListener('abort', cancel, { once: true }); if (signal.aborted) cancel(); }
     });
+  }
+  function withTimeout(promise, ms, message, kind, signal) {
+    var timer;
+    var timed = new Promise(function (resolve, reject) {
+      timer = setTimeout(function () { reject(tagged(message, kind || 'stall')); }, ms);
+      Promise.resolve(promise).then(resolve, reject);
+    });
+    return withAbort(timed, signal).finally(function () { clearTimeout(timer); });
   }
 
   /* A macrotask yield that is not throttled in background tabs (timers are; MessageChannel is not). */
@@ -71,7 +82,7 @@
     try { response = await fetch(url, signal ? { signal: signal } : undefined); }
     catch (error) { if (error && error.name === 'AbortError') throw error; throw tagged('The audio file could not be read for export.', 'audio-decode'); }
     if (!response.ok) throw tagged('The audio file could not be read for export.', 'audio-decode');
-    var bytes = await response.arrayBuffer();
+    var bytes = await withAbort(response.arrayBuffer(), signal);
     throwIfAborted(signal);
     var OAC = root.OfflineAudioContext || root.webkitOfflineAudioContext;
     if (!OAC) throw tagged('This browser cannot decode audio for export.', 'audio-decode');
@@ -80,11 +91,12 @@
     catch (error) { throw tagged('This browser cannot decode audio for export.', 'audio-decode'); }
     var decoded;
     try {
-      decoded = await new Promise(function (resolve, reject) {
+      decoded = await withAbort(new Promise(function (resolve, reject) {
         var settled = context.decodeAudioData(bytes, resolve, reject);
         if (settled && typeof settled.then === 'function') settled.then(resolve, reject);
-      });
+      }), signal);
     } catch (error) {
+      if (error && error.name === 'AbortError') throw error;
       throw tagged('This audio file could not be decoded for export.', 'audio-decode');
     }
     throwIfAborted(signal);
@@ -252,7 +264,7 @@
 
   /* Encodes a couple of real frames before committing, so a config that is "supported" on paper but
      fails at runtime (a hardware encoder that rejects an odd size, say) is skipped instead of failing the export. */
-  async function smokeVideo(config) {
+  async function smokeVideo(config, signal) {
     var encoder, frame, canvas;
     try {
       var produced = 0, failure = null;
@@ -266,16 +278,17 @@
         encoder.encode(frame, { keyFrame: i === 0 });
         frame.close(); frame = null;
       }
-      await withTimeout(encoder.flush(), 8000, 'Encoder test timed out.', 'video-unsupported');
+      await withTimeout(encoder.flush(), 8000, 'Encoder test timed out.', 'video-unsupported', signal);
       return !failure && produced > 0;
-    } catch (_) {
+    } catch (error) {
+      if (error && error.name === 'AbortError') throw error;
       return false;
     } finally {
       try { if (frame) frame.close(); } catch (_) {}
       try { if (encoder && encoder.state !== 'closed') encoder.close(); } catch (_) {}
     }
   }
-  async function smokeAudio(config) {
+  async function smokeAudio(config, signal) {
     var encoder, data;
     try {
       var produced = 0, failure = null;
@@ -284,9 +297,10 @@
       var frames = 48000 / 2;
       data = new AudioData({ format: 'f32-planar', sampleRate: config.sampleRate, numberOfFrames: frames, numberOfChannels: config.numberOfChannels, timestamp: 0, data: new Float32Array(frames * config.numberOfChannels) });
       encoder.encode(data); data.close(); data = null;
-      await withTimeout(encoder.flush(), 8000, 'Audio encoder test timed out.', 'audio-unsupported');
+      await withTimeout(encoder.flush(), 8000, 'Audio encoder test timed out.', 'audio-unsupported', signal);
       return !failure && produced > 0;
-    } catch (_) {
+    } catch (error) {
+      if (error && error.name === 'AbortError') throw error;
       return false;
     } finally {
       try { if (data) data.close(); } catch (_) {}
@@ -295,6 +309,8 @@
   }
 
   async function probe(o) {
+    var signal = o.signal;
+    throwIfAborted(signal);
     var notes = [];
     var width = even(o.width), height = even(o.height);
     var video = null;
@@ -308,10 +324,10 @@
         for (var a = 0; a < accelerations.length && !video; a++) {
           var wanted = Object.assign({ codec: cand.codec, width: width, height: height, bitrate: o.videoBitrate, framerate: fps, latencyMode: 'quality', bitrateMode: 'variable', hardwareAcceleration: accelerations[a] }, cand.extra || {});
           var support = null;
-          try { support = await VideoEncoder.isConfigSupported(wanted); } catch (_) { support = null; }
+          try { support = await withAbort(VideoEncoder.isConfigSupported(wanted), signal); } catch (error) { if (error && error.name === 'AbortError') throw error; support = null; }
           if (!support || !support.supported) continue;
           var config = Object.assign({}, wanted, support.config || {});
-          if (await smokeVideo(config)) video = { label: cand.label, codec: cand.codec, mux: cand.mux, config: config, fps: fps };
+          if (await smokeVideo(config, signal)) video = { label: cand.label, codec: cand.codec, mux: cand.mux, config: config, fps: fps };
         }
       }
       if (video && f > 0) notes.push('Frame rate was lowered to ' + fps + ' fps because this browser cannot encode ' + o.fps + ' fps at this size.');
@@ -322,10 +338,10 @@
     var audios = audioCandidates(o.container, o.channels, o.audioBitrate);
     for (var u = 0; u < audios.length && !audio; u++) {
       var ac = audios[u], asup = null;
-      try { asup = await AudioEncoder.isConfigSupported(ac.config); } catch (_) { asup = null; }
+      try { asup = await withAbort(AudioEncoder.isConfigSupported(ac.config), signal); } catch (error) { if (error && error.name === 'AbortError') throw error; asup = null; }
       if (!asup || !asup.supported) continue;
       var aconfig = Object.assign({}, ac.config, asup.config || {});
-      if (await smokeAudio(aconfig)) {
+      if (await smokeAudio(aconfig, signal)) {
         audio = { label: ac.label, codec: ac.codec, mux: ac.mux, config: aconfig };
         if (o.container === 'mp4' && ac.label !== 'AAC') notes.push('This browser cannot encode AAC, so the MP4 uses Opus audio. It plays in VLC, Chrome and Firefox; use WebM or a different browser if your player needs AAC.');
       }
@@ -425,22 +441,26 @@
   function resetSeek(v) { if (seekStates && v) seekStates.delete(v); }
 
   /* ------------------------------------------------------- output self-check */
-  function verifyOutput(blob, expectedSeconds) {
-    return new Promise(function (resolve) {
+  function verifyOutput(blob, expectedSeconds, signal) {
+    return new Promise(function (resolve, reject) {
       if (typeof document === 'undefined') { resolve({ ok: false, checked: false, reason: 'The exported file could not be verified in this environment.' }); return; }
       var v = document.createElement('video');
       var url = URL.createObjectURL(blob);
       var finished = false;
       var timer = setTimeout(function () { finish({ ok: false, checked: false, reason: 'The exported file could not be verified before the playback check timed out.' }); }, 12000);
+      function cancel() { finish({ cancelled: true }); }
       function finish(result) {
         if (finished) return;
         finished = true;
         clearTimeout(timer);
+        if (signal) signal.removeEventListener('abort', cancel);
+        v.onloadedmetadata = v.onerror = null;
         v.removeAttribute('src');
         try { v.load(); } catch (_) {}
         URL.revokeObjectURL(url);
-        resolve(result);
+        if (result.cancelled) reject(abortError()); else resolve(result);
       }
+      if (signal) { signal.addEventListener('abort', cancel, { once: true }); if (signal.aborted) { cancel(); return; } }
       v.muted = true; v.preload = 'metadata';
       v.onloadedmetadata = function () {
         var d = v.duration;
@@ -460,7 +480,8 @@
        opts.expectMotion   true when an uploaded background video should be moving in the picture
      Resolves { audio: 'ok'|'silent'|'missing'|'unknown', audioPeak, audioSeconds, motion: 'ok'|'frozen'|'stalled'|'unknown', frozenRanges: [[from,to],...] seconds }. */
   async function inspectOutput(blob, opts) {
-    var o = opts || {};
+    var o = opts || {}, signal = o.signal;
+    throwIfAborted(signal);
     var out = { audio: 'unknown', audioPeak: null, audioSeconds: null, motion: 'unknown', skipped: false };
     var report = typeof o.onProgress === 'function' ? o.onProgress : function () {};
     var t0 = Date.now(), budget = o.budgetMs || 20000;
@@ -471,11 +492,11 @@
         var OAC = root.OfflineAudioContext || root.webkitOfflineAudioContext;
         if (OAC) {
           var ctx = new OAC(1, 2, 44100);
-          var bytes = await blob.arrayBuffer();
+          var bytes = await withAbort(blob.arrayBuffer(), signal);
           var decoded = await withTimeout(new Promise(function (resolve, reject) {
             var settled = ctx.decodeAudioData(bytes, resolve, reject);
             if (settled && typeof settled.then === 'function') settled.then(resolve, reject);
-          }), 12000, 'Audio check timed out.', 'stall');
+          }), 12000, 'Audio check timed out.', 'stall', signal);
           var peak = 0;
           for (var c = 0; c < decoded.numberOfChannels; c++) {
             var data = decoded.getChannelData(c);
@@ -485,14 +506,14 @@
           out.audio = (o.sourcePeak > 0.002 && peak < 0.0005) ? 'silent' : 'ok';
         }
       }
-    } catch (e) { /* decode not possible here; fall through to the container check */ }
+    } catch (e) { if (e && e.name === 'AbortError') throw e; /* decode not possible here; fall through to the container check */ }
     if (out.audio === 'unknown') {
       /* Could not decode the sound, so look for an audio track in the container itself (WebM track codec ids,
          MP4 sample entries). A file with none is exactly a silent export. */
       try {
         var span = 3 * 1048576, size = blob.size;
-        var parts = [await blob.slice(0, Math.min(size, span)).arrayBuffer()];
-        if (size > span) parts.push(await blob.slice(Math.max(span, size - span)).arrayBuffer());
+        var parts = [await withAbort(blob.slice(0, Math.min(size, span)).arrayBuffer(), signal)];
+        if (size > span) parts.push(await withAbort(blob.slice(Math.max(span, size - span)).arrayBuffer(), signal));
         var found = false, tokens = ['A_OPUS', 'A_VORBIS', 'A_AAC', 'mp4a', 'Opus'];
         parts.forEach(function (buf) {
           var u8 = new Uint8Array(buf);
@@ -507,7 +528,7 @@
           });
         });
         if (!found && (o.sourcePeak === undefined || o.sourcePeak > 0.002)) out.audio = 'missing';
-      } catch (e) { /* leave unknown */ }
+      } catch (e) { if (e && e.name === 'AbortError') throw e; /* leave unknown */ }
     }
 
     /* Length check: a sped-up or cut-short file has a video shorter than the song. */
@@ -516,13 +537,13 @@
       var lv = document.createElement('video'), lurl = URL.createObjectURL(blob);
       try {
         lv.muted = true; lv.preload = 'metadata'; lv.src = lurl;
-        await withTimeout(new Promise(function (resolve, reject) { lv.onloadedmetadata = resolve; lv.onerror = function () { reject(new Error('unreadable')); }; }), 6000, 'x', 'stall');
+        await withTimeout(new Promise(function (resolve, reject) { lv.onloadedmetadata = resolve; lv.onerror = function () { reject(new Error('unreadable')); }; }), 6000, 'x', 'stall', signal);
         if (!isFinite(lv.duration)) {
           lv.currentTime = 1e101;
-          await withTimeout(new Promise(function (resolve) { lv.ontimeupdate = function () { if (isFinite(lv.duration)) resolve(); }; }), 4000, 'x', 'stall');
+          await withTimeout(new Promise(function (resolve) { lv.ontimeupdate = function () { if (isFinite(lv.duration)) resolve(); }; }), 4000, 'x', 'stall', signal);
         }
         if (isFinite(lv.duration)) out.duration = lv.duration;
-      } catch (e) { /* length unknown here */ } finally { try { URL.revokeObjectURL(lurl); } catch (_) {} lv.removeAttribute('src'); }
+      } catch (e) { if (e && e.name === 'AbortError') throw e; /* length unknown here */ } finally { try { URL.revokeObjectURL(lurl); } catch (_) {} lv.onloadedmetadata = lv.onerror = lv.ontimeupdate = null; lv.removeAttribute('src'); try { lv.load(); } catch (_) {} }
     }
 
     report(0.3, 'Checking the picture');
@@ -533,11 +554,11 @@
         v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
         v.style.cssText = 'position:fixed;left:0;top:0;width:48px;height:27px;opacity:0.01;pointer-events:none;z-index:-1';
         document.body.appendChild(v);
-        await withTimeout(new Promise(function (resolve, reject) { v.onloadedmetadata = resolve; v.onerror = function () { reject(new Error('unreadable')); }; }), 8000, 'Video check timed out.', 'stall');
+        await withTimeout(new Promise(function (resolve, reject) { v.onloadedmetadata = resolve; v.onerror = function () { reject(new Error('unreadable')); }; }), 8000, 'Video check timed out.', 'stall', signal);
         /* Recorder files report no duration until the end is reached once. */
         if (!isFinite(v.duration)) {
           v.currentTime = 1e101;
-          await withTimeout(new Promise(function (resolve) { v.ontimeupdate = function () { if (isFinite(v.duration)) resolve(); }; }), 5000, 'x', 'stall');
+          await withTimeout(new Promise(function (resolve) { v.ontimeupdate = function () { if (isFinite(v.duration)) resolve(); }; }), 5000, 'x', 'stall', signal);
           v.ontimeupdate = null;
         }
         var d = v.duration;
@@ -548,20 +569,25 @@
           var count = Math.min(160, Math.max(6, Math.floor(d / 0.5))), step = d * 0.96 / (count - 1);
           var calibrated = false, aborted = false;
           for (var k = 0; k < count; k++) {
+            throwIfAborted(signal);
             if (over()) { aborted = true; break; }
             var at = d * 0.02 + step * k, sampleStart = Date.now();
             /* Only trust a sample once the browser reports presenting the frame at (or next to) the requested time;
                drawing straight after 'seeked' returns the previous picture and would fake a freeze. */
-            var shownAt = await new Promise(function (resolve) {
-              var settled = false, timer = setTimeout(function () { if (!settled) { settled = true; resolve(null); } }, 4000);
+            var frameCallback, settleFrame;
+            var framePromise = new Promise(function (resolve) {
+              settleFrame = resolve;
               var onFrame = function (_n, info) {
-                if (settled) return;
-                if (Math.abs(info.mediaTime - at) <= 0.3) { settled = true; clearTimeout(timer); resolve(info.mediaTime); }
-                else v.requestVideoFrameCallback(onFrame);
+                if (Math.abs(info.mediaTime - at) <= 0.3) resolve(info.mediaTime);
+                else frameCallback = v.requestVideoFrameCallback(onFrame);
               };
-              v.requestVideoFrameCallback(onFrame);
+              frameCallback = v.requestVideoFrameCallback(onFrame);
               v.currentTime = at;
             });
+            var shownAt;
+            try { shownAt = await withTimeout(framePromise, 4000, 'Frame check timed out.', 'stall', signal); }
+            catch (error) { if (error && error.name === 'AbortError') throw error; shownAt = null; }
+            finally { if (v.cancelVideoFrameCallback) v.cancelVideoFrameCallback(frameCallback); settleFrame(null); }
             if (shownAt === null || Math.abs(shownAt - at) > 0.3) { unconfirmed++; continue; }
             g.drawImage(v, 0, 0, 48, 27);
             var px = g.getImageData(0, 0, 48, 27).data, gray = new Float32Array(48 * 27);
@@ -595,9 +621,10 @@
           out.frozenRanges = ranges;
           if (out.motion === 'ok' && ranges.length) out.motion = 'stalled';
         }
-      } catch (e) { /* leave motion 'unknown' */ }
+      } catch (e) { if (e && e.name === 'AbortError') throw e; /* leave motion 'unknown' */ }
       finally { v.removeAttribute('src'); try { v.load(); } catch (_) {} if (v.parentNode) v.parentNode.removeChild(v); URL.revokeObjectURL(url); }
     }
+    throwIfAborted(signal);
     return out;
   }
 
@@ -640,7 +667,7 @@
     throwIfAborted(signal);
     if (rates.tooLarge) throw tagged('This track is too long to export at ' + width + '\u00d7' + height + ' in browser memory.', 'memory');
     onProgress(0, 'Checking encoder support');
-    var plan = await probe({ container: container, width: width, height: height, fps: o.fps, videoBitrate: rates.video, audioBitrate: rates.audio, channels: channels });
+    var plan = await probe({ container: container, width: width, height: height, fps: o.fps, videoBitrate: rates.video, audioBitrate: rates.audio, channels: channels, signal: signal });
     throwIfAborted(signal);
     var fps = plan.video.fps;
     var total = Math.max(1, Math.round(duration * fps));
@@ -656,6 +683,11 @@
 
     var fatal = null, audioChunks = 0;
     var videoEncoder = null, audioEncoder = null;
+    function closeEncoders() {
+      try { if (videoEncoder && videoEncoder.state !== 'closed') videoEncoder.close(); } catch (_) {}
+      try { if (audioEncoder && audioEncoder.state !== 'closed') audioEncoder.close(); } catch (_) {}
+    }
+    if (signal) signal.addEventListener('abort', closeEncoders, { once: true });
     try {
       videoEncoder = new VideoEncoder({
         output: function (chunk, meta) { try { muxer.addVideoChunk(chunk, meta); } catch (e) { fatal = fatal || e; } },
@@ -720,7 +752,7 @@
         if (fatal) throw fatal;
         throwIfAborted(signal);
         var time = i / fps;
-        var canvas = await withTimeout(Promise.resolve(o.renderFrame(clipStart + time, i, total)), 30000, 'A frame took too long to render.', 'stall');
+        var canvas = await withTimeout(Promise.resolve(o.renderFrame(clipStart + time, i, total)), 30000, 'A frame took too long to render.', 'stall', signal);
         throwIfAborted(signal);
         if (!canvas || !canvas.width) throw tagged('The frame renderer produced no picture.', 'render');
         var frame = new VideoFrame(canvas, { timestamp: Math.round(i * frameMicros), duration: Math.round(frameMicros) });
@@ -741,8 +773,8 @@
 
       feedAudio(duration + 1);
       onProgress(0.95, 'Finalising video');
-      await withTimeout(videoEncoder.flush(), 180000, 'The video encoder did not finish.', 'stall');
-      await withTimeout(audioEncoder.flush(), 90000, 'The audio encoder did not finish.', 'stall');
+      await withTimeout(videoEncoder.flush(), 180000, 'The video encoder did not finish.', 'stall', signal);
+      await withTimeout(audioEncoder.flush(), 90000, 'The audio encoder did not finish.', 'stall', signal);
       if (fatal) throw fatal;
       if (!audioChunks) throw tagged('The audio encoder produced no audio packets.', 'render');
       throwIfAborted(signal);
@@ -751,13 +783,14 @@
       var blob = new Blob([target.buffer], { type: mime });
       if (!blob.size || blob.size < 1024) throw tagged('The encoder produced an empty file.', 'render');
       onProgress(0.98, 'Checking the finished file');
-      var check = await verifyOutput(blob, duration);
+      var check = await verifyOutput(blob, duration, signal);
+      throwIfAborted(signal);
       if (!check.ok) throw tagged(check.reason || 'The exported file failed its self-check.', 'verify');
       if (check.warning) notes.push(check.warning);
       return { blob: blob, ext: isMp4 ? 'mp4' : 'webm', mime: mime, container: container, video: plan.video.label, audio: plan.audio.label, fps: fps, frames: total, duration: duration, start: clipStart, width: width, height: height, notes: notes, bgStats: bgStats, audioVerified: true, audioSeconds: duration, durationVerified: !!check.checked, verifiedDuration: check.duration };
     } finally {
-      try { if (videoEncoder && videoEncoder.state !== 'closed') videoEncoder.close(); } catch (_) {}
-      try { if (audioEncoder && audioEncoder.state !== 'closed') audioEncoder.close(); } catch (_) {}
+      if (signal) signal.removeEventListener('abort', closeEncoders);
+      closeEncoders();
     }
   }
 
@@ -772,6 +805,6 @@
     probe: probe,
     chooseBitrates: chooseBitrates,
     yieldNow: yieldNow,
-    _internals: { makeFft: makeFft, avcLevel: avcLevel, vp9Level: vp9Level, av1Level: av1Level, hevcLevel: hevcLevel, videoCandidates: videoCandidates, audioCandidates: audioCandidates, even: even }
+    _internals: { withAbort: withAbort, withTimeout: withTimeout, verifyOutput: verifyOutput, makeFft: makeFft, avcLevel: avcLevel, vp9Level: vp9Level, av1Level: av1Level, hevcLevel: hevcLevel, videoCandidates: videoCandidates, audioCandidates: audioCandidates, even: even }
   };
 })();

@@ -28,3 +28,8 @@ coverage/
 
 # KEFE beUI build output
 apps/web/dist-beui/
+
+# Local tooling and browser-test diagnostics
+.cache/
+apps/ios/KEFE.xcodeproj/
+apps/ios/DerivedData/

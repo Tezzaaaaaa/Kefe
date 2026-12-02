@@ -13,6 +13,7 @@ targets:
     platform: iOS
     sources:
       - KefeApp.swift
+      - KefeArtworkState.swift
       - KefeLockScreenCoordinator.swift
       - KefeLyricsAttributes.swift
     info:
@@ -41,3 +42,23 @@ targets:
         APPLICATION_EXTENSION_API_ONLY: YES
         GENERATE_INFOPLIST_FILE: YES
         SKIP_INSTALL: YES
+  KEFETests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - Tests
+    dependencies:
+      - target: KEFE
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.kefe.app.tests
+schemes:
+  KEFE:
+    build:
+      targets:
+        KEFE: all
+        KEFETests: [test]
+    test:
+      targets:
+        - KEFETests

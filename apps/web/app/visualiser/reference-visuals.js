@@ -100,13 +100,13 @@ void main(){
   window.kefeShaderVis.register(common('emerald-silk','Emerald Silk','≋','kefeEmeraldSilkCanvas',emerald,
     {gain:1.15,speed:.42,detail:1.0},
     [{id:'silk',label:'Silk Flow',values:{gain:1.15,speed:.42,detail:1.0}},{id:'surge',label:'Green Surge',values:{gain:1.55,speed:.72,detail:1.3}}]
-    ]));
+    ));
   window.kefeShaderVis.register(common('filament','Filament','◎','kefeFilamentCanvas',filament,
     {gain:1.2,speed:.32,detail:1.0},
     [{id:'silver',label:'Silver Thread',values:{gain:1.2,speed:.32,detail:1.0}},{id:'orbit',label:'Orbiting Mesh',values:{gain:1.65,speed:.58,detail:1.35}}]
-    ]));
+    ));
   window.kefeShaderVis.register(common('prismatic-halo','Prismatic Halo','◌','kefePrismaticHaloCanvas',halo,
     {gain:1.15,speed:.24,detail:1.0},
     [{id:'spectral',label:'Spectral',values:{gain:1.15,speed:.24,detail:1.0}},{id:'bloom',label:'Soft Bloom',values:{gain:1.7,speed:.38,detail:1.5}}]
-    ]));
+    ));
 })();
