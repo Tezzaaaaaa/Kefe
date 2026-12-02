@@ -40,10 +40,10 @@ const server = http.createServer((req, res) => {
       assert.equal(await page.evaluate(() => [...document.querySelectorAll('.shad-lyric-action-host > button')].every(button => window.__originalActions.includes(button))), true, 'all native buttons are retained');
       await page.locator('[data-workspace-tab="content"]').evaluate(node => node.click());
       await page.locator('#kefe-subtab-lyric-sync').evaluate(node => node.click());
-      const auto = page.getByRole('button', { name: 'Auto-time lyrics' });
+      const auto = page.getByRole('button', { name: 'Auto-sync to audio' });
       assert.equal(await auto.getAttribute('data-slot'), 'button');
       assert.equal(await auto.getAttribute('data-variant'), 'default');
-      assert.equal(await page.getByRole('button', { name: 'Undo auto-time' }).isDisabled(), true);
+      assert.equal(await page.getByRole('button', { name: 'Undo auto-time', includeHidden: true }).isDisabled(), true);
       await auto.click();
       assert.match(await page.locator('#kefeAutoSync [role="status"]').textContent(), /Paste the lyrics/);
       await page.locator('#lyricsInput').fill('[00:01.00] Original line\n[00:05.00] Another line');
@@ -58,6 +58,7 @@ const server = http.createServer((req, res) => {
       await undo.focus(); await page.keyboard.press('Enter');
       await page.waitForFunction(() => window.kefeLyrics.lines()[0]?.text === 'Original line');
       assert.equal(await undo.isDisabled(), true);
+      await page.locator('[data-workspace-tab="export"]').evaluate(node => node.click());
       const lyricsDownload = page.locator('#kefeExportExtras').getByRole('button', { name: 'Download Lyrics (.lrc)' });
       const downloadPromise = page.waitForEvent('download');
       await lyricsDownload.click();

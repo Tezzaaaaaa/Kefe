@@ -733,3 +733,11 @@ html .kefe-editor .kefe-timeline > #kefeFloatingToolbar > .kft-bar {
   max-width: min(560px, calc(100vw - 16px));
   margin: 0;
 }
+
+/* Keep all three project actions visible at 320px; match the compact header's
+   specificity instead of allowing the desktop action widths to win. */
+@media (max-width: 380px) {
+  html:root .kefe-editor header.kefe-sidebar .kefe-sidebar-bottom { gap: 0 !important; padding-left: 0; }
+  html .kefe-editor .kefe-sidebar-bottom > .kefe-header-reset,
+  html .kefe-editor .kefe-sidebar-bottom > .kefe-header-save { flex-basis: 30px; width: 30px; min-width: 30px; }
+}

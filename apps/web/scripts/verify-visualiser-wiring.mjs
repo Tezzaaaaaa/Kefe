@@ -12,6 +12,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { runInNewContext } from "node:vm";
 
 const webRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (relative) => readFileSync(resolve(webRoot, relative), "utf8");
@@ -35,6 +36,16 @@ const engines = [
   { name: "Visuals Mix", id: "visuals-mix", canvas: "kefeVisualsMixCanvas", kind: "registered", files: ["app/visualiser/visuals-mix.js"] },
   { name: "Apple FX", id: "apple-fx", canvas: "kefeAppleFxCanvas", kind: "registered", files: ["app/visualiser/apple-fx.js"] },
 ];
+
+// Execute the shared-definition pack: this catches syntax failures and audits every
+// registration rather than allowing new engines to fall outside a hand-written list.
+runInNewContext(read("app/visualiser/reference-visuals.js"), {
+  window: { kefeShaderVis: { register(definition) {
+    engines.push({ name: definition.name, id: definition.id, canvas: definition.canvasId,
+      kind: "registered", files: ["app/visualiser/reference-visuals.js"], definition });
+  } } }, console,
+});
+if (engines.length !== 10) throw new Error("Expected all three reference visualisers to register");
 
 const failures = [];
 const rows = [];
@@ -64,17 +75,17 @@ for (const engine of engines) {
 
   /* Registers a tab the editor toolbar, side panel and beUI tab list all read. */
   checks.tab = engine.kind === "registered"
-    ? own.includes("register(") && own.includes(`id: '${engine.id}'`)
+    ? (engine.definition ? !!engine.definition.id : own.includes("register(") && own.includes(`id: '${engine.id}'`))
     : text.includes(`'${engine.id}'`) && text.includes("kefe-vis-tabs");
 
   /* Owns a preview canvas mounted inside the preview stage. */
   checks.canvas = engine.kind === "registered"
-    ? own.includes(`canvasId: '${engine.canvas}'`) && text.includes("stage.insertBefore")
+    ? (engine.definition ? !!engine.definition.canvasId : own.includes(`canvasId: '${engine.canvas}'`)) && text.includes("stage.insertBefore")
     : own.includes(`'${engine.canvas}'`) && own.includes("stage.insertBefore");
 
   /* Ships a settings panel with controls bound to the renderer. */
   checks.settings = engine.kind === "registered"
-    ? own.includes("buildView(") && own.includes("fs:") && text.includes("kefe-vis-view")
+    ? (engine.definition ? typeof engine.definition.buildView === "function" && !!engine.definition.fs : own.includes("buildView(") && own.includes("fs:")) && text.includes("kefe-vis-view")
     : own.includes("kefe-vis-view") && [".kefe-visualiser-field", "slider(", "field(", "addSlider(", "choice("].some((hook) => own.includes(hook));
 
   /* Exposes its own independent power switch. */

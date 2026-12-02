@@ -34,3 +34,18 @@ Select the `KEFE` scheme, set your Apple development team in Signing & Capabilit
 ## Data flow
 
 The editor sends a minimal payload through the `kefeLockScreen` WKScriptMessageHandler: track metadata, artwork URL, playback position, current/next lyric and the timed line schedule. The native coordinator uses the playback position as an anchor and schedules line transitions independently while playback continues. It does not inspect, invoke or modify the Apple Music lyric renderer.
+
+## Regression tests
+
+`KefeArtworkState` retains artwork across metadata/lyric updates and rejects stale
+responses after clearing or changing tracks. `Tests/KefeArtworkStateTests.swift`
+covers caching, in-flight deduplication, same-URL generation changes and retries.
+After generating the project, select the KEFE scheme and run Product → Test, or:
+
+```sh
+xcodebuild -project KEFE.xcodeproj -scheme KEFE -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO test
+```
+
+Choose a simulator installed in your Xcode version. CI selects an available iPhone
+simulator automatically. These tests do not replace physical-device playback and
+Live Activity testing.

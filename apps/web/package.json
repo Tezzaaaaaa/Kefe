@@ -11,11 +11,18 @@
     "test:settings": "node scripts/test-shadcn-settings.mjs",
     "test:select": "node scripts/test-shadcn-select.mjs",
     "test:checkbox": "node scripts/test-shadcn-checkbox.mjs",
-    "test:switch": "node scripts/test-shadcn-switch.mjs"
+    "test:switch": "node scripts/test-shadcn-switch.mjs",
+    "test": "node scripts/test-suite.mjs",
+    "test:syntax": "node scripts/check-syntax.mjs",
+    "test:build": "node scripts/smoke-build.mjs",
+    "test:browser": "node scripts/test-browsers.mjs",
+    "test:browser:install": "playwright install --with-deps chromium webkit"
   },
   "devDependencies": {
     "jsdom": "26.1.0",
-    "vite": "catalog:"
+    "vite": "catalog:",
+    "playwright": "1.56.1",
+    "fake-indexeddb": "6.2.4"
   },
   "dependencies": {
     "@radix-ui/react-accordion": "1.2.12",

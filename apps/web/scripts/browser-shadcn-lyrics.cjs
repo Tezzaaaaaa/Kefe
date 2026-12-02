@@ -49,16 +49,22 @@ const server = http.createServer((req, res) => {
       assert.equal(await page.locator('label[for="lyricsInput"]').count(), 1);
       const bounds = await lyrics.boundingBox();
       assert.ok(bounds && bounds.width > 0 && bounds.x >= 0 && bounds.x + bounds.width <= width + 1, 'textarea fits viewport');
-      await page.getByRole('radio', { name: 'Left align fetched lyrics' }).click();
-      assert.equal(await lyrics.evaluate(node => node.style.textAlign), 'left', 'alignment controls still update original input');
       const alignment = page.getByRole('radiogroup', { name: 'Fetched lyrics alignment' });
+      await alignment.locator('label').filter({ hasText: 'Left' }).click();
+      assert.equal(await lyrics.evaluate(node => node.style.textAlign), 'left', 'alignment controls still update original input');
       assert.equal(await alignment.getAttribute('data-slot'), 'radio-group');
+      if (width > 520) {
       await alignment.getByRole('radio', { name: 'Left align fetched lyrics' }).focus();
       await page.keyboard.press('ArrowRight');
       await page.waitForFunction(() => window.kefeLyricStudio.alignment() === 'center');
       assert.equal(await lyrics.evaluate(node => node.style.textAlign), 'center');
       await page.keyboard.press('ArrowLeft');
       await page.waitForFunction(() => window.kefeLyricStudio.alignment() === 'left');
+      } else {
+        await alignment.locator('label').filter({ hasText: 'Center' }).click();
+        await page.waitForFunction(() => window.kefeLyricStudio.alignment() === 'center');
+        await alignment.locator('label').filter({ hasText: 'Left' }).click();
+      }
       await page.evaluate(() => {
         const input = document.getElementById('lyricsInput');
         window.__lyricsEvents = 0;

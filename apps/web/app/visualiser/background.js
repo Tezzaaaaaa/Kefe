@@ -317,7 +317,8 @@
     zone.parentNode.insertBefore(wrap,zone.nextSibling);
     var input=wrap.querySelector('#bgVideoInput'),name=wrap.querySelector('#bgVideoName'),rm=wrap.querySelector('#bgVideoRemove'),z=wrap.querySelector('#kefeBgVideoZone'),row=wrap.querySelector('#bgVideoFileRow'),rowName=wrap.querySelector('#bgVideoFileName'),rowStatus=wrap.querySelector('#bgVideoFileStatus');
     function load(file){
-      if(!file||!/^video\//.test(file.type)&&! /\.(mp4|mov|m4v|webm)$/i.test(file.name)){name.textContent='Choose an MP4, MOV or WebM video';return;}
+      if(!file){clearVideo();z.classList.remove('kefe-confirmed-container','has-selected-file');name.textContent='Drop file here or browse';row.hidden=true;setMode('apple');return;}
+      if(!/^video\//.test(file.type)&&! /\.(mp4|mov|m4v|webm)$/i.test(file.name)){name.textContent='Choose an MP4, MOV or WebM video';return;}
       clearVideo();
       vidFile=file;vidUrl=URL.createObjectURL(file);vidName=file.name;
       rowName.textContent=file.name;rowStatus.textContent='Loading preview…';row.hidden=false;z.classList.add('has-selected-file');
@@ -330,10 +331,11 @@
     input.addEventListener('change',function(){load(input.files&&input.files[0]);});
     ['dragenter','dragover'].forEach(function(e){z.addEventListener(e,function(ev){ev.preventDefault();z.classList.add('is-dragging');});});
     ['dragleave','drop'].forEach(function(e){z.addEventListener(e,function(ev){ev.preventDefault();z.classList.remove('is-dragging');});});
-    z.addEventListener('drop',function(ev){var f=ev.dataTransfer&&ev.dataTransfer.files&&ev.dataTransfer.files[0];if(f)load(f);});
-    rm.addEventListener('click',function(){clearVideo();z.classList.remove('kefe-confirmed-container','has-selected-file');input.value='';name.textContent='Drop file here or browse';row.hidden=true;setMode('apple');});
+    z.addEventListener('drop',function(ev){var f=ev.dataTransfer&&ev.dataTransfer.files&&ev.dataTransfer.files[0];if(f){var transfer=new DataTransfer();transfer.items.add(f);input.files=transfer.files;input.dispatchEvent(new Event('change',{bubbles:true}));}});
+    rm.addEventListener('click',function(){input.value='';input.dispatchEvent(new Event('change',{bubbles:true}));});
   }
   function clearVideo(){
+    vidFile=null;vidName='';
     if(vid){vid.pause();vid.removeAttribute('src');vid.load();vid.remove();vid=null;}
     if(vidUrl){URL.revokeObjectURL(vidUrl);vidUrl='';}
   }

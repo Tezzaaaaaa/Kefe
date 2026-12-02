@@ -28,7 +28,7 @@
       if (Number.isFinite(saved.chunk)) S.chunk = Math.max(1, Math.min(12, Math.round(saved.chunk)));
     }
   } catch (e) { /* storage unavailable */ }
-  function persist() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } }
+  function persist() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } window.dispatchEvent(new Event('kefe-lyric-studio-changed')); }
 
   /* ---------- shaping for the effects ---------- */
   var memo = { src: null, key: '', out: null };

@@ -95,6 +95,29 @@ docs/           Architecture notes and design references
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the editor's file layout, key files and development commands.
 
+## Local development and checks
+
+Use Node **22.22.3** and pnpm **10.28.2** (pinned in the repository):
+
+```bash
+git clone https://github.com/Tezzaaaaaa/Kefe.git
+cd Kefe
+corepack enable pnpm
+pnpm install --frozen-lockfile
+pnpm --filter @kefe/web dev   # open the Vite URL, normally http://localhost:5173/
+pnpm check                  # typecheck, source tests, production build and asset checks
+pnpm --filter @kefe/web test:browser:install
+pnpm test:browser           # Chromium component/export checks and real WebKit regressions
+```
+
+The static editor needs no backend or database. Development serves editable source,
+not committed bundles, and disables service-worker registration. See the architecture
+notes for optional API setup (`PORT` is required), browser-test prerequisites, autosave
+migration and recognition-proxy configuration. Never put provider tokens in the web build.
+
+See [review fixes and verification](docs/REVIEW_FIXES.md) for the hardening changes
+and the remaining platform-validation requirements.
+
 ## Licensing
 
 KEFE-authored code and documentation are licensed under the [MIT License](LICENSE). This does **not** automatically cover third-party libraries, bundled fonts, artwork, trademarks or other assets. Review [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the current inventory and outstanding checks before redistribution.

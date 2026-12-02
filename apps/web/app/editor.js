@@ -724,7 +724,7 @@
   }
   function parseAppleLrc(lyrics){
     if(typeof lyrics!=='string'||!lyrics.trim())return [];
-    return parseLrcText(lyrics);
+    return window.kefeLyricModel?.parseLrc(lyrics)||parseLrcText(lyrics);
   }
   const effectDefaultsKey='kefe.effect-defaults.v1';
   const effectFontsKey='kefe.effect-fonts.v1';
@@ -1496,9 +1496,11 @@
   }
   function setLyricsFromLines(lines,source){
     if(!lines.length)return false;
-    state.appleLines=lines.map((line,index)=>({...line,end:Number.isFinite(line.end)?line.end:(lines[index+1]?.time||line.time+3)}));
-    state.lines=state.appleLines.map(line=>({text:line.text,time:line.time,endTime:line.end,words:Array.isArray(line.words)?line.words.map(word=>({text:word.text,time:word.time,endTime:word.endTime})):undefined}));
-    lyricsInput.value=state.appleLines.map(line=>fmtLrc(line.time)+' '+line.text).join('\n');
+    const model=window.kefeLyricModel;
+    const normalized=lines.map(line=>Number.isFinite(line.end)?{...line,endTime:line.end,manualEnd:true}:line);
+    state.lines=model?model.finalize(normalized):normalized;
+    state.appleLines=state.lines.map(line=>({...line,end:line.endTime}));
+    lyricsInput.value=model?model.toLrc(state.lines,{words:true}):state.lines.map(line=>fmtLrc(line.time)+' '+line.text).join('\n');
     clearManualNotice();
     previewStage.classList.remove('is-empty');
     const status=document.getElementById('kefeLyricsStatus');
@@ -1729,8 +1731,11 @@
     }
   }
   async function handleLrcFile(file){
+    cancelLyricsForManualEdit();
+    const request=lyricsRequest;
     try{
       const bytes=new Uint8Array(await file.arrayBuffer());
+      if(request!==lyricsRequest)return false;
       let encoding='utf-8',start=0;
       if(bytes.length>=3&&bytes[0]===0xef&&bytes[1]===0xbb&&bytes[2]===0xbf)start=3;
       else if(bytes.length>=2&&bytes[0]===0xff&&bytes[1]===0xfe){encoding='utf-16le';start=2;}
@@ -1801,6 +1806,8 @@
     lyricsRequest++;
     if(activeLyricsController){activeLyricsController.abort();activeLyricsController=null;}
   };
+  // All model mutations (typing, studio, auto-sync, imports and restore) invalidate older work.
+  window.addEventListener('kefe-lyrics-changed',cancelLyricsForManualEdit);
   songTitle.addEventListener('input',()=>{manuallyEditedTrackFields.add('title');cancelLyricsForManualEdit();clearTitleArtwork();scheduleTitleArtworkLookup();updateTitleCard();});
   songArtist.addEventListener('input',()=>{manuallyEditedTrackFields.add('artist');cancelLyricsForManualEdit();clearTitleArtwork();scheduleTitleArtworkLookup();updateTitleCard();});
   songAlbum.addEventListener('input',()=>{manuallyEditedTrackFields.add('album');clearTitleArtwork();scheduleTitleArtworkLookup();updateTitleCard();});
@@ -1969,6 +1976,7 @@
       artist:songArtist.value.trim()||'',
       album:songAlbum.value.trim()||'',
       artworkURL:songAlbum.dataset.artUrl||'',
+      trackID:audio.currentSrc||audio.src||'',
       currentLine:String(current?.text||''),
       nextLine:String(next?.text||''),
       lines:lockScreenLines,
@@ -2291,6 +2299,7 @@
     const compositeCtx=compositeCanvas.getContext('2d');
     if(!compositeCtx){status.textContent='Could not initialise the export canvas.';return;}
     const exportAbort=new AbortController();
+    const checkExportCancelled=()=>{if(exportAbort.signal.aborted)throw new DOMException('Export cancelled','AbortError');};
     exporting=true;window.kefeAppleCanvasExport=true;button.disabled=true;
     let wakeLock=null;
     try{navigator.wakeLock?.request?.('screen').then(l=>{wakeLock=l;if(!exporting)l.release().catch(()=>{});}).catch(()=>{});}catch(_){}
@@ -2555,19 +2564,21 @@
       let sourcePeak=0;
       if(decoded){const cd=decoded.getChannelData(0);for(let i=0;i<cd.length;i+=97){const v=Math.abs(cd[i]);if(v>sourcePeak)sourcePeak=v;}}
       const inspect=async r=>{
+        checkExportCancelled();
         const problems=[],soft=[],want=clip?clip.length:audio.duration;
         if(typeof engine?.inspectOutput!=='function')return {problems:['KEFE could not verify the exported file.'],soft};
         setExportProgress(97,'Checking the video for problems · up to 20 s');
         const checkStart=performance.now();
         try{
-          const info=await engine.inspectOutput(r.blob,{sourcePeak,expectMotion:bgMoving,expectSeconds:want,budgetMs:20000,onProgress:(f,text)=>{
+          const info=await engine.inspectOutput(r.blob,{signal:exportAbort.signal,sourcePeak,expectMotion:bgMoving,expectSeconds:want,budgetMs:20000,onProgress:(f,text)=>{
             const left=Math.max(0,20-(performance.now()-checkStart)/1000);
             setExportProgress(97+Math.round(f*2),text+(f>=0.35?etaText(checkStart,f):' · up to '+Math.ceil(left/5)*5+' s'));
           }});
+          checkExportCancelled();
           if(info.skipped)problems.push('the final picture check ran out of time');
           const tol=Math.max(r.fps?0.1:0.35,want*0.01);
-          const videoDuration=isFinite(info.duration)?info.duration:(r.durationVerified?r.verifiedDuration:null);
-          if(!isFinite(videoDuration))problems.push('the exported video duration could not be verified');
+          const videoDuration=Number.isFinite(info.duration)?info.duration:(r.durationVerified?r.verifiedDuration:null);
+          if(!Number.isFinite(videoDuration))problems.push('the exported video duration could not be verified');
           else if(Math.abs(videoDuration-want)>tol)problems.push('the video is '+videoDuration.toFixed(1)+' s but should be '+want.toFixed(1)+' s');
           if(info.audio==='silent')problems.push('the exported audio is silent');
           else if(info.audio==='missing')problems.push('the exported audio track is missing');
@@ -2592,6 +2603,7 @@
           else if(bs&&bs.checked&&bs.stale/bs.checked>0.02)soft.push('the browser corrected '+bs.stale+' stale background frames');
           return {problems,soft,info};
         }catch(error){
+          if(error?.name==='AbortError')throw error;
           return {problems:['the exported file could not be fully verified: '+(error?.message||'unknown verification error')],soft};
         }
       };
@@ -2609,6 +2621,7 @@
       }
       if(check.soft?.length)notes.push('⚠ Background recovery: '+check.soft.join('; ')+'.');
       if(check.problems.length)throw new Error('Export verification failed: '+check.problems.join('; ')+'. The file was not delivered.');
+      checkExportCancelled();
       const {blob,dims,ext}=result;
       (result.notes||[]).forEach(n=>notes.push(n));
       const formatNote=wantMp4&&ext!=='mp4'?' MP4 is not supported by this browser, so this is WebM.':'';
@@ -2693,13 +2706,13 @@
   /* Public surface for the lyric studio (timing editor, downloads) and the style layer. */
   window.kefeLyrics={
     lines:()=>state.lines,
-    set(lines,source){
+    set(lines,source,rawText){
       const model=window.kefeLyricModel;
       const dur=Number(audio.duration);
       const next=model?model.finalize(lines,{duration:Number.isFinite(dur)&&dur>0?dur:undefined}):lines;
       state.lines=next;
       state.appleLines=next.map(line=>({...line,end:Number.isFinite(line.endTime)?line.endTime:line.time+3}));
-      lyricsInput.value=model?model.toLrc(next,{words:true}):next.map(line=>fmtLrc(line.time)+' '+line.text).join('\n');
+      lyricsInput.value=typeof rawText==='string'?rawText:(model?model.toLrc(next,{words:true}):next.map(line=>fmtLrc(line.time)+' '+line.text).join('\n'));
       previewStage.classList.toggle('is-empty',!(audio.currentSrc||audio.src||video.currentSrc||video.src)&&next.length===0);
        window.dispatchEvent(new CustomEvent('kefe-lyrics-changed',{detail:{source:source||'api'}}));
       draw();

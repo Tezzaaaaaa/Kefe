@@ -18,8 +18,9 @@
   /* ---------- timestamps ---------- */
   function fmtStamp(t, digits) {
     digits = digits == null ? 3 : digits;
-    var ms = Math.round(Math.max(0, num(t, 0)) * 1000);
-    var mins = Math.floor(ms / 60000), secs = (ms % 60000) / 1000;
+    var scale = Math.pow(10, digits);
+    var ticks = Math.round(Math.max(0, num(t, 0)) * scale);
+    var mins = Math.floor(ticks / (60 * scale)), secs = (ticks % (60 * scale)) / scale;
     return String(mins).padStart(2, '0') + ':' + secs.toFixed(digits).padStart(digits ? 3 + digits : 2, '0');
   }
   function fmtLrc(t) { return '[' + fmtStamp(t, 3) + ']'; }
@@ -479,6 +480,14 @@
   function toSrt(lines, opts) {
     opts = opts || {};
     var shown = displayLines(lines, { mode: opts.mode || 'line', chunk: opts.chunk, caseMode: opts.caseMode });
+    // SRT has millisecond precision. Combine simultaneous cues instead of emitting overlaps.
+    shown = shown.slice().sort(function (a, b) { return a.time - b.time; }).reduce(function (out, line) {
+      var start = round3(line.time), previous = out[out.length - 1];
+      var end = hasRealWords(line) ? Math.max(line.endTime, line.words[line.words.length - 1].endTime) : line.endTime;
+      if (previous && previous.time === start) { previous.text += '\n' + line.text; previous.endTime = Math.max(previous.endTime, end); }
+      else out.push({ text: line.text, time: start, endTime: end });
+      return out;
+    }, []);
     var maxLen = num(opts.maxCue, 7);
     var cues = [];
     shown.forEach(function (l, i) {
@@ -487,7 +496,8 @@
       var end = hasRealWords(l) ? Math.max(l.endTime, l.words[l.words.length - 1].endTime) : l.endTime;
       if (!(end > start)) end = start + 1.5;
       end = Math.min(end, start + maxLen);
-      if (next && end > next.time - 0.001 && next.time > start) end = Math.max(start + 0.2, next.time - 0.001);
+      if (next) end = Math.min(end, next.time);
+      if (Math.round(end * 1000) <= Math.round(start * 1000)) return;
       cues.push((cues.length + 1) + '\n' + srtStamp(start) + ' --> ' + srtStamp(end) + '\n' + l.text + '\n');
     });
     return cues.join('\n');

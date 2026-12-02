@@ -41,7 +41,7 @@ app/
   effects/            manifest.js (single source of truth), core.js (shared utilities), one lyric-*.js per effect
   lyrics/             lyric-model.js (pure data model), lyric-studio.js (timing editor, downloads), auto-sync.js
   visualiser/         One file per visualiser, plus background.js and audio-overlay.js
-  ui/                 structure.js, styles.css, panels-compact.css, toolbar.js/.css, desktop-panels.js, style-layer.js, typography.js
+  ui/                 structure.js, styles.css, panels-compact.css, toolbar.js/.css, mobile-steps.js, style-layer.js, typography.js
   brand/              Favicon, app icons and logo files
 beui-src/             Control bridges and legacy enhancements (slider, settings dialog, tabs, command palette, mobile sidebar)
 components/ui/        Migrated shadcn/ui components used by settings, legal pages and editor bridges
@@ -60,6 +60,8 @@ scripts/              Build and test scripts (see Checks)
 | Glass Lens | `visualiser/fluted-glass.js` |
 | Silk Road | `visualiser/silk-road.js` |
 | Visuals Mix | `visualiser/visuals-mix.js` |
+| Apple FX | `visualiser/apple-fx.js` |
+| Emerald Silk, Filament, Prismatic Halo | `visualiser/reference-visuals.js` |
 
 `visualiser/audio-overlay.js` is the shared WebAudio graph used for audio-reactive rendering and video export. `visualiser/background.js` handles the preview background.
 
@@ -70,7 +72,7 @@ scripts/              Build and test scripts (see Checks)
 - **Standalone lyric demo.** `apple-lyrics-standalone.source.html` is its editable template; the build and publisher generate the public `apple-lyrics-standalone.html`. Its renderer is independent of the editor.
 - **Legal pages.** `legal-src/` holds the editable privacy and terms templates. Vite builds them to the public `legal/` URLs; publishing updates those generated HTML files along with the assets. The content remains readable without JavaScript.
 - **Header navigation.** `ui/structure.js` renders one header bar (`.kefe-sidebar`): the KEFE brand, a single Editor entry and the Settings, day/night and search actions; the repository link lives inside Settings. The header never repeats the six editor sections; those are reached through the editor's own section panels, the mobile drawer/dock, or the command palette.
-- **Panels.** `ui/structure.js` builds the six editor sections (Media, Lyrics, Effects, Background Effects, Visualiser, Export). `ui/desktop-panels.js` and the settings panel place them in the three-panel desktop layout (and stack them below 1280px). `ui/panels-compact.css` is the compact styling layer for the side panels.
+- **Panels.** `ui/structure.js` builds the six editor sections (Media, Lyrics, Effects, Background Effects, Visualiser, Export). The settings adapter places them in four desktop workspaces (Content, Effects, Background, Export). `ui/mobile-steps.js` exposes six guided steps on phones; hidden workspace tabs remain backing controls. `ui/panels-compact.css` is the compact styling layer for the side panels.
 - **Toolbar.** `ui/toolbar.js` is the floating editor toolbar. On desktop it docks in the preview bar; each button opens a panel (layer, lyric effect, font, colour, canvas, more actions) that drives the canonical editor controls.
 
 ### Rules
@@ -81,56 +83,117 @@ scripts/              Build and test scripts (see Checks)
 
 ## Development
 
+Requirements: Node **22.22.3** (`.node-version`; minimum 22.12) and pnpm **10.28.2**
+(`packageManager` in the root manifest). Do not use npm/yarn to install this workspace.
+
 ```bash
-pnpm install
-pnpm --filter @kefe/web dev        # Vite dev server
-pnpm --filter @kefe/web build      # production build into apps/web/dist-beui
-pnpm typecheck                     # TypeScript for libs and the API
-pnpm --filter @workspace/api-server dev   # run the API
+corepack enable pnpm
+pnpm install --frozen-lockfile
+pnpm --filter @kefe/web dev
 ```
+
+Open **http://localhost:5173/** (or the network/preview URL Vite prints). Development
+routes `/`, `/editor.html`, and `/editor.source.html` to the editable source; changes
+to `beui-src/` participate in Vite HMR instead of loading committed production
+bundles. Classic scripts are served unchanged and trigger a full reload on edits;
+this avoids Vite injecting ESM helpers into plain script tags. Vite injects
+`KEFE_DEV` to disable service-worker registration. If this
+origin previously hosted a production build, unregister that worker once in
+browser developer tools. Production builds retain stable `editor.html` URLs and
+the offline worker. Do not edit generated HTML or `assets/` manually.
 
 ### Checks
 
-Run from the repository root after `pnpm --filter @kefe/web build`:
+From the repository root:
 
 ```bash
-node apps/web/scripts/smoke-build.mjs
-node apps/web/scripts/smoke-settings-api.mjs
-node apps/web/scripts/smoke-section-card-coverage.mjs
-node apps/web/scripts/smoke-settings-tabs.mjs
-node apps/web/scripts/smoke-shadcn-js.mjs
-pnpm --filter @kefe/web test:slider
-pnpm --filter @kefe/web test:settings
-pnpm --filter @kefe/web test:select
-pnpm --filter @kefe/web test:checkbox
-pnpm --filter @kefe/web test:switch
-node apps/web/scripts/smoke-signature-effects.mjs
-node apps/web/scripts/smoke-native-controls.mjs
-node apps/web/scripts/smoke-native-upload.mjs
-node apps/web/scripts/smoke-mobile-sidebar.mjs
-node apps/web/scripts/smoke-mobile-sidebar-groups.mjs
-node apps/web/scripts/verify-visualiser-wiring.mjs
-node apps/web/scripts/browser-shadcn-settings.cjs  # needs Playwright and Chromium
-node apps/web/scripts/browser-shadcn-timeline.cjs
-node apps/web/scripts/browser-shadcn-tabs.cjs
-node apps/web/scripts/browser-shadcn-gallery.cjs
-node apps/web/scripts/browser-shadcn-effects.cjs
-node apps/web/scripts/browser-shadcn-style.cjs
-node apps/web/scripts/browser-shadcn-alerts.cjs
-node apps/web/scripts/browser-shadcn-legal.cjs
-node apps/web/scripts/browser-shadcn-standalone.cjs
-node apps/web/scripts/browser-shadcn-toolbar.cjs
-node apps/web/scripts/browser-shadcn-export.cjs
-node apps/web/scripts/browser-smoke.cjs
+pnpm test                              # syntax + source/unit/jsdom regressions
+pnpm check                             # typecheck + tests + build + built-asset checks
+pnpm --filter @kefe/web test:browser:install  # Chromium + WebKit and Linux system dependencies
+pnpm test:browser                      # requires the build from pnpm check
 ```
 
-`browser-smoke.cjs` drives the built editor in Chromium. The baseline smoke currently has stale header assertions (five actions versus six expected); the targeted shadcn browser checks also cover navigation, seeking, engine state/persistence and real export.
+Playwright is pinned in `apps/web/package.json` and the lockfile. Browser installation
+needs access to Playwright's download hosts; Linux system-library installation may
+need administrator privileges. `CHROMIUM_EXECUTABLE_PATH` can select an installed
+compatible Chromium. `KEFE_TEST_BROWSERS=chromium` runs only the Chromium engine
+portion locally; **CI always includes real WebKit**. An iPhone user agent in the
+export test checks download UI only, not Safari codec support.
+
+The source suite discovers `smoke-*.mjs` (except the post-build check),
+`test-shadcn-*.mjs` and `test-review-*.mjs`. It covers structured lyric autosave and
+legacy restoration, background file changes, timestamp boundaries, scoped cache
+cleanup, export cancellation/cleanup and duration fallback. The browser suite
+runs the targeted component checks, a semantic editor baseline and cross-engine
+import/reload, media-lifecycle and stale-request regressions. The baseline checks
+current tabs/guided steps, not retired layout pixel coordinates. Historical layout
+comparison utilities are not CI gates; their old inventory files are not generated
+by the semantic baseline. Set `KEFE_SCREENSHOT_DIR` for optional baseline screenshots.
+
+### Optional API and external services
+
+The static editor does **not** require the API or PostgreSQL. To run the health-only
+API locally:
+
+```bash
+cp apps/api/.env.example apps/api/.env
+pnpm --filter @workspace/api-server dev
+# GET http://localhost:3001/api/healthz
+```
+
+`PORT` is required. `start` loads `apps/api/.env` with Node's native env-file support;
+already-exported environment variables take precedence. Database tooling additionally
+needs `DATABASE_URL`, exported in the shell running the Drizzle command. The API
+currently has **no recognition/upload endpoint**.
+
+Catalogue/artwork lookup uses iTunes, lyrics lookup uses LRCLIB, and auto-sync can
+download speech models. These services require network access and may fail or be
+unavailable; uploading media, editing metadata/lyrics and local rendering do not
+require an AudD account. Recognition is disabled unless explicitly configured.
+
+For optional recognition, copy `apps/web/.env.example` to `.env.local` and set
+`KEFE_AUDIO_RECOGNITION_ENDPOINT` to your trusted proxy's URL. It is public,
+embedded at build time, and must not contain credentials. The proxy must:
+
+- Accept multipart POST fields `file` and `return=apple_music`; enforce the 10 MB
+  limit server-side as well as in the browser.
+- Keep provider credentials on the server; implement authentication/rate limits
+  and allow only intended browser origins if cross-origin.
+- Return AudD-compatible JSON, for example
+  `{"status":"success","result":{"title":"Track","artist":"Artist"}}`, or
+  `{"status":"success","result":null}` for no match.
+- Explain to users that recognition uploads their audio to an external service.
+
+In development, a relative endpoint such as `/api/recognize` is proxied through
+Vite to `KEFE_API_PROXY_TARGET` (default `http://127.0.0.1:3001`). Point this at a
+separately implemented recognition proxy, not the health-only API. Browser code
+must use relative URLs, not localhost backend URLs, for remote previews. GitHub
+Pages has no server-side proxy: production needs a deployed HTTPS endpoint with
+appropriate CORS, or recognition must remain disabled. Direct browser token mode
+is for disposable local testing only; never commit or deploy a provider token.
+
+### Autosave format
+
+The key remains `kefe.project.autosave.v1` for migration compatibility. Snapshot
+**version 3** adds `lyrics: {version: 1, lines: [...]}` preserving word ends, manual
+line ends and millisecond timing; form values are retained for the editing view.
+Versions 1/2 still restore their legacy controls. Media lives in IndexedDB; browse,
+drop, replace and remove all dispatch the canonical file input's change event.
+LRC remains an interchange format, not a lossless project storage format.
 
 ### Workflows
 
 | Workflow | When | What it does |
 | --- | --- | --- |
-| `beui-build.yml` | Pull requests and pushes touching `apps/web` | Build, run the smoke scripts and browser checks, compare layout against `main` on PRs |
-| `beui-publish.yml` | Push to `main` | Build, verify, run the browser smoke test, then commit the generated `editor.html` and `assets/` |
-| `package-release.yml` | Manual | Build the production editor, package the deployable `dist-beui` output as ZIP and tar.gz, and create a draft prerelease |
-| `ios-companion-build.yml` | Changes to `apps/ios` or the editor and lock-screen files it depends on | Build the iOS companion |
+| `beui-build.yml` | Pull requests, main pushes, manual | Calls shared typecheck, syntax, unit, build, Chromium and WebKit checks |
+| `web-checks.yml` | Reused by build, publish and release | Runs the same regression gates and uploads an artifact stamped with its source SHA |
+| `beui-publish.yml` | Main source pushes, manual on main | Serializes publishing, verifies the artifact revision is still main, then commits generated Pages files; never force-pushes stale output |
+| `package-release.yml` | Manual on main | Packages the exact verified artifact and creates a draft prerelease targeting that source SHA |
+| `ios-companion-build.yml` | iOS/bridge changes | Builds the simulator app and runs artwork-state XCTest regressions |
+
+Build, publish and release use the checked-in Node/pnpm versions. Publishing skips
+an obsolete revision if main advances during verification; the newest queued run
+owns publication. A source push racing the final non-force push fails safely and
+can be retried. Releases remain drafts pending the licensing checks in
+`THIRD_PARTY_NOTICES.md`. Physical iPhone testing is still required for background
+playback, Live Activities and device-specific codecs.

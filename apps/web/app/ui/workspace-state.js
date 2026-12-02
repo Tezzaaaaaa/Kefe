@@ -126,7 +126,9 @@
           return selected;
         }, [])
       : [];
-    return { version: 2, savedAt: Date.now(), values, selections: { lyricEffect: effect?.dataset.effect || '', lyricsEnabled: lyricsToggle?.getAttribute('aria-checked') !== 'false', visualiser: visualiser?.dataset.visualiser || '', visualiserPreset: presetKey, visualiserChoices, visualiserPower: visualiserPower?.getAttribute('aria-checked') === 'true', background: background?.dataset.backgroundMode || '', backgroundEnabled: backgroundToggle?.getAttribute('aria-checked') === 'true', toolbarContext: contextButton?.dataset.settingsContext || context } };
+    const lyrics = window.kefeLyrics && window.kefeLyricModel
+      ? { version: 1, lines: window.kefeLyricModel.cloneLines(window.kefeLyrics.lines()) } : null;
+    return { version: 3, lyrics, lyricStudio: window.kefeLyricStudio?.settings(), savedAt: Date.now(), values, selections: { lyricEffect: effect?.dataset.effect || '', lyricsEnabled: lyricsToggle?.getAttribute('aria-checked') !== 'false', visualiser: visualiser?.dataset.visualiser || '', visualiserPreset: presetKey, visualiserChoices, visualiserPower: visualiserPower?.getAttribute('aria-checked') === 'true', background: background?.dataset.backgroundMode || '', backgroundEnabled: backgroundToggle?.getAttribute('aria-checked') === 'true', toolbarContext: contextButton?.dataset.settingsContext || context } };
   }
   async function saveProject() {
     if (restoring) return;
@@ -171,12 +173,13 @@
     if (restoring) return;
     let snapshot;
     try { snapshot = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (_) { return; }
-    if (!snapshot || ![1, 2].includes(snapshot.version)) return;
+    if (!snapshot || ![1, 2, 3].includes(snapshot.version)) return;
     restoring = true;
     status('Restoring saved project…', false);
+    const savedStudio = snapshot.lyricStudio || window.kefeLyricStudio?.settings();
     try {
       const restoreValues = () => {
-        if (snapshot.version === 2) clearTimingRowKeys();
+        if (snapshot.version >= 2) clearTimingRowKeys();
         // Version 1 counted temporary timing rows in its anonymous field keys.
         // Preserve those indices for old projects; new saves omit those rows.
         projectFields(snapshot.version === 1).filter(el => el.type !== 'file').forEach((el, index) => {
@@ -224,6 +227,10 @@
         if (power && (power.getAttribute('aria-checked') === 'true') !== selected.visualiserPower) power.click();
       }
       restoreValues();
+      if (snapshot.version === 3 && snapshot.lyrics?.version === 1 && Array.isArray(snapshot.lyrics.lines)) {
+        window.kefeLyrics?.set(snapshot.lyrics.lines, 'restore', snapshot.values?.['#lyricsInput']?.value);
+      }
+      if (savedStudio) window.kefeLyricStudio?.applySettings(savedStudio);
       if (snapshot.selections?.toolbarContext) setContext(snapshot.selections.toolbarContext);
       document.dispatchEvent(new Event('kefe-project-restored'));
     } finally { restoring = false; status('Project restored · autosave active', true); queueSave(); }
@@ -415,13 +422,6 @@
       if (next) {
         const keepToolbarPanel = editingToolbarPanel();
         queueMicrotask(() => setContext(next, keepToolbarPanel));
-        if (target.id === 'bgVideoRemove') {
-          const input = $('#bgVideoInput');
-          if (input?.id) dbDelete(input.id).then(queueSave).catch(error => {
-            console.warn('[KEFE autosave media]', error);
-            status('Removed media could not be cleared from autosave', false);
-          });
-        }
         queueSave();
       }
     }, true);
@@ -499,6 +499,7 @@
     boundControls.add(input);
     input.addEventListener('input', () => { observedInputEvents++; queueSave(); });
     input.addEventListener('change', () => {
+      if (restoring) return;
       if (input instanceof HTMLInputElement && input.type === 'file') {
         const file = input.files && input.files[0];
         if (input.id) (file ? dbWrite(input.id, file) : dbDelete(input.id)).then(queueSave).catch(error => {
@@ -524,6 +525,8 @@
   document.addEventListener('click', event => {
     if (event.target.closest?.('[data-effect], .kefe-vis-tabs [role="tab"], .kefe-vis-tabs button, .kefe-background-effect-card, [data-background-mode]')) queueSave();
   }, true);
+  window.addEventListener('kefe-lyrics-changed', queueSave);
+  window.addEventListener('kefe-lyric-studio-changed', queueSave);
   window.addEventListener('pagehide', () => { if (!restoring) try { localStorage.setItem(SAVE_KEY, JSON.stringify(controlSnapshot())); } catch (_) {} });
   window.addEventListener('beforeunload', () => { if (!restoring) try { localStorage.setItem(SAVE_KEY, JSON.stringify(controlSnapshot())); } catch (_) {} });
   const boot = () => restoreProject().catch(error => { console.warn('[KEFE autosave restore]', error); status('Autosave restore needs attention', false); }).finally(() => resolveAutosaveReady());

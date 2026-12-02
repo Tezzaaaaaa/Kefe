@@ -58,7 +58,8 @@ struct KefeWebEditor: UIViewRepresentable {
         private let lockScreen = KefeLockScreenCoordinator()
         weak var webView: WKWebView?
         private var commandTokens: [(MPRemoteCommand, Any)] = []
-        private var artworkURL = ""
+        private let artworkState = KefeArtworkState()
+        private var artworkTask: URLSessionDataTask?
 
         func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
             guard message.name == "kefeLockScreen", let body = message.body as? [String: Any] else { return }
@@ -108,6 +109,9 @@ struct KefeWebEditor: UIViewRepresentable {
         }
 
         func clearRemoteCommands() {
+            artworkTask?.cancel()
+            _ = artworkState.select("")
+            MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
             commandTokens.forEach { command, token in command.removeTarget(token) }
             commandTokens.removeAll()
         }
@@ -127,6 +131,10 @@ struct KefeWebEditor: UIViewRepresentable {
             let currentTime = max(0, message["currentTime"] as? Double ?? 0)
             let duration = max(0, message["duration"] as? Double ?? 0)
             let isPlaying = message["isPlaying"] as? Bool ?? false
+            let newArtworkURL = message["artworkURL"] as? String ?? ""
+            let trackID = message["trackID"] as? String ?? [title, artist, album].joined(separator: "\u{1F}")
+            if newArtworkURL != artworkState.currentURL || trackID != artworkState.currentTrackID { artworkTask?.cancel() }
+            let request = artworkState.select(newArtworkURL, trackID: trackID)
             var info: [String: Any] = [
                 MPMediaItemPropertyTitle: title,
                 MPMediaItemPropertyArtist: artist,
@@ -135,21 +143,20 @@ struct KefeWebEditor: UIViewRepresentable {
             ]
             if !album.isEmpty { info[MPMediaItemPropertyAlbumTitle] = album }
             if duration > 0 { info[MPMediaItemPropertyPlaybackDuration] = duration }
+            if let artwork = artworkState.artwork { info[MPMediaItemPropertyArtwork] = artwork }
             MPNowPlayingInfoCenter.default().nowPlayingInfo = info
 
-            let newArtworkURL = message["artworkURL"] as? String ?? ""
-            guard !newArtworkURL.isEmpty, newArtworkURL != artworkURL, let url = URL(string: newArtworkURL) else { return }
-            artworkURL = newArtworkURL
-            URLSession.shared.dataTask(with: url) { [weak self] data, _, _ in
-                guard let data, let image = UIImage(data: data) else { return }
-                let artwork = MPMediaItemArtwork(boundsSize: image.size) { _ in image }
+            guard let request else { return }
+            artworkTask = URLSession.shared.dataTask(with: request.url) { [weak self] data, _, _ in
+                let image = data.flatMap { UIImage(data: $0) }
                 DispatchQueue.main.async {
-                    guard let self, self.artworkURL == newArtworkURL,
+                    guard let self, self.artworkState.complete(request, image: image),
                           var latest = MPNowPlayingInfoCenter.default().nowPlayingInfo else { return }
-                    latest[MPMediaItemPropertyArtwork] = artwork
+                    latest[MPMediaItemPropertyArtwork] = self.artworkState.artwork
                     MPNowPlayingInfoCenter.default().nowPlayingInfo = latest
                 }
-            }.resume()
+            }
+            artworkTask?.resume()
         }
     }
 }

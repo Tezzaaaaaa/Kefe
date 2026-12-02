@@ -56,7 +56,8 @@ try {
   assert.equal(window.kefeSettings.get("aspect"), "9:16");
   [...dialog.querySelectorAll('button')].find(b => b.textContent === "Reset all settings").click(); await tick();
   assert.equal(window.kefeSettings.get("titleCard"), true);
-  assert.equal(window.kefeSettings.get("fpsTarget"), 60);
+  assert.equal(window.kefeSettings.get("fftPower"), 11, "reset restores audio analysis defaults");
+  assert.equal(window.kefeSettings.get("fpsTarget"), undefined, "retired frame-rate setting is not restored");
   assert.equal(window.kefeSettings.get("aspect"), "16:9");
   dialog.querySelector('button[aria-label="Close settings"]').click(); await tick();
   assert.equal(document.querySelector('[role="dialog"]'), null);
