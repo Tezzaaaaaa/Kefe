@@ -36,6 +36,7 @@ const server = http.createServer((req, res) => {
       await page.goto(`http://127.0.0.1:${server.address().port}/editor.html`);
       await page.waitForSelector('#lyricEffectOptions[data-shadcn-hydrated="true"]', { state: 'attached' });
       await page.waitForSelector('#kefeBackgroundEffectOptions[data-shadcn-hydrated="true"]', { state: 'attached' });
+      await page.waitForFunction(() => window.__effectNodes && window.__backgroundNodes && window.__effectNavNodes);
       assert.equal(await page.evaluate(() => window.__effectNodes.every(([button, canvas]) => button.isConnected && button.querySelector('canvas') === canvas)), true, 'original lyric buttons and canvases remain connected');
       assert.equal(await page.evaluate(() => window.__backgroundNodes.every(button => button.isConnected)), true, 'background native buttons retained');
       await page.waitForSelector('.kefe-panel[data-panel-view="effects"] .kefe-lyric-effect-preview-nav[data-shadcn-hydrated="true"]', { state: 'attached' });
