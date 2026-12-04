@@ -2575,7 +2575,7 @@
             setExportProgress(97+Math.round(f*2),text+(f>=0.35?etaText(checkStart,f):' · up to '+Math.ceil(left/5)*5+' s'));
           }});
           checkExportCancelled();
-          if(info.skipped)problems.push('the final picture check ran out of time');
+          if(info.skipped&&!(bgMoving&&r.bgMotion?.checked>=2&&r.bgMotion?.motion==='ok'))problems.push('the final picture check ran out of time');
           const tol=Math.max(r.fps?0.1:0.35,want*0.01);
           const videoDuration=Number.isFinite(info.duration)?info.duration:(r.durationVerified?r.verifiedDuration:(Number.isFinite(r.duration)?r.duration:(Number.isFinite(r.audioSeconds)?r.audioSeconds:null)));
           if(!Number.isFinite(videoDuration))problems.push('the exported video duration could not be verified');
