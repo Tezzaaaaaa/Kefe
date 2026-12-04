@@ -9,7 +9,7 @@
   flex-direction: column;
   gap: 10px;
   min-width: 0;
-  margin: 0 0 12px;
+  margin: 0;
   padding: 0 2px;
 }
 .kefe-step-progress {
@@ -105,7 +105,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 8px;
   width: min(100%, 380px);
-  margin: 12px 0 0 auto;
+  margin: 0 0 0 auto;
 }
 .kefe-step-nav.is-last { grid-template-columns: minmax(0, 1fr); }
 .kefe-step-back,
