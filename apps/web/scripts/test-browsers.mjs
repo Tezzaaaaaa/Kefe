@@ -7,7 +7,7 @@ const scripts = readdirSync(new URL('.', import.meta.url)).filter(name => /^brow
   if (b === 'browser-shadcn-export.cjs') return 1;
   return a.localeCompare(b);
 });
-scripts.push('browser-smoke.cjs', 'browser-development.mjs');
+scripts.push('browser-reference-motion.cjs', 'browser-smoke.cjs', 'browser-development.mjs');
 const jobs = scripts.map(script => ({ script, browser: 'chromium' }));
 for (const browser of (process.env.KEFE_TEST_BROWSERS || 'chromium,webkit').split(',')) {
   if (!['chromium', 'webkit'].includes(browser)) throw new Error(`Unknown browser: ${browser}`);

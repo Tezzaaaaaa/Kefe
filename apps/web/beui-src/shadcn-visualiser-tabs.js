@@ -9,6 +9,16 @@ import { Switch } from '../components/ui/switch.js';
 const h = React.createElement;
 
 const VISUALISER_PRESENTATION = {
+  'prismatic-orb': {
+    name: 'Prismatic Orb', icon: '◉', art: 'reference', order: 1,
+    poster: './app/visualiser/references/prismatic-orb-poster.webp',
+    description: 'The original iridescent vortex, pulsing with your track.',
+  },
+  'chrome-tiles': {
+    name: 'Chrome Tiles', icon: '▦', art: 'reference', order: 2,
+    poster: './app/visualiser/references/chrome-tiles-poster.webp',
+    description: 'The original flowing metal grid with audio-reactive light.',
+  },
   'lattice-drive': {
     name: 'Lattice Drive',
     icon: '✳',
@@ -126,7 +136,7 @@ function mountVisualiserTabs() {
     const label = meta.name || cleanVisualiserLabel(backing, value);
     cards.set(value, {
       backing, label, description: meta.description || `${label} visualiser`,
-      icon: meta.icon || backing.dataset.icon || '', art: meta.art || 'generic', order: meta.order ?? 99,
+      poster: meta.poster, icon: meta.icon || backing.dataset.icon || '', art: meta.art || 'generic', order: meta.order ?? 99,
     });
     return true;
   }
@@ -185,7 +195,7 @@ function mountVisualiserTabs() {
               if (event.detail === 0 || pointerStartValue === value) activate(value);
               pointerStartValue = null;
             },
-          }, h('span', { className: 'kv-preview', 'data-art': entry.art, 'aria-hidden': 'true' }, h('span', { className: 'kv-preview-icon' }, entry.icon)),
+          }, h('span', { className: 'kv-preview', 'data-art': entry.art, 'aria-hidden': 'true' }, entry.poster ? h('img', { src: entry.poster, alt: '', loading: 'lazy', style: { width: '100%', height: '100%', objectFit: 'contain', background: '#000' } }) : h('span', { className: 'kv-preview-icon' }, entry.icon)),
           h('span', { className: 'kv-body' }, h('span', { className: 'kv-label' }, entry.label), h('span', { className: 'kv-desc' }, entry.description))),
           h(CardFooter, { className: 'kv-card-foot' },
             h('span', { className: 'kv-card-status' }, enabled ? 'On' : 'Off'),

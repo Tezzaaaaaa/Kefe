@@ -52,7 +52,7 @@ Effects provide different animation and typography treatments. Available control
 
 - Preview playback, scrub through the timeline and view the composition fullscreen.
 - Switch the composition aspect ratio between 16:9, 9:16 and 1:1.
-- Switch between the Liquid Glass, Slow Light, Fluid Ink, Glass Lens, Silk Road and Visuals Mix visualisers.
+- Choose Lattice Drive, Prismatic Orb or Chrome Tiles in the visualiser gallery. The two reference-based modes preserve the supplied GIF frames and add adjustable audio response; see [reference visualisers](docs/REFERENCE-VISUALISERS.md).
 - Use the available presets and controls for each visualiser.
 - Visualiser output responds to source audio where supported and is included in video exports.
 
