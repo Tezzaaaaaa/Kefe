@@ -682,7 +682,7 @@
       ? new root.Mp4Muxer.Muxer({ target: target, video: { codec: plan.video.mux, width: width, height: height, frameRate: fps }, audio: { codec: plan.audio.mux, numberOfChannels: channels, sampleRate: sampleRate }, fastStart: 'in-memory', firstTimestampBehavior: 'cross-track-offset' })
       : new root.WebMMuxer.Muxer({ target: target, video: { codec: plan.video.mux, width: width, height: height, frameRate: fps }, audio: { codec: plan.audio.mux, numberOfChannels: channels, sampleRate: sampleRate }, firstTimestampBehavior: 'permissive' });
 
-    var fatal = null, audioChunks = 0;
+    var fatal = null, audioChunks = 0, videoChunks = 0;
     var videoEncoder = null, audioEncoder = null;
     function closeEncoders() {
       try { if (videoEncoder && videoEncoder.state !== 'closed') videoEncoder.close(); } catch (_) {}
@@ -691,7 +691,7 @@
     if (signal) signal.addEventListener('abort', closeEncoders, { once: true });
     try {
       videoEncoder = new VideoEncoder({
-        output: function (chunk, meta) { try { muxer.addVideoChunk(chunk, meta); } catch (e) { fatal = fatal || e; } },
+        output: function (chunk, meta) { try { muxer.addVideoChunk(chunk, meta); videoChunks++; } catch (e) { fatal = fatal || e; } },
         error: function (e) { fatal = fatal || e; }
       });
       audioEncoder = new AudioEncoder({
@@ -777,6 +777,7 @@
       await withTimeout(videoEncoder.flush(), 180000, 'The video encoder did not finish.', 'stall', signal);
       await withTimeout(audioEncoder.flush(), 90000, 'The audio encoder did not finish.', 'stall', signal);
       if (fatal) throw fatal;
+      if (!videoChunks) throw tagged('The video encoder produced no video frames.', 'render');
       if (!audioChunks) throw tagged('The audio encoder produced no audio packets.', 'render');
       throwIfAborted(signal);
       muxer.finalize();
