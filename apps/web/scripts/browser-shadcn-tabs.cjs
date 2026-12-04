@@ -28,18 +28,20 @@ const server = http.createServer((req, res) => {
       assert.equal(await page.locator('[data-workspace-tablist] [role="tab"]').count(), 4, 'workspace tabs remain mounted as adapter backing controls');
 
       const expected = [
-        ['Add your song', 'media'],
-        ['Check your lyrics', 'lyrics'],
-        ['Choose a lyric effect', 'style'],
-        ['Set the background', 'background'],
-        ['Add a visualiser', 'visualiser'],
-        ['Export your video', 'export'],
+        ['Add your song', 'media', 'Media', 'media'],
+        ['Check your lyrics', 'lyrics', 'Lyrics', 'lyric-sync'],
+        ['Choose a lyric effect', 'style', 'Lyric Effects', 'lyric-effects'],
+        ['Set the background', 'background', 'Background', 'background'],
+        ['Add a visualiser', 'visualiser', 'Visualiser', 'background'],
+        ['Export your video', 'export', 'Export', 'export'],
       ];
       for (let i = 0; i < expected.length; i++) {
         assert.equal(await page.locator('.kefe-step-title').textContent(), expected[i][0], 'step ' + (i + 1) + ' title');
         assert.equal(await page.locator('.kefe-step-count').textContent(), 'Step ' + (i + 1) + ' of 6');
         assert.equal(await page.locator('.kefe-step-dot').nth(i).getAttribute('aria-current'), 'step', 'current step is announced');
         assert.equal(await page.locator('html').getAttribute('data-kefe-step'), expected[i][1]);
+        assert.equal((await page.locator('.kefe-step-dot').nth(i).textContent()).trim(), expected[i][2], 'step label ' + (i + 1));
+        assert.equal(await page.locator('#kefe-subpanel-' + expected[i][3]).isVisible(), true, 'step ' + (i + 1) + ' opens its original panel');
         if (i < expected.length - 1) {
           assert.equal(await page.locator('.kefe-step-next').isVisible(), true);
           await page.locator('.kefe-step-next').click();
@@ -87,6 +89,8 @@ const server = http.createServer((req, res) => {
       await page.waitForFunction(() => document.querySelector('html')?.dataset.kefeStep === 'style');
       await page.evaluate(() => window.kefeSettingsPanelAdapter.activateSection('export'));
       await page.waitForFunction(() => document.querySelector('html')?.dataset.kefeStep === 'export', null, { timeout: 3000 });
+      const navBox = await page.locator('.kefe-step-nav').boundingBox();
+      assert.ok(navBox.x >= 0 && navBox.x + navBox.width <= width + 1, 'step navigation fits the viewport');
       assert.deepEqual(errors, [], `no page errors at ${width}px`);
       await context.close();
     }
