@@ -45,7 +45,7 @@ const server = http.createServer((req, res) => {
         await page.locator('.kefe-step-header').waitFor({ state: 'visible' });
         assert.equal(await page.locator('[data-workspace-tablist]').isVisible(), false);
         assert.equal(await page.locator('.kefe-step-dot').count(), 6);
-        assert.deepEqual((await page.locator('.kefe-step-dot').allTextContents()).map(value => value.trim()), ['Media', 'Lyrics', 'Lyric Effects', 'Background', 'Visualiser', 'Export']);
+        assert.deepEqual((await page.locator('.kefe-step-dot .kefe-step-label').allTextContents()).map(value => value.trim()), ['Media', 'Lyrics', 'Lyric Effects', 'Background', 'Visualiser', 'Export']);
         assert.equal(await page.locator('.kefe-step-title').textContent(), 'Add your song');
         assert.equal(await page.locator('.kefe-workspace[data-group]:visible').count(), 1);
       }
