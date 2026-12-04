@@ -5,9 +5,9 @@
  * script/style URLs authoritative: online users always get the live files,
  * and the cache only answers when the network is unavailable.
  *
- * Deliberately not intercepted: non-GET requests, cross-origin requests
- * (song search, artwork and lyrics services) and Range requests (audio and
- * video seeking), which all go straight to the network.
+ * Non-GET requests and Range requests (audio/video seeking) go straight to the network.
+ * Only the version-pinned esm.sh encoder modules are cached cross-origin; other
+ * third-party services remain network-only.
  */
 const CACHE = 'kefe-shell-v13';
 
