@@ -28,11 +28,22 @@ try {
       }).on('error', reject).end();
     });
   }
-  for (const path of ['/', '/index.html', '/editor.html?test=source', '/editor.source.html']) {
+  for (const path of ['/', '/index.html']) {
+    const { status, body } = await get(path);
+    assert.equal(status, 200, path);
+    assert.match(body, /window\.KEFE_DEV = true/);
+    assert.match(body, /app\/chroma\/renderer\.js/);
+    assert.match(body, /app\/chroma\/audio\.js/);
+    assert.doesNotMatch(body, /src="[^\"]*\/assets\/editor-[^\"]+\.js/);
+  }
+  for (const path of ['/editor.html?test=source', '/editor.source.html']) {
     const { status, body } = await get(path);
     assert.equal(status, 200, path);
     assert.match(body, /window\.KEFE_DEV = true/);
     assert.match(body, /\/beui-src\/shadcn-slider\.js/);
+    assert.match(body, /app\/visualiser\/chroma\.js/);
+    assert.match(body, /app\/chroma\/renderer\.js/);
+    assert.match(body, /app\/vendor\/gifuct\/gifuct\.min\.js/);
     assert.match(body, /!window\.KEFE_DEV && 'serviceWorker' in navigator/);
     assert.doesNotMatch(body, /src="[^\"]*\/assets\/editor-[^\"]+\.js/);
   }

@@ -9,53 +9,60 @@ import { Switch } from '../components/ui/switch.js';
 const h = React.createElement;
 
 const VISUALISER_PRESENTATION = {
+  chroma: {
+    name: "Chromatic Orb",
+    icon: "◉",
+    art: "chroma",
+    order: 0,
+    description: "The original folded rainbow ribbons, pulsing and twisting with sound.",
+  },
   gradient: {
     name: "Fluid Ink",
     icon: "≈",
     art: "fluid",
-    order: 0,
+    order: 1,
     description: "Ink blooms, swirls and folds through the frame with the track.",
   },
   "liquid-glass": {
     name: "Liquid Glass",
     icon: "◌",
     art: "liquid-glass",
-    order: 1,
+    order: 2,
     description: "A frosted glass layer that breathes with bass and transparency.",
   },
   fluted: {
     name: "Glass Lens",
     icon: "◇",
     art: "glass-lens",
-    order: 2,
+    order: 3,
     description: "A refracted glass lens over your artwork or background video.",
   },
   "slow-light": {
     name: "Slow Light",
     icon: "☼",
     art: "slow-light",
-    order: 3,
+    order: 4,
     description: "Slow, grainy light fields that drift between cinematic scenes.",
   },
   "silk-road": {
     name: "Silk Road",
     icon: "≋",
     art: "silk-road",
-    order: 4,
+    order: 5,
     description: "Volumetric silk folds moving through a deep, fogged space.",
   },
   "visuals-mix": {
     name: "Visuals Mix",
     icon: "❖",
     art: "visuals-mix",
-    order: 5,
+    order: 6,
     description: "Seven visual scenes and four finishes, mixed with the audio.",
   },
   "apple-fx": {
     name: "Apple FX",
     icon: "◐",
     art: "apple-fx",
-    order: 6,
+    order: 7,
     description: "Apple-event light trails and glass renders that move with the music.",
   },
 };

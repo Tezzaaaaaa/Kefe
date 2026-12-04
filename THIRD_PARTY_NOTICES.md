@@ -92,3 +92,5 @@ SOFTWARE.
 |---|---|---|---|
 | mp4-muxer 5.2.2 (Vanilagy) | `apps/web/app/vendor/mp4-muxer/` | MIT (`LICENSE` beside the file) | Writes the MP4 container for video export |
 | webm-muxer 5.1.4 (Vanilagy) | `apps/web/app/vendor/webm-muxer/` | MIT (`LICENSE` beside the file) | Writes the WebM container for video export |
+| gifuct-js 2.1.2 (Matt Way) | `apps/web/app/vendor/gifuct/` | MIT (`LICENSE.txt` beside the file) | Parses and decompresses the CHROMA reference GIF locally |
+| js-binary-schema-parser 2.0.3 (Matt Way) | Bundled in `apps/web/app/vendor/gifuct/gifuct.min.js` | MIT (`js-binary-schema-parser-LICENSE.txt` beside the file) | Binary GIF parsing dependency |

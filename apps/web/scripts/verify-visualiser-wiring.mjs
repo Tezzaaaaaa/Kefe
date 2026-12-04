@@ -35,6 +35,7 @@ const engines = [
   { name: "Silk Road", id: "silk-road", canvas: "kefeSilkRoadCanvas", kind: "registered", files: ["app/visualiser/silk-road.js"] },
   { name: "Visuals Mix", id: "visuals-mix", canvas: "kefeVisualsMixCanvas", kind: "registered", files: ["app/visualiser/visuals-mix.js"] },
   { name: "Apple FX", id: "apple-fx", canvas: "kefeAppleFxCanvas", kind: "registered", files: ["app/visualiser/apple-fx.js"] },
+  { name: "Chromatic Orb", id: "chroma", canvas: "kefeChromaCanvas", kind: "bespoke", files: ["app/visualiser/chroma.js"] },
 ];
 
 // Execute the shared-definition pack: this catches syntax failures and audits every
@@ -45,7 +46,7 @@ runInNewContext(read("app/visualiser/reference-visuals.js"), {
       kind: "registered", files: ["app/visualiser/reference-visuals.js"], definition });
   } } }, console,
 });
-if (engines.length !== 10) throw new Error("Expected all three reference visualisers to register");
+if (engines.length !== 11) throw new Error("Expected CHROMA and all three reference visualisers to register");
 
 const failures = [];
 const rows = [];

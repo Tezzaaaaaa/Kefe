@@ -37,8 +37,6 @@ export default defineConfig(({ mode }) => {
               return;
             }
             const sources: Record<string, string> = {
-              "/": "/editor.source.html",
-              "/index.html": "/editor.source.html",
               "/editor.html": "/editor.source.html",
               "/apple-lyrics-standalone.html": "/apple-lyrics-standalone.source.html",
               "/legal/privacy.html": "/legal-src/privacy.html",

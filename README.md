@@ -4,7 +4,28 @@ KEFE is a browser-based music visualiser and lyric-video editor for creating lyr
 
 ## Open KEFE
 
-**[KEFE Home](https://tezzaaaaaa.github.io/Kefe/)** · **[Open Editor](https://tezzaaaaaa.github.io/Kefe/apps/web/editor.html)**
+**[KEFE Home](https://tezzaaaaaa.github.io/Kefe/)** · **[Open CHROMA](https://tezzaaaaaa.github.io/Kefe/apps/web/index.html)** · **[Open Editor](https://tezzaaaaaa.github.io/Kefe/apps/web/editor.html)**
+
+## CHROMA — audio-reactive sculpture
+
+The web app's index now opens **CHROMA**, a focused real-time visualiser that preserves the supplied 60-frame chromatic ribbon animation. A local GIF sequencer composites every source frame, while WebGL adds bass-driven pulse, mid-frequency twist, treble edge light and optional colour treatments. Spectrum mode keeps the original artwork and motion; flow speed defaults to the reference's original 2.4-second loop. It includes four colourways, reactivity/flow/distortion/glow controls, drag-to-rotate, scroll-to-zoom, focus/fullscreen modes, PNG frame capture and WebM video recording with sound.
+
+- Press play for the built-in 112 BPM generative soundscape; no download is needed.
+- Add or drop an MP3, WAV, M4A, AAC, FLAC, OGG, Opus or AIFF file for full transport and seeking.
+- Connect a microphone for live input. Microphone audio is analysed without speaker feedback.
+- Files and microphone audio stay on the device. Nothing is uploaded, and microphone audio is recorded only after explicitly choosing **Record**.
+- Press **Record** (or **D**) to start video capture, then press it again to stop and download a WebM. Use the camera button (or **S**) for a PNG still.
+- A Canvas 2D compatibility renderer is available when WebGL cannot initialise. The existing lyric editor remains available at `apps/web/editor.html`.
+
+### Standalone CHROMA download
+
+`chroma-visualiser.html` is a complete, self-contained version of the visualiser. Download or copy that one file and open it in a modern browser; its reference GIF, font, styles, decoder and application code are embedded, so no installation, server, internet connection or adjacent assets are required. Open the file in a text editor to copy its complete HTML source. Audio upload, the generative demo and visual controls work offline. Microphone access remains subject to browser permissions, and video recording requires `MediaRecorder` support.
+
+After changing the CHROMA source, regenerate the standalone document with:
+
+```bash
+pnpm --filter @kefe/web build:chroma
+```
 
 - **Repository:** [Tezzaaaaaa/Kefe](https://github.com/Tezzaaaaaa/Kefe)
 - **Deployment:** GitHub Pages
@@ -52,7 +73,7 @@ Effects provide different animation and typography treatments. Available control
 
 - Preview playback, scrub through the timeline and view the composition fullscreen.
 - Switch the composition aspect ratio between 16:9, 9:16 and 1:1.
-- Switch between the Liquid Glass, Slow Light, Fluid Ink, Glass Lens, Silk Road and Visuals Mix visualisers.
+- Switch between Chromatic Orb, Liquid Glass, Slow Light, Fluid Ink, Glass Lens, Silk Road, Visuals Mix and the other gallery engines from **Background**. Chromatic Orb uses the same shared audio analysis and export compositor as the built-in editor visualisers.
 - Use the available presets and controls for each visualiser.
 - Visualiser output responds to source audio where supported and is included in video exports.
 

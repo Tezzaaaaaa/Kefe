@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --config beui.vite.config.ts",
     "build": "vite build --config beui.vite.config.ts && node scripts/copy-static.mjs",
+    "build:chroma": "node scripts/build-chroma-standalone.mjs",
     "verify:visualisers": "node scripts/verify-visualiser-wiring.mjs",
     "test:slider": "node scripts/test-shadcn-slider.mjs",
     "test:settings": "node scripts/test-shadcn-settings.mjs",
