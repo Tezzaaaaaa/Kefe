@@ -83,7 +83,7 @@ Effects provide different animation and typography treatments. Available control
 - A bottom section dock switches between Media, Lyric Sync, Lyric Effects, Background, Visualisers and Export in one tap.
 - An icon rail, grouped control tabs and collapsible control groups keep the active panel short, and the live native controls move with it.
 - An expanding Tools menu holds the editor-wide actions (day/night mode, search, fullscreen preview and reset).
-- Editor sliders, checkboxes, panel selects and switches, workspace tabs, the visualiser gallery and the settings and export-progress dialogs use shadcn/ui components integrated with existing editor state. Many other controls and layouts remain legacy; see [migration status](docs/SHADCN-MIGRATION.md).
+- The editor is built on shadcn/ui components integrated with existing editor state: sliders, checkboxes, selects, switches, buttons (including dynamic timing-row, suggestion, auto-sync, quick-reel, background-carousel and step-flow actions), icon tooltips, workspace tabs, the visualiser gallery, badges, cards, the suggestion progress loader, the toolbar popover shells and the settings and export-progress dialogs. The classic scripts keep owning state and events; shadcn/Radix bridges hydrate the native controls in place. The Find Your Song carousel and the standalone lyric demo preview remain the custom exceptions; see [migration status](docs/SHADCN-MIGRATION.md).
 
 ### Video formats and export
 
