@@ -21,82 +21,75 @@ const server = http.createServer((req, res) => {
       const page = await context.newPage(), errors = [];
       page.on('pageerror', error => errors.push(error.message));
       await page.goto(`http://127.0.0.1:${server.address().port}/editor.html`);
-      await page.waitForFunction(() => window.kefeSettingsPanelAdapter && document.querySelector('[data-workspace-tablist][data-slot="tabs-list"]'));
-      await page.waitForFunction(() => document.documentElement.classList.contains('kefe-ready'));
-      if (width <= 760) {
-        /* Phones replace the workspace/section tab rows with a guided step flow (mobile-steps.js). */
-        await page.waitForSelector('.kefe-step-header', { state: 'visible' });
-        assert.equal(await page.locator('[data-workspace-tablist]').isVisible(), false, 'workspace tab row is replaced by steps on phones');
-        assert.equal(await page.locator('.kefe-step-dot').count(), 6, 'six steps');
-        const expected = ['Add your song', 'Check your lyrics', 'Pick a lyric style', 'Set the background', 'Add a visualiser', 'Export your video'];
-        for (let i = 0; i < expected.length; i++) {
-          assert.equal(await page.locator('.kefe-step-title').textContent(), expected[i], 'step ' + (i + 1) + ' title');
-          assert.equal(await page.locator('.kefe-step-count').textContent(), 'Step ' + (i + 1) + ' of 6');
-          if (i < expected.length - 1) {
-            assert.equal(await page.locator('.kefe-step-next').isVisible(), true);
-            await page.locator('.kefe-step-next').click();
-          }
+      await page.waitForFunction(() => window.kefeSettingsPanelAdapter && document.querySelector('.kefe-step-header') && document.documentElement.classList.contains('kefe-ready'));
+
+      assert.equal(await page.locator('.kefe-step-dot').count(), 6, 'six numbered workflow steps');
+      assert.equal(await page.locator('[data-workspace-tablist]').isVisible(), false, 'the six-step flow is the only visible section navigator');
+      assert.equal(await page.locator('[data-workspace-tablist] [role="tab"]').count(), 4, 'workspace tabs remain mounted as adapter backing controls');
+
+      const expected = [
+        ['Add your song', 'media'],
+        ['Check your lyrics', 'lyrics'],
+        ['Choose a lyric effect', 'style'],
+        ['Set the background', 'background'],
+        ['Add a visualiser', 'visualiser'],
+        ['Export your video', 'export'],
+      ];
+      for (let i = 0; i < expected.length; i++) {
+        assert.equal(await page.locator('.kefe-step-title').textContent(), expected[i][0], 'step ' + (i + 1) + ' title');
+        assert.equal(await page.locator('.kefe-step-count').textContent(), 'Step ' + (i + 1) + ' of 6');
+        assert.equal(await page.locator('.kefe-step-dot').nth(i).getAttribute('aria-current'), 'step', 'current step is announced');
+        assert.equal(await page.locator('html').getAttribute('data-kefe-step'), expected[i][1]);
+        if (i < expected.length - 1) {
+          assert.equal(await page.locator('.kefe-step-next').isVisible(), true);
+          await page.locator('.kefe-step-next').click();
         }
-        assert.equal(await page.locator('.kefe-step-next').isVisible(), false, 'no Next on the last step');
-        assert.equal(await page.locator('#kefe-subpanel-export').isVisible(), true, 'Export section shown on the last step');
-        await page.locator('.kefe-step-back').click();
-        await page.waitForFunction(() => document.querySelector('.kefe-step-title')?.textContent === 'Add a visualiser');
-        assert.equal(await page.locator('[data-kefe-slot="visualisers"]').isVisible(), true, 'visualiser step shows the visualiser slot');
-        assert.equal(await page.locator('[data-kefe-slot="background"] .shad-upload-wrap').isVisible(), false, 'visualiser step hides the background video upload');
-        await page.waitForFunction(() => { const s = [...document.querySelectorAll('.kbc-slide')].filter(e => e.offsetParent); return s.length > 0 && s.every(e => e.dataset.kind === 'Visualiser'); });
-        await page.locator('.kefe-step-back').click();
-        await page.waitForFunction(() => document.querySelector('.kefe-step-title')?.textContent === 'Set the background');
-        await page.waitForFunction(() => { const s = [...document.querySelectorAll('.kbc-slide')].filter(e => e.offsetParent); return s.length > 0 && s.every(e => e.dataset.kind === 'Background'); });
-        assert.equal(await page.locator('[data-kefe-slot="visualisers"]').isVisible(), false, 'background step hides the visualiser settings slot');
-        assert.deepEqual(errors, [], `no page errors at ${width}px`);
-        await context.close();
-        continue;
       }
-      const list = page.locator('[data-workspace-tablist]');
-      const tabs = list.getByRole('tab');
-      assert.equal(await tabs.count(), 4);
-      assert.equal(await list.locator('[data-slot="tabs-trigger"]').count(), 4);
-      for (const tab of await tabs.all()) {
-        const relation = await tab.evaluate(node => {
-          const panel = document.getElementById(node.getAttribute('aria-controls'));
-          return [panel?.getAttribute('role'), panel?.getAttribute('aria-labelledby'), node.id];
-        });
-        assert.deepEqual(relation, ['tabpanel', relation[2], relation[2]], 'workspace tab and panel are correctly linked');
-      }
-      const listBox = await list.boundingBox();
-      assert.ok(listBox.width <= width && listBox.x >= 0 && listBox.x + listBox.width <= width + 1, `tabs fit ${width}px`);
-      await tabs.first().focus(); await page.keyboard.press('End');
-      await page.waitForFunction(() => document.querySelector('[data-workspace-tab="export"]')?.getAttribute('aria-selected') === 'true');
-      assert.equal(await page.evaluate(() => document.activeElement?.dataset.workspaceTab), 'export');
-      assert.equal(await page.locator('#kefe-workspace-export-panel').isVisible(), true);
-      await page.keyboard.press('Home');
-      await page.waitForFunction(() => document.querySelector('[data-workspace-tab="content"]')?.getAttribute('aria-selected') === 'true');
-      await page.keyboard.press('ArrowRight');
-      await page.waitForFunction(() => document.querySelector('[data-workspace-tab="design"]')?.getAttribute('aria-selected') === 'true');
-      const effectSubtabMount = page.locator('#kefe-workspace-appearance-panel .kefe-subtabs-mount');
-      assert.equal(await effectSubtabMount.count(), 1);
-      assert.equal(await effectSubtabMount.isVisible(), false, 'single-section Effects workspace must not show a redundant one-tab strip');
-      const effectPanel = page.locator('#kefe-subpanel-lyric-effects');
-      assert.equal(await effectPanel.isVisible(), true, 'the sole Effects section remains visible without a subtab strip');
-      const backgroundTab = page.locator('#kefe-subtab-background');
-      const backgroundRelation = await backgroundTab.evaluate(node => {
-        const panel = document.getElementById(node.getAttribute('aria-controls'));
-        return [panel?.getAttribute('role'), panel?.getAttribute('aria-labelledby'), panel?.hidden];
+
+      assert.equal(await page.locator('.kefe-step-next').isVisible(), false, 'Export is the final step');
+      assert.equal(await page.locator('.kefe-step-back').isVisible(), true, 'Back remains available from Export');
+      assert.equal(await page.locator('#kefe-subpanel-export').isVisible(), true, 'Export section is active');
+
+      await page.locator('.kefe-step-back').click();
+      await page.waitForFunction(() => document.querySelector('html')?.dataset.kefeStep === 'visualiser');
+      assert.equal(await page.locator('[data-kefe-slot="visualisers"]').isVisible(), true, 'visualiser settings are visible on step five');
+      assert.equal(await page.locator('[data-kefe-slot="background"] .shad-upload-wrap').isVisible(), false, 'background video upload is hidden on step five');
+      await page.waitForFunction(() => {
+        const slides = [...document.querySelectorAll('.kbc-slide')].filter(node => node.offsetParent);
+        return slides.length > 0 && slides.every(node => node.dataset.kind === 'Visualiser');
       });
-      assert.deepEqual(backgroundRelation, ['tabpanel', 'kefe-subtab-background', false], 'single-section Background workspace keeps its sole section selected without exposing a redundant tab');
+
+      await page.locator('.kefe-step-back').click();
+      await page.waitForFunction(() => document.querySelector('html')?.dataset.kefeStep === 'background');
+      assert.equal(await page.locator('[data-kefe-slot="visualisers"]').isVisible(), false, 'visualiser settings are hidden on step four');
+      await page.waitForFunction(() => {
+        const slides = [...document.querySelectorAll('.kbc-slide')].filter(node => node.offsetParent);
+        return slides.length > 0 && slides.every(node => node.dataset.kind === 'Background');
+      });
+
+      if (width <= 760) {
+        const preview = page.locator('.kefe-step-preview');
+        assert.equal(await preview.isVisible(), true, 'preview sizing control is available on phones');
+        await preview.click();
+        assert.equal(await preview.getAttribute('aria-pressed'), 'true', 'preview can expand');
+        assert.equal(await preview.isVisible(), true, 'preview control remains available after expanding');
+        await preview.click();
+        assert.equal(await preview.getAttribute('aria-pressed'), 'false', 'preview can return to compact size');
+      } else {
+        assert.equal(await page.locator('.kefe-step-preview').isVisible(), false, 'preview sizing control is reserved for compact layouts');
+        const progress = await page.locator('.kefe-step-progress').boundingBox();
+        assert.ok(progress.x >= 0 && progress.x + progress.width <= width + 1, 'desktop step labels fit the viewport');
+      }
+
+      // Step buttons support direct navigation and keyboard activation.
+      await page.locator('.kefe-step-dot').nth(2).focus();
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => document.querySelector('html')?.dataset.kefeStep === 'style');
       await page.evaluate(() => window.kefeSettingsPanelAdapter.activateSection('export'));
-      await page.waitForFunction(() => document.querySelector('#kefe-subtab-export')?.getAttribute('aria-selected') === 'true' && document.querySelector('[data-workspace-tab="export"]')?.getAttribute('aria-selected') === 'true');
-      assert.equal(await page.locator('#kefe-subpanel-export').isVisible(), true);
-      // Programmatic clicks were part of the editor's public navigation contract.
-      await page.locator('[data-workspace-tab="design"]').evaluate(node => node.click());
-      await page.locator('#kefe-subtab-background').evaluate(node => node.click());
-      await page.reload();
-      await page.waitForFunction(() => window.kefeSettingsPanelAdapter && document.querySelector('#kefe-subtab-background'));
-      await page.locator('[data-workspace-tab="design"]').click();
-      await page.waitForFunction(() => document.querySelector('#kefe-subtab-background')?.getAttribute('aria-selected') === 'true');
+      await page.waitForFunction(() => document.querySelector('html')?.dataset.kefeStep === 'export', null, { timeout: 3000 });
       assert.deepEqual(errors, [], `no page errors at ${width}px`);
       await context.close();
     }
-    console.log('PASS: shadcn workspace and section tabs, keyboard, accessibility, navigation API and persistence in desktop Chromium, and the guided steps on mobile Chromium');
+    console.log('PASS: six-step editor flow, desktop/mobile layout, direct and keyboard navigation, background/visualiser separation, preview sizing and adapter routing');
   } finally { if (browser) await browser.close(); server.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
