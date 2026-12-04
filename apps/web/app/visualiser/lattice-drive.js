@@ -20,7 +20,7 @@
   const VS = [
     '#version 300 es',
     'precision highp float; precision highp int;',
-    'uniform vec2 uRes; uniform float uTime,uN,uHalf,uSpeed,uStreak,uDot,uSens,uFlare,uHue,uPulse,uPulseAmp,uTwist;',
+    'uniform vec2 uRes; uniform float uTime,uN,uHalf,uSpeed,uStreak,uDot,uSens,uFlare,uHue,uPulse,uPulseAmp;',
     'uniform vec3 uCenter,uForward,uRight,uUp,uAudio,uFog,uPal[8];',
     'out vec3 vColor; out float vAlpha; out float vGlow;',
     'uint hash32(uint x){x^=x>>16u;x*=0x7feb352du;x^=x>>15u;x*=0x846ca68bu;x^=x>>16u;return x;}',
@@ -81,7 +81,7 @@
     gl.attachShader(p,vs);gl.attachShader(p,fs);gl.linkProgram(p);gl.deleteShader(vs);gl.deleteShader(fs);
     if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p)||'Shader link failed');
     program=p;gl.useProgram(program);
-    ['uRes','uTime','uN','uHalf','uSpeed','uStreak','uDot','uSens','uFlare','uHue','uPulse','uTwist','uCenter','uForward','uRight','uUp','uAudio','uFog','uPal'].forEach(k=>uniforms[k]=gl.getUniformLocation(program,k));
+    ['uRes','uTime','uN','uHalf','uSpeed','uStreak','uDot','uSens','uFlare','uHue','uPulse','uPulseAmp','uCenter','uForward','uRight','uUp','uAudio','uFog','uPal'].forEach(k=>uniforms[k]=gl.getUniformLocation(program,k));
     gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.clearColor(0,0,0,0);
   }
   function resize(){
@@ -144,7 +144,7 @@
     gl.uniform1f(uniforms.uN,N);gl.uniform1f(uniforms.uHalf,HALF);
     gl.uniform1f(uniforms.uSpeed,velocity);gl.uniform1f(uniforms.uStreak,cfg.streak);gl.uniform1f(uniforms.uDot,cfg.dot);
     gl.uniform1f(uniforms.uSens,cfg.sensitivity);gl.uniform1f(uniforms.uFlare,cfg.flare);gl.uniform1f(uniforms.uHue,cfg.hue*Math.PI/180);
-    gl.uniform1f(uniforms.uPulse,ringRadius);gl.uniform1f(uniforms.uPulseAmp,ringAlpha);gl.uniform1f(uniforms.uTwist,cfg.twist);
+    gl.uniform1f(uniforms.uPulse,ringRadius);gl.uniform1f(uniforms.uPulseAmp,ringAlpha);
     gl.uniform3fv(uniforms.uCenter,center);gl.uniform3fv(uniforms.uForward,cam.forward);gl.uniform3fv(uniforms.uRight,cam.right);gl.uniform3fv(uniforms.uUp,cam.up);
     gl.uniform3f(uniforms.uAudio,...energy);gl.uniform3fv(uniforms.uFog,fogColor);gl.uniform3fv(uniforms.uPal,colors);
     gl.drawArrays(gl.POINTS,0,N*N*N);
@@ -193,10 +193,10 @@
       ['flare','Flare',0,2,.01,v=>Math.round(v*100)+'%'],
       ['hue','Hue shift',0,360,1,v=>Math.round(v)+'°']
     ].map(([key,label,min,max,step,fmt])=>{const f=field(label,key,min,max,step,fmt);fields[key]=f.input;outputs[key]=f.out;return f.wrap;});
-    const cycle=chip(cfg.cycleOn?'Cycle hues on':'Cycle hues off',()=>{cfg.cycleOn=!cfg.cycleOn;cycle.textContent='Cycle hues '+(cfg.cycleOn?'on':'off');persist();});
-    const cycleField=field('Cycle speed','cycle',2,120,1,v=>Math.round(v)+'°/s');fields.cycle=cycleField.input;outputs.cycle=cycleField.out;
-    const meters=document.createElement('div');meters.className='kefe-lattice-meters';
-    const meterBars=['Bass','Mids','Highs'].map(label=>{const row=document.createElement('div');row.className='kefe-lattice-meter';const name=document.createElement('span');name.textContent=label;const track=document.createElement('i');const bar=document.createElement('b');track.appendChild(bar);row.append(name,track);meters.appendChild(row);return bar;});
+    const cycle=chip(cfg.cycleOn?'Cycle hues on':'Cycle hues off',()=>{cfg.cycleOn=!cfg.cycleOn;cycle.textContent='Cycle hues '+(cfg.cycleOn?'on':'off');cycleField.wrap.hidden=!cfg.cycleOn;persist();});
+    const cycleField=field('Cycle speed','cycle',2,120,1,v=>Math.round(v)+'°/s');cycleField.wrap.hidden=!cfg.cycleOn;fields.cycle=cycleField.input;outputs.cycle=cycleField.out;
+    const meters=document.createElement('div');meters.className='kefe-lattice-meters';meters.style.cssText='display:grid;gap:8px';
+    const meterBars=['Bass','Mids','Highs'].map(label=>{const row=document.createElement('div');row.className='kefe-lattice-meter';row.style.cssText='display:grid;grid-template-columns:54px minmax(0,1fr);gap:10px;align-items:center;font-size:11px;color:var(--muted)';const name=document.createElement('span');name.textContent=label;const track=document.createElement('i');track.style.cssText='display:block;height:6px;border-radius:3px;background:var(--line);overflow:hidden';const bar=document.createElement('b');bar.style.cssText='display:block;height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .08s linear';track.appendChild(bar);row.append(name,track);meters.appendChild(row);return bar;});
     view.append(group('Flight',flight),group('Look',[...look,cycle,cycleField.wrap]),group('Signal',[meters]));
     form.appendChild(view);
     const power=document.createElement('button');power.type='button';power.className='kefe-btn kefe-switch kefe-vis-option-power';power.setAttribute('role','switch');power.setAttribute('aria-checked','false');power.setAttribute('aria-label','Lattice Drive visualiser');
