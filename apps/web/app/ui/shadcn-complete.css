@@ -1,0 +1,177 @@
+/* KEFE — shadcn completion layer.
+
+   Loaded last. It finishes the shadcn/ui design for the surfaces and controls
+   migrated by shadcn-button-bridge.js, shadcn-surfaces.js, shadcn-toolbar-popovers.js
+   and the extended switch/transport bridges: display:contents hosts, Card surfaces
+   for the quick reel / background-carousel cards / lyrics tool bar, live Badges,
+   the Radix Progress loader, the Radix Popover toolbar shells, and shadcn scrollbars
+   and focus rings. Everything uses the existing --shad-* tokens, so day and night
+   stay in parity. Layout rhythm still belongs to layout-lock.css / mobile-steps.css. */
+
+/* ── Component hosts never introduce a layout box ─────────────────────────────────── */
+.shad-button-host,
+.shad-badge-host,
+.shad-progress-host,
+.shad-kft-popover-host { display: contents; }
+
+/* ── Suggestion rows: ghost Buttons that keep their artwork + copy grid ───────────── */
+html:root .kefe-editor .kefe-panel[data-panel-view] .kefe-suggestion.shad-btn {
+  display: grid !important;
+  grid-template-columns: 44px minmax(0, 1fr) !important;
+  gap: 10px !important;
+  align-items: center !important;
+  justify-content: stretch !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 7px !important;
+  text-align: left !important;
+  white-space: normal !important;
+  border-radius: var(--shad-radius-md) !important;
+}
+html:root .kefe-editor .kefe-suggestion.shad-btn .kefe-suggestion-art { width: 44px; height: 44px; }
+html:root .kefe-editor .kefe-suggestion.shad-btn .kefe-suggestion-copy { min-width: 0; }
+
+/* ── Timing-row mini actions: compact outline Buttons ─────────────────────────────── */
+html:root .kefe-editor .kefe-panel[data-panel-view] .kefe-mini.shad-btn {
+  height: auto !important;
+  min-height: 30px !important;
+  padding: 0 10px !important;
+  font-size: var(--font-sm, 12px) !important;
+  font-weight: 500 !important;
+  line-height: 1.15 !important;
+  border-radius: var(--shad-radius-sm) !important;
+}
+html:root .kefe-editor .kefe-word .kefe-mini.shad-btn { min-height: 28px !important; }
+
+/* ── Card surfaces for the remaining shells ───────────────────────────────────────── */
+html:root .kefe-editor #kefeQuickReel[data-slot="card"] {
+  background: var(--shad-card) !important;
+  border: 1px solid var(--shad-border) !important;
+  border-radius: var(--shad-radius-lg) !important;
+  box-shadow: var(--shad-shadow-xs) !important;
+}
+html:root .kefe-editor .kbc-card[data-slot="card"] {
+  background: var(--shad-card);
+  border: 1px solid var(--shad-border);
+  border-radius: var(--shad-radius-lg);
+  box-shadow: var(--shad-shadow-xs);
+}
+html:root .kefe-editor .kbc-card[data-slot="card"].is-selected {
+  border-color: var(--shad-primary);
+  box-shadow: 0 0 0 1px var(--shad-primary), var(--shad-shadow-xs);
+}
+html:root .kefe-editor .kefe-lyrics-tools[data-slot="card"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  background: var(--shad-card);
+  border: 1px solid var(--shad-border);
+  border-radius: var(--shad-radius-lg);
+  box-shadow: var(--shad-shadow-xs);
+}
+html:root .kefe-editor .kefe-lyrics-tools[data-slot="card"] .kefe-label { flex: 1 1 100%; }
+html:root .kefe-editor .kefe-lyrics-tools[data-slot="card"] .kefe-meta { flex: 1 1 100%; margin: 0; }
+html:root .kefe-editor .kefe-lyrics-tools[data-slot="card"] .shad-button-host > .shad-btn { flex: 1 1 auto; }
+
+/* ── Background carousel: shadcn nav Buttons, Badges and Switch slot ──────────────── */
+html:root .kefe-editor .kbc-controls .shad-button-host > .kbc-nav.shad-btn {
+  width: 34px; height: 34px; min-width: 34px; min-height: 34px;
+  border: 1px solid var(--shad-border);
+  background: var(--shad-card);
+  color: var(--shad-foreground);
+}
+html:root .kefe-editor .kbc-controls .shad-button-host > .kbc-nav.shad-btn:hover:not(:disabled) {
+  background: var(--shad-accent);
+  border-color: var(--shad-border-strong);
+}
+html:root .kefe-editor .kbc-count.shad-badge { font-variant-numeric: tabular-nums; letter-spacing: 0; }
+html:root .kefe-editor .kbc-badge.shad-badge {
+  padding: 1px 7px;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+html:root .kefe-editor .kbc-foot .kefe-switch-host { display: inline-flex; align-items: center; }
+
+/* ── Step flow: counter Badge; the rail/buttons keep their token design ───────────── */
+html:root .kefe-editor .kefe-step-count.shad-badge {
+  align-self: flex-start;
+  padding: 1px 8px;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+html:root .kefe-editor .kefe-step-nav .shad-button-host > .shad-btn { width: 100%; }
+
+/* ── Quick reel: pressed length toggles read as shadcn selected outlines ──────────── */
+html:root .kefe-editor #kefeQuickReel .kqr-btn.shad-btn[aria-pressed="true"] {
+  border-color: var(--shad-primary);
+  box-shadow: 0 0 0 1px var(--shad-primary);
+  color: var(--shad-foreground);
+  font-weight: 600;
+}
+html:root .kefe-editor #kefeQuickReel .kqr-safe-toggle.shad-btn { width: 100%; }
+
+/* ── Suggestion loader: inline Radix Progress beside the percent text ─────────────── */
+html:root .kefe-editor .kefe-percent-loader { display: inline-flex; align-items: center; gap: 6px; }
+html:root .kefe-editor .kefe-percent-loader .kefe-percent-track[hidden] { display: none !important; }
+html:root .kefe-editor .shad-progress-host > .shad-percent-progress {
+  display: inline-block;
+  width: 64px;
+  height: 6px;
+  vertical-align: middle;
+}
+
+/* ── Toolbar panels: the shell is now a Radix Popover; the panel keeps its surface ── */
+.shad-kft-popover[data-slot="popover-content"] {
+  padding: 0;
+  width: auto;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.shad-kft-popover-inner {
+  position: static !important;
+  left: auto !important;
+  right: auto !important;
+  top: auto !important;
+  bottom: auto !important;
+  width: 100% !important;
+  max-height: var(--radix-popover-content-available-height, 420px) !important;
+  margin: 0 !important;
+}
+
+/* ── shadcn ScrollArea-style scrollbars on the scrollable editor surfaces ─────────── */
+html:root .kefe-editor :is(.kefe-suggestion-list, .kefe-settings-columns, .kefe-lyric-effect-grid, .kefe-word-list),
+html:root .kefe-ms-host,
+html:root .kft-panel {
+  scrollbar-width: thin;
+  scrollbar-color: var(--shad-border-strong) transparent;
+}
+html:root .kefe-editor :is(.kefe-suggestion-list, .kefe-settings-columns, .kefe-lyric-effect-grid)::-webkit-scrollbar,
+html:root .kefe-ms-host::-webkit-scrollbar,
+html:root .kft-panel::-webkit-scrollbar { width: 10px; height: 10px; }
+html:root .kefe-editor :is(.kefe-suggestion-list, .kefe-settings-columns, .kefe-lyric-effect-grid)::-webkit-scrollbar-thumb,
+html:root .kefe-ms-host::-webkit-scrollbar-thumb,
+html:root .kft-panel::-webkit-scrollbar-thumb {
+  background: var(--shad-border-strong);
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: content-box;
+}
+html:root .kefe-editor :is(.kefe-suggestion-list, .kefe-settings-columns, .kefe-lyric-effect-grid)::-webkit-scrollbar-thumb:hover,
+html:root .kefe-ms-host::-webkit-scrollbar-thumb:hover,
+html:root .kft-panel::-webkit-scrollbar-thumb:hover { background: var(--shad-muted-foreground); background-clip: content-box; }
+html:root .kefe-editor :is(.kefe-suggestion-list, .kefe-settings-columns, .kefe-lyric-effect-grid)::-webkit-scrollbar-track,
+html:root .kefe-ms-host::-webkit-scrollbar-track,
+html:root .kft-panel::-webkit-scrollbar-track { background: transparent; }
+
+/* ── Focus ring for the few remaining native controls (summaries, native selects) ─── */
+html:root .kefe-editor :is(summary, .kefe-select, .kefe-input, .kefe-textarea):focus-visible {
+  outline: 2px solid var(--shad-ring-solid);
+  outline-offset: 2px;
+}

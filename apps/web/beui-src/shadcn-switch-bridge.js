@@ -8,7 +8,7 @@ import { Switch } from "../components/ui/switch.js";
 
 const h = React.createElement;
 const mounted = new Map();
-const selector = 'button.kefe-switch[role="switch"], button.kv-power-switch[role="switch"]';
+const selector = 'button.kefe-switch[role="switch"], button.kv-power-switch[role="switch"], button.kbc-switch[role="switch"]';
 
 function shouldMount(button) {
   return button instanceof HTMLButtonElement && button.isConnected && button.matches(selector) &&

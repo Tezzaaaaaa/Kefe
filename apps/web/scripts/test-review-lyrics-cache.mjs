@@ -25,12 +25,18 @@ for (const starts of [[0, .1, .2], [0, 0, .1], [59.999, 60, 60.001], [0, .0001, 
   starts.forEach((_, i) => assert.ok(srt.includes(`word${i}`), 'simultaneous text is preserved'));
 }
 const handlers = {}, deleted = [];
-runInNewContext(read('sw.js'), {
+/* Derive the current shell cache from sw.js so this cleanup check never goes
+   stale when the cache version is bumped. */
+const swSource = read('sw.js');
+const currentCache = /const CACHE = '(kefe-shell-v\d+)'/.exec(swSource)?.[1];
+assert.ok(currentCache, 'sw.js must declare a kefe-shell-vN cache');
+const staleCaches = ['kefe-shell-v1', 'kefe-shell-v10', 'kefe-shell-v11'].filter(key => key !== currentCache);
+runInNewContext(swSource, {
   self: { addEventListener: (name, fn) => handlers[name] = fn, clients: { claim: async () => {} } },
-  caches: { keys: async () => ['kefe-shell-v1', 'kefe-shell-v10', 'kefe-shell-v11', 'kefe-models', 'other-project-v1'], delete: async key => deleted.push(key) },
+  caches: { keys: async () => [...staleCaches, currentCache, 'kefe-models', 'other-project-v1'], delete: async key => deleted.push(key) },
 });
 let activation;
 handlers.activate({ waitUntil: promise => activation = promise });
 await activation;
-assert.deepEqual(deleted, ['kefe-shell-v1', 'kefe-shell-v10']);
+assert.deepEqual(deleted, staleCaches);
 console.log('PASS: lyric timestamp boundaries, SRT overlap/duplicate handling, LRC round-trip and scoped cache cleanup');

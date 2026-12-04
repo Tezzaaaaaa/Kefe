@@ -1,11 +1,15 @@
 # shadcn migration status
 
-KEFE is **not yet a fully shadcn-based application**. The Find Your Song
-carousel is excluded from this migration at the user's request. The editor is
-primarily a classic-script application that creates and mutates native controls directly.
-The older `shadcn-*` filenames and `data-slot` attributes are not evidence that
-those controls are shadcn components. shadcn.io patterns use shadcn/ui primitives;
-the migrated components here are adapted from shadcn/ui and use Radix UI.
+KEFE's editor controls and surfaces are now shadcn/ui components: the classic
+scripts still own state and events, and shadcn/ui (Radix) bridges hydrate or adopt
+the native controls in place. The Find Your Song carousel remains excluded from
+component migration at the user's request; the standalone lyric demo preview and
+the context-popover positioning are the remaining custom pieces (see Remaining).
+The editor is primarily a classic-script application that creates and mutates
+native controls directly. The older `shadcn-*` filenames and `data-slot`
+attributes are not by themselves evidence that a control is a shadcn component.
+shadcn.io patterns use shadcn/ui primitives; the migrated components here are
+adapted from shadcn/ui and use Radix UI.
 
 ## Migrated
 
@@ -50,15 +54,41 @@ the migrated components here are adapted from shadcn/ui and use Radix UI.
   controls as backing state, including the legacy toolbar and programmatic API.
   Autosave excludes regenerated lyric timing rows in new snapshots, while still
   accepting older version 1 snapshots.
+- A catch-all Button bridge (`shadcn-button-bridge.js`) hydrates every remaining
+  native editor button as shadcn/ui Button in place, including controls classic
+  scripts create at runtime: the six-step flow (dots, Back/Next, preview toggle),
+  lyric timing row and word actions, track suggestions, auto-sync, quick reel,
+  background-carousel pick/nav, the lyrics tool bar, section disclosures and the
+  resilience banner. Icon-only buttons also receive a real Radix Tooltip. The
+  bridge skips controls owned by other bridges, unmounts cleanly when a button is
+  removed, and re-hydrates buttons that are re-appended.
+- Playback transport (play/restart) now carries Radix Tooltip alongside Button.
+- Background-carousel power switches use shadcn/ui Switch through the same
+  backing-button bridge as the editor and visualiser switches.
+- The floating toolbar's panel popover shells are adopted into shadcn/ui (Radix)
+  Popover (`shadcn-toolbar-popovers.js`): positioning, collision, portalling and
+  the dismiss layer come from the component while the toolbar keeps its panel
+  lifetime, focus restore and outside-pointer dismissal. The panel node, its
+  `role="dialog"` and its controls are retained unchanged.
+- The quick reel, background-carousel cards and lyrics tool bar carry shadcn/ui
+  Card semantics; the step counter, carousel counter/kind chips and effect-search
+  status are live shadcn/ui Badge; the suggestion loader is a real Radix Progress
+  mirrored from the native fill (`shadcn-surfaces.js`).
+- `app/ui/shadcn-complete.css` is the final design layer: display:contents
+  component hosts, the new Card surfaces, Badge/Progress sizing, the Radix
+  Popover toolbar shells, shadcn ScrollArea-style scrollbars and focus rings, all
+  on the existing `--shad-*` tokens so day and night stay in parity.
 
 ## Remaining
 
-- Outside the migrated controls and dialogs, other switches, buttons, forms,
-  non-gallery cards, toolbars and navigation remain custom or native controls.
-  The old command-palette and mobile-drawer modules are not loaded by the editor.
-- Desktop and mobile editor layouts, settings, lyric timing and export flows still
-  use the existing KEFE DOM and styles. The standalone lyric demo still uses
-  a custom preview and surrounding layout.
+- The Find Your Song carousel is still excluded from component migration at the
+  user's request; its shell already uses Card, Badge and Button semantics.
+- The right-click/long-press context popover keeps its own positioning logic
+  (it is already styled with the shadcn popover tokens).
+- The standalone lyric demo still uses a custom preview and surrounding layout.
+- Desktop and mobile layout rhythm still belongs to the KEFE DOM
+  (`layout-lock.css`, `mobile-steps.css`); it is now fully expressed in shadcn
+  tokens and components rather than legacy chrome.
 - For each migration, replace the implementation with the appropriate shadcn/ui
   or shadcn.io component, preserve the existing state/events until the editor
   logic can be decoupled, and test pointer, keyboard, focus, accessibility,
