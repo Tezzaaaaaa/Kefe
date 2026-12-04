@@ -297,10 +297,11 @@ function drawAppleEffect(ctx, w, h, style, lines, time, albumArtworkImage) {
         document.fonts.load('700 48px "Inter Tight"').catch(() => {});
         document.fonts.load('600 48px "Inter Tight"').catch(() => {});
     }
+    const safe = window.kefeEffectUtils?.safeArea?.(w,h) || {left:w*.05,top:h*.05,right:w*.95,bottom:h*.95,width:w*.9,height:h*.9};
     const boundaryLeft = landscapeSplit
         ? w * (180 / 384)
         : w * (aspectRatio < 0.9 ? 0.07 : aspectRatio < 1.25 ? 0.08 : 0.082);
-    const margin = boundaryLeft + horizontalPadding;
+    const margin = Math.max(boundaryLeft + horizontalPadding, safe.left);
     let maxWidth = contentWidth;
     const displayLines = [];
 
@@ -322,7 +323,7 @@ function drawAppleEffect(ctx, w, h, style, lines, time, albumArtworkImage) {
     const horizontalLyricShift = landscapeSplit ? -twoLetterOffset : (aspectRatio < 0.75 ? twoLetterOffset : 0);
     // Measure wrapping against the actual right safe boundary after the aspect-specific x offset.
     // Keep a rendering buffer inside the visible safety boundary for glyph overhang and per-letter lift.
-    maxWidth = Math.max(1, w * 0.92 - (margin + horizontalLyricShift));
+    maxWidth = Math.max(1, safe.right - margin - horizontalLyricShift - Math.max(4,w*.006));
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
     const rowCacheFont = ctx.font;
@@ -478,12 +479,13 @@ function drawAppleEffect(ctx, w, h, style, lines, time, albumArtworkImage) {
 
     const rowHeight = activeFontSize * 1.18;
     const blockGap = activeFontSize * 0.74;
-        const visibleLines = Math.round(linaClamp(Number(style.appleVisibleLines) || 4, 2, 6));
-    const appleHeaderBottom = landscapeSplit ? 0 : Math.max(32, h * 0.07) + baseDimension * 0.11;
-    // Fixed anchors preserve each ratio's established composition regardless of lyric wrapping.
-    const topAnchor = landscapeSplit
-        ? h * 0.50 - rowHeight - blockGap
-        : h * (aspectRatio < 0.75 ? 0.42 : aspectRatio < 1.25 ? 0.42 : 0.33);
+    const visibleCapacity=Math.max(2,Math.floor((safe.height-rowHeight*1.5)/Math.max(1,rowHeight+blockGap)));
+    const visibleLines=Math.max(2,Math.min(6,visibleCapacity,Math.round(linaClamp(Number(style.appleVisibleLines)||4,2,6))));
+    const appleHeaderBottom=landscapeSplit?safe.top:Math.max(safe.top+24,safe.top+safe.height*.11);
+    // Anchor the scrolling lyric stack inside the selected safe-area rectangle.
+    const topAnchor=landscapeSplit
+        ? safe.top+safe.height*.50-rowHeight-blockGap
+        : safe.top+safe.height*(aspectRatio<.75?.42:aspectRatio<1.25?.42:.33);
     const activeScale = 1;
 
     const active = linaNormaliseLine(displayLines, activeIndex);
@@ -538,7 +540,7 @@ function drawAppleEffect(ctx, w, h, style, lines, time, albumArtworkImage) {
         return line.opposite === true || line.oppositeTurn === true || line.duet === true ||
             (typeof v === 'string' && /^(right|r|v2|2|secondary|opposite)$/i.test(v.trim())) || v === 2;
     };
-    const rightEdge = w * 0.92;
+    const rightEdge = safe.right - Math.max(4,w*.006);
 
     ctx.save();
     const layout=window.kefeAppleLayout?.lyrics;
