@@ -33,6 +33,7 @@ const server = http.createServer((req, res) => {
       const firstId = await first.getAttribute('data-visualiser');
       // The unified carousel is the visible UI; the Radix gallery remains its backing state.
       await page.locator('.kefe-step-dot[data-step="4"]').click();
+      await page.waitForSelector('.kbc-slide[data-kind="Visualiser"] .kbc-pick', { state: 'attached' });
       const firstPick = page.locator('.kbc-slide[data-kind="Visualiser"] .kbc-pick');
       assert.equal(await firstPick.count(), 1, 'the published editor exposes its single Lattice Drive visualiser');
       await firstPick.focus(); await page.keyboard.press('Enter');
