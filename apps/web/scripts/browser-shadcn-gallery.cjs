@@ -25,17 +25,17 @@ const server = http.createServer((req, res) => {
       await page.waitForSelector('.shad-vis-tabs-host', { state: 'attached' });
       const gallery = page.locator('.shad-vis-tabs-host');
       await gallery.locator('[data-slot="tabs-list"]').waitFor({ state: 'attached' });
-      assert.equal(await gallery.locator('[data-slot="card"]').count(), 10);
-      assert.equal(await gallery.locator('[data-slot="tabs-trigger"]').count(), 10);
-      assert.equal(await gallery.locator('[data-slot="switch"]').count(), 10);
+      assert.equal(await gallery.locator('[data-slot="card"]').count(), 4);
+      assert.equal(await gallery.locator('[data-slot="tabs-trigger"]').count(), 4);
+      assert.equal(await gallery.locator('[data-slot="switch"]').count(), 4);
       const tabs = gallery.locator('[data-slot="tabs-trigger"]');
-      const first = gallery.locator('[role="tab"][data-visualiser="gradient"]'), second = gallery.locator('[role="tab"][data-visualiser="liquid-glass"]');
+      const first = gallery.locator('[role="tab"][data-visualiser="chroma"]'), second = gallery.locator('[role="tab"][data-visualiser="lattice-drive"]');
       const firstId = await first.getAttribute('data-visualiser');
       const secondId = await second.getAttribute('data-visualiser');
       // The unified carousel is the visible UI; the Radix gallery remains its backing state.
       await page.locator('.kefe-step-dot[data-step="4"]').click();
-      const firstPick = page.getByRole('button', { name: /^Visualiser: Fluid Ink/ });
-      const secondPick = page.getByRole('button', { name: /^Visualiser: Liquid Glass/ });
+      const firstPick = page.getByRole('button', { name: /^Visualiser: Chromatic Orb/ });
+      const secondPick = page.getByRole('button', { name: /^Visualiser: Lattice Drive/ });
       await secondPick.focus(); await page.keyboard.press('Enter');
       await page.waitForFunction(id => document.querySelector(`.shad-vis-tabs-host [data-visualiser="${id}"][role="tab"]`)?.getAttribute('aria-selected') === 'true', secondId);
       const secondPower = gallery.locator(`.kv-card[data-visualiser="${secondId}"] [data-slot="switch"]`);

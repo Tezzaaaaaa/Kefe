@@ -2169,7 +2169,7 @@
   let visualiserZoom=1,visualiserPanX=0,visualiserPanY=0;
   const applyVisualiserPreviewTransform=()=>{
     const transform=`translate3d(${visualiserPanX}px,${visualiserPanY}px,0) scale(${visualiserZoom})`;
-    [document.getElementById('kefeLatticeDriveCanvas'),...document.querySelectorAll('[data-reference-visualiser]')].forEach(el=>{if(el)el.style.transform=transform;});
+    [document.getElementById('kefeLatticeDriveCanvas'),...document.querySelectorAll('[data-reference-visualiser]'),...(window.kefeChroma?.canvases?.()||[])].forEach(el=>{if(el)el.style.transform=transform;});
   };
   if(previewStage){
     previewStage.style.touchAction='none';
@@ -2262,6 +2262,7 @@
     if(lattice?.getState?.().enabled)return {canvas:lattice.canvas(),blend:'source-over',isReady:()=>lattice.isReady()};
     const shader=window.kefeShaderVis?.current?.();
     if(shader)return {canvas:shader,blend:'source-over',isReady:()=>true};
+    if(window.kefeChroma?.getState?.().enabled)return {canvas:window.kefeChroma.canvas?.()||document.getElementById('kefeChromaCanvas'),blend:'source-over',isReady:()=>window.kefeChroma?.isReady?.()===true};
     if(window.kefeSlowLight?.getState?.().enabled)return {canvas:document.getElementById('kefeSlowLightCanvas'),blend:'source-over',isReady:()=>window.kefeSlowLight?.isReady?.()!==false};
     if(window.kefeFlutedGlassActive&&window.kefeFlutedGlassEnabled!==false)return {canvas:document.getElementById('kefeFlutedGlassCanvas'),blend:'source-over',isReady:()=>window.kefeFlutedGlassExport?.isReady?.()!==false};
     if(window.kefeLiquidGlassActive&&window.kefeLiquidGlassEnabled!==false)return {canvas:document.getElementById('kefeLiquidGlassCanvas'),blend:'source-over',isReady:()=>window.kefeLiquidGlassExport?.isReady?.()!==false};

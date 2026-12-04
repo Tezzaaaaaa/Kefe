@@ -67,11 +67,11 @@ const server = http.createServer((req, res) => {
       assert.equal(await rows.nth(4).locator('input').inputValue(), '#a88be8');
       assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('kefe.style.v1')).effects.apple.textColor), '#123456');
       await page.evaluate(() => {
-        window.kefeStyle.activate('sigkineticpunch');
+        window.kefeStyle.activate('dotmatrix');
         window.kefeStyle.applyState({ ...window.kefeStyle.state(), textColor: '#f16a67', offsetX: 40 });
       });
       assert.equal(await page.evaluate(() => window.kefeStyle.state().textColor), '#f16a67');
-      assert.equal(await page.evaluate(() => window.kefeStyle.style({ effect: 'sigkineticpunch', fontSize: 80 }).textColor), '#f16a67');
+      assert.equal(await page.evaluate(() => window.kefeStyle.style({ effect: 'dotmatrix', fontSize: 80 }).textColor), '#f16a67');
       await page.evaluate(() => window.kefeStyle.activate('apple'));
       assert.equal(await page.evaluate(() => window.kefeStyle.state().textColor), '#123456', 'changing one effect must not alter another effect');
       assert.equal(await page.evaluate(() => window.kefeStyle.state().offsetX), 0, 'effect placement must remain independent');
@@ -80,7 +80,7 @@ const server = http.createServer((req, res) => {
         font.value = 'Arial';
         font.dispatchEvent(new Event('change', { bubbles: true }));
       });
-      await page.locator('#lyricEffectOptions [data-effect="sigkineticpunch"]').evaluate(node => node.click());
+      await page.locator('#lyricEffectOptions [data-effect="dotmatrix"]').evaluate(node => node.click());
       assert.equal(await page.locator('#fontOverride').inputValue(), '', 'font override must reset to the selected effect default');
       await page.locator('#lyricEffectOptions [data-effect="apple"]').evaluate(node => node.click());
       assert.equal(await page.locator('#fontOverride').inputValue(), 'Arial', 'font override must be restored only for its own effect');
@@ -102,8 +102,8 @@ const server = http.createServer((req, res) => {
       await page.evaluate(() => window.kefeProjectAutosave.ready);
       assert.equal(await page.evaluate(() => window.kefeStyle.state().textColor), '#234567', 'toolbar colour persisted');
       assert.equal(await page.evaluate(() => window.kefeStyle.state().outline.color), '#f0a35e', 'outline persisted');
-      assert.equal(await page.evaluate(() => window.kefeStyle.state('sigkineticpunch').textColor), '#f16a67', 'other effect style persisted independently');
-      assert.equal(await page.evaluate(() => window.kefeStyle.state('sigkineticpunch').offsetX), 2, 'other effect placement persisted independently');
+      assert.equal(await page.evaluate(() => window.kefeStyle.state('dotmatrix').textColor), '#f16a67', 'other effect style persisted independently');
+      assert.equal(await page.evaluate(() => window.kefeStyle.state('dotmatrix').offsetX), 2, 'other effect placement persisted independently');
       assert.equal(await rows.nth(4).locator('input').inputValue(), '#a88be8', 'API state persisted');
       assert.deepEqual(errors, [], `no page or hydration errors at ${width}px`);
       await context.close();

@@ -31,6 +31,10 @@ for (const page of pages) {
   for (const ref of refs) checkLocalRef(pagePath, page, ref);
 }
 
+for (const asset of ["app/chroma/chromatic-orb.gif", "app/vendor/gifuct/gifuct.min.js"]) {
+  if (!existsSync(resolve(root, asset))) failures.push(`Missing CHROMA reference runtime asset: ${asset}`);
+}
+
 /* The root landing page is outside the Vite output. Check its local scripts, styles and links
    against the repository root so landing-page-only changes receive the same asset-integrity gate. */
 {
