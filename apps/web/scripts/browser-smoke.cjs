@@ -42,8 +42,11 @@ const server = http.createServer((req, res) => {
         assert.equal(await page.locator('.kefe-step-dot').count(), 6);
         assert.equal(await page.locator('.kefe-step-title').textContent(), 'Add your song');
       } else {
-        const tabs = page.locator('[data-workspace-tablist] [role="tab"]');
-        assert.deepEqual(await tabs.allTextContents(), ['Content', 'Effects', 'Background', 'Export']);
+        await page.locator('.kefe-step-header').waitFor({ state: 'visible' });
+        assert.equal(await page.locator('[data-workspace-tablist]').isVisible(), false);
+        assert.equal(await page.locator('.kefe-step-dot').count(), 6);
+        assert.deepEqual((await page.locator('.kefe-step-dot').allTextContents()).map(value => value.trim()), ['Media', 'Lyrics', 'Lyric Effects', 'Background', 'Visualiser', 'Export']);
+        assert.equal(await page.locator('.kefe-step-title').textContent(), 'Add your song');
         assert.equal(await page.locator('.kefe-workspace[data-group]:visible').count(), 1);
       }
       await page.locator('#kefeThemeToggle').click();
@@ -63,6 +66,6 @@ const server = http.createServer((req, res) => {
       assert.deepEqual(errors, [], `no uncaught errors at ${width}px`);
       await context.close();
     }
-    console.log('PASS: editor baseline, unique controls, desktop tabs, mobile guided steps, theme and settings');
+    console.log('PASS: editor baseline, unique controls, six-step desktop/mobile workflow, theme and settings');
   } finally { if (browser) await browser.close(); server.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
