@@ -90,8 +90,10 @@ SOFTWARE.
 
 | Package | Location | Licence | Purpose |
 |---|---|---|---|
-| mp4-muxer 5.2.2 (Vanilagy) | `apps/web/app/vendor/mp4-muxer/` | MIT (`LICENSE` beside the file) | Writes the MP4 container for video export |
-| webm-muxer 5.1.4 (Vanilagy) | `apps/web/app/vendor/webm-muxer/` | MIT (`LICENSE` beside the file) | Writes the WebM container for video export |
+| Mediabunny 1.66.5 (Vanilagy) | npm dependencies, bundled into the editor | MPL-2.0 | Encodes and muxes MP4/WebM video and audio tracks; verifies completed exports |
+| @mediabunny/aac-encoder 1.66.5 (Vanilagy) | npm dependency, bundled into the editor | MPL-2.0; bundled FFmpeg AAC encoder under LGPL-2.1-or-later | AAC-LC encoding fallback for browsers without native AAC encoding |
+| mp4-muxer 5.2.2 (Vanilagy) | `apps/web/app/vendor/mp4-muxer/` | MIT (`LICENSE` beside the file) | Retained vendor copy; no longer used by the active export pipeline |
+| webm-muxer 5.1.4 (Vanilagy) | `apps/web/app/vendor/webm-muxer/` | MIT (`LICENSE` beside the file) | Retained vendor copy; no longer used by the active export pipeline |
 | gifuct-js 2.1.2 (Matt Way) | `apps/web/app/vendor/gifuct/` | MIT (`LICENSE.txt` beside the file) | Parses and decompresses the CHROMA reference GIF locally |
 | js-binary-schema-parser 2.0.3 (Matt Way) | Bundled in `apps/web/app/vendor/gifuct/gifuct.min.js` | MIT (`js-binary-schema-parser-LICENSE.txt` beside the file) | Binary GIF parsing dependency |
 
@@ -104,3 +106,6 @@ authorship and media licences were not provided; the repository software licence
 does not establish rights to these animations. Embedded marks are retained. See
 [media provenance and source hashes](docs/REFERENCE-VISUALISERS.md) for the
 reference-motion assets and confirm redistribution permission before public distribution.
+
+
+Mediabunny and its AAC encoder extension are used unmodified under MPL-2.0. The AAC extension includes a single-threaded WebAssembly build of FFmpeg's AAC-LC encoder under LGPL-2.1-or-later; the upstream package includes the applicable FFmpeg licence files and build provenance. Source: https://github.com/Vanilagy/mediabunny and https://mediabunny.dev/guide/extensions/aac-encoder.

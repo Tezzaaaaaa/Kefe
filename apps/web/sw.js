@@ -9,7 +9,7 @@
  * (song search, artwork and lyrics services) and Range requests (audio and
  * video seeking), which all go straight to the network.
  */
-const CACHE = 'kefe-shell-v11';
+const CACHE = 'kefe-shell-v12';
 
 const PRECACHE = [
   './editor.html',

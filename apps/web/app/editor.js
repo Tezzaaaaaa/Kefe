@@ -2274,7 +2274,17 @@
     if(exporting)return;
     const activeLayer=activeVisualiserLayer(),visualiserCanvas=activeLayer?activeLayer.canvas:null,visualiserBlend=activeLayer?activeLayer.blend:'source-over';
     const engine=window.kefeExportEngine;
-    const engineOk=!!(engine&&typeof engine.supported==='function'&&engine.supported());
+    if(engine&&!engine.mediabunnyReady&&!engine.mediabunnyError){
+      status.textContent='Preparing export engine…';
+      await new Promise(resolve=>{
+        let timer;
+        const finish=()=>{clearTimeout(timer);window.removeEventListener('kefe-export-engine-ready',finish);window.removeEventListener('kefe-export-engine-error',finish);resolve();};
+        window.addEventListener('kefe-export-engine-ready',finish,{once:true});
+        window.addEventListener('kefe-export-engine-error',finish,{once:true});
+        timer=setTimeout(finish,15000);
+      });
+    }
+    const engineOk=!!(engine&&engine.mediabunnyReady&&typeof engine.supported==='function'&&engine.supported());
     const legacyOk=!!(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream);
     if(!engineOk&&!legacyOk){status.textContent='Video export is not supported by this browser.';return;}
     /* A visualiser is optional: lyrics over a background image/video and audio export fine without one. */
