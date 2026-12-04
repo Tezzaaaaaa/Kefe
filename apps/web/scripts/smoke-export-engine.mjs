@@ -21,7 +21,7 @@ assert.equal(engine.supported(), false, "engine must report unsupported when Web
 async function verifyOutputFixture(duration, emitMetadata = true) {
   const verifySandbox = {
     window: {}, console, Math, Float64Array, Float32Array, Uint8Array, Uint32Array, WeakMap, Promise,
-    URL: { createObjectURL: () => "blob:fixture", revokeObjectURL: () => {} },
+    URL: { createObjectURL: () => "blob:fixture", revokeObjectURL: () => {} }, queueMicrotask,
     document: { createElement: () => {
       const video = { duration, videoWidth: 1280, videoHeight: 720, readyState: 1, removeAttribute() {}, load() {} };
       Object.defineProperty(video, "src", { set() { if (emitMetadata) queueMicrotask(() => video.onloadedmetadata?.()); } });
@@ -49,7 +49,7 @@ async function verifyOutputFixture(duration, emitMetadata = true) {
       Object.defineProperty(video, "src", { set() {} });
       return video;
     } },
-    setTimeout: callback => { queueMicrotask(callback); return 1; }, clearTimeout() {}
+    queueMicrotask, setTimeout: callback => { queueMicrotask(callback); return 1; }, clearTimeout() {}
   };
   runInNewContext(engineSource, timeoutSandbox);
   const timedOut = await timeoutSandbox.window.kefeExportEngine._internals.verifyOutput({ size: 1024 }, 4);
