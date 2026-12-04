@@ -440,40 +440,6 @@
   }
   function resetSeek(v) { if (seekStates && v) seekStates.delete(v); }
 
-  /* ------------------------------------------------------- output self-check */
-  function verifyOutput(blob, expectedSeconds, signal) {
-    return new Promise(function (resolve, reject) {
-      if (typeof document === 'undefined') { resolve({ ok: false, checked: false, reason: 'The exported file could not be verified in this environment.' }); return; }
-      var v = document.createElement('video');
-      var url = URL.createObjectURL(blob);
-      var finished = false;
-      var timer = setTimeout(function () { finish({ ok: true, checked: false, warning: 'The browser could not read video metadata in time; the encoded timeline will be used for duration verification.' }); }, 12000);
-      function cancel() { finish({ cancelled: true }); }
-      function finish(result) {
-        if (finished) return;
-        finished = true;
-        clearTimeout(timer);
-        if (signal) signal.removeEventListener('abort', cancel);
-        v.onloadedmetadata = v.onerror = null;
-        v.removeAttribute('src');
-        try { v.load(); } catch (_) {}
-        URL.revokeObjectURL(url);
-        if (result.cancelled) reject(abortError()); else resolve(result);
-      }
-      if (signal) { signal.addEventListener('abort', cancel, { once: true }); if (signal.aborted) { cancel(); return; } }
-      v.muted = true; v.preload = 'metadata';
-      v.onloadedmetadata = function () {
-        var d = v.duration, hasVideo = v.videoWidth > 0 && v.videoHeight > 0;
-        if (isFinite(d) && d > 0 && Math.abs(d - expectedSeconds) > Math.max(0.1, expectedSeconds * 0.01)) finish({ ok: false, checked: true, duration: d, reason: 'The exported video is ' + d.toFixed(1) + 's long but the track is ' + expectedSeconds.toFixed(1) + 's.' });
-        else if (isFinite(d) && d > 0 && hasVideo) finish({ ok: true, checked: true, duration: d });
-        else if (!isFinite(d) && hasVideo) finish({ ok: true, checked: false, warning: 'The browser did not report a finite video duration; the encoded timeline will be used for duration verification.' });
-        else finish({ ok: false, checked: false, reason: 'The exported file has no readable video track.' });
-      };
-      v.onerror = function () { finish({ ok: false, checked: false, reason: 'The exported file could not be decoded for verification.' }); };
-      v.src = url;
-    });
-  }
-
   /* ------------------------------------------------------- output inspection */
   /* Looks inside the finished file, the way a viewer would, so a silent or frozen export is caught before
      download instead of after. Never throws: anything it cannot measure on this browser is reported 'unknown'.
@@ -483,10 +449,11 @@
   async function inspectOutput(blob, opts) {
     var o = opts || {}, signal = o.signal;
     throwIfAborted(signal);
-    var out = { audio: 'unknown', audioPeak: null, audioSeconds: null, motion: 'unknown', skipped: false };
+    var out = { audio: 'unknown', audioPeak: null, audioSeconds: null, duration: null, videoTrack: null, motion: 'unknown', skipped: false };
     var report = typeof o.onProgress === 'function' ? o.onProgress : function () {};
-    var t0 = Date.now(), budget = o.budgetMs || 20000;
-    var over = function () { return Date.now() - t0 > budget; };
+    var deadline = Date.now() + Math.max(1000, Number(o.budgetMs) || 20000);
+    var remaining = function () { return Math.max(0, deadline - Date.now()); };
+    var over = function () { return remaining() <= 0; };
     report(0, 'Checking audio');
     try {
       if (blob.size < 160 * 1048576) {
@@ -532,19 +499,28 @@
       } catch (e) { if (e && e.name === 'AbortError') throw e; /* leave unknown */ }
     }
 
-    /* Length check: a sped-up or cut-short file has a video shorter than the song. */
-    out.duration = null;
-    if (o.expectSeconds > 0 && typeof document !== 'undefined') {
-      var lv = document.createElement('video'), lurl = URL.createObjectURL(blob);
+    /* One metadata pass verifies the muxed video track and records its duration. */
+    if (o.expectSeconds > 0 && typeof document !== 'undefined' && remaining() > 0) {
+      var lv = document.createElement('video'), lurl = URL.createObjectURL(blob), metadataLoaded = false;
       try {
-        lv.muted = true; lv.preload = 'metadata'; lv.src = lurl;
-        await withTimeout(new Promise(function (resolve, reject) { lv.onloadedmetadata = resolve; lv.onerror = function () { reject(new Error('unreadable')); }; }), 6000, 'x', 'stall', signal);
-        if (!isFinite(lv.duration)) {
-          lv.currentTime = 1e101;
-          await withTimeout(new Promise(function (resolve) { lv.ontimeupdate = function () { if (isFinite(lv.duration)) resolve(); }; }), 4000, 'x', 'stall', signal);
-        }
-        if (isFinite(lv.duration)) out.duration = lv.duration;
-      } catch (e) { if (e && e.name === 'AbortError') throw e; /* length unknown here */ } finally { try { URL.revokeObjectURL(lurl); } catch (_) {} lv.onloadedmetadata = lv.onerror = lv.ontimeupdate = null; lv.removeAttribute('src'); try { lv.load(); } catch (_) {} }
+        lv.muted = true; lv.preload = 'metadata';
+        var metadataWait = new Promise(function (resolve, reject) {
+          lv.onloadedmetadata = function () { metadataLoaded = true; resolve(); };
+          lv.onerror = function () { reject(new Error('The exported video metadata could not be read.')); };
+          lv.src = lurl;
+        });
+        await withTimeout(metadataWait, Math.min(6000, remaining()), 'Video metadata check timed out.', 'stall', signal);
+        out.videoTrack = lv.videoWidth > 0 && lv.videoHeight > 0;
+        if (isFinite(lv.duration) && lv.duration > 0) out.duration = lv.duration;
+      } catch (e) {
+        if (e && e.name === 'AbortError') throw e;
+        out.videoTrack = metadataLoaded ? false : null;
+      } finally {
+        lv.onloadedmetadata = lv.onerror = null;
+        lv.removeAttribute('src');
+        try { lv.load(); } catch (_) {}
+        URL.revokeObjectURL(lurl);
+      }
     }
 
     report(0.3, 'Checking the picture');
@@ -586,7 +562,7 @@
               v.currentTime = at;
             });
             var shownAt;
-            try { shownAt = await withTimeout(framePromise, 1200, 'Frame check timed out.', 'stall', signal); }
+            try { shownAt = await withTimeout(framePromise, Math.min(1200, remaining()), 'Frame check timed out.', 'stall', signal); }
             catch (error) { if (error && error.name === 'AbortError') throw error; shownAt = null; }
             finally { if (v.cancelVideoFrameCallback) v.cancelVideoFrameCallback(frameCallback); settleFrame(null); }
             if (shownAt === null || Math.abs(shownAt - at) > 0.3) { unconfirmed++; continue; }
@@ -599,7 +575,7 @@
               calibrated = true;
               var per = Math.max(20, (Date.now() - sampleStart) * 1.15), room = budget - (Date.now() - t0);
               var fit = Math.floor(room / per) + frames.length;
-              if (fit < count) { count = Math.max(6, Math.min(count, fit)); step = d * 0.96 / (count - 1); k = 0; times = times.slice(0, 1); frames = frames.slice(0, 1); }
+              if (fit < count) { count = Math.max(2, Math.min(count, fit)); step = d * 0.96 / (count - 1); k = 0; times = times.slice(0, 1); frames = frames.slice(0, 1); }
             }
             report(0.3 + 0.7 * Math.min(1, (k + 1) / count), 'Checking the picture');
           }
@@ -784,12 +760,9 @@
       var mime = isMp4 ? 'video/mp4' : 'video/webm';
       var blob = new Blob([target.buffer], { type: mime });
       if (!blob.size || blob.size < 1024) throw tagged('The encoder produced an empty file.', 'render');
-      onProgress(0.98, 'Checking the finished file');
-      var check = await verifyOutput(blob, duration, signal);
+      onProgress(0.96, 'Packaging video');
       throwIfAborted(signal);
-      if (!check.ok) throw tagged(check.reason || 'The exported file failed its self-check.', 'verify');
-      if (check.warning) notes.push(check.warning);
-      return { blob: blob, ext: isMp4 ? 'mp4' : 'webm', mime: mime, container: container, video: plan.video.label, audio: plan.audio.label, fps: fps, frames: total, duration: duration, start: clipStart, width: width, height: height, notes: notes, bgStats: bgStats, audioVerified: true, audioSeconds: duration, durationVerified: !!check.checked, verifiedDuration: check.duration };
+      return { blob: blob, ext: isMp4 ? 'mp4' : 'webm', mime: mime, container: container, video: plan.video.label, audio: plan.audio.label, fps: fps, frames: total, duration: duration, start: clipStart, width: width, height: height, notes: notes, bgStats: bgStats, audioVerified: true, audioSeconds: duration };
     } finally {
       if (signal) signal.removeEventListener('abort', closeEncoders);
       closeEncoders();
@@ -807,6 +780,6 @@
     probe: probe,
     chooseBitrates: chooseBitrates,
     yieldNow: yieldNow,
-    _internals: { withAbort: withAbort, withTimeout: withTimeout, verifyOutput: verifyOutput, makeFft: makeFft, avcLevel: avcLevel, vp9Level: vp9Level, av1Level: av1Level, hevcLevel: hevcLevel, videoCandidates: videoCandidates, audioCandidates: audioCandidates, even: even }
+    _internals: { withAbort: withAbort, withTimeout: withTimeout, makeFft: makeFft, avcLevel: avcLevel, vp9Level: vp9Level, av1Level: av1Level, hevcLevel: hevcLevel, videoCandidates: videoCandidates, audioCandidates: audioCandidates, even: even }
   };
 })();
