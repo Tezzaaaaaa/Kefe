@@ -9,7 +9,7 @@
  * (song search, artwork and lyrics services) and Range requests (audio and
  * video seeking), which all go straight to the network.
  */
-const CACHE = 'kefe-shell-v12';
+const CACHE = 'kefe-shell-v13';
 
 const PRECACHE = [
   './editor.html',
@@ -41,7 +41,10 @@ self.addEventListener('fetch', event => {
   if (request.headers.has('range')) return;
 
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin) {
+    if (url.origin === 'https://esm.sh') event.respondWith(networkFirst(request, true));
+    return;
+  }
 
   // Content-hashed bundles and vendored fonts never change under the same URL: serve them from cache instantly.
   if (/\/assets\/[^/]+-[A-Za-z0-9_-]{8}\.(js|css|woff2?|png|svg|webmanifest)$/.test(url.pathname) || /\/fonts\/.+\.woff2$/.test(url.pathname)) {
@@ -51,11 +54,11 @@ self.addEventListener('fetch', event => {
   event.respondWith(networkFirst(request));
 });
 
-async function networkFirst(request) {
+async function networkFirst(request, allowCors = false) {
   const cache = await caches.open(CACHE);
   try {
     const response = await fetch(request);
-    if (response && response.ok && response.type === 'basic') {
+    if (response && response.ok && (response.type === 'basic' || (allowCors && response.type === 'cors'))) {
       cache.put(request, response.clone()).catch(() => {});
     }
     return response;
