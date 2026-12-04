@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 const source = readFileSync(new URL('../app/export/export-engine.js', import.meta.url), 'utf8');
+assert.match(source, /withTimeout\(framePromise, 1200, 'Frame check timed out'/, 'motion inspection bounds each seek on slow mobile decoders');
+assert.match(source, /count = Math\.max\(6, Math\.min\(count, fit\)\)/, 'motion inspection respects its measured sample budget');
+assert.doesNotMatch(source, /count = Math\.max\(24, fit\)/, 'motion inspection does not force 24 samples beyond its budget');
 function setup(cancelAt) {
   const controller = new AbortController(), encoders = [], revoked = [];
   let videoCount = 0, audioCount = 0;
