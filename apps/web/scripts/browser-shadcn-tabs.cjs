@@ -40,7 +40,7 @@ const server = http.createServer((req, res) => {
         assert.equal(await page.locator('.kefe-step-count').textContent(), 'Step ' + (i + 1) + ' of 6');
         assert.equal(await page.locator('.kefe-step-dot').nth(i).getAttribute('aria-current'), 'step', 'current step is announced');
         assert.equal(await page.locator('html').getAttribute('data-kefe-step'), expected[i][1]);
-        assert.equal((await page.locator('.kefe-step-dot').nth(i).textContent()).trim(), expected[i][2], 'step label ' + (i + 1));
+        assert.equal((await page.locator('.kefe-step-dot .kefe-step-label').nth(i).textContent()).trim(), expected[i][2], 'step label ' + (i + 1));
         assert.equal(await page.locator('#kefe-subpanel-' + expected[i][3]).isVisible(), true, 'step ' + (i + 1) + ' opens its original panel');
         if (i < expected.length - 1) {
           assert.equal(await page.locator('.kefe-step-next').isVisible(), true);
