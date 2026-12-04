@@ -71,7 +71,7 @@
   let stage,canvas,gl,program,loop,ui,enabled=false,active=false,error=null,last=0,tick=0,elapsed=0;
   let palette=0,axisMode=-1,axisIndex=0,axisFrom=norm(AXES[0].vector),axisTo=norm(AXES[0].vector),axisBlend=1,autoIndex=0;
   const autoSequence=[0,1,2,3,0,4,2,1],N=(navigator.hardwareConcurrency||8)<=4||innerWidth<700?36:44,HALF=N/2;
-  let center=[.37,.62,.21],velocity=2,kick=0,roll=0,rollVelocity=0,energy=[0,0,0],peaks=[.15,.15,.15],spectrum=null;
+  let center=[.37,.62,.21],velocity=2,kick=0,roll=0,rollVelocity=0,energy=[0,0,0],previousEnergy=[0,0,0],peaks=[.15,.15,.15],spectrum=null;
   const uniforms={};
   const colors=new Float32Array(24);
   const fogColor=new Float32Array(3);
@@ -111,17 +111,18 @@
       }else hasAudio=false;
     }else hasAudio=false;
     raw.forEach((v,i)=>{peaks[i]=Math.max(v,peaks[i]*Math.exp(-dt*.35),.08);raw[i]=hasAudio?Math.pow(clamp(v/peaks[i],0,1),1.35):0;});
-    energy=energy.map((v,i)=>v+(raw[i]-v)*Math.min(1,(raw[i]>v?.9:.22)*dt*60));
-    if(energy[0]>.34&&raw[0]-energy[0]<-.01)kick=Math.max(kick,energy[0]);
+    const onset=raw[0]-previousEnergy[0];if(hasAudio&&onset>.045&&raw[0]>.3)kick=Math.max(kick,Math.min(1,.45+onset*3));
+    previousEnergy=raw.slice();
+    energy=energy.map((v,i)=>v+(raw[i]-v)*Math.min(1,(raw[i]>v ? .9 : .22)*dt*60));
     kick*=Math.exp(-dt/0.42);
   }
-  function setAxis(index){axisIndex=index;axisFrom=axisBlend<1?mix(axisFrom,axisTo,axisBlend):axisTo.slice();axisTo=norm(AXES[index].vector);axisBlend=0;ui?.axisButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(axisMode===i)));if(ui)ui.axisLabel.textContent='VIEW '+AXES[index].label;}
+  function setAxis(index){axisIndex=index;axisFrom=axisBlend<1?mix(axisFrom,axisTo,axisBlend):axisTo.slice();axisTo=norm(AXES[index].vector);axisBlend=0;ui?.axisButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(axisMode<0 ? i===0 : i===axisMode+1)));if(ui)ui.axisLabel.textContent='VIEW '+AXES[index].label;}
   function chooseAxis(mode){axisMode=mode;ui?.axisButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===mode+1)));if(mode>=0)setAxis(mode);}
   function updateCamera(dt,now){
     if(axisMode<0&&now-tick>18){autoIndex=(autoIndex+1)%autoSequence.length;setAxis(autoSequence[autoIndex]);tick=now;}
     axisBlend=Math.min(1,axisBlend+dt/3.4);const e=axisBlend*axisBlend*(3-2*axisBlend);
     const forward=norm(mix(axisFrom,axisTo,e)),reference=[.31,.83,-.46],right0=norm(cross(forward,reference)),up0=cross(right0,forward);
-    const twist=cfg.twist*(.55+.9*(energy[0]+energy[1]+energy[2])/3)*(reduced?.4:1);
+    const twist=cfg.twist*(.55+.9*(energy[0]+energy[1]+energy[2])/3)*(reduced ? .4 : 1);
     const wx=twist*(.07*Math.sin(now*.11+1)+.045*Math.sin(now*.27+2.1)),wy=twist*(.06*Math.sin(now*.14+4)+.04*Math.sin(now*.23+.7));
     const view=norm(forward.map((v,i)=>v+right0[i]*wx+up0[i]*wy)),right=norm(cross(view,reference)),up=cross(right,view);
     rollVelocity+=(.05+.2*energy[1])*cfg.twist*(Math.sin(now*.07)>0?1:-1)-rollVelocity*.08;roll+=rollVelocity*dt;
@@ -135,9 +136,8 @@
     if(window.kefeFrameGate&&!window.kefeFrameGate(now))return true;
     if(!resize())return true;
     const dt=Math.min(.05,Math.max(0,(now-(last||now))/1000));last=now;elapsed+=dt;
-    if(cfg.cycleOn){cfg.hue=(cfg.hue+dt*cfg.cycle*(reduced?.3:1))%360;const hue=ui?.fields.hue;if(hue)hue.value=cfg.hue;const out=ui?.outputs.hue;if(out)out.textContent=Math.round(cfg.hue)+'°';}
+    if(cfg.cycleOn){cfg.hue=(cfg.hue+dt*cfg.cycle*(reduced ? .3 : 1))%360;const hue=ui?.fields.hue;if(hue)hue.value=cfg.hue;const out=ui?.outputs.hue;if(out)out.textContent=Math.round(cfg.hue)+'°';}
     readAudio(dt);
-    if(energy[0]>.42)kick=Math.max(kick,energy[0]);
     const cam=updateCamera(dt,elapsed);
     gl.useProgram(program);gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform2f(uniforms.uRes,canvas.width,canvas.height);gl.uniform1f(uniforms.uTime,elapsed);
