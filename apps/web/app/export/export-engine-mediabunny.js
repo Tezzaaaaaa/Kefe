@@ -88,6 +88,7 @@ async function run(options) {
 
   options.onProgress?.(0, 'Checking media encoders');
   checkAbort(signal);
+  const notes = [];
   let fps = Number(options.fps) || 30;
   let plan = null;
   const fpsCandidates = fps > 30 ? [fps, 30] : [fps];
@@ -108,7 +109,6 @@ async function run(options) {
   if (fps !== Number(options.fps)) notes.push('Frame rate was lowered to 30 fps for browser compatibility.');
   checkAbort(signal);
   const total = Math.max(1, Math.round(duration * fps));
-  const notes = [];
   options.onPlan?.({
     fps, video: plan.videoCodec.toUpperCase(), audio: plan.audioCodec.toUpperCase(),
     container, frames: total, duration,
