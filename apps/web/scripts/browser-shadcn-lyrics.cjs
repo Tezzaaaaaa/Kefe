@@ -31,7 +31,7 @@ const server = http.createServer((req, res) => {
       await page.waitForSelector('#lyricsInput[data-shadcn-hydrated="true"]', { state: 'attached' });
       await page.waitForSelector('.kefe-lattice-drive-view input[aria-label="Speed"]', { state: 'attached' });
       assert.equal(await page.evaluate(() => document.getElementById('lyricsInput') === window.__originalLyricsInput), true, 'textarea hydration retains the editor input');
-      // Version 1 projects saved before this migration remain readable.
+      // Lattice Drive keeps its settings in its own versioned preference record; v1 project autosaves remain readable.
       await page.evaluate(async () => {
         const speed = document.querySelector('.kefe-lattice-drive-view input[aria-label="Speed"]');
         if (!speed) throw new Error('Lattice Drive speed control is missing');
@@ -84,11 +84,12 @@ const server = http.createServer((req, res) => {
       await page.waitForFunction(() => document.getElementById('lyricsInput').value.endsWith('line!'));
       await page.evaluate(() => {
         const speed = document.querySelector('.kefe-lattice-drive-view input[aria-label="Speed"]');
+        if (!speed) throw new Error('Lattice Drive speed control is missing after lyric edits');
         speed.value = '1.7'; speed.dispatchEvent(new Event('input', { bubbles: true }));
       });
       await page.evaluate(() => window.kefeProjectAutosave.saveNow());
       await page.reload();
-      await page.waitForFunction(() => window.kefeProjectAutosave && document.getElementById('lyricsInput')?.dataset.shadcnHydrated === 'true');
+      await page.waitForFunction(() => window.kefeProjectAutosave && document.getElementById('lyricsInput')?.dataset.shadcnHydrated === 'true' && document.querySelector('.kefe-lattice-drive-view input[aria-label="Speed"]'));
       await page.evaluate(() => window.kefeProjectAutosave.ready);
       assert.equal(await page.locator('#lyricsInput').inputValue(), '[00:01.00] First line\n[00:02.00] Second line!');
       assert.equal(await page.locator('.kefe-lattice-drive-view input[aria-label="Speed"]').inputValue(), '1.7', 'Lattice Drive settings remain stable when lyric rows exist');
