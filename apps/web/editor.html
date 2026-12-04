@@ -9,6 +9,7 @@
 <meta name="kefe-settings-tabs" content="single">
 <meta name="kefe-ui-system" content="shadcn-migration">
 <title>KEFE — Lyric Visualiser</title>
+<script type="importmap">{"imports":{"mediabunny":"https://esm.sh/mediabunny@1.66.5?bundle","@mediabunny/aac-encoder":"https://esm.sh/@mediabunny/aac-encoder@1.66.5?external=mediabunny"}}</script>
 <script>
 /* Boot gate: the legacy shell is built synchronously and the control bridges enhance it afterwards.
    Keep the page hidden until the DOM stops gaining elements, then reveal it once, so the old toolbar/nav
@@ -85,10 +86,9 @@ html.kefe-ready body > .kefe-floating-toolbar { animation: kefeReveal 200ms cubi
 
 <script src="./app/lyrics/lyric-model.js?v=review-hardening-20261202-1"></script>
 <script src="./app/settings.beui.js?v=settings-no-fps-cap-20261126-1"></script>
-<script src="./app/vendor/mp4-muxer/mp4-muxer.js?v=5.2.2"></script>
-<script src="./app/vendor/webm-muxer/webm-muxer.js?v=5.1.4"></script>
-<script src="./app/export/export-engine.js?v=review-hardening-20261202-1"></script>
-<script src="./app/editor.js?v=reference-motion-20261204-1"></script>
+<script src="./app/export/export-engine.js?v=mediabunny-migration-20261205-1"></script>
+<script type="module" src="./app/export/export-engine-mediabunny.js"></script>
+<script src="./app/editor.js?v=mediabunny-readiness-20261205-1"></script>
 <script src="./app/ui/toolbar.js?v=phone-strip-closed-20261120-1"></script>
 <script defer src="./app/ui/carousel-dots.js?v=carousel-dots-20261101-1"></script>
 <script defer src="./app/ui/quick-reel.js?v=quick-reel-20261121-1"></script>
