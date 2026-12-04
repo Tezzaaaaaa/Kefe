@@ -92,3 +92,12 @@ SOFTWARE.
 |---|---|---|---|
 | mp4-muxer 5.2.2 (Vanilagy) | `apps/web/app/vendor/mp4-muxer/` | MIT (`LICENSE` beside the file) | Writes the MP4 container for video export |
 | webm-muxer 5.1.4 (Vanilagy) | `apps/web/app/vendor/webm-muxer/` | MIT (`LICENSE` beside the file) | Writes the WebM container for video export |
+
+## User-supplied visualiser reference media
+
+The lossless animation atlases and posters in `apps/web/app/visualiser/references/`
+were derived from two user-supplied GIFs. Their original authorship and media
+licence were not provided; the repository software licence does not establish
+rights to these animations. Embedded marks are retained. See
+[media provenance and source hashes](docs/REFERENCE-VISUALISERS.md) and confirm
+redistribution permission before public distribution.

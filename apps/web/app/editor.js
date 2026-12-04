@@ -2169,7 +2169,7 @@
   let visualiserZoom=1,visualiserPanX=0,visualiserPanY=0;
   const applyVisualiserPreviewTransform=()=>{
     const transform=`translate3d(${visualiserPanX}px,${visualiserPanY}px,0) scale(${visualiserZoom})`;
-    [document.getElementById('kefeLatticeDriveCanvas')].forEach(el=>{if(el)el.style.transform=transform;});
+    [document.getElementById('kefeLatticeDriveCanvas'),...document.querySelectorAll('[data-reference-visualiser]')].forEach(el=>{if(el)el.style.transform=transform;});
   };
   if(previewStage){
     previewStage.style.touchAction='none';
@@ -2256,6 +2256,8 @@
   /* One lookup every consumer shares, so the preview and the export always agree on which
      visualiser layer is live. Returns the engine's own canvas plus how it must be composited. */
   function activeVisualiserLayer(){
+    const reference=window.kefeReferenceMotion?.current?.();
+    if(reference)return {canvas:reference.canvas(),blend:'source-over',isReady:()=>reference.isReady(),prepareFrame:t=>reference.prepareFrame(t),reset:()=>reference.resetAudio()};
     const lattice=window.kefeLatticeDrive;
     if(lattice?.getState?.().enabled)return {canvas:lattice.canvas(),blend:'source-over',isReady:()=>lattice.isReady()};
     const shader=window.kefeShaderVis?.current?.();
@@ -2352,6 +2354,7 @@
       let spectrum=null,virtualBase=performance.now(),planFps=exportFps,stepErrors=0;
       const total=clip?clip.length:decoded.duration;
       rl?.beginOffline();
+      activeLayer?.reset?.();
       try{
         setExportProgress(1,'Preparing background');
         if(bg?.offlinePrepare)await bg.offlinePrepare();
@@ -2382,6 +2385,7 @@
             if(canvas.width!==dims[0]||canvas.height!==dims[1]){canvas.width=dims[0];canvas.height=dims[1];}
             if(i===0&&rl&&!isFluid){try{rl.stepRenderLoops(virtualBase-1000/planFps);}catch(_){}}
             spectrum.update(t);
+            if(activeLayer?.prepareFrame)await activeLayer.prepareFrame(t);
             if(bg?.offlineFrame)await bg.offlineFrame(t);
             if(usesProjectVideo)await engine.seekVideo(video,t);
             if(isFluid){
