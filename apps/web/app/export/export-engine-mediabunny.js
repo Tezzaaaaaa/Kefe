@@ -12,20 +12,27 @@ const abortError = () => new DOMException('Export cancelled', 'AbortError');
 function checkAbort(signal) {
   if (signal?.aborted) throw abortError();
 }
-async function withTimeout(promise, ms, message, signal) {
-  let timer;
-  try {
-    return await Promise.race([
-      promise,
-      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(message)), ms); }),
-      signal ? new Promise((_, reject) => {
-        if (signal.aborted) reject(abortError());
-        else signal.addEventListener('abort', () => reject(abortError()), { once: true });
-      }) : new Promise(() => {}),
-    ]);
-  } finally {
-    clearTimeout(timer);
-  }
+function withTimeout(promise, ms, message, signal) {
+  return new Promise((resolve, reject) => {
+    let timer, settled = false;
+    const cleanup = () => {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', onAbort);
+    };
+    const finish = (callback, value) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      callback(value);
+    };
+    const onAbort = () => finish(reject, abortError());
+    timer = setTimeout(() => finish(reject, new Error(message)), ms);
+    if (signal) {
+      if (signal.aborted) { onAbort(); return; }
+      signal.addEventListener('abort', onAbort, { once: true });
+    }
+    Promise.resolve(promise).then(value => finish(resolve, value), error => finish(reject, error));
+  });
 }
 function even(value) { return Math.max(2, Math.round(value / 2) * 2); }
 
@@ -81,8 +88,24 @@ async function run(options) {
 
   options.onProgress?.(0, 'Checking media encoders');
   checkAbort(signal);
-  const fps = Number(options.fps) || 30;
-  const plan = await selectCodecs(container, width, height, fps, rates.video);
+  let fps = Number(options.fps) || 30;
+  let plan = null;
+  const fpsCandidates = fps > 30 ? [fps, 30] : [fps];
+  for (const candidate of fpsCandidates) {
+    try {
+      plan = await selectCodecs(container, width, height, candidate, rates.video);
+      fps = candidate;
+      break;
+    } catch (error) {
+      if (error?.kind !== 'video-unsupported') throw error;
+    }
+  }
+  if (!plan) {
+    const error = new Error('This browser cannot encode a supported video format at 30 fps or faster.');
+    error.kind = 'video-unsupported';
+    throw error;
+  }
+  if (fps !== Number(options.fps)) notes.push('Frame rate was lowered to 30 fps for browser compatibility.');
   checkAbort(signal);
   const total = Math.max(1, Math.round(duration * fps));
   const notes = [];
