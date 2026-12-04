@@ -752,32 +752,15 @@
     requestAnimationFrame(() => window.dispatchEvent(new Event('kefe-preview-fit')));
     if (focusLauncher) launch.focus({ preventScroll: true });
   }
-  // Where the root should live right now: the fullscreen stage, the page (floating), or the header navigation (docked).
+  // The toolbar overlays the preview itself; it never occupies a row in the editor layout.
   function mountRoot() {
-    const host = dockHost();
-    if (inFullscreen()) {
-      root.classList.remove('is-floating', 'is-fullscreen');
-      const volume = host?.querySelector('.kefe-volume-control');
-      if (volume && volume.nextElementSibling !== root) volume.insertAdjacentElement('afterend', root);
-      else if (host && root.parentNode !== host) host.appendChild(root);
-      root.style.left = ''; root.style.top = '';
-      ghost.hidden = true; return;
-    }
-    root.classList.remove('is-fullscreen');
-    if (floating) {
-      root.classList.add('is-floating');
-      if (root.parentNode !== document.body) document.body.appendChild(root);
-      placeFloating();
-      ghost.hidden = !host;
-    } else if (host) {
-      root.classList.remove('is-floating');
-      root.style.left = ''; root.style.top = '';
-      const volume = host.querySelector('.kefe-volume-control');
-      if (volume && volume.nextElementSibling !== root) volume.insertAdjacentElement('afterend', root);
-      else if (!volume && root.parentNode !== host) host.appendChild(root);
-      ghost.hidden = true;
-    }
-    if (host && ghost.parentNode !== host) host.insertBefore(ghost, root.parentNode === host ? root : null);
+    if (getComputedStyle(stage).position === 'static') stage.style.position = 'relative';
+    root.classList.remove('is-floating', 'is-fullscreen');
+    root.classList.add('is-preview-overlay');
+    root.style.left = ''; root.style.top = '';
+    if (root.parentNode !== stage) stage.appendChild(root);
+    ghost.hidden = true;
+    if (ghost.isConnected) ghost.remove();
   }
   function redock() {
     floating = false;
