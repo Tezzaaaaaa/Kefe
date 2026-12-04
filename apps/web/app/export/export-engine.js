@@ -11,7 +11,10 @@
    and the render never depends on how fast the machine is.
 
    The engine owns encoding, muxing and probing. The editor owns compositing and hands it a renderFrame()
-   callback, so the preview and the export keep using the same drawing code. */
+   callback, so the preview and the export keep using the same drawing code.
+
+   Export is one pass. Once the muxer has produced the file it is handed back and downloaded; the engine
+   never re-opens the file it just wrote to re-measure its duration, audio or motion. */
 (function () {
   'use strict';
   var root = typeof window !== 'undefined' ? window : globalThis;
@@ -352,12 +355,9 @@
 
   /* -------------------------------------------------------------- video seek */
   var seekStates = typeof WeakMap === 'function' ? new WeakMap() : null;
-  /* Ground truth about the background video during one render: frames where the browser reported which picture it
-     presented (checked), those that came back older than requested (stale), and how many re-seeks fixed them. */
-  var bgStats = { checked: 0, stale: 0, retried: 0, unresolved: 0 };
   function seekState(v) {
     var s = seekStates && seekStates.get(v);
-    if (!s) { s = { last: -1, period: 0, rvfc: true, misses: 0 }; if (seekStates) seekStates.set(v, s); }
+    if (!s) { s = { last: -1, period: 0 }; if (seekStates) seekStates.set(v, s); }
     return s;
   }
   /* Puts a <video> on the frame for `time` (looping) and resolves when that frame can be drawn.
@@ -430,7 +430,6 @@
     delta = Math.min(delta, Math.max(0, duration - delta));
     if (delta > tol) return false;
 
-    bgStats.checked++;
     if (st.last >= 0 && shown > st.last + 1e-4 && shown - st.last < 0.25) {
       var observed = shown - st.last;
       st.period = st.period > 0 ? Math.min(st.period, observed) : observed;
@@ -439,195 +438,6 @@
     return true;
   }
   function resetSeek(v) { if (seekStates && v) seekStates.delete(v); }
-
-  /* ------------------------------------------------------- output self-check */
-  function verifyOutput(blob, expectedSeconds, signal) {
-    return new Promise(function (resolve, reject) {
-      if (typeof document === 'undefined') { resolve({ ok: false, checked: false, reason: 'The exported file could not be verified in this environment.' }); return; }
-      var v = document.createElement('video');
-      var url = URL.createObjectURL(blob);
-      var finished = false;
-      var timer = setTimeout(function () { finish({ ok: true, checked: false, warning: 'The browser could not read video metadata in time; the encoded timeline will be used for duration verification.' }); }, 12000);
-      function cancel() { finish({ cancelled: true }); }
-      function finish(result) {
-        if (finished) return;
-        finished = true;
-        clearTimeout(timer);
-        if (signal) signal.removeEventListener('abort', cancel);
-        v.onloadedmetadata = v.onerror = null;
-        v.removeAttribute('src');
-        try { v.load(); } catch (_) {}
-        URL.revokeObjectURL(url);
-        if (result.cancelled) reject(abortError()); else resolve(result);
-      }
-      if (signal) { signal.addEventListener('abort', cancel, { once: true }); if (signal.aborted) { cancel(); return; } }
-      v.muted = true; v.preload = 'metadata';
-      v.onloadedmetadata = function () {
-        var d = v.duration, hasVideo = v.videoWidth > 0 && v.videoHeight > 0;
-        if (isFinite(d) && d > 0 && Math.abs(d - expectedSeconds) > Math.max(0.1, expectedSeconds * 0.01)) finish({ ok: false, checked: true, duration: d, reason: 'The exported video is ' + d.toFixed(1) + 's long but the track is ' + expectedSeconds.toFixed(1) + 's.' });
-        else if (isFinite(d) && d > 0 && hasVideo) finish({ ok: true, checked: true, duration: d });
-        else if (!isFinite(d) && hasVideo) finish({ ok: true, checked: false, warning: 'The browser did not report a finite video duration; the encoded timeline will be used for duration verification.' });
-        else finish({ ok: false, checked: false, reason: 'The exported file has no readable video track.' });
-      };
-      v.onerror = function () { finish({ ok: false, checked: false, reason: 'The exported file could not be decoded for verification.' }); };
-      v.src = url;
-    });
-  }
-
-  /* ------------------------------------------------------- output inspection */
-  /* Looks inside the finished file, the way a viewer would, so a silent or frozen export is caught before
-     download instead of after. Never throws: anything it cannot measure on this browser is reported 'unknown'.
-       opts.sourcePeak     peak level (0..1) of the uploaded track; audio is only flagged when the source has sound
-       opts.expectMotion   true when an uploaded background video should be moving in the picture
-     Resolves { audio: 'ok'|'silent'|'missing'|'unknown', audioPeak, audioSeconds, motion: 'ok'|'frozen'|'stalled'|'unknown', frozenRanges: [[from,to],...] seconds }. */
-  async function inspectOutput(blob, opts) {
-    var o = opts || {}, signal = o.signal;
-    throwIfAborted(signal);
-    var out = { audio: 'unknown', audioPeak: null, audioSeconds: null, motion: 'unknown', skipped: false };
-    var report = typeof o.onProgress === 'function' ? o.onProgress : function () {};
-    var t0 = Date.now(), budget = o.budgetMs || 20000;
-    var over = function () { return Date.now() - t0 > budget; };
-    report(0, 'Checking audio');
-    try {
-      if (blob.size < 160 * 1048576) {
-        var OAC = root.OfflineAudioContext || root.webkitOfflineAudioContext;
-        if (OAC) {
-          var ctx = new OAC(1, 2, 44100);
-          var bytes = await withAbort(blob.arrayBuffer(), signal);
-          var decoded = await withTimeout(new Promise(function (resolve, reject) {
-            var settled = ctx.decodeAudioData(bytes, resolve, reject);
-            if (settled && typeof settled.then === 'function') settled.then(resolve, reject);
-          }), 12000, 'Audio check timed out.', 'stall', signal);
-          var peak = 0;
-          for (var c = 0; c < decoded.numberOfChannels; c++) {
-            var data = decoded.getChannelData(c);
-            for (var i = 0; i < data.length; i += 7) { var v = data[i] < 0 ? -data[i] : data[i]; if (v > peak) peak = v; }
-          }
-          out.audioPeak = peak; out.audioSeconds = decoded.duration;
-          out.audio = (o.sourcePeak > 0.002 && peak < 0.0005) ? 'silent' : 'ok';
-        }
-      }
-    } catch (e) { if (e && e.name === 'AbortError') throw e; /* decode not possible here; fall through to the container check */ }
-    if (out.audio === 'unknown') {
-      /* Could not decode the sound, so look for an audio track in the container itself (WebM track codec ids,
-         MP4 sample entries). A file with none is exactly a silent export. */
-      try {
-        var span = 3 * 1048576, size = blob.size;
-        var parts = [await withAbort(blob.slice(0, Math.min(size, span)).arrayBuffer(), signal)];
-        if (size > span) parts.push(await withAbort(blob.slice(Math.max(span, size - span)).arrayBuffer(), signal));
-        var found = false, tokens = ['A_OPUS', 'A_VORBIS', 'A_AAC', 'mp4a', 'Opus'];
-        parts.forEach(function (buf) {
-          var u8 = new Uint8Array(buf);
-          tokens.forEach(function (t) {
-            if (found) return;
-            var c0 = t.charCodeAt(0), n = t.length;
-            for (var i = 0, last = u8.length - n; i <= last; i++) {
-              if (u8[i] !== c0) continue;
-              var m = 1; while (m < n && u8[i + m] === t.charCodeAt(m)) m++;
-              if (m === n) { found = true; return; }
-            }
-          });
-        });
-        if (!found && (o.sourcePeak === undefined || o.sourcePeak > 0.002)) out.audio = 'missing';
-      } catch (e) { if (e && e.name === 'AbortError') throw e; /* leave unknown */ }
-    }
-
-    /* Length check: a sped-up or cut-short file has a video shorter than the song. */
-    out.duration = null;
-    if (o.expectSeconds > 0 && typeof document !== 'undefined') {
-      var lv = document.createElement('video'), lurl = URL.createObjectURL(blob);
-      try {
-        lv.muted = true; lv.preload = 'metadata'; lv.src = lurl;
-        await withTimeout(new Promise(function (resolve, reject) { lv.onloadedmetadata = resolve; lv.onerror = function () { reject(new Error('unreadable')); }; }), 6000, 'x', 'stall', signal);
-        if (!isFinite(lv.duration)) {
-          lv.currentTime = 1e101;
-          await withTimeout(new Promise(function (resolve) { lv.ontimeupdate = function () { if (isFinite(lv.duration)) resolve(); }; }), 4000, 'x', 'stall', signal);
-        }
-        if (isFinite(lv.duration)) out.duration = lv.duration;
-      } catch (e) { if (e && e.name === 'AbortError') throw e; /* length unknown here */ } finally { try { URL.revokeObjectURL(lurl); } catch (_) {} lv.onloadedmetadata = lv.onerror = lv.ontimeupdate = null; lv.removeAttribute('src'); try { lv.load(); } catch (_) {} }
-    }
-
-    report(0.3, 'Checking the picture');
-    if (o.expectMotion && typeof document !== 'undefined' && !over()) {
-      var v = document.createElement('video'), url = URL.createObjectURL(blob);
-      try {
-        if (typeof v.requestVideoFrameCallback !== 'function') throw new Error('no frame callbacks');
-        v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = url;
-        v.style.cssText = 'position:fixed;left:0;top:0;width:48px;height:27px;opacity:0.01;pointer-events:none;z-index:-1';
-        document.body.appendChild(v);
-        await withTimeout(new Promise(function (resolve, reject) { v.onloadedmetadata = resolve; v.onerror = function () { reject(new Error('unreadable')); }; }), 8000, 'Video check timed out.', 'stall', signal);
-        /* Recorder files report no duration until the end is reached once. */
-        if (!isFinite(v.duration)) {
-          v.currentTime = 1e101;
-          await withTimeout(new Promise(function (resolve) { v.ontimeupdate = function () { if (isFinite(v.duration)) resolve(); }; }), 5000, 'x', 'stall', signal);
-          v.ontimeupdate = null;
-        }
-        var d = v.duration;
-        if (isFinite(d) && d > 1) {
-          var unconfirmed = 0, times = [];
-          var cv = document.createElement('canvas'); cv.width = 48; cv.height = 27;
-          var g = cv.getContext('2d', { willReadFrequently: true }), frames = [];
-          var count = Math.min(160, Math.max(6, Math.floor(d / 0.5))), step = d * 0.96 / (count - 1);
-          var calibrated = false, aborted = false;
-          for (var k = 0; k < count; k++) {
-            throwIfAborted(signal);
-            if (over()) { aborted = true; break; }
-            var at = d * 0.02 + step * k, sampleStart = Date.now();
-            /* Only trust a sample once the browser reports presenting the frame at (or next to) the requested time;
-               drawing straight after 'seeked' returns the previous picture and would fake a freeze. */
-            var frameCallback, settleFrame;
-            var framePromise = new Promise(function (resolve) {
-              settleFrame = resolve;
-              var onFrame = function (_n, info) {
-                if (Math.abs(info.mediaTime - at) <= 0.3) resolve(info.mediaTime);
-                else frameCallback = v.requestVideoFrameCallback(onFrame);
-              };
-              frameCallback = v.requestVideoFrameCallback(onFrame);
-              v.currentTime = at;
-            });
-            var shownAt;
-            try { shownAt = await withTimeout(framePromise, 4000, 'Frame check timed out.', 'stall', signal); }
-            catch (error) { if (error && error.name === 'AbortError') throw error; shownAt = null; }
-            finally { if (v.cancelVideoFrameCallback) v.cancelVideoFrameCallback(frameCallback); settleFrame(null); }
-            if (shownAt === null || Math.abs(shownAt - at) > 0.3) { unconfirmed++; continue; }
-            g.drawImage(v, 0, 0, 48, 27);
-            var px = g.getImageData(0, 0, 48, 27).data, gray = new Float32Array(48 * 27);
-            for (var j = 0; j < gray.length; j++) gray[j] = (px[j * 4] + px[j * 4 + 1] + px[j * 4 + 2]) / 3;
-            frames.push(gray); times.push(at);
-            if (!calibrated && frames.length === 2) {
-              /* Size the rest of the sweep to this browser's speed so the whole check fits the time budget. */
-              calibrated = true;
-              var per = Math.max(20, (Date.now() - sampleStart) * 1.15), room = budget - (Date.now() - t0);
-              var fit = Math.floor(room / per) + frames.length;
-              if (fit < count) { count = Math.max(24, fit); step = d * 0.96 / (count - 1); k = 0; times = times.slice(0, 1); frames = frames.slice(0, 1); }
-            }
-            report(0.3 + 0.7 * Math.min(1, (k + 1) / count), 'Checking the picture');
-          }
-          if (aborted) { out.skipped = true; throw new Error('check ran out of time'); }
-          if (unconfirmed > count * 0.2 || frames.length < 6) throw new Error('frames not confirmed');
-          var biggest = 0;
-          for (var a = 0; a < frames.length; a++) for (var b = a + 1; b < frames.length; b++) {
-            var sum = 0; for (var q = 0; q < frames[a].length; q++) sum += Math.abs(frames[a][q] - frames[b][q]);
-            biggest = Math.max(biggest, sum / frames[a].length);
-          }
-          out.motion = biggest < 0.15 ? 'frozen' : 'ok';
-          /* A freeze part-way through: three seconds or more where nothing in the picture changes at all. */
-          var need = Math.max(3, Math.ceil(3 / step)), run = 0, ranges = [];
-          for (var m = 1; m <= frames.length; m++) {
-            var still = false;
-            if (m < frames.length && times[m] - times[m - 1] < step * 1.5) { var sd = 0; for (var q2 = 0; q2 < frames[m].length; q2++) sd += Math.abs(frames[m][q2] - frames[m - 1][q2]); still = sd / frames[m].length < 0.06; }
-            if (still) run++;
-            else { if (run >= need) ranges.push([times[m - 1 - run], times[m - 1]]); run = 0; }
-          }
-          out.frozenRanges = ranges;
-          if (out.motion === 'ok' && ranges.length) out.motion = 'stalled';
-        }
-      } catch (e) { if (e && e.name === 'AbortError') throw e; /* leave motion 'unknown' */ }
-      finally { v.removeAttribute('src'); try { v.load(); } catch (_) {} if (v.parentNode) v.parentNode.removeChild(v); URL.revokeObjectURL(url); }
-    }
-    throwIfAborted(signal);
-    return out;
-  }
 
   /* -------------------------------------------------------------------- run */
   /* options:
@@ -645,7 +455,6 @@
        signal        AbortSignal
      Resolves { blob, ext, mime, container, video, audio, fps, frames, duration, notes }. */
   async function run(o) {
-    bgStats = { checked: 0, stale: 0, retried: 0, unresolved: 0 };
     var signal = o.signal;
     var onProgress = o.onProgress || function () {};
     var buffer = o.audioBuffer;
@@ -784,12 +593,8 @@
       var mime = isMp4 ? 'video/mp4' : 'video/webm';
       var blob = new Blob([target.buffer], { type: mime });
       if (!blob.size || blob.size < 1024) throw tagged('The encoder produced an empty file.', 'render');
-      onProgress(0.98, 'Checking the finished file');
-      var check = await verifyOutput(blob, duration, signal);
-      throwIfAborted(signal);
-      if (!check.ok) throw tagged(check.reason || 'The exported file failed its self-check.', 'verify');
-      if (check.warning) notes.push(check.warning);
-      return { blob: blob, ext: isMp4 ? 'mp4' : 'webm', mime: mime, container: container, video: plan.video.label, audio: plan.audio.label, fps: fps, frames: total, duration: duration, start: clipStart, width: width, height: height, notes: notes, bgStats: bgStats, audioVerified: true, audioSeconds: duration, durationVerified: !!check.checked, verifiedDuration: check.duration };
+      onProgress(1, 'Export complete');
+      return { blob: blob, ext: isMp4 ? 'mp4' : 'webm', mime: mime, container: container, video: plan.video.label, audio: plan.audio.label, fps: fps, frames: total, duration: duration, start: clipStart, width: width, height: height, notes: notes };
     } finally {
       if (signal) signal.removeEventListener('abort', closeEncoders);
       closeEncoders();
@@ -799,7 +604,6 @@
   root.kefeExportEngine = {
     supported: supported,
     decodeAudio: decodeAudio,
-    inspectOutput: inspectOutput,
     createSpectrum: createSpectrum,
     seekVideo: seekVideo,
     resetSeek: resetSeek,
@@ -807,6 +611,6 @@
     probe: probe,
     chooseBitrates: chooseBitrates,
     yieldNow: yieldNow,
-    _internals: { withAbort: withAbort, withTimeout: withTimeout, verifyOutput: verifyOutput, makeFft: makeFft, avcLevel: avcLevel, vp9Level: vp9Level, av1Level: av1Level, hevcLevel: hevcLevel, videoCandidates: videoCandidates, audioCandidates: audioCandidates, even: even }
+    _internals: { withAbort: withAbort, withTimeout: withTimeout, makeFft: makeFft, avcLevel: avcLevel, vp9Level: vp9Level, av1Level: av1Level, hevcLevel: hevcLevel, videoCandidates: videoCandidates, audioCandidates: audioCandidates, even: even }
   };
 })();

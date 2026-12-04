@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 const source = readFileSync(new URL('../app/export/export-engine.js', import.meta.url), 'utf8');
 function setup(cancelAt) {
-  const controller = new AbortController(), encoders = [], revoked = [];
+  const controller = new AbortController(), encoders = [];
   let videoCount = 0, audioCount = 0;
   const stall = () => { queueMicrotask(() => controller.abort()); return new Promise(() => {}); };
   class Encoder {
@@ -29,47 +29,35 @@ function setup(cancelAt) {
     console, setTimeout, clearTimeout, Blob, DOMException, AbortController,
     VideoEncoder, AudioEncoder, VideoFrame: MediaData, AudioData: MediaData,
     OffscreenCanvas: class { getContext() { return { fillRect() {} }; } },
-    URL: { createObjectURL: () => 'blob:check', revokeObjectURL: url => revoked.push(url) },
-    document: { createElement() { return {
-      duration: 1, removeAttribute() {}, load() {},
-      set src(value) { if (!value) return; queueMicrotask(() => { if (cancelAt === 'verify') controller.abort(); else this.onloadedmetadata?.(); }); },
-    }; } },
+    document: { createElement() { return { duration: 1, removeAttribute() {}, load() {}, set src(_value) { queueMicrotask(() => this.onloadedmetadata?.()); } }; } },
     Mp4Muxer: { ArrayBufferTarget: Target, Muxer }, WebMMuxer: { ArrayBufferTarget: Target, Muxer },
   };
   runInNewContext(source, sandbox);
-  return { engine: sandbox.kefeExportEngine, controller, encoders, revoked, sandbox, stall };
+  return { engine: sandbox.kefeExportEngine, controller, encoders, sandbox, stall };
 }
-for (const phase of ['support', 'video-probe', 'audio-probe', 'video-flush', 'audio-flush', 'verify']) {
-  const { engine, controller, encoders, revoked } = setup(phase);
+for (const phase of ['support', 'video-probe', 'audio-probe', 'video-flush', 'audio-flush']) {
+  const { engine, controller, encoders } = setup(phase);
   await assert.rejects(engine.run({ format: 'webm', width: 1280, height: 720, fps: 30, signal: controller.signal,
     audioBuffer: { sampleRate: 48000, numberOfChannels: 1, length: 48000, getChannelData: () => new Float32Array(48000) },
     renderFrame: async () => ({ width: 1280 }),
   }), { name: 'AbortError' }, phase);
   assert.ok(encoders.every(e => e.state === 'closed'), `${phase}: all encoders closed`);
-  if (phase === 'verify') assert.deepEqual(revoked, ['blob:check'], 'verification URL cleaned up');
 }
+// A finished render is delivered immediately: the exporter never re-opens the file it just wrote.
 {
-  const { engine, controller, sandbox, stall } = setup('inspect');
-  sandbox.OfflineAudioContext = class { decodeAudioData() { return stall(); } };
-  await assert.rejects(engine.inspectOutput(new Blob(['test']), { signal: controller.signal }), { name: 'AbortError' });
+  const { engine, encoders } = setup();
+  const result = await engine.run({ format: 'webm', width: 1280, height: 720, fps: 30,
+    audioBuffer: { sampleRate: 48000, numberOfChannels: 1, length: 48000, getChannelData: () => new Float32Array(48000) },
+    renderFrame: async () => ({ width: 1280 }),
+  });
+  assert.ok(result.blob.size > 0, 'the muxed file is returned');
+  assert.equal(result.ext, 'webm');
+  assert.ok(encoders.every(e => e.state === 'closed'), 'encoders are closed after delivery');
+  assert.equal(engine.inspectOutput, undefined, 'no post-render inspection pass exists');
 }
-{
-  const { engine, controller } = setup();
-  controller.abort();
-  await assert.rejects(engine.inspectOutput(new Blob(['test']), { signal: controller.signal }), { name: 'AbortError' });
-}
-// Exercise the editor's actual inspection wrapper, including its fallback and catch path.
+// The editor's export path hands the rendered file straight to the download/finish step.
 const editor = readFileSync(new URL('../app/editor.js', import.meta.url), 'utf8');
-const wrapper = editor.slice(editor.indexOf('      const inspect=async r=>{'), editor.indexOf('      let check=await inspect(result);'));
-const ctx = { clip: null, audio: { duration: 4 }, sourcePeak: 1, bgMoving: false, exportAbort: new AbortController(),
-  checkExportCancelled() {}, setExportProgress() {}, performance, etaText() {},
-  engine: { inspectOutput: async () => ({ duration: null, audio: 'ok', audioSeconds: 4 }) },
-};
-runInNewContext(`${wrapper}\nglobalThis.inspect = inspect;`, ctx);
-const result = await ctx.inspect({ blob: new Blob(), durationVerified: true, verifiedDuration: 4 });
-assert.equal(result.problems.length, 0, 'unknown secondary duration uses verified engine duration');
-const unknown = await ctx.inspect({ blob: new Blob() });
-assert.ok(unknown.problems.includes('the exported video duration could not be verified'));
-ctx.engine.inspectOutput = async () => { throw new DOMException('Cancelled', 'AbortError'); };
-await assert.rejects(ctx.inspect({ blob: new Blob() }), { name: 'AbortError' }, 'inspection must not swallow cancellation');
-console.log('PASS: cancellation in support/probing/flushing/verification/inspection, encoder cleanup and duration fallback');
+assert.doesNotMatch(editor, /inspectOutput/, 'the editor must not inspect the finished file');
+assert.doesNotMatch(editor, /Export verification failed/, 'the rejected-file message is gone');
+assert.match(editor, /finishExportProgress\(true,'Your video has been rendered and the download has started/, 'a finished render is delivered');
+console.log('PASS: cancellation and encoder cleanup in support/probing/flushing, single-pass delivery with no output inspection');

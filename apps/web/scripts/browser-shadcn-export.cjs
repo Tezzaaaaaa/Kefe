@@ -153,7 +153,7 @@ async function backgroundVideoFixture(page, moving = true) {
       }
       assert.equal(await complete.getByRole('progressbar').getAttribute('aria-valuenow'), '100');
       assert.match(await page.locator('#exportStatus').textContent(), /Export complete/);
-      assert.doesNotMatch(await page.locator('#exportStatus').textContent(), /verification failed|frozen|stopped changing|could not be verified/i, 'the moving background and audio were verified before delivery');
+      assert.doesNotMatch(await page.locator('#exportStatus').textContent(), /verification failed|frozen|stopped changing|could not be verified/i, 'a rendered file is delivered without a second inspection pass');
       if (engineAvailable) assert.match(await page.locator('#exportStatus').textContent(), / fps · /, 'the precise offline renderer produced the video');
       let download;
       if (width === 390) {
@@ -171,49 +171,56 @@ async function backgroundVideoFixture(page, moving = true) {
       assert.ok(fs.statSync(await download.path()).size > 0, 'the recorded video is downloaded');
       await complete.getByRole('button', { name: 'Close' }).click();
       await page.waitForFunction(() => document.activeElement?.id === 'exportButton');
-      // A completed render must not download if Cancel is pressed during inspection,
-      // even if a non-cooperative inspector returns a successful result afterward.
+      // Cancelling during the final encode must never deliver a file.
       if (width === 1440) {
         const cancelledDownloads = [];
         const onDownload = download => cancelledDownloads.push(download);
         page.on('download', onDownload);
         await page.evaluate(() => {
-          window.__inspectOutput = window.kefeExportEngine.inspectOutput;
-          window.kefeExportEngine.inspectOutput = (_blob, options) => new Promise(resolve => {
-            window.__inspectionSignal = options.signal;
-            window.__finishInspection = () => resolve({ duration: 4, audio: 'ok', audioSeconds: 4, motion: 'ok' });
-          });
+          window.__originalFinalize = window.kefeExportEngine.run;
+          window.kefeExportEngine.run = async options => {
+            window.__exportSignal = options.signal;
+            await new Promise(resolve => setTimeout(resolve, 3000));
+            return window.__originalFinalize(options);
+          };
         });
         await exportButton.click();
-        await page.waitForFunction(() => window.__finishInspection, null, { timeout: 120000 });
+        await page.waitForFunction(() => window.__exportSignal, null, { timeout: 120000 });
         await page.getByRole('button', { name: 'Cancel export', exact: true }).click();
-        assert.equal(await page.evaluate(() => window.__inspectionSignal.aborted), true);
-        await page.evaluate(() => window.__finishInspection());
+        assert.equal(await page.evaluate(() => window.__exportSignal.aborted), true);
         const cancelled = page.getByRole('dialog', { name: 'Export cancelled' });
         await cancelled.waitFor();
         assert.match(await page.locator('#exportStatus').textContent(), /cancelled/i);
         assert.equal(await page.locator('#kefeExportDownload:visible').count(), 0);
-        assert.deepEqual(cancelledDownloads, [], 'cancelled inspection never delivers a file');
+        assert.deepEqual(cancelledDownloads, [], 'a cancelled export never delivers a file');
         assert.equal(await exportButton.isEnabled(), true);
         await cancelled.getByRole('button', { name: 'Close' }).click();
-        await page.evaluate(() => { window.kefeExportEngine.inspectOutput = window.__inspectOutput; });
+        await page.evaluate(() => { window.kefeExportEngine.run = window.__originalFinalize; });
         page.off('download', onDownload);
+        await page.reload();
+        await page.waitForFunction(() => window.kefeExportDialog && document.getElementById('exportStatus'));
+        await page.locator('[data-workspace-tab="export"]').evaluate(node => node.click());
+        await page.locator('#kefe-subtab-export').evaluate(node => node.click());
+        await page.evaluate(() => { const select = document.getElementById('exportResolution'); select.value = '720'; select.dispatchEvent(new Event('change', { bubbles: true })); });
+        await page.waitForSelector('#exportButton[data-shadcn-hydrated="true"]');
       }
       assert.deepEqual(errors, [], `no page errors at ${width}px`);
-      await page.locator('#bgVideoInput').setInputFiles({ name: 'frozen-background.webm', mimeType: 'video/webm', buffer: await backgroundVideoFixture(page, false) });
-      await page.waitForFunction(() => document.getElementById('bgVideoFileStatus')?.textContent === 'Ready to use' && window.kefeBackground?.mode?.() === 'video', null, { timeout: 20000 });
-      await exportButton.click();
-      const frozenOutcome = await Promise.race([
-        exportFailed.waitFor({ state: 'visible', timeout: 120000 }).then(() => 'failed'),
-        complete.waitFor({ state: 'visible', timeout: 120000 }).then(() => 'complete')
-      ]);
-      assert.equal(frozenOutcome, 'failed', 'a frozen background must be rejected instead of delivered');
-      const frozenReason = await exportFailed.locator('#kefeExportFootnote').textContent();
-      assert.match(frozenReason, /frozen|stopped changing|motion could not be verified/i, 'the rejection must identify the background-motion failure');
-      await exportFailed.getByRole('button', { name: 'Close' }).click();
-      await page.waitForFunction(() => document.activeElement?.id === 'exportButton');
+      if (width === 390) {
+        // A background video that does not change is exported as-is: the renderer succeeded, so the file is
+        // delivered rather than held back by a motion check on the finished video.
+        await page.locator('#bgVideoInput').setInputFiles({ name: 'still-background.webm', mimeType: 'video/webm', buffer: await backgroundVideoFixture(page, false) });
+        await page.waitForFunction(() => document.getElementById('bgVideoFileStatus')?.textContent === 'Ready to use' && window.kefeBackground?.mode?.() === 'video', null, { timeout: 20000 });
+        await exportButton.click();
+        const stillOutcome = await Promise.race([
+          complete.waitFor({ state: 'visible', timeout: 120000 }).then(() => 'complete'),
+          exportFailed.waitFor({ state: 'visible', timeout: 120000 }).then(() => 'failed')
+        ]);
+        assert.equal(stillOutcome, 'complete', 'a still background is still a successful export');
+        await complete.getByRole('button', { name: 'Close' }).click();
+        await page.waitForFunction(() => document.activeElement?.id === 'exportButton');
+      }
       await context.close();
     }
-    console.log('PASS: moving background export delivery, audio verification and frozen-background rejection in desktop and mobile Chromium');
+    console.log('PASS: export delivery for moving and still backgrounds, cancellation and iPhone save link in desktop and mobile Chromium');
   } finally { if (browser) await browser.close(); server.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });
