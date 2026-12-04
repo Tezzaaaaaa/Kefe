@@ -26,6 +26,21 @@ const VISUALISER_PRESENTATION = {
     poster: './app/visualiser/references/chrome-tiles-poster.webp',
     description: 'The original flowing metal grid with audio-reactive light.',
   },
+  'kaleido-tunnel': {
+    name: 'Kaleido Tunnel', icon: '✺', art: 'reference', order: 4,
+    poster: './app/visualiser/references/kaleido-tunnel-poster.webp',
+    description: 'The original rainbow geometric tunnel, pulsing with your track.',
+  },
+  'caustic-waves': {
+    name: 'Caustic Waves', icon: '◈', art: 'reference', order: 5,
+    poster: './app/visualiser/references/caustic-waves-poster.webp',
+    description: 'The original dispersive blue-and-amber light waves, pulsing with your track.',
+  },
+  'cobalt-bloom': {
+    name: 'Cobalt Bloom', icon: '❋', art: 'reference', order: 6,
+    poster: './app/visualiser/references/cobalt-bloom-poster.webp',
+    description: 'The original billowing ultramarine ink blooms, pulsing with your track.',
+  },
   'lattice-drive': {
     name: 'Lattice Drive',
     icon: '✳',

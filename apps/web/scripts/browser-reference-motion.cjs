@@ -28,7 +28,7 @@ const server = http.createServer((req, res) => {
       await page.goto(`http://127.0.0.1:${server.address().port}/editor.html`);
       await page.waitForFunction(() => window.kefeReferenceMotion && window.kefeProjectAutosave);
       await page.evaluate(() => window.kefeProjectAutosave.ready);
-      for (const id of ['prismatic-orb', 'chrome-tiles']) {
+      for (const id of ['prismatic-orb', 'chrome-tiles', 'kaleido-tunnel', 'caustic-waves', 'cobalt-bloom']) {
         assert.equal(await page.locator(`.kv-card[data-visualiser="${id}"]`).count(), 1, 'real gallery card');
         await page.evaluate(id => {
           document.querySelector(`.shad-vis-backing-controls [data-visualiser="${id}"]`).click();
@@ -114,6 +114,6 @@ const server = http.createServer((req, res) => {
       assert.deepEqual(errors, []);
       await context.close();
     }
-    console.log('PASS: desktop/mobile production gallery, all 144 frames pixel-exact, original timing, spectrum, deterministic export frames, encoded audio/video and cleanup');
+    console.log('PASS: desktop/mobile production gallery, all 264 frames pixel-exact, original timing, spectrum, deterministic export frames, encoded audio/video and cleanup');
   } finally { await browser?.close(); await new Promise(resolve => server.close(resolve)); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

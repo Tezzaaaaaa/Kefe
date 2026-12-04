@@ -30,7 +30,8 @@ w.kefeAudioGraph = {
 w.eval(readFileSync(new URL('app/visualiser/reference-motion.js', root), 'utf8'));
 w.document.dispatchEvent(new w.Event('DOMContentLoaded'));
 const engines = w.kefeReferenceMotion.engines();
-assert.equal(engines.length, 2);
+assert.equal(engines.length, 5);
+assert.equal(new Set(engines.map(e => e.canvas().id)).size, 5, 'each scene gets a unique canvas id');
 assert.equal(calls.length, 0, 'no eager loading/rendering for inactive scenes');
 const settle = () => new Promise(resolve => setTimeout(resolve, 0));
 for (const engine of engines) {
@@ -72,4 +73,4 @@ assert.ok(engine.isReady());
 engine.setEnabled(false); engine.setEnabled(true); engine.setActive(false); await settle();
 assert.equal(engine.getState().cachedSheets, 0); assert.equal(engine.isReady(), false);
 dom.window.close();
-console.log('PASS: all 144 reference frames, exact timing/wrap/seek, bounded cache, audio, reference mode, lifecycle and retry');
+console.log('PASS: all 264 reference frames, exact timing/wrap/seek, bounded cache, audio, reference mode, lifecycle and retry');

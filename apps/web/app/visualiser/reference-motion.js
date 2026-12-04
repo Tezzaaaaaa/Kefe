@@ -5,8 +5,11 @@
   'use strict';
   const base = new URL('./references/', document.currentScript.src);
   const scenes = [
-    { id: 'prismatic-orb', name: 'Prismatic Orb', icon: '◉' },
-    { id: 'chrome-tiles', name: 'Chrome Tiles', icon: '▦' }
+    { id: 'prismatic-orb', name: 'Prismatic Orb', icon: '◉', canvasId: 'kefePrismaticOrbCanvas' },
+    { id: 'chrome-tiles', name: 'Chrome Tiles', icon: '▦', canvasId: 'kefeChromeTilesCanvas' },
+    { id: 'kaleido-tunnel', name: 'Kaleido Tunnel', icon: '✺', canvasId: 'kefeKaleidoTunnelCanvas' },
+    { id: 'caustic-waves', name: 'Caustic Waves', icon: '◈', canvasId: 'kefeCausticWavesCanvas' },
+    { id: 'cobalt-bloom', name: 'Cobalt Bloom', icon: '❋', canvasId: 'kefeCobaltBloomCanvas' }
   ];
   const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
   let manifestPromise;
@@ -42,7 +45,7 @@
     let energy = [0, 0, 0], spectrum, drawn = false, frameIndex = -1;
     const cache = new Map(), pending = new Map();
     const canvas = document.createElement('canvas');
-    canvas.id = scene.id === 'prismatic-orb' ? 'kefePrismaticOrbCanvas' : 'kefeChromeTilesCanvas';
+    canvas.id = scene.canvasId;
     canvas.dataset.referenceVisualiser = scene.id;
     canvas.setAttribute('aria-label', scene.name + ' audio reactive visualiser');
     Object.assign(canvas.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', display: 'none', zIndex: '2', pointerEvents: 'none' });
@@ -160,7 +163,7 @@
       const scale = (cfg.fit === 'cover' ? Math.max : Math.min)(width / data.width, height / data.height) * pulse;
       const w = data.width * scale, h = data.height * scale;
       // No recolouring, fake geometry or overlays: the reference pixels remain the visual.
-      ctx.filter = 'brightness(' + (1 + (energy[1] * .1 + energy[2] * .06) * response) + ')';
+      ctx.filter = response ? 'brightness(' + (1 + (energy[1] * .1 + energy[2] * .06) * response) + ')' : 'none';
       const local = index % data.perSheet;
       ctx.drawImage(image, local % data.columns * data.width, Math.floor(local / data.columns) * data.height,
         data.width, data.height, (width - w) / 2, (height - h) / 2, w, h);
