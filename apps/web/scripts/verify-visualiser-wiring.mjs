@@ -14,7 +14,7 @@ const failures=[];
 const check=(name,ok)=>{if(!ok)failures.push(name);};
 const visualiserScripts=[...page.matchAll(/<script[^>]+src="\.\/app\/visualiser\/([^"]+\.js)[^"]*"><\/script>/g)].map(m=>m[1]).filter(n=>!["background.js","audio-overlay.js"].includes(n));
 check("Lattice Drive is the only loaded visualiser in source",visualiserScripts.length===1&&visualiserScripts[0].startsWith("lattice-drive.js"));
-const builtScripts=[...builtPage.matchAll(/<script[^>]+src="\\.\\/app\\/visualiser\\/([^"]+\\.js)[^"]*"><\\/script>/g)].map(m=>m[1]).filter(n=>!["background.js","audio-overlay.js"].includes(n));
+const builtScripts=[...builtPage.matchAll(/<script[^>]+src="\.\/app\/visualiser\/([^"]+\.js)[^"]*"><\/script>/g)].map(m=>m[1]).filter(n=>!["background.js","audio-overlay.js"].includes(n));
 check("Lattice Drive is the only loaded visualiser in published page",builtScripts.length===1&&builtScripts[0].startsWith("lattice-drive.js"));
 check("engine is WebGL2",engine.includes("getContext('webgl2'"));
 check("engine renders the 3D instanced lattice",engine.includes("gl.drawArrays(gl.POINTS,0,N*N*N)")&&engine.includes("gl_VertexID"));
