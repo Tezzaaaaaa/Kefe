@@ -2577,7 +2577,8 @@
           checkExportCancelled();
           if(info.skipped&&!(bgMoving&&r.bgMotion?.checked>=2&&r.bgMotion?.motion==='ok'))problems.push('the final picture check ran out of time');
           const tol=Math.max(r.fps?0.1:0.35,want*0.01);
-          const videoDuration=Number.isFinite(info.duration)?info.duration:(r.durationVerified?r.verifiedDuration:(Number.isFinite(r.duration)?r.duration:(Number.isFinite(r.audioSeconds)?r.audioSeconds:null)));
+          if(info.videoTrack===false)problems.push('the exported file has no readable video track');
+          const videoDuration=Number.isFinite(info.duration)?info.duration:(Number.isFinite(r.duration)?r.duration:(Number.isFinite(r.audioSeconds)?r.audioSeconds:null));
           if(!Number.isFinite(videoDuration))problems.push('the exported video duration could not be verified');
           else if(Math.abs(videoDuration-want)>tol)problems.push('the video is '+videoDuration.toFixed(1)+' s but should be '+want.toFixed(1)+' s');
           if(info.audio==='silent')problems.push('the exported audio is silent');
