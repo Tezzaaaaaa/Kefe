@@ -41,12 +41,7 @@ self.addEventListener('fetch', event => {
   if (request.headers.has('range')) return;
 
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) {
-    // Mediabunny and its AAC fallback are version-pinned ESM dependencies. Cache their
-    // CORS responses so the installed editor remains usable after its first online load.
-    if (url.origin === 'https://esm.sh') event.respondWith(networkFirst(request, true));
-    return;
-  }
+  if (url.origin !== self.location.origin) return;
 
   // Content-hashed bundles and vendored fonts never change under the same URL: serve them from cache instantly.
   if (/\/assets\/[^/]+-[A-Za-z0-9_-]{8}\.(js|css|woff2?|png|svg|webmanifest)$/.test(url.pathname) || /\/fonts\/.+\.woff2$/.test(url.pathname)) {
@@ -56,11 +51,11 @@ self.addEventListener('fetch', event => {
   event.respondWith(networkFirst(request));
 });
 
-async function networkFirst(request, allowCors = false) {
+async function networkFirst(request) {
   const cache = await caches.open(CACHE);
   try {
     const response = await fetch(request);
-    if (response && response.ok && (response.type === 'basic' || (allowCors && response.type === 'cors'))) {
+    if (response && response.ok && response.type === 'basic') {
       cache.put(request, response.clone()).catch(() => {});
     }
     return response;
