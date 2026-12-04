@@ -98,6 +98,12 @@ importers:
 
   apps/web:
     dependencies:
+      '@mediabunny/aac-encoder':
+        specifier: 1.66.5
+        version: 1.66.5(mediabunny@1.66.5)
+      mediabunny:
+        specifier: 1.66.5
+        version: 1.66.5
       '@radix-ui/react-accordion':
         specifier: 1.2.12
         version: 1.2.12(@types/react@19.3.0)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
@@ -217,6 +223,25 @@ importers:
         version: 0.31.10
 
 packages:
+
+  '@mediabunny/aac-encoder@1.66.5':
+    resolution: {integrity: sha512-yXzNzlaYFVvhssuh4c6jMq0fbTMPiWTg5+6/Q1FkJ2H9ds7yXqM2597vFKb0YJh2jsQhTRFdpJp5L28Gxd3bHg==}
+    peerDependencies:
+      mediabunny: ^1.0.0
+
+  '@types/dom-mediacapture-transform@0.1.11':
+    resolution: {integrity: sha512-Y2p+nGf1bF2XMttBnsVPHUWzRRZzqUoJAKmiP10b5umnO6DDrWI0BrGDJy1pOHoOULVmGSfFNkQrAlC5dcj6nQ==}
+    dependencies:
+      '@types/dom-webcodecs': '*'
+
+  '@types/dom-webcodecs@0.1.13':
+    resolution: {integrity: sha512-O5hkiFIcjjszPIYyUSyvScyvrBoV3NOEEZx/pMlsu44TKzWNkLVBBxnxJz42in5n3QIolYOcBYFCPZZ0h8SkwQ==}
+
+  mediabunny@1.66.5:
+    resolution: {integrity: sha512-g2H+TdA0cKszM4ZKae9JszxWKLUpmte1Je/F9TY5Et0uO9a6k82V7HGrI3X9RT6ILFOK3Vi2nB9SjifWn5yyPw==}
+    dependencies:
+      '@types/dom-mediacapture-transform': ^0.1.11
+      '@types/dom-webcodecs': 0.1.13
 
   '@asamuzakjp/css-color@3.2.0':
     resolution: {integrity: sha512-K1A6z8tS3XsmCMM86xoWdn7Fkdn9m6RSVtocUrJYIwZnFVkng/PvkEoWtOWmP+Scc6saYWHWZYbndEEXxl24jw==}
@@ -2656,6 +2681,21 @@ packages:
     resolution: {integrity: sha512-gzUt/qt81nXsFGKIFcC3YnfEAx5NkunCfnDlvuBSSFS02bcXu4Lmea0AFIUwbLWxWPx3d9p8S5QoaujKcNQxcQ==}
 
 snapshots:
+
+  '@mediabunny/aac-encoder@1.66.5(mediabunny@1.66.5)':
+    peerDependencies:
+      mediabunny: 1.66.5
+
+  '@types/dom-mediacapture-transform@0.1.11':
+    dependencies:
+      '@types/dom-webcodecs': 0.1.13
+
+  '@types/dom-webcodecs@0.1.13': {}
+
+  mediabunny@1.66.5:
+    dependencies:
+      '@types/dom-mediacapture-transform': 0.1.11
+      '@types/dom-webcodecs': 0.1.13
 
   '@asamuzakjp/css-color@3.2.0':
     dependencies:
