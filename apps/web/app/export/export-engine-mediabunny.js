@@ -174,6 +174,7 @@ async function run(options) {
     }
 
     let lastProgress = 0;
+    const renderStarted = performance.now();
     for (let index = 0; index < total; index++) {
       checkAbort(signal);
       const timestamp = index / fps;
@@ -193,6 +194,15 @@ async function run(options) {
       if (now - lastProgress > 180 || index === total - 1) {
         lastProgress = now;
         options.onProgress?.(0.01 + 0.93 * ((index + 1) / total), 'Rendering video');
+      }
+      if (options.slowGuard && index >= 20 && index < total - 1 && (index + 1) % 10 === 0) {
+        const projectedSeconds = (performance.now() - renderStarted) / (index + 1) * total / 1000;
+        if (projectedSeconds > Math.max(90, duration * 4)) {
+          const error = new Error('Precise rendering is too slow on this device.');
+          error.kind = 'slow';
+          error.projectedSeconds = projectedSeconds;
+          throw error;
+        }
       }
       if (index % 4 === 3) await sleep(0);
     }
