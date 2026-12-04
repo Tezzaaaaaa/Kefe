@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* KEFE — Lattice Drive + Chromatic Orb integration audit. */
+/* KEFE — four-visualiser integration audit. */
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -11,10 +11,10 @@ const editor=read("app/editor.js");
 const tabs=read("beui-src/shadcn-visualiser-tabs.js");
 const failures=[];
 const check=(name,ok)=>{if(!ok)failures.push(name);};
-const visualiserScripts=[...page.matchAll(/<script[^>]+src="\.\/app\/visualiser\/([^"]+\.js)[^"]*"><\/script>/g)].map(m=>m[1]).filter(n=>!["background.js","audio-overlay.js"].includes(n));
-check("only Lattice Drive and Chromatic Orb load in source",JSON.stringify(visualiserScripts.map(file=>file.split('?')[0]))===JSON.stringify(["lattice-drive.js","chroma.js"]));
-const builtScripts=[...builtPage.matchAll(/<script[^>]+src="\.\/app\/visualiser\/([^"]+\.js)[^"]*"><\/script>/g)].map(m=>m[1]).filter(n=>!["background.js","audio-overlay.js"].includes(n));
-check("only Lattice Drive and Chromatic Orb load in published page",JSON.stringify(builtScripts.map(file=>file.split('?')[0]))===JSON.stringify(["lattice-drive.js","chroma.js"]));
+const scripts=text=>[...text.matchAll(/<script[^>]+src="\.\/app\/visualiser\/([^"]+\.js)[^"]*"><\/script>/g)].map(m=>m[1].split('?')[0]).filter(n=>!["background.js","audio-overlay.js"].includes(n));
+const expected=["lattice-drive.js","reference-motion.js","chroma.js"];
+check("Source loads lattice, reference and CHROMA engines",JSON.stringify(scripts(page))===JSON.stringify(expected));
+check("Published page loads lattice, reference and CHROMA engines",JSON.stringify(scripts(builtPage))===JSON.stringify(expected));
 
 const lattice=read("app/visualiser/lattice-drive.js");
 check("Lattice Drive is WebGL2",lattice.includes("getContext('webgl2'"));
@@ -24,6 +24,12 @@ check("Lattice Drive exposes a compositable canvas and readiness",lattice.includ
 check("export compositor selects Lattice Drive",editor.includes("window.kefeLatticeDrive")&&editor.includes("lattice.canvas()"));
 check("preview transforms include Lattice Drive",editor.includes("kefeLatticeDriveCanvas"));
 check("gallery presents Lattice Drive",tabs.includes("'lattice-drive'")&&tabs.includes("Lattice Drive"));
+
+const reference=read("app/visualiser/reference-motion.js");
+check("Reference scenes use lossless frames and shared audio",reference.includes("readFrequencyData")&&reference.includes("data.durations")&&reference.includes("ctx.drawImage"));
+check("Reference export awaits deterministic frames",editor.includes("await activeLayer.prepareFrame(t)")&&reference.includes("offlineManaged: true"));
+check("Reference scenes appear in gallery",tabs.includes("'prismatic-orb'")&&tabs.includes("'chrome-tiles'"));
+check("Reference scenes participate in preview transforms",editor.includes("document.querySelectorAll('[data-reference-visualiser]')"));
 
 const chroma=read("app/visualiser/chroma.js");
 const renderer=read("app/chroma/renderer.js");
@@ -35,7 +41,7 @@ check("Chromatic Orb exposes preview and export canvas contracts",chroma.include
 check("export compositor selects Chromatic Orb",editor.includes('window.kefeChroma?.getState?.().enabled')&&editor.includes('window.kefeChroma.canvas?.()')&&editor.includes("blend:'source-over'"));
 check("preview transforms include both Chromatic Orb canvases",editor.includes('window.kefeChroma?.canvases?.()'));
 check("gallery presents Chromatic Orb with original artwork",tabs.includes('chroma:')&&tabs.includes('Chromatic Orb')&&tabs.includes('art: "chroma"')&&read('beui-src/shadcn-kefe.css').includes('chromatic-orb-preview.png'));
-for(const file of ['app/vendor/gifuct/gifuct.min.js','app/chroma/renderer.js','app/visualiser/chroma.js'])check(`source loads ${file}`,page.includes(file)&&builtPage.includes(file));
+for(const file of ['app/vendor/gifuct/gifuct.min.js','app/chroma/renderer.js','app/visualiser/chroma.js'])check(`source and published pages load ${file}`,page.includes(file)&&builtPage.includes(file));
 
 if(failures.length){console.error("Visualiser wiring audit failed:");failures.forEach(x=>console.error(" - "+x));process.exit(1);}
-console.log("Visualiser wiring audit passed: Lattice Drive and Chromatic Orb are fully connected.");
+console.log("Visualiser wiring audit passed: Chromatic Orb, Lattice Drive, Prismatic Orb and Chrome Tiles are fully connected.");

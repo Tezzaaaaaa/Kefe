@@ -25,9 +25,9 @@ const server = http.createServer((req, res) => {
       await page.waitForSelector('.shad-vis-tabs-host', { state: 'attached' });
       const gallery = page.locator('.shad-vis-tabs-host');
       await gallery.locator('[data-slot="tabs-list"]').waitFor({ state: 'attached' });
-      assert.equal(await gallery.locator('[data-slot="card"]').count(), 2);
-      assert.equal(await gallery.locator('[data-slot="tabs-trigger"]').count(), 2);
-      assert.equal(await gallery.locator('[data-slot="switch"]').count(), 2);
+      assert.equal(await gallery.locator('[data-slot="card"]').count(), 4);
+      assert.equal(await gallery.locator('[data-slot="tabs-trigger"]').count(), 4);
+      assert.equal(await gallery.locator('[data-slot="switch"]').count(), 4);
       const tabs = gallery.locator('[data-slot="tabs-trigger"]');
       const first = gallery.locator('[role="tab"][data-visualiser="chroma"]'), second = gallery.locator('[role="tab"][data-visualiser="lattice-drive"]');
       const firstId = await first.getAttribute('data-visualiser');

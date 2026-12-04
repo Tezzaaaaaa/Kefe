@@ -26,7 +26,7 @@ const server = http.createServer((req, res) => {
     const url = `http://127.0.0.1:${server.address().port}/editor.html`;
     async function ready() { await page.waitForFunction(() => window.kefeProjectAutosave); await page.evaluate(() => window.kefeProjectAutosave.ready); }
     await page.goto(url); await ready();
-    for (const id of ['lattice-drive', 'chroma']) {
+    for (const id of ['lattice-drive', 'chroma', 'prismatic-orb', 'chrome-tiles']) {
       assert.ok(await page.locator(`.kefe-vis-tabs [data-visualiser="${id}"]`).count(), `${id} registers`);
     }
     for (const fixture of [

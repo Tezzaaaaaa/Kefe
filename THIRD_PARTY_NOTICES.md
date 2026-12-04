@@ -94,3 +94,13 @@ SOFTWARE.
 | webm-muxer 5.1.4 (Vanilagy) | `apps/web/app/vendor/webm-muxer/` | MIT (`LICENSE` beside the file) | Writes the WebM container for video export |
 | gifuct-js 2.1.2 (Matt Way) | `apps/web/app/vendor/gifuct/` | MIT (`LICENSE.txt` beside the file) | Parses and decompresses the CHROMA reference GIF locally |
 | js-binary-schema-parser 2.0.3 (Matt Way) | Bundled in `apps/web/app/vendor/gifuct/gifuct.min.js` | MIT (`js-binary-schema-parser-LICENSE.txt` beside the file) | Binary GIF parsing dependency |
+
+## User-supplied visualiser reference media
+
+The lossless animation atlases and posters in `apps/web/app/visualiser/references/`
+were derived from two user-supplied GIFs. The CHROMA animation and thumbnail in
+`apps/web/app/chroma/` were derived from another user-supplied GIF. Their original
+authorship and media licences were not provided; the repository software licence
+does not establish rights to these animations. Embedded marks are retained. See
+[media provenance and source hashes](docs/REFERENCE-VISUALISERS.md) for the
+reference-motion assets and confirm redistribution permission before public distribution.

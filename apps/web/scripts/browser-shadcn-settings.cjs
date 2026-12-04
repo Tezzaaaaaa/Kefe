@@ -136,7 +136,7 @@ const server = http.createServer((req, res) => {
       await page.locator('[data-workspace-tab="audio-visuals"]').evaluate(node => node.click());
       await page.waitForSelector('.shad-vis-tabs-host .kv-card', { state: 'attached' });
       const cards = page.locator('.shad-vis-tabs-host .kv-card');
-      assert.equal(await cards.count(), 2);
+      assert.equal(await cards.count(), 4);
       for (let index = 0; index < await cards.count(); index++) {
         const card = cards.nth(index);
         const value = await card.getAttribute('data-visualiser');

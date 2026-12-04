@@ -73,7 +73,7 @@ Effects provide different animation and typography treatments. Available control
 
 - Preview playback, scrub through the timeline and view the composition fullscreen.
 - Switch the composition aspect ratio between 16:9, 9:16 and 1:1.
-- Switch between **Chromatic Orb** and **Lattice Drive** from the Background carousel. Chromatic Orb preserves the supplied folded rainbow-ribbon GIF with audio-reactive WebGL distortion; Lattice Drive flies through an audio-reactive 3D crystal lattice. Both use KEFE's shared audio analysis and export compositor.
+- Choose **Chromatic Orb**, **Lattice Drive**, **Prismatic Orb** or **Chrome Tiles** in the Visualiser step. Chromatic Orb preserves the supplied folded rainbow-ribbon GIF with audio-reactive WebGL distortion; Lattice Drive flies through a 3D crystal lattice. The two reference-motion modes preserve their supplied GIF frames and add adjustable audio response; see [reference visualisers](docs/REFERENCE-VISUALISERS.md). All four use KEFE's shared audio analysis and export compositor.
 - Use the available presets and controls for each visualiser.
 - Visualiser output responds to source audio where supported and is included in video exports.
 
