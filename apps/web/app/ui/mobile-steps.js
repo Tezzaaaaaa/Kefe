@@ -13,7 +13,7 @@
   const STEPS = [
     { id: 'media', section: 'media', short: 'Media', title: 'Add your song' },
     { id: 'lyrics', section: 'lyric-sync', short: 'Lyrics', title: 'Check your lyrics' },
-    { id: 'style', section: 'lyric-effects', short: 'Style', title: 'Pick a lyric style' },
+    { id: 'style', section: 'lyric-effects', short: 'Effects', label: 'Lyric Effects', title: 'Choose a lyric effect' },
     { id: 'background', section: 'background', short: 'Background', title: 'Set the background' },
     { id: 'visualiser', section: 'background', short: 'Visualiser', title: 'Add a visualiser' },
     { id: 'export', section: 'export', short: 'Export', title: 'Export your video' },
@@ -58,6 +58,7 @@
     });
     $('.kefe-step-count', header).textContent = 'Step ' + (index + 1) + ' of ' + STEPS.length;
     $('.kefe-step-title', header).textContent = step.title;
+    header.setAttribute('aria-label', 'Editing steps, step ' + (index + 1) + ' of ' + STEPS.length);
 
     const last = index === STEPS.length - 1;
     const back = $('.kefe-step-back', nav);
@@ -65,9 +66,11 @@
     nav.classList.toggle('is-last', last);
     back.disabled = index === 0;
     back.textContent = 'Back';
+    back.setAttribute('aria-label', index === 0 ? 'No previous step' : 'Back to ' + (STEPS[index - 1].label || STEPS[index - 1].short));
     next.hidden = last;
     if (!last) {
       next.textContent = 'Next · ' + STEPS[index + 1].short;
+      next.setAttribute('aria-label', 'Continue to ' + (STEPS[index + 1].label || STEPS[index + 1].short));
       next.classList.toggle('is-ready', isReady(step));
     }
   }
@@ -109,8 +112,9 @@
     document.documentElement.classList.toggle('kefe-preview-large', large);
     const button = $('.kefe-step-preview', header);
     button.setAttribute('aria-pressed', String(large));
-    button.textContent = 'Bigger preview';
-    button.hidden = large;
+    button.textContent = large ? 'Smaller preview' : 'Bigger preview';
+    button.setAttribute('aria-label', large ? 'Restore compact preview' : 'Expand preview');
+    button.hidden = false;
     window.dispatchEvent(new Event('resize'));
     window.dispatchEvent(new Event('kefe-stage-resize'));
   }
@@ -121,7 +125,7 @@
     header.setAttribute('role', 'group');
     header.setAttribute('aria-label', 'Editing steps');
     const dots = STEPS.map((step, i) =>
-      '<button type="button" class="kefe-step-dot" data-step="' + i + '" aria-label="Step ' + (i + 1) + ': ' + step.short + '"></button>'
+      '<button type="button" class="kefe-step-dot" data-step="' + i + '" aria-label="Step ' + (i + 1) + ': ' + (step.label || step.short) + '"><span class="kefe-step-number">' + (i + 1) + '</span><span class="kefe-step-label">' + (step.label || step.short) + '</span></button>'
     ).join('');
     header.innerHTML =
       '<div class="kefe-step-progress">' + dots + '</div>' +
