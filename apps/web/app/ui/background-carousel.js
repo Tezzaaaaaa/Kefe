@@ -242,7 +242,6 @@
     if (gallery) watch.observe(gallery.parentElement || gallery, opts);
     document.addEventListener('kefe-background-change', queue);
     new MutationObserver(queue).observe(document.documentElement, { attributes: true, attributeFilter: ['data-kefe-step'] });
-    PHONE.addEventListener('change', queue);
 
     mounted = { refresh, viewport, selectedIndex: -1 };
     refresh();
