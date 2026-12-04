@@ -27,6 +27,7 @@
   justify-content: center;
   gap: 3px;
   padding: 7px 10px;
+  font: inherit;
   border: 1px solid var(--shad-border, #34353c);
   border-radius: 10px;
   background: var(--shad-card, #202126);
