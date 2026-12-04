@@ -72,6 +72,8 @@
   top: max(10px, env(safe-area-inset-top));
   z-index: 2147483646;
 }
+.kefe-floating-toolbar:not(.is-screen-editing),
+.kft-ghost:not(.is-screen-editing) { display: none !important; }
 .kefe-floating-toolbar:not(.is-open) .kft-bar { display: none; }
 .kft-backing { display: none !important; }
 .kefe-floating-toolbar.is-dragging { cursor: grabbing; }
