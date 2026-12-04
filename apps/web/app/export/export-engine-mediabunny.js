@@ -1,7 +1,7 @@
 /* KEFE's media pipeline: Mediabunny owns encoding, muxing and file inspection.
    The editor still owns compositing and supplies exact-time frames. */
-import * as MB from 'https://esm.sh/mediabunny@1.66.5?bundle';
-import { registerAacEncoder } from 'https://esm.sh/@mediabunny/aac-encoder@1.66.5?external=mediabunny';
+import * as MB from 'mediabunny';
+import { registerAacEncoder } from '@mediabunny/aac-encoder';
 
 const root = window;
 const engine = root.kefeExportEngine;
