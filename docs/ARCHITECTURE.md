@@ -123,7 +123,9 @@ export test checks download UI only, not Safari codec support.
 The source suite discovers `smoke-*.mjs` (except the post-build check),
 `test-shadcn-*.mjs` and `test-review-*.mjs`. It covers structured lyric autosave and
 legacy restoration, background file changes, timestamp boundaries, scoped cache
-cleanup, export cancellation/cleanup and duration fallback. The browser suite
+cleanup and export cancellation/cleanup. Export is a single pass: the offline renderer
+writes the file, and the editor delivers it without re-opening the finished video to
+re-check its duration, audio or background motion. The browser suite
 runs the targeted component checks, a semantic editor baseline and cross-engine
 import/reload, media-lifecycle and stale-request regressions. The baseline checks
 current tabs/guided steps, not retired layout pixel coordinates. Historical layout

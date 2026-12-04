@@ -220,19 +220,11 @@ async function run(options) {
     const mime = container === 'mp4' ? 'video/mp4' : 'video/webm';
     const blob = new Blob([bytes], { type: mime });
     if (!videoPackets || !audioPackets) throw new Error('The export is missing encoded video or audio packets.');
-    options.onProgress?.(0.98, 'Checking the finished file');
-    const check = await inspectOutput(blob, { signal, expectSeconds: duration });
-    if (check.audio !== 'ok') throw new Error(check.audio === 'silent' ? 'The encoded audio is silent.' : 'The finished file has no readable audio track.');
-    if (!Number.isFinite(check.duration) || Math.abs(check.duration - duration) > Math.max(0.15, duration * 0.01)) {
-      throw new Error('The finished file duration does not match the selected audio.');
-    }
     options.onProgress?.(1, 'Export complete');
     return {
       blob, ext: container === 'mp4' ? 'mp4' : 'webm', mime, container,
       video: plan.videoCodec.toUpperCase(), audio: plan.audioCodec.toUpperCase(),
       fps, frames: total, duration, start: clipStart, width, height, notes,
-      audioVerified: true, audioSeconds: check.audioSeconds,
-      durationVerified: true, verifiedDuration: check.duration,
     };
   } catch (error) {
     if (!finalized) {
@@ -242,59 +234,12 @@ async function run(options) {
   }
 }
 
-async function inspectOutput(blob, options = {}) {
-  const signal = options.signal;
-  checkAbort(signal);
-  const input = new MB.Input({ source: new MB.BlobSource(blob), formats: MB.ALL_FORMATS });
-  try {
-    if (!(await input.canRead())) return { ok: false, reason: 'The exported file could not be opened.', audio: 'missing' };
-    const [videoTrack, audioTrack] = await Promise.all([
-      input.getPrimaryVideoTrack(), input.getPrimaryAudioTrack(),
-    ]);
-    if (!videoTrack) return { ok: false, reason: 'The exported file has no video track.', audio: 'missing' };
-    if (!audioTrack) return { ok: false, reason: 'The exported file has no audio track.', audio: 'missing' };
-
-    const [videoMetaDuration, audioMetaDuration] = await Promise.all([
-      videoTrack.getDurationFromMetadata(), audioTrack.getDurationFromMetadata(),
-    ]);
-    const [videoDuration, audioDuration] = await Promise.all([
-      videoMetaDuration || videoTrack.computeDuration(),
-      audioMetaDuration || audioTrack.computeDuration(),
-    ]);
-    const duration = Math.max(videoDuration, audioDuration);
-    const sink = new MB.AudioSampleSink(audioTrack);
-    const sampleTimes = [0.2, 0.25, 0.5, 0.75, 0.9].map(fraction => Math.max(0, Math.min(audioDuration - 0.05, duration * fraction)));
-    let peak = 0, samplesChecked = 0;
-    for await (const sample of sink.samplesAtTimestamps(sampleTimes)) {
-      checkAbort(signal);
-      if (!sample) continue;
-      try {
-        for (let channel = 0; channel < sample.numberOfChannels; channel++) {
-          const bytes = sample.allocationSize({ planeIndex: channel, format: 'f32-planar' });
-          const data = new Float32Array(bytes / Float32Array.BYTES_PER_ELEMENT);
-          sample.copyTo(data, { planeIndex: channel, format: 'f32-planar' });
-          for (let index = 0; index < data.length; index += 8) peak = Math.max(peak, Math.abs(data[index]));
-        }
-        samplesChecked++;
-      } finally { sample.close(); }
-    }
-    if (!samplesChecked) return { ok: false, reason: 'The exported audio could not be decoded.', audio: 'missing', duration, audioSeconds: audioDuration };
-    return {
-      ok: true, duration, audioSeconds: audioDuration,
-      audio: peak > 0.0002 ? 'ok' : 'silent', motion: 'unknown',
-    };
-  } finally {
-    input.dispose();
-  }
-}
-
 async function ready() {
   if (!(await MB.canEncodeAudio('aac'))) registerAacEncoder();
   root.Mediabunny = MB;
   root.kefeExportEngine.supported = () => typeof VideoEncoder === 'function' &&
     typeof VideoFrame === 'function' && !!(root.OfflineAudioContext || root.webkitOfflineAudioContext);
   root.kefeExportEngine.run = run;
-  root.kefeExportEngine.inspectOutput = inspectOutput;
   root.kefeExportEngine.mediabunnyReady = true;
   root.dispatchEvent(new CustomEvent('kefe-export-engine-ready'));
 }

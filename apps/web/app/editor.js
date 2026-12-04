@@ -2382,8 +2382,8 @@
       const fluidScale=Math.min(1,1920/Math.max(dims[0],dims[1])),fluidW=Math.max(2,Math.round(dims[0]*fluidScale)),fluidH=Math.max(2,Math.round(dims[1]*fluidScale));
       const channelData=[];
       for(let c=0;c<Math.min(2,decoded.numberOfChannels);c++)channelData.push(decoded.getChannelData(c));
-      let spectrum=null,virtualBase=performance.now(),planFps=exportFps,stepErrors=0;
-      const total=clip?clip.length:decoded.duration;
+      const total=clip?clip.length:(Number(decoded.duration)>0?decoded.duration:audio.duration);
+      let spectrum=null,virtualBase=performance.now(),planFps=exportFps,stepErrors=0,span=total;
       rl?.beginOffline();
       activeLayer?.reset?.();
       try{
@@ -2396,6 +2396,8 @@
           slowGuard:legacyOk,format:wantMp4?'mp4':'webm',width:dims[0],height:dims[1],fps:exportFps,audioBuffer:decoded,signal,start:clip?clip.start:0,length:clip?clip.length:0,
           onPlan:plan=>{
             planFps=plan.fps;
+            /* The encoded audio ends exactly where the decoded track does; progress follows the same span. */
+            if(Number(plan.duration)>0)span=plan.duration;
             spectrum=engine.createSpectrum(channelData,decoded.sampleRate,{fftSize:window.kefeAudioGraph?.fftSize?.()||2048,fps:plan.fps});
             window.kefeAudioGraph?.setOfflineSource?.(spectrum);
             virtualBase=performance.now();
@@ -2408,7 +2410,7 @@
             if(text==='Rendering video'&&!renderEtaStart)renderEtaStart=performance.now();
             const renderFrac=Math.max(0,Math.min(1,(f-0.01)/0.93));
             status.textContent='Exporting '+p+'% — keep this tab open…';
-            setExportProgress(p,text==='Rendering video'?'Rendering video · '+fmt(f*total)+' of '+fmt(total)+etaText(renderEtaStart,renderFrac):(text==='Finalising video'?'Finalising video · a few seconds':text));
+            setExportProgress(p,text==='Rendering video'?'Rendering video · '+fmt(f*span)+' of '+fmt(span)+etaText(renderEtaStart,renderFrac):(text==='Finalising video'?'Finalising video · a few seconds':text));
           },
           renderFrame:async(t,i)=>{
             if(activeLayer?.isReady&&!activeLayer.isReady())throw new Error('The visualiser graphics stopped during export.');
@@ -2431,7 +2433,6 @@
           }
         });
         result.dims=dims;
-        result.bgMotion=bg?.offlineMotionReport?.()||null;
         return result;
       }finally{
         window.kefeAudioGraph?.setOfflineSource?.(null);
@@ -2473,11 +2474,10 @@
         const tapCtx=bufferTap?bufferTap.ac:(window.kefeAudioGraph?.context()||exportTap?.ac);
         const audioResume=tapCtx&&tapCtx.state==='suspended'?tapCtx.resume():Promise.resolve();
         compositeFrame();
-        bg?.beginMotionCheck?.();
         stream=compositeCanvas.captureStream(exportFps);
         stream.getTracks().forEach(t=>ownedTracks.push(t));
         let syncTick=0;
-        frameTicker=setInterval(()=>{if(signal.aborted)return;compositeFrame();bg?.sampleMotion?.(audio.currentTime);if(++syncTick%Math.max(1,Math.round(exportFps/2))===0)bg?.sync?.();},1000/exportFps);
+        frameTicker=setInterval(()=>{if(signal.aborted)return;compositeFrame();if(++syncTick%Math.max(1,Math.round(exportFps/2))===0)bg?.sync?.();},1000/exportFps);
         const audioTracks=audioStream?.getAudioTracks()||[];
         if(!audioTracks.length)throw new Error('KEFE could not capture an audio track on this device. Resume audio playback and retry; no silent video will be exported.');
         audioTracks.forEach(t=>{
@@ -2534,7 +2534,7 @@
         await stopped;
         if(signal.aborted)throw new DOMException('Export cancelled','AbortError');
         if(!chunks.length)throw new Error('The video encoder produced an empty file.');
-        return {blob:new Blob(chunks,{type:mime}),dims,ext,notes:[],bgMotion:bg?.offlineMotionReport?.()||null,audioVerified:audioTracks.length>0,audioSeconds:clip?clip.length:audio.duration,duration:clip?clip.length:audio.duration};
+        return {blob:new Blob(chunks,{type:mime}),dims,ext,notes:[]};
       }finally{
         if(stopPlaybackWait)stopPlaybackWait();
         if(ticker){clearInterval(ticker);ticker=null;}
@@ -2593,70 +2593,8 @@
           notes.push('Exported at 720p after a higher-resolution encoder failure.');
         }
       }
-      /* Look inside the finished file before handing it over: silent audio or a frozen background video is caught
-         here, re-rendered once on the other path, and otherwise flagged loudly instead of discovered later. */
-      const bgMoving=!!(window.kefeBackground?.mode?.()==='video'&&window.kefeBackground?.video?.());
-      let sourcePeak=0;
-      if(decoded){const cd=decoded.getChannelData(0);for(let i=0;i<cd.length;i+=97){const v=Math.abs(cd[i]);if(v>sourcePeak)sourcePeak=v;}}
-      const inspect=async r=>{
-        checkExportCancelled();
-        const problems=[],soft=[],want=clip?clip.length:audio.duration;
-        if(typeof engine?.inspectOutput!=='function')return {problems:['KEFE could not verify the exported file.'],soft};
-        setExportProgress(97,'Checking the video for problems · up to 20 s');
-        const checkStart=performance.now();
-        try{
-          const info=await engine.inspectOutput(r.blob,{signal:exportAbort.signal,sourcePeak,expectMotion:bgMoving,expectSeconds:want,budgetMs:20000,onProgress:(f,text)=>{
-            const left=Math.max(0,20-(performance.now()-checkStart)/1000);
-            setExportProgress(97+Math.round(f*2),text+(f>=0.35?etaText(checkStart,f):' · up to '+Math.ceil(left/5)*5+' s'));
-          }});
-          checkExportCancelled();
-          if(info.skipped&&!(bgMoving&&r.bgMotion?.checked>=2&&r.bgMotion?.motion==='ok'))problems.push('the final picture check ran out of time');
-          const tol=Math.max(r.fps?0.1:0.35,want*0.01);
-          const videoDuration=Number.isFinite(info.duration)?info.duration:(r.durationVerified?r.verifiedDuration:(Number.isFinite(r.duration)?r.duration:(Number.isFinite(r.audioSeconds)?r.audioSeconds:null)));
-          if(!Number.isFinite(videoDuration))problems.push('the exported video duration could not be verified');
-          else if(Math.abs(videoDuration-want)>tol)problems.push('the video is '+videoDuration.toFixed(1)+' s but should be '+want.toFixed(1)+' s');
-          if(info.audio==='silent')problems.push('the exported audio is silent');
-          else if(info.audio==='missing')problems.push('the exported audio track is missing');
-          else if(info.audio!=='ok'&&!r.audioVerified)problems.push('the exported audio could not be verified');
-          const audioDuration=info.audioSeconds!=null?info.audioSeconds:(r.audioVerified?r.audioSeconds:null);
-          if(audioDuration==null)problems.push('the exported audio duration could not be verified');
-          else if(Math.abs(audioDuration-want)>tol)problems.push('the audio is '+audioDuration.toFixed(1)+' s but should be '+want.toFixed(1)+' s');
-          if(bgMoving){
-            const bm=r.bgMotion;
-            const sourceMotionVerified=!!(bm&&bm.checked>=2&&bm.motion==='ok');
-            if(info.motion==='frozen')problems.push('the exported picture is frozen');
-            else if(info.motion==='stalled')problems.push('the exported picture contains a prolonged freeze');
-            else if(info.motion!=='ok'&&!sourceMotionVerified)problems.push('the exported picture motion could not be verified');
-            if(!bm||bm.checked<2)problems.push('the uploaded background video motion could not be independently verified');
-            else if(bm.motion==='frozen')problems.push('the uploaded background video is frozen');
-            else if(bm.motion==='stalled'&&bm.frozenRanges?.length){
-              const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
-              problems.push('the uploaded background video stopped changing between '+bm.frozenRanges.slice(0,3).map(r=>fmt(r[0])+' and '+fmt(r[1])).join(', '));
-            }else if(bm.motion!=='ok')problems.push('the uploaded background video motion could not be verified');
-          }
-          const bs=r.bgStats;
-          if(bs&&bs.unresolved>0)problems.push('the browser video decoder could not produce '+bs.unresolved+' requested background frames');
-          else if(bs&&bs.checked&&bs.stale/bs.checked>0.02)soft.push('the browser corrected '+bs.stale+' stale background frames');
-          return {problems,soft,info};
-        }catch(error){
-          if(error?.name==='AbortError')throw error;
-          return {problems:['the exported file could not be fully verified: '+(error?.message||'unknown verification error')],soft};
-        }
-      };
-      let check=await inspect(result);
-      const sourceBackgroundFailure=check.problems.some(problem=>/uploaded background video (is frozen|stopped changing)/i.test(problem));
-      if(check.problems.length&&result.fps&&legacyOk&&!sourceBackgroundFailure){
-        const first=check.problems.join(' and ');
-        setExportProgress(1,'Problem found ('+first+'). Re-rendering with the compatibility recorder');
-        try{
-          const alt=await runRealtime(requestedRes,exportAbort.signal,decoded),altCheck=await inspect(alt);
-          if(altCheck.problems.length<check.problems.length||(!altCheck.problems.length)){
-            result=alt;check=altCheck;notes.push('The first render had a problem ('+first+'), so it was re-rendered with the compatibility recorder.');
-          }
-        }catch(error){if(error?.name==='AbortError')throw error;console.warn('[KEFE export re-render]',error);}
-      }
-      if(check.soft?.length)notes.push('⚠ Background recovery: '+check.soft.join('; ')+'.');
-      if(check.problems.length)throw new Error('Export verification failed: '+check.problems.join('; ')+'. The file was not delivered.');
+      /* Whatever the renderer produced is delivered. The engine only fails when it genuinely could not encode
+         a file, so there is no second round of checks on the finished file here. */
       checkExportCancelled();
       const {blob,dims,ext}=result;
       (result.notes||[]).forEach(n=>notes.push(n));

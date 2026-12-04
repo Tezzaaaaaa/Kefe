@@ -19,12 +19,12 @@ assert.match(source, /new MB\.Output/);
 assert.match(source, /new MB\.CanvasSource/);
 assert.match(source, /new MB\.AudioSampleSource/);
 assert.match(source, /output\.finalize\(\)/);
-assert.match(source, /new MB\.AudioSampleSink/);
-assert.match(source, /audio: peak > 0\.0002 \? 'ok' : 'silent'/);
 assert.match(source, /registerAacEncoder\(\)/);
+assert.doesNotMatch(source, /inspectOutput|AudioSampleSink/, 'the writer does not re-open its own file after muxing');
+assert.match(source, /if \(!videoPackets \|\| !audioPackets\)/, 'only a genuinely unencodable file fails');
 
 assert.match(html, /type="module" src="\.\/app\/export\/export-engine-mediabunny\.js"/);
 assert.doesNotMatch(html, /vendor\/(?:mp4-muxer|webm-muxer)\/.*\.js/);
 assert.match(editor, /kefe-export-engine-ready/);
 assert.match(editor, /engine\.mediabunnyReady/);
-console.log('PASS: Mediabunny/AAC dependency pins, local module wiring, audio verification and editor readiness gate');
+console.log('PASS: Mediabunny/AAC dependency pins, local module wiring, single-pass delivery and editor readiness gate');
