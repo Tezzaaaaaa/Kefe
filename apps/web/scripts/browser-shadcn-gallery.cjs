@@ -33,7 +33,7 @@ const server = http.createServer((req, res) => {
       const firstId = await first.getAttribute('data-visualiser');
       const secondId = await second.getAttribute('data-visualiser');
       // The unified carousel is the visible UI; the Radix gallery remains its backing state.
-      if (width <= 760) await page.locator('.kefe-step-dot[data-step="4"]').click();
+      await page.locator('.kefe-step-dot[data-step="4"]').click();
       const firstPick = page.getByRole('button', { name: /^Visualiser: Fluid Ink/ });
       const secondPick = page.getByRole('button', { name: /^Visualiser: Liquid Glass/ });
       await secondPick.focus(); await page.keyboard.press('Enter');
