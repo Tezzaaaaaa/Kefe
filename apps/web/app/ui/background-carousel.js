@@ -24,11 +24,9 @@
 
   const orderOf = n => { const v = parseInt(n.style.order, 10); return Number.isNaN(v) ? 99 : v; };
 
-  /* On phones the guided flow gives Background and Visualiser their own step (mobile-steps.js), so each
-     step lists only its own kind of slide. Desktop and tablet show every option in one carousel. */
-  const PHONE = matchMedia('(max-width: 760px), (pointer: coarse) and (max-height: 520px)');
+  /* The guided flow gives Background and Visualiser their own step at every viewport size,
+     so the shared carousel shows only the matching option type. */
   function stepKind() {
-    if (!PHONE.matches) return null;
     const step = document.documentElement.dataset.kefeStep;
     return step === 'background' ? 'Background' : step === 'visualiser' ? 'Visualiser' : null;
   }
@@ -244,7 +242,6 @@
     if (gallery) watch.observe(gallery.parentElement || gallery, opts);
     document.addEventListener('kefe-background-change', queue);
     new MutationObserver(queue).observe(document.documentElement, { attributes: true, attributeFilter: ['data-kefe-step'] });
-    PHONE.addEventListener('change', queue);
 
     mounted = { refresh, viewport, selectedIndex: -1 };
     refresh();

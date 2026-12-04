@@ -46,7 +46,7 @@ Effects provide different animation and typography treatments. Available control
 ### Navigation
 
 - One KEFE header bar holds the brand, a single Editor entry and the Settings, day/night and search actions; the repository link lives inside Settings.
-- Editor sections open from the editor's own panels on desktop and the dock/drawer on phones and small tablets; the header does not repeat them as tabs.
+- The editor uses one six-step flow on desktop and phones: Media, Lyrics, Lyric Effects, Background, Visualiser and Export. Desktop shows labelled step cards; phones use a compact progress rail with Back/Next navigation and a preview-size toggle. The header remains focused on editor-wide actions.
 
 ### Preview and visualiser
 
