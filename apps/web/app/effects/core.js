@@ -3,6 +3,16 @@
   'use strict';
   window.kefeEffects = window.kefeEffects || {};
   const type = () => window.KEFE_TYPE?.effects || {};
+  let safeInsetPct = 5;
+  try {
+    const saved = JSON.parse(localStorage.getItem('kefe.toolbar.preferences.v1') || 'null');
+    if (Number.isFinite(saved?.safeInset)) safeInsetPct = Math.max(2, Math.min(20, saved.safeInset));
+  } catch (_) {}
+  window.addEventListener('kefe-toolbar-change', event => {
+    if (event.detail?.action === 'safe-inset' && Number.isFinite(Number(event.detail.value))) {
+      safeInsetPct = Math.max(2, Math.min(20, Number(event.detail.value)));
+    }
+  });
   window.kefeEffectUtils = {
     clamp(v,min=0,max=1){ return Math.max(min,Math.min(max,Number(v)||0)); },
     smooth(v){ const t=this.clamp(v); return t*t*(3-2*t); },
@@ -158,6 +168,11 @@
     },
     /* Index of the word being sung (or last sung), -1 before the first. */
     activeWordIndex(words,time){let k=-1;for(let i=0;i<words.length;i++){if(time>=words[i].time)k=i;else break;}return k;},
+    safeArea(w,h){
+      const inset=safeInsetPct/100,left=Math.round(w*inset),top=Math.round(h*inset);
+      const right=Math.round(w*(1-inset)),bottom=Math.round(h*(1-inset));
+      return {left,top,right,bottom,width:Math.max(1,right-left),height:Math.max(1,bottom-top),inset};
+    },
     contract(name,fallback={}){ return {...fallback,...(type()[name]||{})}; },
     setFont(ctx,family,size,weight=700){ctx.font=`${weight} ${Math.max(18,size)}px "${family}", Arial, sans-serif`;},
     setContractFont(ctx,name,size){const c=this.contract(name);this.setFont(ctx,c.family,Math.max(c.min,Math.min(c.max,Number(size)||c.max)),c.weight);return c;},
