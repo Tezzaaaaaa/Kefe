@@ -94,7 +94,9 @@ async function run(options) {
   const target = new MB.BufferTarget();
   const output = new MB.Output({ format: plan.format, target });
   let videoPackets = 0, audioPackets = 0;
-  const videoSource = new MB.CanvasSource(options.renderFrame.canvas || document.createElement('canvas'), {
+  const renderCanvas = document.createElement('canvas');
+  renderCanvas.width = width; renderCanvas.height = height;
+  const videoSource = new MB.CanvasSource(renderCanvas, {
     codec: plan.videoCodec,
     quality: new MB.Quality({ bitrate: rates.video }),
     latencyMode: 'quality',
@@ -157,14 +159,11 @@ async function run(options) {
         30000, 'A frame took too long to render.', signal,
       );
       if (!canvas || !canvas.width || !canvas.height) throw new Error('The frame renderer produced no picture.');
-      if (videoSource.canvas !== canvas) {
-        // CanvasSource snapshots its own canvas. Copy the composed frame into it before every sample.
-        const sourceCanvas = videoSource.canvas;
-        if (sourceCanvas.width !== canvas.width || sourceCanvas.height !== canvas.height) {
-          sourceCanvas.width = canvas.width; sourceCanvas.height = canvas.height;
-        }
-        sourceCanvas.getContext('2d').drawImage(canvas, 0, 0);
+      // CanvasSource snapshots this dedicated canvas when add() is called.
+      if (renderCanvas.width !== canvas.width || renderCanvas.height !== canvas.height) {
+        renderCanvas.width = canvas.width; renderCanvas.height = canvas.height;
       }
+      renderCanvas.getContext('2d').drawImage(canvas, 0, 0);
       await videoSource.add(timestamp, 1 / fps, { keyFrame: index % Math.max(1, Math.round(fps * 2)) === 0 });
       await feedAudio(Math.min(duration, timestamp + 1));
       const now = performance.now();
