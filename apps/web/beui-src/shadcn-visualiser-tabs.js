@@ -16,6 +16,13 @@ const VISUALISER_PRESENTATION = {
     order: 0,
     description: "The original folded rainbow ribbons, pulsing and twisting with sound.",
   },
+  'lattice-drive': {
+    name: 'Lattice Drive',
+    icon: '✳',
+    art: 'generic',
+    order: 1,
+    description: 'Fly through an audio-reactive 3D crystal lattice.',
+  },
   gradient: {
     name: "Fluid Ink",
     icon: "≈",

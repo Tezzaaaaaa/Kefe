@@ -67,13 +67,13 @@ Effects provide different animation and typography treatments. Available control
 ### Navigation
 
 - One KEFE header bar holds the brand, a single Editor entry and the Settings, day/night and search actions; the repository link lives inside Settings.
-- Editor sections open from the editor's own panels on desktop and the dock/drawer on phones and small tablets; the header does not repeat them as tabs.
+- The editor uses one six-step flow on desktop and phones: Media, Lyrics, Lyric Effects, Background, Visualiser and Export. Desktop shows labelled step cards; phones use a compact progress rail with Back/Next navigation and a preview-size toggle. The header remains focused on editor-wide actions.
 
 ### Preview and visualiser
 
 - Preview playback, scrub through the timeline and view the composition fullscreen.
 - Switch the composition aspect ratio between 16:9, 9:16 and 1:1.
-- Switch between Chromatic Orb, Liquid Glass, Slow Light, Fluid Ink, Glass Lens, Silk Road, Visuals Mix and the other gallery engines from **Background**. Chromatic Orb uses the same shared audio analysis and export compositor as the built-in editor visualisers.
+- Switch between **Chromatic Orb** and **Lattice Drive** from the Background carousel. Chromatic Orb preserves the supplied folded rainbow-ribbon GIF with audio-reactive WebGL distortion; Lattice Drive flies through an audio-reactive 3D crystal lattice. Both use KEFE's shared audio analysis and export compositor.
 - Use the available presets and controls for each visualiser.
 - Visualiser output responds to source audio where supported and is included in video exports.
 

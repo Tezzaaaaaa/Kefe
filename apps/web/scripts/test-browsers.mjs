@@ -2,7 +2,11 @@ import { spawnSync } from 'node:child_process';
 import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const cwd = fileURLToPath(new URL('..', import.meta.url));
-const scripts = readdirSync(new URL('.', import.meta.url)).filter(name => /^browser-shadcn-.*\.cjs$/.test(name)).sort();
+const scripts = readdirSync(new URL('.', import.meta.url)).filter(name => /^browser-shadcn-.*\.cjs$/.test(name)).sort((a, b) => {
+  if (a === 'browser-shadcn-export.cjs') return -1;
+  if (b === 'browser-shadcn-export.cjs') return 1;
+  return a.localeCompare(b);
+});
 scripts.push('browser-smoke.cjs', 'browser-development.mjs');
 const jobs = scripts.map(script => ({ script, browser: 'chromium' }));
 for (const browser of (process.env.KEFE_TEST_BROWSERS || 'chromium,webkit').split(',')) {

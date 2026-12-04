@@ -37,8 +37,8 @@
       message: message || 'The reference animation or graphics renderer could not be loaded. Retry or choose another visualiser.',
       retryLabel: 'Retry',
       onRetry() { window.location.reload(); },
-      continueLabel: 'Continue with Fluid Ink (2D)',
-      onContinue() { document.querySelector('[data-visualiser="gradient"]')?.click(); },
+      continueLabel: 'Continue with Lattice Drive',
+      onContinue() { document.querySelector('[data-visualiser="lattice-drive"]')?.click(); },
     });
   }
 

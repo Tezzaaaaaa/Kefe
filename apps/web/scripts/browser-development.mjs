@@ -35,10 +35,10 @@ try {
       assert.equal(await page.locator('#lyricsInput[data-shadcn-hydrated="true"]').count(), 1, 'source React bridges mount');
       await page.waitForFunction(() => window.kefeChroma?.getState().frames === 60 && window.kefeChroma?.getState().duration === 2400);
       assert.equal(await page.locator('.kv-card[data-visualiser="chroma"]').count(), 1, 'Chromatic Orb joins the editor gallery');
-      for (const id of ['emerald-silk', 'filament', 'prismatic-halo']) {
+      for (const id of ['lattice-drive', 'chroma']) {
         assert.ok(await page.locator(`.kefe-vis-tabs [data-visualiser="${id}"]`).count());
       }
-      await page.getByRole('tab', { name: 'Background', exact: true }).click();
+      await page.getByRole('button', { name: 'Step 5: Visualiser', exact: true }).click();
       const chromaChoice = page.getByRole('button', { name: /Visualiser: Chromatic Orb/ });
       await chromaChoice.waitFor({ state: 'visible' });
       await chromaChoice.click();
