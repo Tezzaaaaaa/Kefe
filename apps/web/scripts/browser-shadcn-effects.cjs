@@ -24,7 +24,7 @@ const server = http.createServer((req, res) => {
           const group = document.getElementById('lyricEffectOptions');
           const bg = document.getElementById('kefeBackgroundEffectOptions');
           const nav = document.querySelector('.kefe-panel[data-panel-view="effects"] .kefe-lyric-effect-preview-nav');
-          if (group?.children.length > 10 && !window.__effectNodes) window.__effectNodes = [...group.children].map(button => [button, button.querySelector('canvas')]);
+          if (group?.children.length >= 2 && !window.__effectNodes) window.__effectNodes = [...group.children].map(button => [button, button.querySelector('canvas')]);
           if (bg?.children.length && !window.__backgroundNodes) window.__backgroundNodes = [...bg.children];
           if (nav?.children.length === 3 && !window.__effectNavNodes) window.__effectNavNodes = [...nav.children];
           if (window.__effectNodes && window.__backgroundNodes && window.__effectNavNodes) observer.disconnect();
@@ -53,7 +53,7 @@ const server = http.createServer((req, res) => {
       assert.equal(await nav.locator('span').textContent(), initialCount, 'previous effect returns to initial selection');
       const gallery = page.locator('#lyricEffectOptions');
       const choices = gallery.locator(':scope > button');
-      assert.ok(await choices.count() > 50, 'all lyric effects remain present');
+      assert.deepEqual(await choices.evaluateAll(buttons => buttons.map(button => button.dataset.effect)), ['apple', 'dotmatrix'], 'only the two retained lyric renderers remain present');
       assert.equal(await choices.count(), await gallery.locator(':scope > button[data-slot="button"]').count());
       const first = choices.first();
       const firstBox = await first.boundingBox();
