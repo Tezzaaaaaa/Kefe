@@ -451,6 +451,25 @@
     const eased=x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
     return {mode:'return',p:1-eased};
   }
+  /* Shared opening card for every non-Apple lyric effect. The lyrics keep their original
+     timestamps underneath it; the card fades away rather than shifting the song timing. */
+  function effectTitleCardPhase(t){
+    if(state.effect==='apple'||state.effect==='none'||!lyricsEnabled||!(t>=0))return {mode:'off'};
+    if(window.kefeSettings&&!window.kefeSettings.get('titleCard'))return {mode:'off'};
+    if(!songTitle.value.trim()&&!songArtist.value.trim()&&!songAlbum.value.trim()&&!titleArtImage)return {mode:'off'};
+    const hold=2.35,fade=.45;
+    if(t<hold)return {mode:'hold',p:0,alpha:1};
+    if(t<hold+fade)return {mode:'fade',p:0,alpha:1-(t-hold)/fade};
+    return {mode:'off'};
+  }
+  function drawEffectTitleCardCanvas(ctx,w,h,t){
+    const phase=effectTitleCardPhase(t);
+    if(phase.mode==='off')return;
+    ctx.save();
+    ctx.globalAlpha*=Math.max(0,Math.min(1,phase.alpha));
+    drawTitleCardCanvas(ctx,w,h,t,phase);
+    ctx.restore();
+  }
   function drawTitleCardTimer(ctx,w,h,t){
     const ph=titlePhase(t);
     if(ph.mode==='off'||ph.mode==='header'||ph.mode==='return')return;
@@ -520,8 +539,8 @@
   const setActiveAppleLayout=()=>{appleLayout=appleLayouts[previewAspectRatio]||appleLayouts['16:9'];window.kefeAppleLayout=appleLayout;};
   const saveAppleLayoutState=()=>{try{localStorage.setItem(appleLayoutKey,JSON.stringify(appleLayouts));}catch(_){}};
   setActiveAppleLayout();
-  function drawTitleCardCanvas(ctx,w,h,t){
-    const ph=titlePhase(t);
+  function drawTitleCardCanvas(ctx,w,h,t,phaseOverride=null){
+    const ph=phaseOverride||titlePhase(t);
     if(ph.mode==='off')return;
     const p=ph.p;
     const title=songTitle.value.trim(),artist=songArtist.value.trim(),album=songAlbum.value.trim(),year=songYear.value.trim();
@@ -650,7 +669,8 @@
     }else{
       window.kefeResilience?.clearPanelError('effects','effect-render-err');
     }
-    drawTitleCardCanvas(ctx,W,H,state.time);
+    if(state.effect==='apple')drawTitleCardCanvas(ctx,W,H,state.time);
+    else drawEffectTitleCardCanvas(ctx,W,H,state.time);
     drawTitleCardTimer(ctx,W,H,state.time);
     drawEffectStartTimer(ctx,W,H,state.time);
     ctx.restore();
