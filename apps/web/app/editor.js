@@ -2171,7 +2171,7 @@
   let visualiserZoom=1,visualiserPanX=0,visualiserPanY=0;
   const applyVisualiserPreviewTransform=()=>{
     const transform=`translate3d(${visualiserPanX}px,${visualiserPanY}px,0) scale(${visualiserZoom})`;
-    [document.getElementById('kefeFluidInkCanvas'),document.getElementById('kefeFlutedGlassCanvas'),document.getElementById('kefeSlowLightCanvas'),...(window.kefeShaderVis?.canvases?.()||[])].forEach(el=>{if(el)el.style.transform=transform;});
+    [document.getElementById('kefeLatticeDriveCanvas')].forEach(el=>{if(el)el.style.transform=transform;});
   };
   if(previewStage){
     previewStage.style.touchAction='none';
@@ -2258,6 +2258,8 @@
   /* One lookup every consumer shares, so the preview and the export always agree on which
      visualiser layer is live. Returns the engine's own canvas plus how it must be composited. */
   function activeVisualiserLayer(){
+    const lattice=window.kefeLatticeDrive;
+    if(lattice?.getState?.().enabled)return {canvas:lattice.canvas(),blend:'source-over',isReady:()=>lattice.isReady()};
     const shader=window.kefeShaderVis?.current?.();
     if(shader)return {canvas:shader,blend:'source-over',isReady:()=>true};
     if(window.kefeSlowLight?.getState?.().enabled)return {canvas:document.getElementById('kefeSlowLightCanvas'),blend:'source-over',isReady:()=>window.kefeSlowLight?.isReady?.()!==false};
