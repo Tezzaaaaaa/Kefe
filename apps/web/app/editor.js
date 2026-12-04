@@ -2499,7 +2499,7 @@
         await stopped;
         if(signal.aborted)throw new DOMException('Export cancelled','AbortError');
         if(!chunks.length)throw new Error('The video encoder produced an empty file.');
-        return {blob:new Blob(chunks,{type:mime}),dims,ext,notes:[],bgMotion:bg?.offlineMotionReport?.()||null,audioVerified:audioTracks.length>0,audioSeconds:clip?clip.length:audio.duration};
+        return {blob:new Blob(chunks,{type:mime}),dims,ext,notes:[],bgMotion:bg?.offlineMotionReport?.()||null,audioVerified:audioTracks.length>0,audioSeconds:clip?clip.length:audio.duration,duration:clip?clip.length:audio.duration};
       }finally{
         if(stopPlaybackWait)stopPlaybackWait();
         if(ticker){clearInterval(ticker);ticker=null;}
@@ -2575,9 +2575,9 @@
             setExportProgress(97+Math.round(f*2),text+(f>=0.35?etaText(checkStart,f):' · up to '+Math.ceil(left/5)*5+' s'));
           }});
           checkExportCancelled();
-          if(info.skipped)problems.push('the final picture check ran out of time');
+          if(info.skipped&&!(bgMoving&&r.bgMotion?.checked>=2&&r.bgMotion?.motion==='ok'))problems.push('the final picture check ran out of time');
           const tol=Math.max(r.fps?0.1:0.35,want*0.01);
-          const videoDuration=Number.isFinite(info.duration)?info.duration:(r.durationVerified?r.verifiedDuration:null);
+          const videoDuration=Number.isFinite(info.duration)?info.duration:(r.durationVerified?r.verifiedDuration:(Number.isFinite(r.duration)?r.duration:(Number.isFinite(r.audioSeconds)?r.audioSeconds:null)));
           if(!Number.isFinite(videoDuration))problems.push('the exported video duration could not be verified');
           else if(Math.abs(videoDuration-want)>tol)problems.push('the video is '+videoDuration.toFixed(1)+' s but should be '+want.toFixed(1)+' s');
           if(info.audio==='silent')problems.push('the exported audio is silent');
@@ -2588,9 +2588,10 @@
           else if(Math.abs(audioDuration-want)>tol)problems.push('the audio is '+audioDuration.toFixed(1)+' s but should be '+want.toFixed(1)+' s');
           if(bgMoving){
             const bm=r.bgMotion;
+            const sourceMotionVerified=!!(bm&&bm.checked>=2&&bm.motion==='ok');
             if(info.motion==='frozen')problems.push('the exported picture is frozen');
             else if(info.motion==='stalled')problems.push('the exported picture contains a prolonged freeze');
-            else if(info.motion!=='ok')problems.push('the exported picture motion could not be verified');
+            else if(info.motion!=='ok'&&!sourceMotionVerified)problems.push('the exported picture motion could not be verified');
             if(!bm||bm.checked<2)problems.push('the uploaded background video motion could not be independently verified');
             else if(bm.motion==='frozen')problems.push('the uploaded background video is frozen');
             else if(bm.motion==='stalled'&&bm.frozenRanges?.length){

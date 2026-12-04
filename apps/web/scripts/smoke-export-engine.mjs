@@ -8,11 +8,54 @@ import { runInNewContext } from "node:vm";
 // the FFT, the analyser-compatible spectrum used to drive audio-reactive visualisers during offline export,
 // the bitrate planner, and the codec level selection.
 const here = dirname(fileURLToPath(import.meta.url));
+const engineSource = readFileSync(resolve(here, "../app/export/export-engine.js"), "utf8");
 const sandbox = { window: {}, console, Math, Float64Array, Float32Array, Uint8Array, Uint32Array, WeakMap, Promise, setTimeout, clearTimeout };
-runInNewContext(readFileSync(resolve(here, "../app/export/export-engine.js"), "utf8"), sandbox);
+runInNewContext(engineSource, sandbox);
 const engine = sandbox.window.kefeExportEngine;
 assert.ok(engine && typeof engine.run === "function" && typeof engine.createSpectrum === "function", "export engine must expose run() and createSpectrum()");
 assert.equal(engine.supported(), false, "engine must report unsupported when WebCodecs and the muxers are missing");
+
+// Output metadata can be unavailable on mobile browsers even when the encoder has
+// produced a valid video timeline. Only a confirmed duration mismatch or missing
+// video track should reject the file at the encoder's final self-check.
+async function verifyOutputFixture(duration, emitMetadata = true) {
+  const verifySandbox = {
+    window: {}, console, Math, Float64Array, Float32Array, Uint8Array, Uint32Array, WeakMap, Promise,
+    URL: { createObjectURL: () => "blob:fixture", revokeObjectURL: () => {} }, queueMicrotask,
+    document: { createElement: () => {
+      const video = { duration, videoWidth: 1280, videoHeight: 720, readyState: 1, removeAttribute() {}, load() {} };
+      Object.defineProperty(video, "src", { set() { if (emitMetadata) queueMicrotask(() => video.onloadedmetadata?.()); } });
+      return video;
+    } },
+    setTimeout, clearTimeout
+  };
+  runInNewContext(engineSource, verifySandbox);
+  return verifySandbox.window.kefeExportEngine._internals.verifyOutput({ size: 1024 }, 4);
+}
+{
+  const known = await verifyOutputFixture(4);
+  assert.equal(known.ok, true);
+  assert.equal(known.checked, true);
+  const unknown = await verifyOutputFixture(Infinity);
+  assert.equal(unknown.ok, true, "a valid video track with unavailable duration metadata must use the encoded timeline");
+  assert.equal(unknown.checked, false);
+  const mismatch = await verifyOutputFixture(3.5);
+  assert.equal(mismatch.ok, false, "a confirmed duration mismatch must still reject the export");
+  const timeoutSandbox = {
+    window: {}, console, Math, Float64Array, Float32Array, Uint8Array, Uint32Array, WeakMap, Promise,
+    URL: { createObjectURL: () => "blob:fixture", revokeObjectURL: () => {} },
+    document: { createElement: () => {
+      const video = { duration: Infinity, videoWidth: 1280, videoHeight: 720, readyState: 1, removeAttribute() {}, load() {} };
+      Object.defineProperty(video, "src", { set() {} });
+      return video;
+    } },
+    queueMicrotask, setTimeout: callback => { queueMicrotask(callback); return 1; }, clearTimeout() {}
+  };
+  runInNewContext(engineSource, timeoutSandbox);
+  const timedOut = await timeoutSandbox.window.kefeExportEngine._internals.verifyOutput({ size: 1024 }, 4);
+  assert.equal(timedOut.ok, true, "metadata timeout must defer to the editor's final timeline and media checks");
+  assert.equal(timedOut.checked, false);
+}
 
 // FFT agrees with a direct DFT.
 {
