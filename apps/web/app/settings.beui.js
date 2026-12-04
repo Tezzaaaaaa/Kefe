@@ -6,7 +6,7 @@
   // key, label, hint, type, default, options
   const SCHEMA = [
     { group: 'Title card', items: [
-      { key: 'titleCard', label: 'Show title card', hint: 'Apple Music effect only: artwork and details on their own until 1s before the first lyric, then they move up into the header. Included in exports.', type: 'toggle', def: true }
+      { key: 'titleCard', label: 'Show title card', hint: 'Show the album artwork and track details at the beginning of every lyric effect. Apple Lyrics keeps its own animated title card. Included in exports.', type: 'toggle', def: true }
     ]},
     { group: 'Engine', items: [
       { key: 'fftPower', label: 'FFT size', hint: 'Audio analysis detail for audio-reactive visuals. Larger is more precise but heavier.', type: 'range', def: 11, min: 9, max: 12, step: 1, fmt: v => String(Math.pow(2, v)) }
