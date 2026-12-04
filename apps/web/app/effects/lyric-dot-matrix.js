@@ -6,7 +6,7 @@
   if (!U) { console.error('[dot-matrix] effects/core.js is required'); return; }
   const clamp = U.clamp;
   const SETTINGS_KEY = 'kefe.dot-matrix.settings';
-  const defaults = { shape:'mixed', density:14, motion:42, reveal:'sung' };
+  const defaults = { shape:'mixed', density:14, motion:42, reveal:'full' };
   const readSettings = () => {
     try { return {...defaults,...JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}')}; }
     catch (_) { return {...defaults}; }
@@ -36,7 +36,8 @@
     const data=m.getImageData(0,0,mask.width,mask.height).data;
     const words=U.wordsFor(item.line,item.next),progress=U.sungProgress(words,time);
     const motion=clamp(Number(settings.motion)/100),reveal=settings.reveal==='sung';
-    ctx.save();ctx.globalAlpha*=clamp(item.alpha);ctx.fillStyle=c.color||'#fff';
+    const lineStart=Number(item.line.time)||0,baseAlpha=clamp(item.alpha);
+    ctx.save();ctx.globalAlpha=baseAlpha;ctx.fillStyle=c.color||'#fff';
     const cols=Math.ceil(w/spacing),rows=Math.ceil(h/spacing),beat=Math.sin(time*8.8)*.5+.5;
     for(let gy=0;gy<rows;gy++)for(let gx=0;gx<cols;gx++){
       const x=gx*spacing+spacing/2,y=gy*spacing+spacing/2;
@@ -46,20 +47,31 @@
       const wave=(Math.sin(gy*.32-time*3.4)+1)*.5;
       const active=reveal?clamp((progress-cellProgress+.12)/.2):1;
       if(active<=.01)continue;
+
+      /* Each target dot starts as a small, scattered particle, then gathers into
+         the sampled letterform. A stable cell seed keeps the movement deterministic
+         across preview redraws and offline export frames. */
+      const seed=Math.sin((gx+1)*12.9898+(gy+1)*78.233+(Number(item.index)||0)*37.719)*43758.5453;
+      const seed2=Math.sin((gx+1)*39.3467+(gy+1)*11.135+(Number(item.index)||0)*19.913)*24634.6345;
+      const seed3=Math.sin((gx+1)*73.156+(gy+1)*31.417+(Number(item.index)||0)*53.117)*56445.2341;
+      const random=seed-Math.floor(seed),randomX=seed2-Math.floor(seed2),randomY=seed3-Math.floor(seed3);
+      const delay=random*.22;
+      const form=U.smoother((time-lineStart-delay)/.58);
+      const fromX=x+(randomX-.5)*spacing*4.2,fromY=y+(randomY-.5)*spacing*4.2;
+      const drawX=fromX+(x-fromX)*form,drawY=fromY+(y-fromY)*form;
       const pulse=1+motion*(.12*beat+.08*wave);
-      const r=radius*pulse;
+      const r=radius*(.58+.42*form)*pulse;
       const mixed=settings.shape==='mixed',square=settings.shape==='square'||(mixed&&((gx+gy)%2===0));
-      ctx.globalAlpha*=active*(.82+.18*wave);
-      if(square){ctx.fillRect(x-r,y-r,r*2,r*2);}
-      else{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
-      ctx.globalAlpha=clamp(item.alpha);
+      ctx.globalAlpha=baseAlpha*active*(.2+.8*form)*(.82+.18*wave);
+      if(square){ctx.fillRect(drawX-r,drawY-r,r*2,r*2);}
+      else{ctx.beginPath();ctx.arc(drawX,drawY,r,0,Math.PI*2);ctx.fill();}
     }
     ctx.restore();
   }
   E.dotmatrix=(ctx,w,h,style,lines,time)=>{
     if(!Array.isArray(lines)||!lines.length)return;
     const settings=window.kefeDotMatrixSettings||defaults;
-    ctx.save();ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);
+    ctx.save();
     U.lineStack(lines,Number(time)||0,.22,.2).forEach(item=>drawDots(ctx,w,h,item,Number(time)||0,settings,style));
     ctx.restore();
   };
@@ -70,7 +82,7 @@
       ['shape','Cell shape',[['mixed','Mixed circles + squares'],['circle','Circles'],['square','Squares']]],
       ['density','Grid spacing',[['10','Dense'],['14','Balanced'],['18','Open'],['22','Sparse']]],
       ['motion','Audio / motion intensity',[['0','Still'],['25','Subtle'],['50','Reactive'],['85','Strong']]],
-      ['reveal','Lyric reveal',[['sung','Sung left-to-right'],['full','Full line']]]
+      ['reveal','Lyric reveal',[['sung','Sung left-to-right'],['full','Form full line']]]
     ];
     controls.forEach(([key,label,options])=>{
       const wrap=document.createElement('label');wrap.className='kefe-dot-matrix-control';
