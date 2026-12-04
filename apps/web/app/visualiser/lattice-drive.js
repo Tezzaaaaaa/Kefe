@@ -41,7 +41,7 @@
     ' float trail=length(tail-p);float pulse=exp(-pow((radial-uPulse)/.018,2.0))*uPulseAmp;',
     ' float detail=rnd(seed^31u);float size=clamp((2.0+uDot*3.0+uFlare*2.0*uAudio.z+pulse*5.0)*f/max(1.0,z),1.0,16.0);',
     ' float fog=smoothstep(.1*uHalf,.95*uHalf,length(q));',
-    ' vec3 color=uPal[int(floor(r*8.0))];color=mix(color,uFog,fog*.82);',
+    ' vec3 color=uPal[min(7,int(floor(r*8.0)))];color=mix(color,uFog,fog*.82);',
     ' color=hueRotate(color,uHue);color*=.88+.12*sin(uTime*(1.2+detail*3.0)+r*40.0);',
     ' color*=1.0+uAudio.x*uSens*.7+uAudio.y*uSens*.22;',
     ' color=mix(color,vec3(1.0),clamp(pulse*.8+uAudio.z*uFlare*.12,0.0,.65));',
