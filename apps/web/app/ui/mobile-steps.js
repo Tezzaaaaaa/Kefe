@@ -1,15 +1,13 @@
-/* KEFE — mobile guided steps.
+/* KEFE — six-step editor navigation.
 
-   Turns the six editor sections into one linear flow for phones: a step header (progress,
-   "Step 2 of 6", Preview size), a Back / Next bar, and automatic advance from Media to Lyrics
-   once the track's lyrics arrive. It only drives the existing settings adapter
-   (window.kefeSettingsPanelAdapter.activateSection); desktop layouts never show its UI. */
+   Presents the six original editor sections as one guided flow on desktop and mobile. The stepper
+   drives the existing settings adapter; the preview-size control and optional media-to-lyrics
+   advance remain phone-only. No editor panels or state are duplicated. */
 (() => {
   'use strict';
 
-  /* `section` is the settings section the step lives in. Background and Visualisers share one
-     section in the desktop layout, so on phones each gets its own step and the CSS shows only
-     that step's slot (see html[data-kefe-step] in mobile-steps.css). */
+  /* Background and Visualisers share one backing section; the step attribute scopes their
+     respective slots so they remain distinct steps without moving or cloning editor controls. */
   const STEPS = [
     { id: 'media', section: 'media', short: 'Media', title: 'Add your song' },
     { id: 'lyrics', section: 'lyric-sync', short: 'Lyrics', title: 'Check your lyrics' },
