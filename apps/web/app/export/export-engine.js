@@ -586,7 +586,7 @@
               v.currentTime = at;
             });
             var shownAt;
-            try { shownAt = await withTimeout(framePromise, 4000, 'Frame check timed out.', 'stall', signal); }
+            try { shownAt = await withTimeout(framePromise, 1200, 'Frame check timed out.', 'stall', signal); }
             catch (error) { if (error && error.name === 'AbortError') throw error; shownAt = null; }
             finally { if (v.cancelVideoFrameCallback) v.cancelVideoFrameCallback(frameCallback); settleFrame(null); }
             if (shownAt === null || Math.abs(shownAt - at) > 0.3) { unconfirmed++; continue; }
@@ -599,7 +599,7 @@
               calibrated = true;
               var per = Math.max(20, (Date.now() - sampleStart) * 1.15), room = budget - (Date.now() - t0);
               var fit = Math.floor(room / per) + frames.length;
-              if (fit < count) { count = Math.max(24, fit); step = d * 0.96 / (count - 1); k = 0; times = times.slice(0, 1); frames = frames.slice(0, 1); }
+              if (fit < count) { count = Math.max(6, Math.min(count, fit)); step = d * 0.96 / (count - 1); k = 0; times = times.slice(0, 1); frames = frames.slice(0, 1); }
             }
             report(0.3 + 0.7 * Math.min(1, (k + 1) / count), 'Checking the picture');
           }
