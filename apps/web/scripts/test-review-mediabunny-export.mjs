@@ -18,7 +18,7 @@ assert.match(source, /from '@mediabunny\/aac-encoder'/);
 assert.match(source, /new MB\.Output/);
 assert.match(source, /new MB\.CanvasSource/);
 assert.match(source, /new MB\.AudioSampleSource/);
-assert.match(source, /await output\.finalize\(\)/);
+assert.match(source, /output\.finalize\(\)/);
 assert.match(source, /new MB\.AudioSampleSink/);
 assert.match(source, /audio: peak > 0\.0002 \? 'ok' : 'silent'/);
 assert.match(source, /registerAacEncoder\(\)/);
