@@ -26,9 +26,8 @@ const server = http.createServer((req, res) => {
     const url = `http://127.0.0.1:${server.address().port}/editor.html`;
     async function ready() { await page.waitForFunction(() => window.kefeProjectAutosave); await page.evaluate(() => window.kefeProjectAutosave.ready); }
     await page.goto(url); await ready();
-    for (const id of ['emerald-silk', 'filament', 'prismatic-halo']) {
-      assert.ok(await page.locator(`.kefe-vis-tabs [data-visualiser="${id}"]`).count(), `${id} registers`);
-    }
+    assert.equal(await page.locator('.kefe-vis-tabs [data-visualiser]').count(), 1, 'the published editor loads only its retained visualiser');
+    assert.ok(await page.locator('.kefe-vis-tabs [data-visualiser="lattice-drive"]').count(), 'Lattice Drive registers');
     for (const fixture of [
       { name: 'words.lrc', text: '[00:01.234] <00:01.234>Hold <00:05.678>me\n[00:09.000] Next' },
       { name: 'words.ttml', text: '<tt xmlns="http://www.w3.org/ns/ttml"><body><div><p begin="1.234s" end="8s"><span begin="1.234s" end="4s">Hold</span> <span begin="5.678s" end="8s">me</span></p></div></body></tt>' },
