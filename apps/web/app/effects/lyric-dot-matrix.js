@@ -36,8 +36,8 @@
     const data=m.getImageData(0,0,mask.width,mask.height).data;
     const words=U.wordsFor(item.line,item.next),progress=U.sungProgress(words,time);
     const motion=clamp(Number(settings.motion)/100),reveal=settings.reveal==='sung';
-    const lineStart=Number(item.line.time)||0,baseAlpha=clamp(item.alpha);
-    ctx.save();ctx.globalAlpha=baseAlpha;ctx.fillStyle=c.color||'#fff';
+    const lineStart=Number(item.line.time)||0;
+    ctx.save();const baseAlpha=ctx.globalAlpha*clamp(item.alpha);ctx.globalAlpha=baseAlpha;ctx.fillStyle=c.color||'#fff';
     const cols=Math.ceil(w/spacing),rows=Math.ceil(h/spacing),beat=Math.sin(time*8.8)*.5+.5;
     for(let gy=0;gy<rows;gy++)for(let gx=0;gx<cols;gx++){
       const x=gx*spacing+spacing/2,y=gy*spacing+spacing/2;
