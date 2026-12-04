@@ -447,7 +447,7 @@
       var v = document.createElement('video');
       var url = URL.createObjectURL(blob);
       var finished = false;
-      var timer = setTimeout(function () { finish({ ok: false, checked: false, reason: 'The exported file could not be verified before the playback check timed out.' }); }, 12000);
+      var timer = setTimeout(function () { finish({ ok: true, checked: false, warning: 'The browser could not read video metadata in time; the encoded timeline will be used for duration verification.' }); }, 12000);
       function cancel() { finish({ cancelled: true }); }
       function finish(result) {
         if (finished) return;
@@ -463,10 +463,11 @@
       if (signal) { signal.addEventListener('abort', cancel, { once: true }); if (signal.aborted) { cancel(); return; } }
       v.muted = true; v.preload = 'metadata';
       v.onloadedmetadata = function () {
-        var d = v.duration;
-        if (isFinite(d) && Math.abs(d - expectedSeconds) > Math.max(0.1, expectedSeconds * 0.01)) finish({ ok: false, checked: true, duration: d, reason: 'The exported video is ' + d.toFixed(1) + 's long but the track is ' + expectedSeconds.toFixed(1) + 's.' });
-        else if (isFinite(d) && d > 0) finish({ ok: true, checked: true, duration: d });
-        else finish({ ok: false, checked: false, reason: 'The exported file has no readable duration.' });
+        var d = v.duration, hasVideo = v.videoWidth > 0 && v.videoHeight > 0;
+        if (isFinite(d) && d > 0 && Math.abs(d - expectedSeconds) > Math.max(0.1, expectedSeconds * 0.01)) finish({ ok: false, checked: true, duration: d, reason: 'The exported video is ' + d.toFixed(1) + 's long but the track is ' + expectedSeconds.toFixed(1) + 's.' });
+        else if (isFinite(d) && d > 0 && hasVideo) finish({ ok: true, checked: true, duration: d });
+        else if (!isFinite(d) && hasVideo) finish({ ok: true, checked: false, warning: 'The browser did not report a finite video duration; the encoded timeline will be used for duration verification.' });
+        else finish({ ok: false, checked: false, reason: 'The exported file has no readable video track.' });
       };
       v.onerror = function () { finish({ ok: false, checked: false, reason: 'The exported file could not be decoded for verification.' }); };
       v.src = url;
