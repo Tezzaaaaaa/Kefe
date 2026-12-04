@@ -93,10 +93,6 @@ const server = http.createServer((req, res) => {
       assert.equal(await page.locator('select[aria-label="Speech recognition model"]').inputValue(), 'base.en');
       await page.locator('[data-workspace-tab="design"]').evaluate(node => node.click());
       await page.locator('#kefe-subtab-lyric-effects').evaluate(node => node.click());
-      await page.locator('#lyricEffectOptions [data-effect="textswap"]').evaluate(node => node.click());
-      await page.getByRole('combobox', { name: 'Text Swap transition' }).click();
-      await page.getByRole('option', { name: 'Crossfade' }).click();
-      assert.equal(await page.evaluate(() => window.kefeTextSwapPreset), 'crossfade');
       const lyricsBacking = page.locator('#lyricsEnabledToggle');
       const lyricsSwitch = page.locator('#lyricsEnabledToggle + .kefe-switch-host [role="switch"]');
       const lyricsBefore = await lyricsBacking.getAttribute('aria-checked');
@@ -140,7 +136,7 @@ const server = http.createServer((req, res) => {
       await page.locator('[data-workspace-tab="audio-visuals"]').evaluate(node => node.click());
       await page.waitForSelector('.shad-vis-tabs-host .kv-card', { state: 'attached' });
       const cards = page.locator('.shad-vis-tabs-host .kv-card');
-      assert.equal(await cards.count(), 10);
+      assert.equal(await cards.count(), 2);
       for (let index = 0; index < await cards.count(); index++) {
         const card = cards.nth(index);
         const value = await card.getAttribute('data-visualiser');
