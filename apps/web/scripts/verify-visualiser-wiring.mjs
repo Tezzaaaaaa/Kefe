@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* KEFE — four-visualiser integration audit. */
+/* KEFE — visualiser integration audit. */
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -28,7 +28,7 @@ check("gallery presents Lattice Drive",tabs.includes("'lattice-drive'")&&tabs.in
 const reference=read("app/visualiser/reference-motion.js");
 check("Reference scenes use lossless frames and shared audio",reference.includes("readFrequencyData")&&reference.includes("data.durations")&&reference.includes("ctx.drawImage"));
 check("Reference export awaits deterministic frames",editor.includes("await activeLayer.prepareFrame(t)")&&reference.includes("offlineManaged: true"));
-check("Reference scenes appear in gallery",tabs.includes("'prismatic-orb'")&&tabs.includes("'chrome-tiles'"));
+check("Reference scenes appear in gallery",['prismatic-orb','chrome-tiles','kaleido-tunnel','caustic-waves','cobalt-bloom'].every(id=>tabs.includes(`'${id}'`)&&reference.includes(`'${id}'`)));
 check("Reference scenes participate in preview transforms",editor.includes("document.querySelectorAll('[data-reference-visualiser]')"));
 
 const chroma=read("app/visualiser/chroma.js");
@@ -44,4 +44,4 @@ check("gallery presents Chromatic Orb with original artwork",tabs.includes('chro
 for(const file of ['app/vendor/gifuct/gifuct.min.js','app/chroma/renderer.js','app/visualiser/chroma.js'])check(`source and published pages load ${file}`,page.includes(file)&&builtPage.includes(file));
 
 if(failures.length){console.error("Visualiser wiring audit failed:");failures.forEach(x=>console.error(" - "+x));process.exit(1);}
-console.log("Visualiser wiring audit passed: Chromatic Orb, Lattice Drive, Prismatic Orb and Chrome Tiles are fully connected.");
+console.log("Visualiser wiring audit passed: Chromatic Orb, Lattice Drive, Prismatic Orb, Chrome Tiles, Kaleido Tunnel, Caustic Waves and Cobalt Bloom are fully connected.");
