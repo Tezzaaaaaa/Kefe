@@ -9,6 +9,13 @@ import { Switch } from '../components/ui/switch.js';
 const h = React.createElement;
 
 const VISUALISER_PRESENTATION = {
+  'lattice-drive': {
+    name: 'Lattice Drive',
+    icon: '✳',
+    art: 'generic',
+    order: 0,
+    description: 'Fly through an audio-reactive 3D crystal lattice.',
+  },
   gradient: {
     name: "Fluid Ink",
     icon: "≈",
