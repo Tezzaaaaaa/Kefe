@@ -20,7 +20,7 @@
   const VS = [
     '#version 300 es',
     'precision highp float; precision highp int;',
-    'uniform vec2 uRes; uniform float uTime,uN,uHalf,uSpeed,uStreak,uDot,uSens,uFlare,uHue,uPulse,uTwist;',
+    'uniform vec2 uRes; uniform float uTime,uN,uHalf,uSpeed,uStreak,uDot,uSens,uFlare,uHue,uPulse,uPulseAmp,uTwist;',
     'uniform vec3 uCenter,uForward,uRight,uUp,uAudio,uFog,uPal[8];',
     'out vec3 vColor; out float vAlpha; out float vGlow;',
     'uint hash32(uint x){x^=x>>16u;x*=0x7feb352du;x^=x>>15u;x*=0x846ca68bu;x^=x>>16u;return x;}',
@@ -38,7 +38,7 @@
     ' vec2 p=vec2(x,y)*f/z;float radial=length(p)/max(1.0,min(uRes.x,uRes.y)*.5);',
     ' float streak=(.025+uSpeed*.012)*uStreak*(1.0+uAudio.x*.6);',
     ' vec2 tail=vec2(dot(q+uForward*streak,uRight),dot(q+uForward*streak,uUp))*f/max(1.5,z+streak);',
-    ' float trail=length(tail-p);float pulse=exp(-pow((radial-uPulse)/.018,2.0))*uAudio.x;',
+    ' float trail=length(tail-p);float pulse=exp(-pow((radial-uPulse)/.018,2.0))*uPulseAmp;',
     ' float detail=rnd(seed^31u);float size=clamp((2.0+uDot*3.0+uFlare*2.0*uAudio.z+pulse*5.0)*f/max(1.0,z),1.0,16.0);',
     ' float fog=smoothstep(.1*uHalf,.95*uHalf,length(q));',
     ' vec3 color=uPal[int(floor(r*8.0))];color=mix(color,uFog,fog*.82);',
@@ -71,7 +71,7 @@
   let stage,canvas,gl,program,loop,ui,enabled=false,active=false,error=null,last=0,tick=0,elapsed=0;
   let palette=0,axisMode=-1,axisIndex=0,axisFrom=norm(AXES[0].vector),axisTo=norm(AXES[0].vector),axisBlend=1,autoIndex=0;
   const autoSequence=[0,1,2,3,0,4,2,1],N=(navigator.hardwareConcurrency||8)<=4||innerWidth<700?36:44,HALF=N/2;
-  let center=[.37,.62,.21],velocity=2,kick=0,roll=0,rollVelocity=0,energy=[0,0,0],previousEnergy=[0,0,0],peaks=[.15,.15,.15],spectrum=null;
+  let center=[.37,.62,.21],velocity=2,kick=0,roll=0,rollVelocity=0,ringRadius=.08,ringAlpha=0,energy=[0,0,0],previousEnergy=[0,0,0],peaks=[.15,.15,.15],spectrum=null;
   const uniforms={};
   const colors=new Float32Array(24);
   const fogColor=new Float32Array(3);
@@ -111,10 +111,10 @@
       }else hasAudio=false;
     }else hasAudio=false;
     raw.forEach((v,i)=>{peaks[i]=Math.max(v,peaks[i]*Math.exp(-dt*.35),.08);raw[i]=hasAudio?Math.pow(clamp(v/peaks[i],0,1),1.35):0;});
-    const onset=raw[0]-previousEnergy[0];if(hasAudio&&onset>.045&&raw[0]>.3)kick=Math.max(kick,Math.min(1,.45+onset*3));
+    const onset=raw[0]-previousEnergy[0];if(hasAudio&&onset>.045&&raw[0]>.3){kick=Math.max(kick,Math.min(1,.45+onset*3));ringRadius=.08;ringAlpha=Math.max(ringAlpha,Math.min(1,.35+onset*3));}
     previousEnergy=raw.slice();
     energy=energy.map((v,i)=>v+(raw[i]-v)*Math.min(1,(raw[i]>v ? .9 : .22)*dt*60));
-    kick*=Math.exp(-dt/0.42);
+    kick*=Math.exp(-dt/0.42);ringRadius+=dt*(.8+velocity*.12);ringAlpha*=Math.exp(-dt*1.8);
   }
   function setAxis(index){axisIndex=index;axisFrom=axisBlend<1?mix(axisFrom,axisTo,axisBlend):axisTo.slice();axisTo=norm(AXES[index].vector);axisBlend=0;ui?.axisButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(axisMode<0 ? i===0 : i===axisMode+1)));if(ui)ui.axisLabel.textContent='VIEW '+AXES[index].label;}
   function chooseAxis(mode){axisMode=mode;ui?.axisButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===mode+1)));if(mode>=0)setAxis(mode);}
@@ -144,10 +144,11 @@
     gl.uniform1f(uniforms.uN,N);gl.uniform1f(uniforms.uHalf,HALF);
     gl.uniform1f(uniforms.uSpeed,velocity);gl.uniform1f(uniforms.uStreak,cfg.streak);gl.uniform1f(uniforms.uDot,cfg.dot);
     gl.uniform1f(uniforms.uSens,cfg.sensitivity);gl.uniform1f(uniforms.uFlare,cfg.flare);gl.uniform1f(uniforms.uHue,cfg.hue*Math.PI/180);
-    gl.uniform1f(uniforms.uPulse,.15+(elapsed*velocity*.06)%1.1);gl.uniform1f(uniforms.uTwist,cfg.twist);
+    gl.uniform1f(uniforms.uPulse,ringRadius);gl.uniform1f(uniforms.uPulseAmp,ringAlpha);gl.uniform1f(uniforms.uTwist,cfg.twist);
     gl.uniform3fv(uniforms.uCenter,center);gl.uniform3fv(uniforms.uForward,cam.forward);gl.uniform3fv(uniforms.uRight,cam.right);gl.uniform3fv(uniforms.uUp,cam.up);
     gl.uniform3f(uniforms.uAudio,...energy);gl.uniform3fv(uniforms.uFog,fogColor);gl.uniform3fv(uniforms.uPal,colors);
     gl.drawArrays(gl.POINTS,0,N*N*N);
+    ui?.meterBars.forEach((bar,i)=>{bar.style.width=Math.round(energy[i]*100)+'%';});
     return true;
   }
   function field(label,key,min,max,step,format){
@@ -194,7 +195,9 @@
     ].map(([key,label,min,max,step,fmt])=>{const f=field(label,key,min,max,step,fmt);fields[key]=f.input;outputs[key]=f.out;return f.wrap;});
     const cycle=chip(cfg.cycleOn?'Cycle hues on':'Cycle hues off',()=>{cfg.cycleOn=!cfg.cycleOn;cycle.textContent='Cycle hues '+(cfg.cycleOn?'on':'off');persist();});
     const cycleField=field('Cycle speed','cycle',2,120,1,v=>Math.round(v)+'°/s');fields.cycle=cycleField.input;outputs.cycle=cycleField.out;
-    view.append(group('Flight',flight),group('Look',[...look,cycle,cycleField.wrap]));
+    const meters=document.createElement('div');meters.className='kefe-lattice-meters';
+    const meterBars=['Bass','Mids','Highs'].map(label=>{const row=document.createElement('div');row.className='kefe-lattice-meter';const name=document.createElement('span');name.textContent=label;const track=document.createElement('i');const bar=document.createElement('b');track.appendChild(bar);row.append(name,track);meters.appendChild(row);return bar;});
+    view.append(group('Flight',flight),group('Look',[...look,cycle,cycleField.wrap]),group('Signal',[meters]));
     form.appendChild(view);
     const power=document.createElement('button');power.type='button';power.className='kefe-btn kefe-switch kefe-vis-option-power';power.setAttribute('role','switch');power.setAttribute('aria-checked','false');power.setAttribute('aria-label','Lattice Drive visualiser');
     const state=document.createElement('span');state.className='kefe-switch-state';state.textContent='Off';
@@ -215,7 +218,7 @@
     window.addEventListener('resize',resize);window.addEventListener('kefe-stage-resize',resize);
     canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();loop?.stop();gl=null;});
     canvas.addEventListener('webglcontextrestored',()=>{error=null;try{gl=canvas.getContext('webgl2',{antialias:false,alpha:true,preserveDrawingBuffer:true,powerPreference:'high-performance'});buildGL();resize();if(shown())start();}catch(err){error=err;syncUI();}});
-    ui={power,state,paletteButtons,axisButtons,axisLabel,fields,outputs};
+    ui={power,state,paletteButtons,axisButtons,axisLabel,fields,outputs,meterBars};
     setPalette(palette);chooseAxis(-1);
     loop=window.kefeResilience?.createRenderLoop?.(step,{onError:err=>{error=err;setEnabled(false);console.error('[KEFE Lattice Drive render]',err);}})||null;
     resize();syncUI();
