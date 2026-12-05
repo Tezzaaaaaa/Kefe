@@ -164,8 +164,22 @@ html:root .kefe-editor .kefe-export-aspect-option {
   padding: 6px 8px !important;
   line-height: 1.2 !important;
 }
-html:root .kefe-editor .kefe-export-aspect-ratio { font-size: 13px; font-weight: 600; }
-html:root .kefe-editor .kefe-export-aspect-name { font-size: 11px; font-weight: 400; color: var(--shad-muted-foreground); }
+html:root .kefe-editor .kefe-export-aspect-ratio { font-size: 14px; font-weight: 650; line-height: 1.1; letter-spacing: -.01em; }
+html:root .kefe-editor .kefe-export-aspect-name {
+  display: block;
+  max-width: 100%;
+  font-size: 10.5px;
+  font-weight: 400;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--shad-muted-foreground);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+@media (max-width: 380px) {
+  html:root .kefe-editor .kefe-export-aspect-option { padding-inline: 4px !important; }
+  html:root .kefe-editor .kefe-export-aspect-name { font-size: 10px; }
+}
 html:root .kefe-editor .kefe-export-summary { margin: 0 !important; line-height: 1.5 !important; overflow-wrap: anywhere; }
 
 /* ── Workspace tabs & headings: one neutral shadcn treatment (no per-workspace colours) ── */
@@ -515,4 +529,37 @@ html:root .kefe-editor #kefe-settings-panel .kefe-panel[data-panel-view="visuali
   html:root .kefe-editor #kefe-settings-panel .kv-grid.kv-gallery {
     grid-template-columns: minmax(0, 1fr) !important;
   }
+}
+
+/* Ratio options must never truncate: the value and the platform line each get room.
+   The panel-action button rule in the shadcn bundle is more specific, so both the
+   wrapper and the button are named here to win without !important escalation. */
+html:root .kefe-editor .kefe-export-aspect .kefe-export-aspect-options { gap: 6px !important; }
+html:root .kefe-editor .kefe-export-aspect .kefe-export-aspect-options > .shad-button-host > .kefe-export-aspect-option {
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 64px !important;
+  padding: 9px 8px !important;
+  gap: 2px !important;
+  line-height: 1.15 !important;
+}
+html:root .kefe-editor .kefe-export-aspect .kefe-export-aspect-options > .shad-button-host > .kefe-export-aspect-option .kefe-export-aspect-ratio,
+html:root .kefe-editor .kefe-export-aspect-ratio {
+  font-size: 15px !important;
+  line-height: 1.15 !important;
+}
+html:root .kefe-editor .kefe-export-aspect .kefe-export-aspect-options > .shad-button-host > .kefe-export-aspect-option .kefe-export-aspect-name,
+html:root .kefe-editor .kefe-export-aspect-name {
+  display: block !important;
+  font-size: 10.5px !important;
+  line-height: 1.25 !important;
+  letter-spacing: .01em !important;
+  max-width: 100% !important;
+  overflow-wrap: break-word !important;
+}
+@media (max-width: 520px) {
+  html:root .kefe-editor .kefe-export-aspect .kefe-export-aspect-options > .shad-button-host > .kefe-export-aspect-option { min-height: 60px !important; padding: 8px 6px !important; }
+  html:root .kefe-editor .kefe-export-aspect-ratio { font-size: 14px !important; }
+  html:root .kefe-editor .kefe-export-aspect-name { font-size: 9.5px !important; line-height: 1.2 !important; }
 }

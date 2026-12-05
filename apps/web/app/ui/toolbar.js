@@ -711,7 +711,21 @@
      or "Dock toolbar" puts it back. Position is deliberately not persisted: a refresh always re-docks. */
   const OPEN_KEY = 'kefe.toolbar.open.v3';
   const editingRoot = document.querySelector('.kefe-editing');
+  /* The overlay belongs to the visual editing steps: Lyrics, Effects, Background and
+     Visualiser. It retires for Media and Export, where there is no canvas work to nudge.
+     The six-step flow writes <html data-kefe-step="…">, which is the stable signal on
+     every device; the legacy panel/section names are only a fallback. */
   const SCREEN_EDIT_PANELS = new Set(['lyrics', 'effects', 'background-effects', 'visualiser']);
+  const STEP_TO_PANEL = {
+    media: 'media', lyrics: 'lyrics', style: 'effects',
+    background: 'background-effects', visualiser: 'visualiser', export: 'export'
+  };
+  const activePanelId = () => {
+    const step = document.documentElement.dataset.kefeStep;
+    if (step) return STEP_TO_PANEL[step] || step;
+    return editingRoot?.querySelector('.kefe-workspace:not([hidden])')?.dataset.activeSection
+      || editingRoot?.getAttribute('data-active-panel') || '';
+  };
   const dockHost = () => document.querySelector('.kefe-timeline');
   const inFullscreen = () => document.fullscreenElement === stage || stage.classList.contains('kefe-pseudo-fullscreen');
   let pos = { x: 12, y: 12 }, floating = false, dragging = null, isOpen = false;
@@ -735,11 +749,17 @@
     if (!visible) closePopover(false);
   }
   function syncScreenEditing() {
-    setScreenEditing(SCREEN_EDIT_PANELS.has(editingRoot?.getAttribute('data-active-panel')));
+    setScreenEditing(SCREEN_EDIT_PANELS.has(activePanelId()));
   }
-  editingRoot && new MutationObserver(syncScreenEditing).observe(editingRoot, {
-    attributes: true, attributeFilter: ['data-active-panel']
-  });
+  if (editingRoot) {
+    new MutationObserver(syncScreenEditing).observe(editingRoot, {
+      subtree: true, attributes: true, attributeFilter: ['data-active-panel', 'data-active-section', 'hidden']
+    });
+    /* The six-step flow writes the step, which is the same signal on every device. */
+    new MutationObserver(syncScreenEditing).observe(document.documentElement, {
+      attributes: true, attributeFilter: ['data-kefe-step']
+    });
+  }
   function setOpen(next, focusLauncher) {
     isOpen = !!next;
     clearTimeout(tipTimer); tip.hidden = true;

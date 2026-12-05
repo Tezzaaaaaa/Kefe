@@ -45,9 +45,18 @@ for (const asset of ["app/chroma/chromatic-orb.gif", "app/vendor/gifuct/gifuct.m
     const html = readFileSync(pagePath, "utf8");
     const refs = [...html.matchAll(/(?:src|href)\s*=\s*["']([^"']+)["']/gi)].map((m) => m[1]);
     for (const ref of refs) checkLocalRef(pagePath, "index.html", ref, repoRoot);
-    if (!html.includes('data-visualiser="lumina"')) failures.push("Landing page is missing its live Lumina visualiser stage.");
-    for (const effect of ["sigbrat", "apple", "sigpresscycle"]) {
-      if (!html.includes(`data-effect="${effect}"`)) failures.push(`Landing page is missing its live ${effect} lyric preview.`);
+    /* The landing visualiser panel plays the three reference animations; each panel needs
+       its animated WebP and poster so the preview is never a blank stage. */
+    for (const scene of ["kaleido-tunnel", "caustic-waves", "cobalt-bloom"]) {
+      if (!html.includes(`data-visualiser-panel="${scene}"`)) failures.push(`Landing page is missing its ${scene} visualiser panel.`);
+      for (const ext of ["webp", "jpg"]) {
+        const asset = `apps/web/app/landing/${scene}${ext === "jpg" ? "-poster" : ""}.${ext}`;
+        if (!existsSync(resolve(repoRoot, asset))) failures.push(`Landing page is missing its visualiser asset: ${asset}`);
+      }
+    }
+    if (!/role="tablist"[^>]*aria-label="Choose a visualiser"/.test(html)) failures.push("Landing visualiser panel needs its tab list.");
+    for (const effect of ["apple", "dotmatrix"]) {
+      if (!html.includes(`data-quick-effect="${effect}"`)) failures.push(`Landing page is missing its ${effect} studio treatment.`);
     }
   }
 }
