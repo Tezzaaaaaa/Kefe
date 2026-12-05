@@ -11,6 +11,11 @@ self.onmessage = async function (event) {
       self.postMessage({ result: words });
       return;
     }
+    if (data.type === 'align') {
+      var result = self.kefeAutoSync.align(data.asr, data.text, data.meta || {});
+      self.postMessage({ result: result });
+      return;
+    }
     throw new Error('Unknown auto-sync worker operation.');
   } catch (error) {
     self.postMessage({ error: error && error.message ? error.message : String(error) });
