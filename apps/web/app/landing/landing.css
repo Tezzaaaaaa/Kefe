@@ -352,6 +352,13 @@ html:root[data-motion='paused'] .lp-module { animation: none; }
 .lp-visualiser__caption strong { display: block; font-size: clamp(17px, 2.2vw, 23px); font-weight: 600; letter-spacing: -.035em; }
 .lp-visualiser__caption p { max-width: 46ch; margin: 4px 0 0; text-wrap: pretty; color: rgba(255, 255, 255, .66); font-size: 11px; line-height: 1.6; }
 .lp-visualiser__caption span { color: rgba(255, 255, 255, .5); font: 500 9.5px/1 var(--lp-mono); letter-spacing: .1em; }
+/* Only promise the gesture the device actually has. */
+.lp-visualiser__gesture { display: inline-flex; gap: .5ch; }
+.lp-gesture-touch { display: none; }
+@media (hover: none), (pointer: coarse) {
+  .lp-gesture-touch { display: inline; }
+  .lp-gesture-pointer { display: none; }
+}
 .lp-visualiser__rail { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 11px 14px; border-top: 1px solid var(--lp-line); }
 .lp-visualiser__rail p { margin: 0; color: var(--lp-faint); font-size: 10.5px; }
 .lp-visualiser__rail a { color: var(--lp-ink); font-size: 11px; text-decoration: none; }
@@ -484,8 +491,9 @@ html:root[data-theme='day'] .lp-btn--primary:hover { background: #000; }
   .lp-tab i { display: none; }
   .lp-visualiser__meta { display: none; }
   .lp-visualiser__stage { aspect-ratio: 1 / 1; min-height: 260px; }
-  .lp-visualiser__caption { right: 14px; bottom: 14px; left: 14px; }
+  .lp-visualiser__caption { right: 14px; bottom: 14px; left: 14px; gap: 6px; align-items: center; }
   .lp-visualiser__caption p { display: none; }
+  .lp-visualiser__caption span { align-self: center; white-space: nowrap; }
   .lp-closing__body { padding: 24px 20px 30px; }
 }
 @media (prefers-reduced-motion: reduce) {
