@@ -11,8 +11,6 @@
   let titleEl = null;
   let hintEl = null;
 
-  const mobileSheet = () => Boolean(document.querySelector('.kefe-ms-host .kefe-panel[data-panel-view="visualiser"]'));
-
   function ensureHead(form) {
     if (head && head.isConnected && head.nextElementSibling === form) return head;
     if (!head) {
@@ -50,16 +48,6 @@
     }
   }
 
-  function revealSettings() {
-    if (!mobileSheet()) return;
-    const form = document.querySelector(FORM);
-    const host = document.querySelector('.kefe-ms-host');
-    if (!form || !host || !head) return;
-    const target = head.hidden ? form : head;
-    const top = target.getBoundingClientRect().top - host.getBoundingClientRect().top + host.scrollTop - 8;
-    host.scrollTo({ top: Math.max(0, top), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  }
-
   function watchGallery() {
     const gallery = document.querySelector(GALLERY);
     if (!gallery || gallery.dataset.kefeLayoutWatch === 'true') return;
@@ -67,7 +55,7 @@
     new MutationObserver(sync).observe(gallery, { subtree: true, attributes: true, attributeFilter: ['class', 'data-state'] });
     gallery.addEventListener('click', event => {
       if (!(event.target instanceof Element) || !event.target.closest('.kv-tab')) return;
-      window.setTimeout(() => { sync(); revealSettings(); }, 120);
+      window.setTimeout(sync, 120);
     });
     sync();
   }
