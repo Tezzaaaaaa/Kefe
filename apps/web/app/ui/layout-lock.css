@@ -17,15 +17,15 @@
 
 :root {
   --lk-gap: 12px;          /* between stacked blocks and between sibling cards */
-  --lk-gap-s: 8px;         /* between controls inside one block */
+  --lk-gap-s: 6px;         /* between controls inside one block */
   --lk-pad: 12px;          /* inner padding of every bar/card */
   --lk-gutter: 12px;       /* space between the screen/container edge and the content frame */
   --lk-header-h: 56px;
   --lk-tab-h: 40px;        /* workspace tabs */
   --lk-subtab-h: 36px;     /* section sub-tabs */
-  --lk-ctl: 36px;          /* transport, volume and toolbar launcher buttons */
-  --lk-ctl-s: 34px;        /* header navigation and action buttons */
-  --lk-timeline-h: 64px;
+  --lk-ctl: 30px;          /* compact transport, volume and toolbar launcher buttons */
+  --lk-ctl-s: 32px;        /* compact header navigation and action buttons */
+  --lk-timeline-h: 44px;
   --lk-strip-h: 36px;      /* the open toolbar strip */
   --lk-preview-h: clamp(180px, 32dvh, 440px); /* locked preview box; fixed across aspect ratios */
   --lk-radius: 12px;
@@ -203,7 +203,7 @@ html:root .kefe-editor .kefe-timeline > .kefe-transport > button {
 }
 html:root .kefe-editor .kefe-timeline > .kefe-timebar {
   grid-column: 2 !important; grid-row: 1 !important;
-  min-width: 0 !important; height: 44px !important; margin: 0 !important;
+  min-width: 0 !important; height: 30px !important; margin: 0 !important;
 }
 html:root .kefe-editor .kefe-timeline > .kefe-volume-control {
   grid-column: 3 !important; grid-row: 1 !important;
