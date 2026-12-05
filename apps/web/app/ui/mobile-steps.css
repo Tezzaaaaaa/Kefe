@@ -162,8 +162,17 @@ html:root[data-kefe-step="visualiser"] .kefe-editor .kbc-group .kefe-background-
 }
 
 @media (max-width: 760px), (pointer: coarse) and (max-height: 520px) {
-  html:root { --lk-preview-h: clamp(104px, 17dvh, 180px); }
-  html:root.kefe-preview-large { --lk-preview-h: clamp(180px, 40dvh, 360px); }
+  html:root {
+    --lk-gap: 8px;
+    --lk-gap-s: 4px;
+    --lk-pad: 10px;
+    --lk-gutter: 10px;
+    --lk-header-h: 52px;
+    --lk-ctl: 36px;
+    --lk-ctl-s: 36px;
+    --lk-preview-h: clamp(180px, 34dvh, 320px);
+  }
+  html:root.kefe-preview-large { --lk-preview-h: clamp(200px, 42dvh, 360px); }
 
   html:root .kefe-editor #kefe-settings-panel > .kefe-step-header {
     gap: 4px;
@@ -173,7 +182,7 @@ html:root[data-kefe-step="visualiser"] .kefe-editor .kbc-group .kefe-background-
   .kefe-step-progress { gap: 4px; }
   .kefe-step-dot {
     display: block;
-    min-height: 18px;
+    min-height: 40px;
     padding: 0;
     border: 0;
     border-radius: 0;
@@ -194,7 +203,7 @@ html:root[data-kefe-step="visualiser"] .kefe-editor .kbc-group .kefe-background-
   .kefe-step-dot::before {
     content: "";
     position: absolute;
-    inset: 6px 0;
+    inset: 18px 0;
     border-radius: 999px;
     background: var(--shad-border, #34353c);
     transition: background-color .2s ease;
@@ -213,7 +222,7 @@ html:root[data-kefe-step="visualiser"] .kefe-editor .kbc-group .kefe-background-
     flex: 0 0 auto;
     align-items: center;
     justify-content: center;
-    min-height: 30px;
+    min-height: 36px;
     padding: 0 10px;
     border: 1px solid var(--shad-border, #34353c);
     border-radius: 999px;
@@ -238,10 +247,37 @@ html:root[data-kefe-step="visualiser"] .kefe-editor .kbc-group .kefe-background-
   .kefe-step-nav.is-last { grid-template-columns: minmax(0, 1fr); }
   .kefe-step-back,
   .kefe-step-next {
-    min-height: 36px;
+    min-height: 40px;
     padding: 0 12px;
     border-radius: 8px;
     font-size: 13px;
+  }
+
+  /* Compact spacing, but keep every frequently tapped control comfortably targetable. */
+  html:root .kefe-editor :is(
+    .kefe-panel-action:not(.kefe-switch):not(.kefe-lyric-effect-option),
+    .kefe-btn,
+    .shad-upload-browse,
+    .kefe-chip,
+    .kefe-section-tabs-trigger,
+    .kefe-vis-tabs > button,
+    .kefe-step-preview
+  ) {
+    min-height: 36px !important;
+    height: 36px !important;
+    padding-inline: 10px !important;
+  }
+  html:root .kefe-editor :is(.kefe-input, .kefe-select, select.kefe-select) {
+    min-height: 36px !important;
+    height: 36px !important;
+  }
+  html:root .kefe-editor .kefe-timeline > .kefe-transport > button,
+  html:root .kefe-editor .kefe-timeline > .kefe-volume-control > button,
+  html:root .kefe-editor .kefe-timeline > #kefeFloatingToolbar:not(.is-floating) .kft-launch {
+    min-width: 36px !important;
+    width: 36px !important;
+    min-height: 36px !important;
+    height: 36px !important;
   }
 }
 
