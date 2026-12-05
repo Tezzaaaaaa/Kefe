@@ -1,5 +1,5 @@
 /* KEFE auto-sync worker: keep speech recognition off the editor UI thread. */
-importScripts('./auto-sync.js');
+importScripts('./auto-sync.js?v=autosync-worker-20261205-1');
 self.onmessage = async function (event) {
   var data = event.data || {};
   try {
