@@ -71,6 +71,7 @@
     .showcase-head h2 { margin: 0; font-size: clamp(34px, 4.4vw, 56px); font-weight: 600; letter-spacing: -.068em; line-height: 1.02; }
     .showcase-head p:last-child { max-width: 330px; margin: 0 0 2px; color: var(--shad-muted-foreground); font-size: 12px; line-height: 1.75; }
     .effect-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; max-width: var(--page-width); margin: 0 auto; }
+    .effect-grid--current { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .effect-card { min-width: 0; overflow: hidden; border: 1px solid var(--shad-border); border-radius: var(--shad-radius-lg); background: var(--shad-card); box-shadow: var(--shad-shadow-xs); transition: border-color .2s, transform .2s; }
     .effect-card:hover { border-color: var(--shad-border-strong); transform: translateY(-2px); }
     .effect-renderer { display: block; width: 100%; height: clamp(300px, 31vw, 420px); background: var(--shad-muted); }
@@ -91,7 +92,7 @@
       .hero-note { justify-self: start; align-self: end; margin: 45px 0 0; font-size: 9px; }
       .showcase-head { align-items: flex-start; flex-direction: column; gap: 14px; margin-bottom: 24px; }
       .showcase-head h2 { font-size: clamp(36px, 10vw, 48px); }
-      .effect-grid { grid-template-columns: 1fr; gap: 14px; }
+      .effect-grid,.effect-grid--current { grid-template-columns: 1fr; gap: 14px; }
       .effect-renderer { height: 300px; }
       .effect-card:hover { transform: none; }
       .effect-caption { min-height: 58px; padding-inline: 15px; }
@@ -211,8 +212,7 @@
     </header>
     <main id="top">
       <section class="hero">
-        <div class="lumina-backdrop kefe-stage" data-visualiser="lumina" aria-hidden="true"></div>
-        <div class="kefe-demo-runtime" aria-hidden="true"><div class="kefe-vis-tabs"></div><div id="kefeVisualiserPresetRow" class="kefe-visualiser-preset-row"></div><div class="kefe-visualiser-form"></div></div>
+        <div class="lumina-backdrop" aria-hidden="true"></div>
         <div class="hero-copy">
           <p class="eyebrow">The lyric video studio</p>
           <h1>Give every lyric<br><span>its own feeling.</span></h1>
@@ -309,7 +309,7 @@ Say it like a spark</textarea>
           <div><p class="section-label">The current lyric effects</p><h2 id="effects-title">Two treatments.<br>Distinct expression.</h2></div>
           <p>These previews use the same Apple and Dots renderers available in the KEFE editor.</p>
         </div>
-        <div class="effect-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+        <div class="effect-grid effect-grid--current">
           <article class="effect-card" data-slot="card"><canvas class="effect-renderer" data-effect="apple" aria-label="Live Apple lyric effect preview"></canvas><div class="effect-caption"><strong>01 &nbsp; Apple</strong><span>Focus-line animation</span></div></article>
           <article class="effect-card" data-slot="card"><canvas class="effect-renderer" data-effect="dotmatrix" aria-label="Live Dots lyric effect preview"></canvas><div class="effect-caption"><strong>02 &nbsp; Dots</strong><span>Luminous reactive grid</span></div></article>
         </div>
@@ -322,8 +322,6 @@ Say it like a spark</textarea>
 <script src="./apps/web/app/effects/core.js?v=lyrics-safe-area-20261205-1"></script>
 <script src="./apps/web/app/effects/lyric-apple.js?v=lyrics-safe-area-20261205-1"></script>
 <script src="./apps/web/app/effects/lyric-dot-matrix.js?v=lyrics-safe-area-20261205-1"></script>
-<script src="./apps/web/app/visualiser/shader-vis.js?v=landing-shadcn-20261126-1"></script>
-<script src="./apps/web/app/visualiser/silk-road.js?v=shader-vis-20261029-1"></script>
 <script>
 (() => {
   'use strict';
@@ -358,14 +356,6 @@ Say it like a spark</textarea>
     if(!reduceMotion)requestAnimationFrame(render);
   }
   requestAnimationFrame(render);
-  const lumina=()=>{
-    const inst=window.kefeShaderVis?.instances?.get('silk-road');
-    if(!inst){requestAnimationFrame(lumina);return;}
-    const preset=document.querySelector('#kefesilk-roadPresetSet [data-preset="lumina"]');
-    if(preset)preset.click();
-    inst.setActive(true);inst.setEnabled(true);
-  };
-  requestAnimationFrame(lumina);
 })();
 </script>
 
