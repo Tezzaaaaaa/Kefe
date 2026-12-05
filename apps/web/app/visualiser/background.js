@@ -102,8 +102,9 @@
   /* paint(ctx,w,h,t) – used by the preview loop and by video export */
   function paint(g,w,h,t){
     if(!g||w<2||h<2)return;
-    g.save();g.fillStyle='#000';g.fillRect(0,0,w,h);
-    if(!enabled){g.restore();return;}
+    g.save();
+    if(!enabled){g.clearRect(0,0,w,h);g.restore();return;}
+    g.fillStyle='#000';g.fillRect(0,0,w,h);
     if(mode==='gradient'){drawAlbumGradient(g,w,h,t);g.restore();return;}
     if(useVideo()&&drawCover(g,vid,w,h)){
       g.restore();return;

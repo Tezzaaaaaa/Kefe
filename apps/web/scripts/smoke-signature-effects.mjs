@@ -38,5 +38,11 @@ assert.doesNotMatch(editor, /addLyricEffectOption\('(karaoke|bounce)'/, "legacy 
 const dots = read("app/effects/lyric-dot-matrix.js");
 assert.match(dots, /E\.dotmatrix\s*=/, "Dots must register its renderer");
 for (const control of ["shape", "density", "motion", "reveal"]) assert.ok(dots.includes(control), "Dots must retain its " + control + " control");
+assert.match(dots, /fromX\+\(x-fromX\)\*form/, "Dots must animate from scattered particle positions into the lyric letterforms");
+assert.match(dots, /U\.smoother\(\(time-lineStart-delay\)\/.58\)/, "Dots must stagger the formation animation across the line");
+assert.match(dots, /reveal:'full'/, "Dots must form the complete lyric by default");
+assert.doesNotMatch(dots, /ctx\.fillStyle='#000';ctx\.fillRect\(0,0,w,h\)/, "Dots must not paint an opaque background");
+const background = read("app/visualiser/background.js");
+assert.match(background, /if\(!enabled\)\{g\.clearRect\(0,0,w,h\);g\.restore\(\);return;\}/, "the background layer must stay transparent when no background effect is enabled");
 
-console.log("Lyric effects verified: Apple + Dots only; source and published editor wiring are aligned.");
+console.log("Lyric effects verified: Apple + Dots only; Dots assemble from particles on a transparent layer; disabled background layer clears to transparency.");
