@@ -710,6 +710,8 @@
      it expands into the strip. Dragging the grip floats the toolbar; double-click the grip, the dock placeholder
      or "Dock toolbar" puts it back. Position is deliberately not persisted: a refresh always re-docks. */
   const OPEN_KEY = 'kefe.toolbar.open.v2';
+  const editingRoot = document.querySelector('.kefe-editing');
+  const SCREEN_EDIT_PANELS = new Set(['lyrics', 'effects', 'background-effects', 'visualiser']);
   const dockHost = () => document.querySelector('.kefe-timeline');
   const inFullscreen = () => document.fullscreenElement === stage || stage.classList.contains('kefe-pseudo-fullscreen');
   let pos = { x: 12, y: 12 }, floating = false, dragging = null, isOpen = false;
@@ -725,6 +727,19 @@
     pos = clampPos(pos.x, pos.y);
     root.style.left = pos.x + 'px'; root.style.top = pos.y + 'px';
   }
+  function setScreenEditing(active) {
+    const visible = !!active;
+    root.classList.toggle('is-screen-editing', visible);
+    ghost.classList.toggle('is-screen-editing', visible);
+    if (!visible && isOpen) setOpen(false);
+    if (!visible) closePopover(false);
+  }
+  function syncScreenEditing() {
+    setScreenEditing(SCREEN_EDIT_PANELS.has(editingRoot?.getAttribute('data-active-panel')));
+  }
+  editingRoot && new MutationObserver(syncScreenEditing).observe(editingRoot, {
+    attributes: true, attributeFilter: ['data-active-panel']
+  });
   function setOpen(next, focusLauncher) {
     isOpen = !!next;
     clearTimeout(tipTimer); tip.hidden = true;
@@ -737,32 +752,15 @@
     requestAnimationFrame(() => window.dispatchEvent(new Event('kefe-preview-fit')));
     if (focusLauncher) launch.focus({ preventScroll: true });
   }
-  // Where the root should live right now: the fullscreen stage, the page (floating), or the header navigation (docked).
+  // The toolbar overlays the preview itself; it never occupies a row in the editor layout.
   function mountRoot() {
-    const host = dockHost();
-    if (inFullscreen()) {
-      root.classList.remove('is-floating', 'is-fullscreen');
-      const volume = host?.querySelector('.kefe-volume-control');
-      if (volume && volume.nextElementSibling !== root) volume.insertAdjacentElement('afterend', root);
-      else if (host && root.parentNode !== host) host.appendChild(root);
-      root.style.left = ''; root.style.top = '';
-      ghost.hidden = true; return;
-    }
-    root.classList.remove('is-fullscreen');
-    if (floating) {
-      root.classList.add('is-floating');
-      if (root.parentNode !== document.body) document.body.appendChild(root);
-      placeFloating();
-      ghost.hidden = !host;
-    } else if (host) {
-      root.classList.remove('is-floating');
-      root.style.left = ''; root.style.top = '';
-      const volume = host.querySelector('.kefe-volume-control');
-      if (volume && volume.nextElementSibling !== root) volume.insertAdjacentElement('afterend', root);
-      else if (!volume && root.parentNode !== host) host.appendChild(root);
-      ghost.hidden = true;
-    }
-    if (host && ghost.parentNode !== host) host.insertBefore(ghost, root.parentNode === host ? root : null);
+    if (getComputedStyle(stage).position === 'static') stage.style.position = 'relative';
+    root.classList.remove('is-floating', 'is-fullscreen');
+    root.classList.add('is-preview-overlay');
+    root.style.left = ''; root.style.top = '';
+    if (root.parentNode !== stage) stage.appendChild(root);
+    ghost.hidden = true;
+    if (ghost.isConnected) ghost.remove();
   }
   function redock() {
     floating = false;
@@ -875,7 +873,8 @@
 
   sync();
   seedHistory();
-  setOpen(isOpen);
+  syncScreenEditing();
+  setOpen(isOpen && root.classList.contains('is-screen-editing'));
   mountRoot();
   if (!root.isConnected) document.body.appendChild(root);
   emit('ready', true);
