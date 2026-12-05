@@ -381,7 +381,11 @@
     const choice = chip.dataset.heroChip;
     if (choice === 'kaleido-tunnel') {
       $('#visualisers')?.scrollIntoView({ behavior: still() ? 'auto' : 'smooth', block: 'start' });
-      $('[data-demo-visualiser="kaleido-tunnel"]')?.click();
+      /* The ring listens for this and brings the named card to the front; if the
+         ring has not mounted yet, the click is simply a scroll. */
+      document.dispatchEvent(new CustomEvent('kefe-ring-select', { detail: { id: choice } }));
+      const card = $('[data-ring-card][data-visualiser-panel="kaleido-tunnel"]');
+      if (card) card.click();
       return;
     }
     const card = $(`[data-deck-card="${choice}"]`);
@@ -390,213 +394,296 @@
     $('#lyrics')?.scrollIntoView({ behavior: still() ? 'auto' : 'smooth', block: 'start' });
   }));
 
-  /* ── Visualiser carousel ───────────────────────────────────────────────────── */
-  /* The three supplied references, unmodified apart from a 480 px delivery size.
-     They live side by side on one track, so the gallery can be swiped, dragged or
-     stepped through with the arrows and the tab row — one animated WebP decodes at
-     a time, because a slide only fetches its source once it comes into range. */
+  /* ── Visualiser orbit ──────────────────────────────────────────────────────── */
+  /* Port of the supplied radial marquee. Cards sit on an ellipse in horizontal
+     perspective: x = sin(a)·rx, y = (1 − cos(a))·ry − ry·.72, so the arc pushes
+     forward at the bottom and falls away at the top. Depth is cos(a): the card at
+     the bottom of the arc is the hero, and its size, opacity, shadow and stacking
+     all derive from that one number. Motion is driven by rAF with a lissajous-free
+     constant speed, eased in and out so pause-on-hover settles rather than snaps.
+     The front card is always the lowest on the ring, so "next" moves it forward. */
 
-  const tabs = $$('[data-demo-visualiser]');
-  const stage = $('#visualiserDemoStage');
-  if (tabs.length && stage) {
-    const viewport = $('[data-demo-viewport]', stage);
-    const track = $('[data-demo-track]', stage);
-    const prev = $('[data-demo-prev]', stage);
-    const next = $('[data-demo-next]', stage);
-    const pager = $('[data-demo-pager]', stage);
-    const caption = $('#visualiserDemoTitle');
-    const captionNote = $('#visualiserDemoDescription');
-    const meta = $('#visualiserDemoMeta');
-    const labels = {
-      'kaleido-tunnel': ['Kaleido Tunnel', 'Twelve-fold mandala in a slow tunnel spin. 24 frames · 0.96 s loop.'],
-      'caustic-waves': ['Caustic Waves', 'Light folded through water. 72 frames · 2.88 s loop.'],
-      'cobalt-bloom': ['Cobalt Bloom', 'Ink blooming in cobalt. 24 frames · 0.96 s loop.']
+  const orbit = $('[data-ring]');
+  (function () {
+    if (!orbit) return;
+    const stage = $('[data-ring-stage]', orbit);
+    const cards = $$('[data-ring-card]', orbit);
+    if (!stage || cards.length < 2) return;
+    const pager = $('[data-ring-pager]', orbit);
+    const prev = $('[data-ring-prev]', orbit);
+    const next = $('[data-ring-next]', orbit);
+    const title = $('#ringTitle');
+    const note = $('#ringNote');
+    const notes = {
+      'kaleido-tunnel': 'Twelve-fold mandala in a slow tunnel spin. 24 frames · 0.96 s loop.',
+      'prismatic-orb': 'Faceted sphere turning through prismatic light. 24 frames · 0.96 s loop.',
+      'caustic-waves': 'Light folded through water. 72 frames · 2.88 s loop.',
+      'chrome-tiles': 'Liquid metal sliding in a vertical stack. 120 frames · 4.8 s loop.',
+      'cobalt-bloom': 'Ink blooming in cobalt. 24 frames · 0.96 s loop.'
     };
-    const ids = tabs.map(tab => tab.dataset.demoVisualiser);
-    const panels = new Map();
-    $$('[data-visualiser-panel]', track).forEach((panel, index) => panels.set(panel.dataset.visualiserPanel, { panel, index }));
-    let current = -1;
-    let offset = 0;
+    const FULL_TURN = Math.PI * 2;
+    /* Card positions per second. The reference default (.12) is a 42 s lap, which
+       reads as "broken" on a page someone scrolls past; .22 is a 22.7 s lap — still
+       a drift, but the front visibly changes while you are looking at it. */
+    const SPEED = .22;
+    let phase = 0;                 /* current ring angle, radians */
+    let target = 0;                /* where the ring is travelling to */
+    let velocity = 1;                    /* 0..1 drift multiplier; eases, never snaps */
+    let zero = 0;                  /* index of the card at the bottom of the arc */
+    let width = 900;
+    let freeze = false;
+    let hovered = false;
+    let pressed = false;
+    let raf = 0;
+    let last = 0;
+    let settled = false;
+    let queuedGuard = 0;
+
+    /* Ring angles sit on a fixed grid of n slots; the front card is the one whose
+       angle lands nearest the bottom (π/2 · 3, i.e. cos(a) ≈ 1 at the front). */
+    const angleOf = index => (index / cards.length) * FULL_TURN;
+    /* A card is at the front when angleOf(i) + phase ≡ 0 (mod 2π). Advancing
+       `phase` therefore *decreases* each card's index at the front, so the phase
+       that parks card `i` on the spot is −angleOf(i), wrapped. */
+    const slotPhase = index => (((-angleOf(index)) % FULL_TURN) + FULL_TURN) % FULL_TURN;
+    /* Shortest signed rotation between two phases. Takes `from` explicitly: a
+       closure over the live `phase` would be re-evaluated every tween frame and
+       the ring would chase its own tail instead of arriving. */
+    const phaseDelta = (from, target) => {
+      let d = ((target - from) % FULL_TURN + FULL_TURN) % FULL_TURN;
+      if (d > FULL_TURN / 2) d -= FULL_TURN;
+      return d;
+    };
+
+    /* Ring metrics, mirroring the supplied marquee. Cards orbit on an ellipse that
+       faces the viewer: at the bottom of the arc a card is nearest (depth +1), at
+       the top it is furthest (depth −1), and everything visual reads off depth.
+       The reference drops y by a further .72·ry to lift the arc; that only balances
+       when cards never wrap below the stage. Here the front card is held a little
+       above the bottom edge instead, so the near card is never clipped by it. */
+    let metrics = { cardW: 300, cardH: 372, rx: 250, ry: 150 };
+    const measure = () => {
+      width = stage.getBoundingClientRect().width || 900;
+      const portrait = width < 540;
+      /* Geometry, in the order the constraints actually bind:
+         1. the card is a fraction of the stage, so it stays proportionate;
+         2. the ring is as wide as containment allows, capped so five cards read as
+            one cluster rather than a sparse hoop;
+         3. ry is derived from a target stage height, not the other way round — a
+            tall ring would push the section down the page for no gain. */
+      const cardW = Math.min(portrait ? width * .42 : width * .23, portrait ? 190 : 300);
+      const cardH = cardW * 1.24;
+      const gap = portrait ? 14 : width < 820 ? 24 : 36;
+      const spacing = (cardW + gap) / (2 * Math.sin(Math.PI / cards.length));
+      const contain = width / 2 - cardW / 2 - 4;
+      /* Widest lateral reach of a card centre around the ring. */
+      const reach = Math.max(...Array.from({ length: cards.length }, (_, i) => Math.abs(Math.sin((i / cards.length) * Math.PI * 2))));
+      /* On a phone the card is nearly as wide as the stage, so containment — not a
+         comfortable-looking radius — decides rx. */
+      const rx = Math.max(cardW * .55,
+        Math.min(portrait ? cardW * 1.05 : Math.max(spacing, (contain * .92) / reach), contain));
+      const targetHeight = Math.max(320, Math.min(680, Math.round(width * (portrait ? .92 : .5))));
+      const ry = Math.max(cardH * .1, Math.min(cardH * .62, (targetHeight - cardH * .91) / 2));
+      /* Envelope over a full revolution: at depth +1 the card sits at scale 1 and
+         y = −.48ry; at depth −1 it is at scale .82 and y = +1.52ry. Sizing to those
+         two extremes means no card is ever clipped while it travels. */
+      const top = -ry * .48 - cardH / 2;
+      const bottom = ry * 1.52 + cardH * .41;
+      metrics = { cardW, cardH, rx, ry, shift: (top + bottom) / 2 };
+      stage.style.setProperty('--orbit-card-w', `${cardW}px`);
+      stage.style.setProperty('--orbit-card-h', `${cardH}px`);
+      stage.style.height = `${Math.round(bottom - top)}px`;
+      paint();
+    };
+
+    /* The reference uses y = (1 − cos a)·ry − .72ry, which parks the near card at
+       +.28ry and the far one at −1.72ry. Centring the arc instead puts the near
+       card at +.52ry and the far one at −1.48ry, so both halves of the ring stay
+       inside the stage and nothing is cropped while it travels. */
+    const paint = () => {
+      const { rx, ry, shift } = metrics;
+      cards.forEach((card, index) => {
+        const angle = angleOf(index) + phase;
+        const depth = Math.cos(angle);
+        const x = Math.sin(angle) * rx;
+        const y = (1 - depth) * ry - ry * .48 - shift;
+        const scale = .82 + (depth + 1) * .09;
+        card.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${(Math.sin(angle) * 14).toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+        card.style.opacity = String((.88 + depth * .12).toFixed(3));
+        card.style.zIndex = String(Math.round((depth + 1) * 50));
+        card.dataset.depth = depth.toFixed(3);
+        card.style.setProperty('--ring-depth', depth.toFixed(3));
+      });
+    };
+
+    /* Which slot currently owns the bottom of the arc: rotate phase so a card
+       angle lands on -π/2. The nearest is the one we call "front". */
+    const frontIndex = () => {
+      let best = 0, bestDepth = -2;
+      cards.forEach((card, index) => {
+        const depth = Math.cos(angleOf(index) + phase);
+        if (depth > bestDepth) { bestDepth = depth; best = index; }
+      });
+      return best;
+    };
+
+    const announce = index => {
+      /* `zero` tracks the last card the *drift* crossed, which can already equal the
+         card we are now settling on. Compare the DOM instead: the flag is the source
+         of truth, so a real change is never skipped and a repeat is still cheap. */
+      if (cards[index]?.dataset.front === 'true' && index === zero) return;
+      zero = index;
+      cards.forEach((card, i) => {
+        const active = i === index;
+        card.dataset.front = String(active);
+        card.setAttribute('aria-current', active ? 'true' : 'false');
+      });
+      const id = cards[index].dataset.visualiserPanel;
+      const label = cards[index].dataset.orbitLabel || id;
+      if (title) title.textContent = label;
+      if (note) note.textContent = notes[id] || '';
+      $$('[data-ring-dot]', pager).forEach((dot, i) => dot.setAttribute('aria-current', String(i === index)));
+      /* The front card's animation is the one that decodes first. */
+      const media = $('img[data-src]', cards[index]);
+      if (media?.dataset.src && media.getAttribute('src') !== media.dataset.src) media.src = media.dataset.src;
+      document.dispatchEvent(new CustomEvent('kefe-visualiser-select', { detail: { id } }));
+    };
+
+    const step = now => {
+      raf = 0;
+      const delta = last ? Math.min(now - last, 64) : 16;
+      last = now;
+      const paused = freeze || still() || (hovered && !pressed) || pressed;
+      /* Ease the multiplier rather than toggling it, so the ring coasts to a stop. */
+      const want = paused ? 0 : 1;
+      velocity += (want - velocity) * Math.min(delta / 220, 1);
+      const drift = SPEED * FULL_TURN / cards.length / 1000;
+      const cruising = !paused && velocity > .02;
+      if (cruising) {
+        phase += drift * delta * velocity;
+        if (phase >= FULL_TURN) phase -= FULL_TURN;
+        paint();
+        const front = frontIndex();
+        if (front !== zero) announce(front);
+        raf = requestAnimationFrame(step);
+        return;
+      }
+      /* Free-running motion looks best mid-travel, but it must never be *left*
+         mid-travel: between two fronts no card is centred and the ring reads as a
+         pile. Whenever it comes to rest we walk the nearest card onto the front. */
+      velocity = 0;
+      const target = frontIndex();
+      const snap = phaseDelta(phase, slotPhase(target));
+      if (Math.abs(snap) < .012) {
+        phase = slotPhase(target);
+        paint();
+        settled = true;
+        announce(target);
+        return;
+      }
+      phase += snap * .22;
+      paint();
+      raf = requestAnimationFrame(step);
+    };
+    const start = () => { if (!raf) { last = 0; raf = requestAnimationFrame(step); } };
 
     if (pager) {
-      ids.forEach((id, index) => {
+      cards.forEach((card, index) => {
         const dot = document.createElement('button');
         dot.type = 'button';
-        dot.className = 'lp-pager-dot';
-        dot.dataset.demoDot = String(index);
-        dot.setAttribute('aria-label', `Show ${labels[id]?.[0] || id}`);
-        dot.addEventListener('click', () => setSlide(index));
+        dot.className = 'lp-ring__dot';
+        dot.dataset.orbitDot = String(index);
+        dot.setAttribute('aria-label', `Show ${card.dataset.orbitLabel || index + 1}`);
+        dot.addEventListener('click', () => go(index));
         pager.appendChild(dot);
       });
-      pager.removeAttribute('aria-hidden');
-      pager.setAttribute('role', 'group');
-      pager.setAttribute('aria-label', 'Choose a visualiser');
     }
 
-    /* Paint the track at the current slide. A short transition gives the swipe its
-       settle; while a finger is down we set the offset directly. */
-    const paint = (animate = true) => {
-      track.style.transition = animate && !still() ? 'transform .52s cubic-bezier(.22,.9,.2,1)' : 'none';
-      track.style.transform = `translate3d(${-offset * 100}%, 0, 0)`;
+    /* Arrow / dot / keyboard all request the same thing: bring card index to the
+       front. We walk the ring forward or back to the nearest arrival so a short
+       move never spins the long way round. */
+    let queued = 0;
+    const go = index => {
+      /* Stop the drift loop now, not on its next frame: it writes `phase` too, and a
+         single stale frame between here and the first tween step makes the ring
+         jump before it glides. `go` owns the loop until the tween finishes. */
+      freeze = true;
+      cancelAnimationFrame(raf);
+      raf = 0;
+      velocity = 0;
+      /* The tween keeps its id in `queued`, never in `raf`: they were sharing one,
+         so the cancel above killed the animation this call was about to start. */
+      cancelAnimationFrame(queued);
+      queued = 0;
+      const total = cards.length;
+      const target = index % total;
+      const from = phase;
+      const span = phaseDelta(from, slotPhase(target));
+      /* Already at the front: nothing to tween, and the loop we just stopped has to
+         be handed back or the ring goes dead. */
+      if (Math.abs(span) < 1e-6) { phase = slotPhase(target); paint(); freeze = false; settled = true; announce(target); start(); return; }
+      const to = from + span;
+      const during = performance.now();
+      /* Still 620 ms, but with a fallback: if the tab is throttled and rAF does not
+         arrive, park on the exact slot after the same wall-clock budget so the ring
+         never freezes between two positions. */
+      const duration = still() ? 1 : 620;
+      clearTimeout(queuedGuard);
+      queuedGuard = setTimeout(() => {
+        if (zero === target) return;
+        phase = slotPhase(target);
+        paint();
+        zero = target;
+        settled = true;
+        announce(target);
+      }, duration + 80);
+      const ease = t => 1 - Math.pow(1 - t, 3);
+      const animate = now => {
+        const t = Math.min((now - during) / duration, 1);
+        phase = from + span * ease(t);
+        paint();
+        if (t < 1) { queued = requestAnimationFrame(animate); return; }
+        queued = 0;
+        phase = slotPhase(target);
+        paint();
+        freeze = false;
+        /* Parked on the card we were asked for, not on whichever is nearest. */
+        zero = target;
+        settled = true;
+        announce(target);
+        start();
+      };
+      queued = requestAnimationFrame(animate);
     };
 
-    const loadSlide = index => {
-      const id = ids[index];
-      const entry = panels.get(id);
-      if (!entry) return;
-      const media = $('img[data-src]', entry.panel);
-      if (!media) return;
-      const animated = media.dataset.src;
-      if (animated && media.getAttribute('src') !== animated) {
-        media.src = animated;
-        media.dataset.animated = 'true';
-      }
-    };
+    on(stage, 'pointerenter', () => { hovered = true; settled = false; start(); });
+    on(stage, 'pointerleave', () => { hovered = false; pressed = false; settled = false; start(); });
+    on(stage, 'pointerdown', () => { pressed = true; start(); });
+    on(stage, 'pointerup', () => { pressed = false; start(); });
+    on(stage, 'pointercancel', () => { pressed = false; start(); });
+    /* A card click brings it forward; the ring decides the direction. */
+    cards.forEach((card, index) => on(card, 'click', () => go(index)));
+    on(prev, 'click', () => go(frontIndex() - 1 + cards.length));
+    on(next, 'click', () => go(frontIndex() + 1));
 
-    function setSlide(index, { focus = false, wrap = true } = {}) {
-      /* Arrows and tabs wrap around; a swipe stops at the ends instead, matching the
-         rubber-band the finger already felt while dragging. */
-      let target = index;
-      if (target < 0 || target >= ids.length) {
-        if (!wrap) { offset = current; paint(); return; }
-        target = (target + ids.length) % ids.length;
-      }
-      if (target === current) return;
-      current = target;
-      offset = target;
-      tabs.forEach((tab, i) => {
-        const active = i === target;
-        tab.setAttribute('aria-selected', String(active));
-        tab.tabIndex = active ? 0 : -1;
-        const dot = $('[data-tab-dot]', tab);
-        if (dot) dot.dataset.on = String(active);
-        if (active && focus) tab.focus();
-      });
-      panels.forEach(({ panel, index: i }) => {
-        const active = i === target;
-        panel.dataset.active = String(active);
-        panel.hidden = false;
-        panel.setAttribute('aria-hidden', String(!active));
-        panel.inert = !active;
-      });
-      $$('[data-demo-dot]', pager).forEach((dot, i) => dot.setAttribute('aria-current', String(i === target)));
-      loadSlide(target);
-      /* Neighbours animate too, so the first swipe in either direction is instant. */
-      loadSlide((target + 1) % ids.length);
-      loadSlide((target - 1 + ids.length) % ids.length);
-      paint();
-      const [title, note] = labels[ids[target]] || ['', ''];
-      if (caption) caption.textContent = title;
-      if (captionNote) captionNote.textContent = note;
-      if (meta) meta.textContent = `${title} · ${target + 1} / ${ids.length}`;
-      if (prev) prev.disabled = false;
-      if (next) next.disabled = false;
-      document.dispatchEvent(new CustomEvent('kefe-visualiser-select', { detail: { id: ids[target] } }));
-    }
-
-    /* ── Drag / swipe ── */
-    let dragging = false, startX = 0, startY = 0, deltaX = 0, decided = false, pid = null;
-    const width = () => viewport.getBoundingClientRect().width || 1;
-    const begin = event => {
-      if (event.pointerType === 'mouse' && event.button !== 0) return;
-      dragging = true; decided = false; deltaX = 0;
-      startX = event.clientX; startY = event.clientY; pid = event.pointerId;
-      track.style.transition = 'none';
-    };
-    const move = event => {
-      if (!dragging || event.pointerId !== pid) return;
-      const dx = event.clientX - startX;
-      const dy = event.clientY - startY;
-      if (!decided) {
-        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
-        /* Vertical intent stays with the page — never hijack a normal scroll. */
-        if (Math.abs(dy) > Math.abs(dx) * 1.15) { dragging = false; return; }
-        decided = true;
-        viewport.setPointerCapture?.(event.pointerId);
-        viewport.dataset.dragging = 'true';
-      }
-      event.preventDefault();
-      deltaX = dx;
-      const pull = dx / width();
-      /* Resist at the ends instead of scrolling into empty space. */
-      const atStart = current === 0 && dx > 0;
-      const atEnd = current === ids.length - 1 && dx < 0;
-      const eased = (atStart || atEnd) ? pull * .28 : pull;
-      track.style.transform = `translate3d(${-(offset - eased) * 100}%, 0, 0)`;
-    };
-    const end = () => {
-      if (!dragging) { viewport.dataset.dragging = 'false'; return; }
-      dragging = false;
-      delete viewport.dataset.dragging;
-      const ratio = deltaX / width();
-      const threshold = decided ? .16 : .0001;
-      if (ratio <= -threshold) setSlide(current + 1, { wrap: false });
-      else if (ratio >= threshold) setSlide(current - 1, { wrap: false });
-      else paint();
-      deltaX = 0; decided = false;
-    };
-    on(viewport, 'pointerdown', begin);
-    on(viewport, 'pointermove', move, { passive: false });
-    on(viewport, 'pointerup', end);
-    on(viewport, 'pointercancel', end);
-    on(viewport, 'lostpointercapture', end);
-    on(viewport, 'dragstart', event => event.preventDefault());
-    /* Trackpad / touch horizontal scrolling inside the viewport on desktop. */
-    let wheelLock = 0;
-    on(viewport, 'wheel', event => {
-      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
-      if (Math.abs(event.deltaX) < 12) return;
-      event.preventDefault();
-      if (wheelLock) return;
-      wheelLock = window.setTimeout(() => { wheelLock = 0; }, 420);
-      setSlide(current + (event.deltaX > 0 ? 1 : -1));
-    }, { passive: false });
-
-    on(prev, 'click', () => setSlide(current - 1));
-    on(next, 'click', () => setSlide(current + 1));
-    tabs.forEach((tab, index) => on(tab, 'click', () => setSlide(index)));
-    on(viewport, 'keydown', event => {
-      const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
-      if (step) { event.preventDefault(); setSlide(current + step); return; }
-      if (event.key === 'Home') { event.preventDefault(); setSlide(0); }
-      if (event.key === 'End') { event.preventDefault(); setSlide(ids.length - 1); }
-    });
-    const list = $('[role="tablist"]', stage.parentElement) || tabs[0].parentElement;
-    on(list, 'keydown', event => {
-      const map = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
-      const step = map[event.key];
-      let target;
-      if (step !== undefined) { const i = tabs.indexOf(document.activeElement); target = tabs[(i + step + tabs.length) % tabs.length]; }
-      else if (event.key === 'Home') target = tabs[0];
-      else if (event.key === 'End') target = tabs[tabs.length - 1];
-      if (!target) return;
-      event.preventDefault();
-      target.focus();
-      setSlide(tabs.indexOf(target));
+    on(stage, 'keydown', event => {
+      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') { event.preventDefault(); go(frontIndex() + 1); }
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') { event.preventDefault(); go(frontIndex() - 1 + cards.length); }
+      if (event.key === 'Home') { event.preventDefault(); go(0); }
+      if (event.key === 'End') { event.preventDefault(); go(cards.length - 1); }
     });
 
-    setSlide(0);
-    on(window, 'resize', () => paint(false));
-    on(window, 'kefe-motion-change', () => paint(false));
+    if ('ResizeObserver' in window) new ResizeObserver(measure).observe(stage);
+    else on(window, 'resize', measure);
+    on(window, 'kefe-motion-change', () => { if (still()) { paint(); } else start(); });
+    on(reduced, 'change', () => { if (still()) paint(); else start(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else start(); });
 
-    /* Warm every scene once the gallery is near the viewport. */
-    const warm = () => $$('img[data-src]', track).forEach(media => {
-      if (media.dataset.src && !media.dataset.warmed) {
-        media.dataset.warmed = 'true';
-        const preload = new Image();
-        preload.src = media.dataset.src;
-      }
-    });
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(([entry], observer) => {
-        if (!entry.isIntersecting) return;
-        observer.disconnect();
-        if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 2200 }); else setTimeout(warm, 900);
-      }, { rootMargin: '320px' }).observe(stage);
-    } else {
-      setTimeout(warm, 1200);
-    }
-  }
+    measure();
+    announce(frontIndex());
+    settled = true;
+    start();
+  })();
 
   /* ── Scroll reveals ───────────────────────────────────────────────────────── */
 

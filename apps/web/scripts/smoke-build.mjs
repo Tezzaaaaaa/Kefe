@@ -45,16 +45,23 @@ for (const asset of ["app/chroma/chromatic-orb.gif", "app/vendor/gifuct/gifuct.m
     const html = readFileSync(pagePath, "utf8");
     const refs = [...html.matchAll(/(?:src|href)\s*=\s*["']([^"']+)["']/gi)].map((m) => m[1]);
     for (const ref of refs) checkLocalRef(pagePath, "index.html", ref, repoRoot);
-    /* The landing visualiser panel plays the three reference animations; each panel needs
-       its animated WebP and poster so the preview is never a blank stage. */
-    for (const scene of ["kaleido-tunnel", "caustic-waves", "cobalt-bloom"]) {
-      if (!html.includes(`data-visualiser-panel="${scene}"`)) failures.push(`Landing page is missing its ${scene} visualiser panel.`);
-      for (const ext of ["webp", "jpg"]) {
-        const asset = `apps/web/app/landing/${scene}${ext === "jpg" ? "-poster" : ""}.${ext}`;
-        if (!existsSync(resolve(repoRoot, asset))) failures.push(`Landing page is missing its visualiser asset: ${asset}`);
+    /* The landing visualiser ring plays every reference animation. Rather than
+       duplicating the roster here, read each card's poster and animated source out
+       of the markup and prove both files exist — the ring's assets live in two
+       places (packed landing copies and the reference atlas bank) and either is
+       valid as long as the card actually points at it. */
+    const ringCards = [...html.matchAll(/data-ring-card[\s\S]{0,700}?<\/article>/g)].map((m) => m[0]);
+    if (ringCards.length < 5) failures.push(`Landing visualiser ring has ${ringCards.length} cards, expected at least 5.`);
+    for (const card of ringCards) {
+      const scene = /data-visualiser-panel="([^"]+)"/.exec(card)?.[1] ?? "(unnamed)";
+      const poster = /\ssrc="([^"]+)"/.exec(card)?.[1];
+      const source = /data-src="([^"]+)"/.exec(card)?.[1];
+      for (const [kind, ref] of [["poster", poster], ["animated source", source]]) {
+        if (!ref) { failures.push(`Landing card ${scene} has no ${kind}.`); continue; }
+        if (!existsSync(resolve(repoRoot, ref.replace(/^\.\//, "")))) failures.push(`Landing card ${scene} points at a missing ${kind}: ${ref}`);
       }
     }
-    if (!/role="tablist"[^>]*aria-label="Choose a visualiser"/.test(html)) failures.push("Landing visualiser panel needs its tab list.");
+    if (!/data-ring-stage/.test(html)) failures.push("Landing visualiser ring needs its stage.");
     /* The lyric deck is the landing's live treatment preview now; one card per
        renderer the editor actually ships. */
     for (const effect of ["apple", "dotmatrix"]) {

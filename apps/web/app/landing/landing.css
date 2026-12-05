@@ -250,43 +250,82 @@ html:root[data-motion='paused'] .lp-hero__enter > * { animation: none; opacity: 
 
 /* ── Visualiser panel ──────────────────────────────────────────────────────── */
 
-.lp-visualiser { position: relative; overflow: hidden; border: 1px solid var(--lp-line-strong); border-radius: 20px; background: var(--lp-sheet); box-shadow: 0 40px 110px -70px rgba(0, 0, 0, 1); }
-.lp-visualiser__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 9px 12px; border-bottom: 1px solid var(--lp-line); }
-.lp-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
-.lp-tab {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 13px;
-  border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--lp-quiet);
-  font: 500 11.5px/1 var(--lp-display); cursor: pointer;
-  transition: color .2s, background .2s, border-color .2s;
+.lp-ring-section { position: relative; overflow-x: clip; }
+.lp-ring { position: relative; }
+.lp-ring__stage {
+  position: relative; overflow: hidden;
+  height: 640px;              /* JS measures the ring and overwrites this */
+  perspective: 1200px;
 }
-.lp-tab:hover { color: var(--lp-ink); }
-.lp-tab[aria-selected='true'] { border-color: var(--lp-line-strong); background: var(--lp-card); color: var(--lp-ink); }
-.lp-tab i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: .35; transition: opacity .2s, box-shadow .2s; }
-.lp-tab[aria-selected='true'] i { opacity: 1; box-shadow: 0 0 9px currentColor; }
-.lp-visualiser__meta { color: var(--lp-faint); font: 500 9.5px/1 var(--lp-mono); letter-spacing: .1em; }
-.lp-visualiser__stage { position: relative; aspect-ratio: 16 / 9; min-height: 280px; overflow: hidden; background: #05070b; }
-.lp-visualiser__stage::after { position: absolute; z-index: 2; inset: 0; background: linear-gradient(180deg, rgba(5, 7, 11, .34), transparent 22%, transparent 66%, rgba(5, 7, 11, .72)); content: ''; pointer-events: none; }
-.lp-visualiser__panel { position: absolute; inset: 0; }
-.lp-visualiser__panel[hidden] { display: none; }
-.lp-visualiser__panel img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.lp-visualiser__panel[data-active='true'] img { animation: lp-soft-in .8s var(--lp-ease-out) both; }
-@keyframes lp-soft-in { from { opacity: 0; transform: scale(1.035); filter: blur(10px); } to { opacity: 1; transform: none; filter: blur(0); } }
-.lp-visualiser__caption { position: absolute; z-index: 3; right: 20px; bottom: 18px; left: 20px; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 20px; pointer-events: none; text-shadow: 0 2px 18px rgba(0, 0, 0, .7); }
-.lp-visualiser__caption > div { min-width: 0; }
-.lp-visualiser__caption strong { display: block; font-size: clamp(17px, 2.2vw, 23px); font-weight: 600; letter-spacing: -.035em; }
-.lp-visualiser__caption p { max-width: 46ch; margin: 4px 0 0; text-wrap: pretty; color: rgba(255, 255, 255, .66); font-size: 11px; line-height: 1.6; }
-.lp-visualiser__caption span { color: rgba(255, 255, 255, .5); font: 500 9.5px/1 var(--lp-mono); letter-spacing: .1em; }
-/* Only promise the gesture the device actually has. */
-.lp-visualiser__gesture { display: inline-flex; gap: .5ch; }
+.lp-ring__card {
+  position: absolute; top: 50%; left: 50%;
+  width: var(--orbit-card-w, 260px); height: var(--orbit-card-h, 322px);
+  margin: calc(var(--orbit-card-h, 322px) / -2) 0 0 calc(var(--orbit-card-w, 260px) / -2);
+  padding: 8px; border-radius: 22px;
+  background: var(--lp-card-high);
+  box-shadow: 0 26px 60px -30px rgba(0, 0, 0, .9), 0 0 0 1px var(--lp-line-strong);
+  transform-origin: 50% 50%;
+  will-change: transform, opacity, filter;
+  cursor: pointer;
+  transition: box-shadow .4s var(--lp-ease-out), filter .4s var(--lp-ease-out);
+}
+/* Back cards lose a little light as well as size, so depth reads without needing
+   the whole ring to be translucent. --ring-depth is written by the controller. */
+.lp-ring__card { filter: brightness(calc(.62 + (var(--ring-depth, 1) + 1) * .19)); }
+.lp-ring__card[data-front='true'] { box-shadow: 0 34px 80px -34px rgba(0, 0, 0, 1), 0 0 0 1px var(--lp-line-live, rgba(160, 190, 255, .5)); }
+/* The reference art is square (500x500) except Chrome Tiles (362x640). A portrait
+   card would crop a fifth off the square ones, so the frame is square and centred
+   inside it: `contain` for squares, `cover` only for the tall one, which fills the
+   square without distortion either way. */
+.lp-ring__frame {
+  position: relative; display: grid; place-items: center;
+  height: calc(100% - 3.1rem); border-radius: 15px; background: #05070b; overflow: hidden;
+}
+.lp-ring__frame img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.lp-ring__card[data-visualiser-panel='chrome-tiles'] .lp-ring__frame img { object-fit: cover; }
+.lp-ring__badge {
+  position: absolute; top: 10px; left: 10px;
+  padding: 4px 7px; border-radius: 999px;
+  background: rgba(5, 7, 11, .64); backdrop-filter: blur(8px);
+  color: rgba(255, 255, 255, .78); font: 600 9px/1 var(--lp-mono); letter-spacing: .12em;
+}
+.lp-ring__name {
+  display: flex; align-items: center; justify-content: center;
+  height: 3.1rem; text-align: center;
+  color: var(--lp-ink); font-size: clamp(12px, 1.35vw, 15px); font-weight: 700;
+  letter-spacing: -.015em; text-transform: uppercase;
+}
+.lp-ring__bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 12px 20px; margin-top: 22px; padding-top: 18px;
+  border-top: 1px solid var(--lp-line);
+}
+.lp-ring__active { min-width: 0; }
+.lp-ring__active strong { display: block; font-size: clamp(16px, 1.9vw, 20px); font-weight: 600; letter-spacing: -.03em; }
+.lp-ring__active p { max-width: 52ch; margin: 4px 0 0; color: var(--lp-quiet); font-size: 11.5px; line-height: 1.6; }
+.lp-ring__controls { display: flex; align-items: center; gap: 10px; }
+.lp-ring__arrow {
+  display: grid; place-items: center; width: 34px; height: 34px; padding: 0;
+  border: 1px solid var(--lp-line-strong); border-radius: 50%;
+  background: transparent; color: var(--lp-quiet); cursor: pointer;
+  transition: color .2s, border-color .2s, background .2s;
+}
+.lp-ring__arrow svg { width: 15px; height: 15px; }
+.lp-ring__arrow:hover { border-color: var(--lp-line-live); background: var(--lp-card); color: var(--lp-ink); }
+.lp-ring__pager { display: flex; align-items: center; gap: 6px; }
+.lp-ring__dot {
+  width: 6px; height: 6px; padding: 0; border: 0; border-radius: 999px;
+  background: var(--lp-line-strong); cursor: pointer;
+  transition: width .28s var(--lp-ease-out), background .2s;
+}
+.lp-ring__dot[aria-current='true'] { width: 18px; background: var(--lp-ink); }
+.lp-ring__gesture { color: var(--lp-faint); font: 500 9.5px/1 var(--lp-mono); letter-spacing: .1em; }
+.lp-gesture { display: inline-flex; gap: .5ch; }
 .lp-gesture-touch { display: none; }
-@media (hover: none), (pointer: coarse) {
+@media (hover: none) and (pointer: coarse) {
   .lp-gesture-touch { display: inline; }
   .lp-gesture-pointer { display: none; }
 }
-.lp-visualiser__rail { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 11px 14px; border-top: 1px solid var(--lp-line); }
-.lp-visualiser__rail p { margin: 0; color: var(--lp-faint); font-size: 10.5px; }
-.lp-visualiser__rail a { color: var(--lp-ink); font-size: 11px; text-decoration: none; }
-.lp-visualiser__rail a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .lp-tag { display: inline-flex; align-items: center; gap: 5px; min-height: 22px; padding: 0 8px; border: 1px solid var(--lp-line); border-radius: 100px; color: var(--lp-faint); font: 500 9.5px/1 var(--lp-mono); letter-spacing: .06em; }
 
 /* ── Workflow rows ─────────────────────────────────────────────────────────── */
@@ -355,8 +394,12 @@ html:root[data-theme='day'] .lp-hero__lead,
 html:root[data-theme='day'] .lp-hero__note,
 html:root[data-theme='day'] .lp-eyebrow { text-shadow: 0 1px 14px var(--lp-bg); }
 html:root[data-theme='day'] .lp-closing__canvas { opacity: .16; filter: saturate(1.1) contrast(1.1); mix-blend-mode: multiply; }
-html:root[data-theme='day'] .lp-visualiser__stage::after,
-html:root[data-theme='day'] .lp-visualiser__stage { background: #05070b; }
+html:root[data-theme='day'] .lp-ring__stage { background: transparent; }
+html:root[data-theme='day'] .lp-ring__card { box-shadow: 0 30px 60px -34px rgba(30, 34, 42, .55), 0 0 0 1px rgba(20, 24, 30, .1); }
+html:root[data-theme='day'] .lp-ring__card[data-front='true'] { box-shadow: 0 38px 84px -34px rgba(30, 34, 42, .7), 0 0 0 1.5px rgba(20, 24, 30, .5); }
+html:root[data-theme='day'] .lp-ring__card { filter: brightness(1.02); }
+html:root[data-theme='day'] .lp-ring__badge { background: rgba(255, 255, 255, .78); color: #1a1c20; }
+html:root[data-theme='day'] .lp-ring__name { color: #16181c; }
 html:root[data-theme='day'] .lp-btn--primary:hover { background: #000; }
 
 /* ── Responsive ────────────────────────────────────────────────────────────── */
@@ -368,7 +411,7 @@ html:root[data-theme='day'] .lp-btn--primary:hover { background: #000; }
 @media (max-width: 880px) {
   .lp-nav { display: none; }
   .lp-hero__title { font-size: clamp(42px, 10vw, 74px); }
-  .lp-visualiser__stage { aspect-ratio: 4 / 3; }
+  .lp-ring__stage { height: 460px; }
   .lp-orbit { width: 64vw; right: -18vw; bottom: -32%; opacity: .34; }
 }
 @media (max-width: 620px) {
@@ -383,109 +426,28 @@ html:root[data-theme='day'] .lp-btn--primary:hover { background: #000; }
   .lp-hero__actions .lp-btn { width: 100%; }
   .lp-flow li { grid-template-columns: 1fr; gap: 8px; padding: 18px 2px; }
   .lp-flow p { grid-column: auto; }
-  .lp-visualiser__bar { padding: 8px 10px; }
-  .lp-tabs { display: grid; width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; }
-  .lp-tab { justify-content: center; padding-inline: 6px; font-size: 10.5px; }
-  .lp-tab i { display: none; }
-  .lp-visualiser__meta { display: none; }
-  .lp-visualiser__stage { aspect-ratio: 1 / 1; min-height: 260px; }
-  .lp-visualiser__caption { right: 14px; bottom: 14px; left: 14px; gap: 6px; align-items: center; }
-  .lp-visualiser__caption p { display: none; }
-  .lp-visualiser__caption span { align-self: center; white-space: nowrap; }
+  .lp-ring__stage { height: 320px; }
+  .lp-ring__bar { margin-top: 14px; padding-top: 12px; gap: 10px 14px; }
+  .lp-ring__active p { display: none; }
+  .lp-ring__gesture { display: none; }
+  /* The caption and the controls can share one row on a phone: the title is the
+     only thing that has to stay legible. */
+  .lp-ring__active { flex: 1 1 auto; }
+  .lp-ring__active strong { font-size: 15px; }
+  .lp-ring__arrow { width: 30px; height: 30px; }
+  .lp-ring__dot { width: 5px; height: 5px; }
+  .lp-ring__dot[aria-current='true'] { width: 14px; }
   .lp-closing__body { padding: 24px 20px 30px; }
 }
 @media (prefers-reduced-motion: reduce) {
   [data-reveal] { opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important; }
   .lp-hero__enter > * { animation: none !important; }
   .lp-hero__atmos::before, .lp-orbit__core, .lp-caret { animation: none !important; }
-  .lp-visualiser__panel[data-active='true'] img { animation: none !important; }
 }
 
 /* ── Visualiser carousel ───────────────────────────────────────────────────── */
 /* One track, three slides. The stage keeps its 16:9 frame; the track moves so the
    gallery can be swiped by finger, dragged by mouse or stepped by the tabs. */
-
-.lp-visualiser__viewport {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  touch-action: pan-y;
-  cursor: grab;
-  outline: none;
-}
-.lp-visualiser__viewport:focus-visible { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--lp-accent) 72%, transparent); }
-.lp-visualiser__viewport[data-dragging='true'] { cursor: grabbing; }
-.lp-visualiser__track {
-  display: flex;
-  height: 100%;
-  will-change: transform;
-  transform: translate3d(0, 0, 0);
-}
-.lp-visualiser__panel {
-  position: relative;
-  flex: 0 0 100%;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-}
-.lp-visualiser__panel[hidden] { display: block; }
-.lp-visualiser__panel img { display: block; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; }
-.lp-visualiser__arrow {
-  position: absolute;
-  z-index: 4;
-  top: 46%;
-  display: grid;
-  width: 38px;
-  height: 38px;
-  place-items: center;
-  border: 1px solid rgba(255, 255, 255, .16);
-  border-radius: 50%;
-  background: color-mix(in srgb, #05070b 62%, transparent);
-  color: #fff;
-  cursor: pointer;
-  opacity: 0;
-  transform: translateY(-50%) scale(.92);
-  transition: opacity .22s ease, transform .22s var(--lp-ease), background-color .22s ease;
-  backdrop-filter: blur(10px);
-}
-.lp-visualiser__arrow svg { width: 16px; height: 16px; }
-.lp-visualiser__arrow--prev { left: 14px; }
-.lp-visualiser__arrow--next { right: 14px; }
-.lp-visualiser:hover .lp-visualiser__arrow,
-.lp-visualiser:focus-within .lp-visualiser__arrow { opacity: 1; transform: translateY(-50%) scale(1); }
-.lp-visualiser__arrow:hover { background: color-mix(in srgb, var(--lp-accent) 82%, #05070b); }
-.lp-visualiser__arrow:focus-visible { opacity: 1; outline: 2px solid var(--lp-accent); outline-offset: 2px; transform: translateY(-50%) scale(1); }
-
-.lp-visualiser__pager {
-  position: absolute;
-  z-index: 4;
-  right: clamp(14px, 2.4vw, 24px);
-  top: clamp(14px, 2.4vw, 20px);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 8px;
-  border-radius: 999px;
-  background: color-mix(in srgb, #05070b 58%, transparent);
-  border: 1px solid rgba(255, 255, 255, .1);
-  backdrop-filter: blur(10px);
-}
-.lp-pager-dot {
-  width: 7px;
-  height: 7px;
-  padding: 0;
-  border: 0;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, .34);
-  cursor: pointer;
-  transition: width .3s var(--lp-ease), background-color .3s ease;
-}
-.lp-pager-dot[aria-current='true'] { width: 20px; background: #fff; }
-.lp-pager-dot:focus-visible { outline: 2px solid var(--lp-accent); outline-offset: 3px; }
-
-@media (max-width: 720px) {
-  .lp-visualiser__arrow { display: none; }
-}
 
 /* The mark is the real KEFE glyph: solid K with the cobalt dot in the lower leg.
    The tile itself is a rounded square from the brand favicon. */

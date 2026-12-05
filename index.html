@@ -157,57 +157,70 @@
         </div>
       </section>
 
-      <section class="lp-section" id="visualisers" aria-labelledby="visualisers-title">
+      <section class="lp-section lp-ring-section" id="visualisers" aria-labelledby="visualisers-title">
         <div class="lp-shell">
           <div class="lp-section__head">
             <div data-reveal>
               <p class="lp-section__label">Visualiser examples</p>
               <h2 class="lp-section__title" id="visualisers-title">Motion with a pulse.<br><em>Made for your music.</em></h2>
             </div>
-            <p class="lp-section__note" data-reveal data-reveal-delay="80">Switch between three of KEFE's reference visualisers. The preview runs the same animations the editor uses, one at a time.</p>
+            <p class="lp-section__note" data-reveal data-reveal-delay="80">All five reference visualisers travel a slow orbit across the stage. The front card is the one you're watching; step through them and the ring carries the next one forward.</p>
           </div>
-          <div class="lp-visualiser" data-reveal data-reveal-delay="120">
-            <div class="lp-visualiser__bar">
-              <div class="lp-tabs" role="tablist" aria-label="Choose a visualiser">
-                <button class="lp-tab" type="button" role="tab" id="lp-tab-kaleido" aria-controls="lp-panel-kaleido" aria-selected="true" data-demo-visualiser="kaleido-tunnel"><i data-tab-dot aria-hidden="true"></i>Kaleido Tunnel</button>
-                <button class="lp-tab" type="button" role="tab" id="lp-tab-caustic" aria-controls="lp-panel-caustic" aria-selected="false" tabindex="-1" data-demo-visualiser="caustic-waves"><i data-tab-dot aria-hidden="true"></i>Caustic Waves</button>
-                <button class="lp-tab" type="button" role="tab" id="lp-tab-cobalt" aria-controls="lp-panel-cobalt" aria-selected="false" tabindex="-1" data-demo-visualiser="cobalt-bloom"><i data-tab-dot aria-hidden="true"></i>Cobalt Bloom</button>
-              </div>
-              <span class="lp-visualiser__meta" id="visualiserDemoMeta">Kaleido Tunnel · reference animation</span>
-            </div>
-            <div class="lp-visualiser__stage" id="visualiserDemoStage" data-demo-stage>
-              <div class="lp-visualiser__viewport" data-demo-viewport tabindex="0" role="group" aria-roledescription="carousel" aria-label="Reference visualisers, swipe or drag to browse">
-                <div class="lp-visualiser__track" data-demo-track>
-                  <div class="lp-visualiser__panel" role="group" aria-roledescription="slide" aria-label="1 of 3" id="lp-panel-kaleido" role="tabpanel" aria-labelledby="lp-tab-kaleido" data-visualiser-panel="kaleido-tunnel" data-active="true">
-                    <img data-src="./apps/web/app/landing/kaleido-tunnel.webp" src="./apps/web/app/landing/kaleido-tunnel-poster.jpg" width="480" height="480" alt="Kaleido Tunnel: a twelve-fold neon mandala rotating like a tunnel" draggable="false" decoding="async">
-                  </div>
-                  <div class="lp-visualiser__panel" role="group" aria-roledescription="slide" aria-label="2 of 3" id="lp-panel-caustic" role="tabpanel" aria-labelledby="lp-tab-caustic" data-visualiser-panel="caustic-waves" hidden>
-                    <img data-src="./apps/web/app/landing/caustic-waves.webp" src="./apps/web/app/landing/caustic-waves-poster.jpg" width="480" height="480" alt="Caustic Waves: blue light folded through moving water" draggable="false" decoding="async" loading="lazy">
-                  </div>
-                  <div class="lp-visualiser__panel" role="group" aria-roledescription="slide" aria-label="3 of 3" id="lp-panel-cobalt" role="tabpanel" aria-labelledby="lp-tab-cobalt" data-visualiser-panel="cobalt-bloom" hidden>
-                    <img data-src="./apps/web/app/landing/cobalt-bloom.webp" src="./apps/web/app/landing/cobalt-bloom-poster.jpg" width="480" height="480" alt="Cobalt Bloom: blue ink blooming into soft petals" draggable="false" decoding="async" loading="lazy">
-                  </div>
+
+          <div class="lp-ring" data-ring data-reveal data-reveal-delay="120">
+            <div class="lp-ring__stage" data-ring-stage>
+              <article class="lp-ring__card" data-ring-card data-visualiser-panel="kaleido-tunnel" data-ring-label="Kaleido Tunnel">
+                <div class="lp-ring__frame">
+                  <img data-src="./apps/web/app/landing/kaleido-tunnel.webp" src="./apps/web/app/landing/kaleido-tunnel-poster.jpg" alt="Kaleido Tunnel: a twelve-fold neon mandala rotating like a tunnel" draggable="false" decoding="async">
+                  <span class="lp-ring__badge">01</span>
                 </div>
-              </div>
-              <button class="lp-visualiser__arrow lp-visualiser__arrow--prev" type="button" data-demo-prev aria-label="Previous visualiser"><svg aria-hidden="true"><use href="#lp-i-chevron-left"/></svg></button>
-              <button class="lp-visualiser__arrow lp-visualiser__arrow--next" type="button" data-demo-next aria-label="Next visualiser"><svg aria-hidden="true"><use href="#lp-i-chevron-right"/></svg></button>
-              <div class="lp-visualiser__pager" data-demo-pager aria-hidden="true"></div>
-              <div class="lp-visualiser__caption">
-                <div>
-                  <strong id="visualiserDemoTitle">Kaleido Tunnel</strong>
-                  <p id="visualiserDemoDescription">Twelve-fold mandala in a slow tunnel spin. 24 frames · 0.96 s loop.</p>
+                <span class="lp-ring__name">Kaleido Tunnel</span>
+              </article>
+              <article class="lp-ring__card" data-ring-card data-visualiser-panel="prismatic-orb" data-ring-label="Prismatic Orb">
+                <div class="lp-ring__frame">
+                  <img data-src="./apps/web/app/visualiser/references/prismatic-orb-00.webp" src="./apps/web/app/visualiser/references/prismatic-orb-poster.webp" alt="Prismatic Orb: a faceted sphere turning through prismatic light" draggable="false" decoding="async" loading="lazy">
+                  <span class="lp-ring__badge">02</span>
                 </div>
-                <span class="lp-visualiser__gesture"><span class="lp-gesture-touch">Swipe</span><span class="lp-gesture-pointer">Drag · arrow keys</span></span>
-              </div>
+                <span class="lp-ring__name">Prismatic Orb</span>
+              </article>
+              <article class="lp-ring__card" data-ring-card data-visualiser-panel="caustic-waves" data-ring-label="Caustic Waves">
+                <div class="lp-ring__frame">
+                  <img data-src="./apps/web/app/landing/caustic-waves.webp" src="./apps/web/app/landing/caustic-waves-poster.jpg" alt="Caustic Waves: blue light folded through moving water" draggable="false" decoding="async" loading="lazy">
+                  <span class="lp-ring__badge">03</span>
+                </div>
+                <span class="lp-ring__name">Caustic Waves</span>
+              </article>
+              <article class="lp-ring__card" data-ring-card data-visualiser-panel="chrome-tiles" data-ring-label="Chrome Tiles">
+                <div class="lp-ring__frame">
+                  <img data-src="./apps/web/app/visualiser/references/chrome-tiles-00.webp" src="./apps/web/app/visualiser/references/chrome-tiles-poster.webp" alt="Chrome Tiles: liquid metal tiles sliding in a vertical stack" draggable="false" decoding="async" loading="lazy">
+                  <span class="lp-ring__badge">04</span>
+                </div>
+                <span class="lp-ring__name">Chrome Tiles</span>
+              </article>
+              <article class="lp-ring__card" data-ring-card data-visualiser-panel="cobalt-bloom" data-ring-label="Cobalt Bloom">
+                <div class="lp-ring__frame">
+                  <img data-src="./apps/web/app/landing/cobalt-bloom.webp" src="./apps/web/app/landing/cobalt-bloom-poster.jpg" alt="Cobalt Bloom: blue ink blooming into soft petals" draggable="false" decoding="async" loading="lazy">
+                  <span class="lp-ring__badge">05</span>
+                </div>
+                <span class="lp-ring__name">Cobalt Bloom</span>
+              </article>
             </div>
-            <div class="lp-visualiser__rail">
-              <p>Each scene keeps its original frames and timing. Audio response, speed and framing live in the editor.</p>
-              <a href="./apps/web/editor.html">Bring one to your track <span aria-hidden="true">↗</span></a>
+
+            <div class="lp-ring__bar">
+              <div class="lp-ring__active">
+                <strong id="ringTitle">Kaleido Tunnel</strong>
+                <p id="ringNote">Twelve-fold mandala in a slow tunnel spin. 24 frames &middot; 0.96 s loop.</p>
+              </div>
+              <div class="lp-ring__controls">
+                <button class="lp-ring__arrow" type="button" data-ring-prev aria-label="Previous visualiser"><svg aria-hidden="true"><use href="#lp-i-chevron-left"/></svg></button>
+                <div class="lp-ring__pager" data-ring-pager role="group" aria-label="Choose a visualiser"></div>
+                <button class="lp-ring__arrow" type="button" data-ring-next aria-label="Next visualiser"><svg aria-hidden="true"><use href="#lp-i-chevron-right"/></svg></button>
+              </div>
+              <span class="lp-ring__gesture"><span class="lp-gesture-touch">Swipe</span><span class="lp-gesture-pointer">Drag &middot; arrow keys</span></span>
             </div>
           </div>
         </div>
       </section>
-
 
       <section class="lp-section" id="workflow" aria-labelledby="workflow-title">
         <div class="lp-shell">

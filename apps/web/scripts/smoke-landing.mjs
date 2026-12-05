@@ -10,8 +10,8 @@ import { fileURLToPath } from 'node:url';
    Covered here:
    - every `lp-*` class used by index.html resolves to a rule in landing.css (no drift)
    - every referenced local asset exists and is non-empty
-   - the visualiser tablist keeps one tab per reference scene and the panels keep
-     their poster + animated source pointers
+   - the visualiser ring keeps one card per reference scene, each with a poster and
+     an animated source, and the ring is driven by the orbit controller
    - the lyric deck keeps one card per real treatment, each on the editor's own
      renderer, and the deck is a swipeable coverflow rather than a static list
    - the hero canvas keeps its reduced-motion and no-WebGL escape hatches */
@@ -121,22 +121,62 @@ check('the removed sections are gone and nothing links to them', () => {
 
 /* ── Reference visualisers ──────────────────────────────────────────────────── */
 
-const scenes = ['kaleido-tunnel', 'caustic-waves', 'cobalt-bloom'];
-check('one tab and one panel per reference scene', () => {
+const scenes = ['kaleido-tunnel', 'prismatic-orb', 'caustic-waves', 'chrome-tiles', 'cobalt-bloom'];
+check('one card per reference scene, each wired to its poster and animated source', () => {
   for (const scene of scenes) {
-    assert.match(html, new RegExp(`data-demo-visualiser="${scene}"`), `missing tab for ${scene}`);
-    assert.match(html, new RegExp(`data-visualiser-panel="${scene}"`), `missing panel for ${scene}`);
-    assert.match(html, new RegExp(`${landingDir.replace(/[/.]/g, m => `\\${m}`)}/${scene}-poster\\.jpg`), `missing poster for ${scene}`);
+    assert.match(html, new RegExp(`data-ring-card[^>]*data-visualiser-panel="${scene}"`), `missing ring card for ${scene}`);
+    assert.match(html, new RegExp(`data-ring-card[^>]*data-visualiser-panel="${scene}"[\\s\\S]{0,400}?src="[^"]*${scene}-poster\\.(jpg|webp)"`), `missing poster for ${scene}`);
+  }
+  /* The three original references ship their packed animated WebP on the landing;
+     the two added later stream their first atlas sheet from the reference bank. */
+  for (const scene of ['kaleido-tunnel', 'caustic-waves', 'cobalt-bloom']) {
     assert.match(html, new RegExp(`data-src="[^"]*${scene}\\.webp"`), `missing animated source for ${scene}`);
   }
-  assert.match(html, /role="tablist"/);
-  assert.match(html, /role="tab"[^>]*aria-selected|aria-selected="true"[^>]*role="tab"/);
-  assert.match(js, /data-src/);
+  for (const scene of ['prismatic-orb', 'chrome-tiles']) {
+    assert.match(html, new RegExp(`data-src="[^"]*visualiser/references/${scene}-00\\.webp"`), `missing atlas source for ${scene}`);
+  }
 });
-check('the panel swap assigns the animated source back to the image', () => {
-  assert.match(js, /media\.src\s*=\s*animated/);
-  assert.match(js, /media\.dataset\.src/);
-  assert.match(js, /requestIdleCallback|warmed/);
+check('the ring reports its state on the root contract the controller reads', () => {
+  assert.match(html, /data-ring-stage/);
+  assert.match(html, /data-ring-prev/);
+  assert.match(html, /data-ring-next/);
+  assert.match(html, /data-ring-pager/);
+  /* Portrait containment: the radius is clamped to the stage, never to the cards. */
+  assert.match(js, /width \/ 2 - cardW \/ 2/);
+  /* The stage is sized from the ring's travel envelope, not from the cards at
+     rest, and the ring is recentred in it. Assert the invariant, not the variable. */
+  assert.match(js, /const top = -ry \* \.48 - cardH \/ 2/);
+  assert.match(js, /const bottom = ry \* 1\.52 \+ cardH \* \.41/);
+  assert.match(js, /shift: \(top \+ bottom\) \/ 2/);
+  assert.match(js, /style\.height = /);
+  assert.match(js, /kefe-visualiser-select/);
+  assert.match(js, /prefers-reduced-motion|still\(\)/);
+  /* The front card is the one nearest the viewer, and only it is reachable. */
+  assert.match(js, /dataset\.front = /);
+  assert.match(js, /Math\.cos\(angle\)/);
+});
+
+check('the ring advances by phase, not by index arithmetic', () => {
+  /* Cards sit at angleOf(i) + phase, so the front is angle ≡ 0 and the phase that
+     parks card i is −angleOf(i). Getting this sign wrong moves the ring backwards
+     while the caption moves forwards — the bug this check exists to prevent. */
+  assert.match(js, /const slotPhase = index => /);
+  assert.match(js, /const phaseDelta = \(from, target\) => /);
+  /* A closure over the live `phase` would re-evaluate every frame and never arrive. */
+  assert.match(js, /phaseDelta\(from, slotPhase\(target\)\)/);
+  assert.match(js, /phaseDelta\(phase, slotPhase\(target\)\)/);
+  /* The tween and the drift loop must not share a rAF id, or go() cancels itself. */
+  assert.match(js, /cancelAnimationFrame\(queued\)/);
+  assert.match(js, /queued = requestAnimationFrame\(animate\)/);
+});
+
+check('the ring parks on a card instead of stopping mid-arc', () => {
+  /* Between two fronts no card is centred and the ring reads as a pile, so coming
+     to rest has to walk the nearest card onto the front. */
+  assert.match(js, /const snap = phaseDelta\(phase, slotPhase\(target\)\)/);
+  assert.match(js, /settled = true/);
+  /* The drift eases out; an asymptotic velocity never reaches the park branch. */
+  assert.match(js, /const cruising = !paused && velocity > \.02/);
 });
 check('the reference assets stay inside the file-size budget', () => {
   const budget = { 'kaleido-tunnel.webp': 4e6, 'caustic-waves.webp': 1.2e6, 'cobalt-bloom.webp': 1.2e6 };
