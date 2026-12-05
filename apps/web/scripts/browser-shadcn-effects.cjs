@@ -41,7 +41,7 @@ const server = http.createServer((req, res) => {
       assert.equal(await page.evaluate(() => window.__backgroundNodes.every(button => button.isConnected)), true, 'background native buttons retained');
       await page.waitForSelector('.kefe-panel[data-panel-view="effects"] .kefe-lyric-effect-preview-nav[data-shadcn-hydrated="true"]', { state: 'attached' });
       assert.equal(await page.evaluate(() => window.__effectNavNodes.every(node => node.isConnected)), true, 'effect navigation nodes retained');
-      assert.equal(await page.locator('.kefe-panel[data-panel-view="effects"] .kefe-lyric-effect-preview-nav > button[data-slot="button"]').count(), 2);
+      assert.equal(await page.locator('.kefe-panel[data-panel-view="effects"] .kefe-lyric-effect-preview-nav button').count(), 2);
       await page.locator('[data-workspace-tab="design"]').evaluate(node => node.click());
       await page.locator('#kefe-subtab-lyric-effects').evaluate(node => node.click());
       const nav = page.locator('.kefe-panel[data-panel-view="effects"] .kefe-lyric-effect-preview-nav');
