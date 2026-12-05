@@ -98,6 +98,104 @@
       .closing { min-height: 68px; padding: 18px var(--page-gutter); }
     }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *:before, *:after { transition: none !important; } }
+
+    /* KEFE landing + guided creation studio */
+    .topbar { position: sticky; top: 0; background: rgba(10,10,10,.82); backdrop-filter: blur(18px); }
+    .topbar-right { gap: clamp(12px,2vw,24px); }
+    .hero { min-height: min(650px,88svh); }
+    .hero h1 { max-width: 780px; }
+    .hero-copy p.lead { max-width: 470px; }
+    .section-wrap { width: min(var(--page-width),100%); margin-inline: auto; }
+    .intro-section { padding: var(--section-space) var(--page-gutter); }
+    .intro-head { display:flex; align-items:end; justify-content:space-between; gap:28px; margin-bottom:30px; }
+    .intro-head h2 { margin:0; max-width:650px; font-size:clamp(34px,4.5vw,58px); line-height:1.02; letter-spacing:-.065em; font-weight:600; }
+    .intro-head > p { max-width:340px; margin:0; color:var(--shad-muted-foreground); font-size:12px; line-height:1.75; }
+    .generator-section { padding: 26px var(--page-gutter) var(--section-space); }
+    .generator-shell { max-width:var(--page-width); margin:auto; overflow:hidden; border:1px solid var(--shad-border); border-radius:16px; background:var(--shad-card); box-shadow:var(--shad-shadow-sm); }
+    .generator-top { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:16px 20px; border-bottom:1px solid var(--shad-border); }
+    .generator-brand { display:flex; align-items:center; gap:10px; font-size:12px; font-weight:600; }
+    .generator-brand-mark { display:grid; width:27px; height:27px; place-items:center; border-radius:8px; background:var(--shad-primary); color:white; font-size:13px; }
+    .generator-status { display:flex; align-items:center; gap:7px; color:var(--shad-muted-foreground); font-size:10px; }
+    .generator-status i { width:6px; height:6px; border-radius:50%; background:#5fb88a; }
+    .generator-layout { display:grid; grid-template-columns:minmax(280px,.78fr) minmax(0,1.22fr); min-height:540px; }
+    .generator-controls { padding:22px; border-right:1px solid var(--shad-border); }
+    .generator-step-label { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; color:var(--shad-muted-foreground); font-size:10px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; }
+    .generator-step-label span:last-child { letter-spacing:0; text-transform:none; font-weight:500; }
+    .generator-field { margin:0 0 20px; }
+    .generator-field label,.generator-field legend { display:block; margin-bottom:8px; color:var(--shad-foreground); font-size:11px; font-weight:600; }
+    .generator-field textarea,.generator-field input[type="text"],.generator-field select { width:100%; border:1px solid var(--shad-border-strong); border-radius:8px; outline:none; background:var(--shad-background); color:var(--shad-foreground); font:400 12px/1.6 var(--font-ui); }
+    .generator-field textarea { min-height:116px; padding:11px 12px; resize:vertical; }
+    .generator-field input[type="text"],.generator-field select { min-height:38px; padding:0 11px; }
+    .generator-field textarea:focus,.generator-field input:focus,.generator-field select:focus { border-color:var(--shad-primary); box-shadow:0 0 0 2px color-mix(in srgb,var(--shad-primary) 18%,transparent); }
+    .generator-help { margin:7px 0 0; color:var(--shad-muted-foreground); font-size:10px; line-height:1.55; }
+    .effect-choices { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+    .effect-choice { min-width:0; min-height:58px; padding:8px 6px; border:1px solid var(--shad-border); border-radius:8px; background:var(--shad-background); color:var(--shad-muted-foreground); text-align:left; cursor:pointer; }
+    .effect-choice[aria-pressed="true"] { border-color:var(--shad-primary); background:color-mix(in srgb,var(--shad-primary) 9%,var(--shad-background)); color:var(--shad-foreground); box-shadow:inset 0 0 0 1px var(--shad-primary); }
+    .effect-choice strong { display:block; font-size:10px; font-weight:600; }
+    .effect-choice span { display:block; margin-top:4px; font-size:9px; }
+    .generator-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .color-control { display:flex; min-height:38px; align-items:center; gap:9px; padding:5px 9px; border:1px solid var(--shad-border-strong); border-radius:8px; background:var(--shad-background); }
+    .color-control input { width:25px; height:25px; padding:0; border:0; background:none; cursor:pointer; }
+    .color-control span { color:var(--shad-muted-foreground); font-size:10px; }
+    .upload-control { display:flex; min-height:38px; align-items:center; justify-content:center; padding:0 10px; border:1px dashed var(--shad-border-strong); border-radius:8px; color:var(--shad-muted-foreground); font-size:10px; cursor:pointer; }
+    .upload-control input { position:absolute; width:1px; height:1px; opacity:0; }
+    .generator-preview { display:flex; min-width:0; flex-direction:column; padding:18px; background:var(--shad-background); }
+    .preview-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
+    .preview-toolbar strong { font-size:11px; font-weight:600; }
+    .preview-toolbar span { color:var(--shad-muted-foreground); font-size:10px; }
+    .generator-stage { position:relative; display:grid; min-height:350px; flex:1; overflow:hidden; place-items:center; border:1px solid var(--shad-border); border-radius:10px; background:#0c1119; }
+    .generator-stage canvas { display:block; width:100%; height:100%; min-height:350px; }
+    .preview-empty { position:absolute; bottom:12px; left:14px; color:rgba(255,255,255,.45); font-size:9px; letter-spacing:.08em; text-transform:uppercase; pointer-events:none; }
+    .preview-actions { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-top:14px; }
+    .preview-actions p { margin:0; color:var(--shad-muted-foreground); font-size:10px; line-height:1.5; }
+    .preview-actions .shad-btn { min-height:36px; }
+    .feature-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+    .feature-card { min-height:178px; padding:20px; border:1px solid var(--shad-border); border-radius:var(--shad-radius-lg); background:var(--shad-card); }
+    .feature-number { display:grid; width:27px; height:27px; place-items:center; margin-bottom:28px; border-radius:7px; background:var(--shad-muted); color:var(--shad-muted-foreground); font-size:10px; }
+    .feature-card h3 { margin:0 0 8px; font-size:14px; font-weight:600; letter-spacing:-.02em; }
+    .feature-card p { max-width:290px; margin:0; color:var(--shad-muted-foreground); font-size:11px; line-height:1.7; }
+    .workflow-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:0; border:1px solid var(--shad-border); border-radius:12px; overflow:hidden; }
+    .workflow-item { min-height:150px; padding:18px; border-right:1px solid var(--shad-border); }
+    .workflow-item:last-child { border-right:0; }
+    .workflow-item b { color:var(--shad-primary); font-size:10px; }
+    .workflow-item h3 { margin:25px 0 7px; font-size:13px; }
+    .workflow-item p { margin:0; color:var(--shad-muted-foreground); font-size:10px; line-height:1.65; }
+    .faq-list { max-width:820px; margin:0 auto; border-top:1px solid var(--shad-border); }
+    .faq-list details { border-bottom:1px solid var(--shad-border); }
+    .faq-list summary { display:flex; min-height:58px; align-items:center; justify-content:space-between; gap:20px; cursor:pointer; list-style:none; font-size:12px; font-weight:600; }
+    .faq-list summary::-webkit-details-marker { display:none; }
+    .faq-list summary:after { content:'+'; color:var(--shad-muted-foreground); font-size:18px; font-weight:400; }
+    .faq-list details[open] summary:after { content:'−'; }
+    .faq-list details p { max-width:680px; margin:0 0 18px; color:var(--shad-muted-foreground); font-size:11px; line-height:1.75; }
+    .closing { min-height:82px; }
+    @media(max-width:850px) {
+      .generator-layout { grid-template-columns:1fr; }
+      .generator-controls { border-right:0; border-bottom:1px solid var(--shad-border); }
+      .generator-stage,.generator-stage canvas { min-height:320px; }
+      .workflow-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .workflow-item:nth-child(2) { border-right:0; }
+      .workflow-item:nth-child(-n+2) { border-bottom:1px solid var(--shad-border); }
+    }
+    @media(max-width:600px) {
+      .topbar { position:sticky; }
+      .topbar-right { gap:10px; }
+      .topbar-right .top-link { display:none; }
+      .hero { min-height:76svh; padding-top:100px; }
+      .hero h1 { font-size:clamp(54px,13vw,76px); }
+      .intro-head { align-items:flex-start; flex-direction:column; gap:12px; }
+      .generator-section { padding-top:12px; }
+      .generator-top { padding:13px 14px; }
+      .generator-controls,.generator-preview { padding:15px; }
+      .generator-stage,.generator-stage canvas { min-height:250px; }
+      .feature-grid { grid-template-columns:1fr; gap:9px; }
+      .feature-card { min-height:130px; padding:16px; }
+      .feature-number { margin-bottom:18px; }
+      .workflow-item { min-height:135px; padding:14px; }
+      .workflow-item h3 { margin-top:18px; }
+      .preview-actions { align-items:flex-start; flex-direction:column; }
+      .preview-actions .shad-btn { width:100%; }
+      .generator-row { gap:8px; }
+    }
   </style>
 </head>
 <body>
@@ -105,6 +203,7 @@
     <header class="topbar">
       <a class="wordmark" href="#top" aria-label="KEFE home"><img src="./apps/web/assets/favicon-BWppFTml.svg" alt="">KEFE</a>
       <nav class="topbar-right" aria-label="Main navigation">
+        <a class="top-link" href="#studio">Quick studio</a>
         <a class="top-link" href="#effects">Effects</a>
         <a class="top-link" href="./apps/web/index.html">CHROMA visualiser</a>
         <a class="shad-btn shad-btn--outline" data-slot="button" href="./apps/web/editor.html">Open editor <span aria-hidden="true">↗</span></a>
@@ -115,15 +214,95 @@
         <div class="lumina-backdrop kefe-stage" data-visualiser="lumina" aria-hidden="true"></div>
         <div class="kefe-demo-runtime" aria-hidden="true"><div class="kefe-vis-tabs"></div><div id="kefeVisualiserPresetRow" class="kefe-visualiser-preset-row"></div><div class="kefe-visualiser-form"></div></div>
         <div class="hero-copy">
-          <p class="eyebrow">A visual studio for music</p>
+          <p class="eyebrow">The lyric video studio</p>
           <h1>Give every lyric<br><span>its own feeling.</span></h1>
-          <p class="lead">Shape the typography, sync the words and build an atmosphere that belongs to the track.</p>
+          <p class="lead">Turn your lyrics into a visual experience. Sync every line, shape the typography and build an atmosphere that belongs to your track.</p>
           <div class="hero-actions">
-            <a class="shad-btn shad-btn--primary" data-slot="button" href="./apps/web/editor.html">Create with KEFE <span aria-hidden="true">↗</span></a>
+            <a class="shad-btn shad-btn--primary" data-slot="button" href="#studio">Try the quick studio <span aria-hidden="true">↘</span></a>
             <a class="top-link" href="#effects">Explore effects ↓</a>
           </div>
         </div>
         <p class="hero-note">Type · Motion · Sound</p>
+      </section>
+
+      <section class="generator-section" id="studio" aria-labelledby="studio-title">
+        <div class="section-wrap">
+          <div class="intro-head">
+            <div><p class="section-label">Start with a feeling</p><h2 id="studio-title">Make a first cut.<br>Right here.</h2></div>
+            <p>Try the KEFE studio before opening the full editor. Write a few lines, choose a treatment and shape the atmosphere.</p>
+          </div>
+          <div class="generator-shell" data-slot="card">
+            <div class="generator-top">
+              <div class="generator-brand"><span class="generator-brand-mark">K</span><span>KEFE / QUICK STUDIO</span></div>
+              <div class="generator-status"><i></i> Live preview</div>
+            </div>
+            <div class="generator-layout">
+              <div class="generator-controls">
+                <div class="generator-step-label"><span>01 — Your words</span><span>Start with lyrics</span></div>
+                <div class="generator-field">
+                  <label for="quickLyrics">Lyrics</label>
+                  <textarea id="quickLyrics" maxlength="420">Hold the light
+Write it in the dark
+Say it like a spark</textarea>
+                  <p class="generator-help">One line at a time. Your words update the preview as you type.</p>
+                </div>
+                <fieldset class="generator-field" style="padding:0;border:0;margin-inline:0">
+                  <legend>02 — Choose a treatment</legend>
+                  <div class="effect-choices" role="group" aria-label="Lyric effect">
+                    <button class="effect-choice" type="button" data-quick-effect="sigbrat" aria-pressed="false"><strong>Brat</strong><span>Raw / bold</span></button>
+                    <button class="effect-choice" type="button" data-quick-effect="apple" aria-pressed="true"><strong>Apple</strong><span>Soft / fluid</span></button>
+                    <button class="effect-choice" type="button" data-quick-effect="sigpresscycle" aria-pressed="false"><strong>Press Cycle</strong><span>Editorial</span></button>
+                  </div>
+                </fieldset>
+                <div class="generator-field">
+                  <label>03 — Set the atmosphere</label>
+                  <div class="generator-row">
+                    <div><div class="color-control"><input id="quickColor" type="color" value="#24364b" aria-label="Preview background colour"><span>Background</span></div></div>
+                    <label class="upload-control" for="quickBackground">＋ Add image<input id="quickBackground" type="file" accept="image/*"></label>
+                  </div>
+                  <p class="generator-help" id="quickBackgroundName">Choose a colour or add your own background image.</p>
+                </div>
+              </div>
+              <div class="generator-preview">
+                <div class="preview-toolbar"><strong>Live canvas</strong><span>16:9 · Preview</span></div>
+                <div class="generator-stage"><canvas id="quickPreview" aria-label="Live lyric effect preview"></canvas><span class="preview-empty">KEFE · YOUR WORDS IN MOTION</span></div>
+                <div class="preview-actions"><p>Keep shaping in the full editor: sync timing, add audio and motion, then export.</p><a class="shad-btn shad-btn--primary" href="./apps/web/editor.html">Continue in editor ↗</a></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="intro-section" aria-labelledby="features-title">
+        <div class="section-wrap">
+          <div class="intro-head"><div><p class="section-label">A complete creative toolkit</p><h2 id="features-title">Everything works<br>as one composition.</h2></div><p>Typography, timing, backgrounds and sound are connected in one focused workspace.</p></div>
+          <div class="feature-grid">
+            <article class="feature-card"><span class="feature-number">01</span><h3>Lyrics with intention</h3><p>Shape every line with expressive treatments, precise timing and typography that stays readable.</p></article>
+            <article class="feature-card"><span class="feature-number">02</span><h3>Atmosphere that moves</h3><p>Layer image and video backgrounds with audio-reactive visualisers and controlled motion.</p></article>
+            <article class="feature-card"><span class="feature-number">03</span><h3>One finished video</h3><p>Bring the composition together and render a shareable video from the editor.</p></article>
+          </div>
+        </div>
+      </section>
+      <section class="intro-section" aria-labelledby="workflow-title">
+        <div class="section-wrap">
+          <div class="intro-head"><div><p class="section-label">A clear creative process</p><h2 id="workflow-title">From raw track<br>to final frame.</h2></div><p>Start with the material you have. Refine each layer in sequence, without losing sight of the whole.</p></div>
+          <div class="workflow-grid">
+            <article class="workflow-item"><b>STEP 01</b><h3>Bring your media</h3><p>Add your audio, lyrics, artwork or background footage.</p></article>
+            <article class="workflow-item"><b>STEP 02</b><h3>Find the rhythm</h3><p>Sync lines and words, then refine their timing.</p></article>
+            <article class="workflow-item"><b>STEP 03</b><h3>Build the scene</h3><p>Choose lyric effects, backgrounds and visualisers.</p></article>
+            <article class="workflow-item"><b>STEP 04</b><h3>Make it yours</h3><p>Preview the composition and export your video.</p></article>
+          </div>
+        </div>
+      </section>
+      <section class="intro-section" aria-labelledby="faq-title">
+        <div class="section-wrap">
+          <div class="intro-head"><div><p class="section-label">Good to know</p><h2 id="faq-title">A few useful details.</h2></div><p>What you need to know before starting a project in KEFE.</p></div>
+          <div class="faq-list">
+            <details><summary>Do I need to install anything?</summary><p>No. KEFE runs in your browser. Open the editor, add your media and work in the browser.</p></details>
+            <details><summary>Can I use my own audio and background footage?</summary><p>Yes. The editor supports local media uploads for audio, images and video backgrounds.</p></details>
+            <details><summary>Can I create a lyric video without a visualiser?</summary><p>Yes. A visualiser is optional; your lyrics, background and audio can form the composition on their own.</p></details>
+            <details><summary>Does the quick studio export the finished video?</summary><p>The quick studio is an interactive preview. Continue into the full editor to sync media, configure the composition and export.</p></details>
+          </div>
+        </div>
       </section>
       <section class="showcase" id="effects" aria-labelledby="effects-title">
         <div class="showcase-head">
@@ -195,5 +374,63 @@
   requestAnimationFrame(lumina);
 })();
 </script>
+
+<script>
+(() => {
+  'use strict';
+  const canvas=document.getElementById('quickPreview');
+  const lyrics=document.getElementById('quickLyrics');
+  const color=document.getElementById('quickColor');
+  const backgroundInput=document.getElementById('quickBackground');
+  const backgroundName=document.getElementById('quickBackgroundName');
+  if(!canvas||!lyrics||!color)return;
+  const ctx=canvas.getContext('2d');
+  const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let effect='apple',image=null,imageUrl='',frame=0;
+  const effects=[...document.querySelectorAll('[data-quick-effect]')];
+  const setEffect=name=>{effect=name;effects.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.quickEffect===name)));draw(performance.now());};
+  effects.forEach(button=>button.addEventListener('click',()=>setEffect(button.dataset.quickEffect)));
+  const makeLines=()=>{
+    const rows=lyrics.value.split(/\n+/).map(v=>v.trim()).filter(Boolean).slice(0,8);
+    const duration=3.2;
+    return rows.map((text,i)=>({time:i*duration,endTime:(i+1)*duration,text}));
+  };
+  function draw(now){
+    const rect=canvas.getBoundingClientRect();if(rect.width<2||rect.height<2)return;
+    const dpr=Math.min(window.devicePixelRatio||1,2),w=Math.round(rect.width*dpr),h=Math.round(rect.height*dpr);
+    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,rect.width,rect.height);
+    if(image){const scale=Math.max(rect.width/image.width,rect.height/image.height),iw=image.width*scale,ih=image.height*scale;ctx.drawImage(image,(rect.width-iw)/2,(rect.height-ih)/2,iw,ih);ctx.fillStyle='rgba(5,8,12,.32)';ctx.fillRect(0,0,rect.width,rect.height);}
+    else {const bg=ctx.createLinearGradient(0,0,rect.width,rect.height);bg.addColorStop(0,color.value);bg.addColorStop(1,'#080b11');ctx.fillStyle=bg;ctx.fillRect(0,0,rect.width,rect.height);}
+    const rows=makeLines(),total=Math.max(rows.length*3.2,3.2),time=reduceMotion?Math.min(1.6,total-.01):(now/1000)%total;
+    const render=window.kefeEffects?.[effect];
+    if(typeof render==='function'&&rows.length){
+      const style=effect==='sigbrat'?{effect,fontSize:Math.min(86,rect.width*.1)}:effect==='sigpresscycle'?{effect,fontSize:Math.min(72,rect.width*.085)}:{effect};
+      try{render(ctx,rect.width,rect.height,style,rows,time);}catch(error){drawFallback(rows,time,rect.width,rect.height);}
+    }else drawFallback(rows,time,rect.width,rect.height);
+    if(!reduceMotion)frame=requestAnimationFrame(draw);
+  }
+  function drawFallback(rows,time,w,h){
+    const line=rows.find(item=>time>=item.time&&time<item.endTime)||rows[0];
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.font='600 '+Math.max(20,Math.min(42,w*.07))+'px Inter,system-ui,sans-serif';ctx.fillText(line?.text||'Your lyrics, in motion',w/2,h/2, w*.86);
+  }
+  lyrics.addEventListener('input',()=>draw(performance.now()));
+  color.addEventListener('input',()=>{if(!image)draw(performance.now());});
+  backgroundInput.addEventListener('change',()=>{
+    const file=backgroundInput.files?.[0];if(!file)return;
+    if(!file.type.startsWith('image/')){backgroundInput.value='';backgroundName.textContent='Choose an image file.';return;}
+    if(imageUrl)URL.revokeObjectURL(imageUrl);
+    imageUrl=URL.createObjectURL(file);image=new Image();
+    image.onload=()=>draw(performance.now());
+    image.onerror=()=>{image=null;backgroundName.textContent='Could not load that image.';draw(performance.now());};
+    image.src=imageUrl;backgroundName.textContent=file.name;
+  });
+  if('ResizeObserver'in window){new ResizeObserver(()=>draw(performance.now())).observe(canvas.parentElement);}
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAnimationFrame(frame);else if(!reduceMotion)frame=requestAnimationFrame(draw);});
+  window.addEventListener('pagehide',()=>{cancelAnimationFrame(frame);if(imageUrl)URL.revokeObjectURL(imageUrl);},{once:true});
+  setEffect('apple');draw(performance.now());
+})();
+</script>
+
 </body>
 </html>
