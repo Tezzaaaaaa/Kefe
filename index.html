@@ -388,14 +388,14 @@ Say it like a spark</textarea>
   const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let effect='apple',image=null,imageUrl='',frame=0;
   const effects=[...document.querySelectorAll('[data-quick-effect]')];
-  const setEffect=name=>{effect=name;effects.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.quickEffect===name)));draw(performance.now());};
+  const setEffect=name=>{effect=name;effects.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.quickEffect===name)));paint(performance.now());};
   effects.forEach(button=>button.addEventListener('click',()=>setEffect(button.dataset.quickEffect)));
   const makeLines=()=>{
     const rows=lyrics.value.split(/\n+/).map(v=>v.trim()).filter(Boolean).slice(0,8);
     const duration=3.2;
     return rows.map((text,i)=>({time:i*duration,endTime:(i+1)*duration,text}));
   };
-  function draw(now){
+  function paint(now){
     const rect=canvas.getBoundingClientRect();if(rect.width<2||rect.height<2)return;
     const dpr=Math.min(window.devicePixelRatio||1,2),w=Math.round(rect.width*dpr),h=Math.round(rect.height*dpr);
     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
@@ -408,27 +408,27 @@ Say it like a spark</textarea>
       const style=effect==='sigbrat'?{effect,fontSize:Math.min(86,rect.width*.1)}:effect==='sigpresscycle'?{effect,fontSize:Math.min(72,rect.width*.085)}:{effect};
       try{render(ctx,rect.width,rect.height,style,rows,time);}catch(error){drawFallback(rows,time,rect.width,rect.height);}
     }else drawFallback(rows,time,rect.width,rect.height);
-    if(!reduceMotion)frame=requestAnimationFrame(draw);
   }
+  function tick(now){paint(now);if(!reduceMotion&&!document.hidden)frame=requestAnimationFrame(tick);}
   function drawFallback(rows,time,w,h){
     const line=rows.find(item=>time>=item.time&&time<item.endTime)||rows[0];
     ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.font='600 '+Math.max(20,Math.min(42,w*.07))+'px Inter,system-ui,sans-serif';ctx.fillText(line?.text||'Your lyrics, in motion',w/2,h/2, w*.86);
   }
-  lyrics.addEventListener('input',()=>draw(performance.now()));
-  color.addEventListener('input',()=>{if(!image)draw(performance.now());});
+  lyrics.addEventListener('input',()=>paint(performance.now()));
+  color.addEventListener('input',()=>{if(!image)paint(performance.now());});
   backgroundInput.addEventListener('change',()=>{
     const file=backgroundInput.files?.[0];if(!file)return;
     if(!file.type.startsWith('image/')){backgroundInput.value='';backgroundName.textContent='Choose an image file.';return;}
     if(imageUrl)URL.revokeObjectURL(imageUrl);
     imageUrl=URL.createObjectURL(file);image=new Image();
-    image.onload=()=>draw(performance.now());
-    image.onerror=()=>{image=null;backgroundName.textContent='Could not load that image.';draw(performance.now());};
+    image.onload=()=>paint(performance.now());
+    image.onerror=()=>{image=null;backgroundName.textContent='Could not load that image.';paint(performance.now());};
     image.src=imageUrl;backgroundName.textContent=file.name;
   });
-  if('ResizeObserver'in window){new ResizeObserver(()=>draw(performance.now())).observe(canvas.parentElement);}
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAnimationFrame(frame);else if(!reduceMotion)frame=requestAnimationFrame(draw);});
+  if('ResizeObserver'in window){new ResizeObserver(()=>paint(performance.now())).observe(canvas.parentElement);}
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAnimationFrame(frame);else if(!reduceMotion){cancelAnimationFrame(frame);frame=requestAnimationFrame(tick);}});
   window.addEventListener('pagehide',()=>{cancelAnimationFrame(frame);if(imageUrl)URL.revokeObjectURL(imageUrl);},{once:true});
-  setEffect('apple');draw(performance.now());
+  setEffect('apple');paint(performance.now());if(!reduceMotion)frame=requestAnimationFrame(tick);
 })();
 </script>
 
