@@ -154,7 +154,7 @@ html:root .kefe-editor #kefe-settings-panel .kefe-settings-embedded-panel > .kef
 html:root[data-kefe-step="background"] .kefe-editor .kefe-slot[data-kefe-slot="visualisers"] {
   display: none !important;
 }
-html:root[data-kefe-step="visualiser"] .kefe-editor .kefe-slot[data-kefe-slot="background"] .kefe-form > .shad-upload-wrap,
+html:root[data-kefe-step="visualiser"] .kefe-editor .kefe-slot[data-kefe-slot="background"] .shad-upload-wrap,
 html:root[data-kefe-step="visualiser"] .kefe-editor .kefe-slot[data-kefe-slot="background"] .kefe-form > .kefe-background-effect-control,
 html:root[data-kefe-step="visualiser"] .kefe-editor .kbc-group .kefe-background-effects-heading :is(.kefe-switch-host, #kefeBackgroundEffectToggle) {
   display: none !important;
