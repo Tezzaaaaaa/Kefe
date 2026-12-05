@@ -51,9 +51,8 @@
       align-items: center; gap: clamp(28px, 6vw, 88px); padding: 116px max(var(--page-gutter), calc((100vw - var(--page-width)) / 2)) 78px;
       isolation: isolate; overflow: hidden;
     }
-    .lumina-backdrop { position: absolute; z-index: -2; inset: 0; overflow: hidden; background: var(--shad-background); }
-    .lumina-backdrop canvas { display: block; }
-    .lumina-backdrop:after {
+    .hero-backdrop { position: absolute; z-index: -2; inset: 0; overflow: hidden; background: radial-gradient(ellipse at 78% 38%, rgba(217,47,51,.18), transparent 42%), radial-gradient(ellipse at 68% 78%, rgba(65,111,157,.16), transparent 48%), var(--shad-background); }
+    .hero-backdrop:after {
       position: absolute; inset: 0;
       background: linear-gradient(90deg, rgba(10,10,10,.96) 0%, rgba(10,10,10,.84) 34%, rgba(10,10,10,.42) 72%, rgba(10,10,10,.58) 100%), linear-gradient(0deg, var(--shad-background) 0%, transparent 32%);
       content: ""; pointer-events: none;
@@ -86,7 +85,7 @@
       .topbar-right { gap: 14px; }
       .top-link { display: none; }
       .hero { min-height: 90svh; grid-template-columns: 1fr; gap: 0; padding: 116px var(--page-gutter) 68px; }
-      .lumina-backdrop:after { background: linear-gradient(90deg, rgba(10,10,10,.91), rgba(10,10,10,.56)), linear-gradient(0deg, var(--shad-background) 0%, transparent 45%); }
+      .hero-backdrop:after { background: linear-gradient(90deg, rgba(10,10,10,.91), rgba(10,10,10,.56)), linear-gradient(0deg, var(--shad-background) 0%, transparent 45%); }
       .hero h1 { font-size: clamp(58px, 13.5vw, 84px); }
       .hero-copy p.lead { font-size: 13px; }
       .hero-note { justify-self: start; align-self: end; margin: 45px 0 0; font-size: 9px; }
@@ -212,7 +211,7 @@
     </header>
     <main id="top">
       <section class="hero">
-        <div class="lumina-backdrop" aria-hidden="true"></div>
+        <div class="hero-backdrop" aria-hidden="true"></div>
         <div class="hero-copy">
           <p class="eyebrow">The lyric video studio</p>
           <h1>Give every lyric<br><span>its own feeling.</span></h1>
@@ -276,7 +275,7 @@ Say it like a spark</textarea>
           <div class="intro-head"><div><p class="section-label">A complete creative toolkit</p><h2 id="features-title">Everything works<br>as one composition.</h2></div><p>Typography, timing, backgrounds and sound are connected in one focused workspace.</p></div>
           <div class="feature-grid">
             <article class="feature-card"><span class="feature-number">01</span><h3>Two focused lyric treatments</h3><p>Choose Apple’s focus-line animation or Dots, where each lyric is built from a luminous, reactive grid.</p></article>
-            <article class="feature-card"><span class="feature-number">02</span><h3>Visuals that respond</h3><p>Pair your lyrics with audio-reactive visualisers, reference-motion scenes and CHROMA’s animated artwork.</p></article>
+            <article class="feature-card"><span class="feature-number">02</span><h3>Visuals that respond</h3><p>Choose Lattice Drive, Chromatic Orb or one of five reference-motion scenes, all connected to your track’s audio.</p></article>
             <article class="feature-card"><span class="feature-number">03</span><h3>Your media, one composition</h3><p>Bring audio, lyrics, artwork, image or video backgrounds together, then export from the editor.</p></article>
           </div>
         </div>
