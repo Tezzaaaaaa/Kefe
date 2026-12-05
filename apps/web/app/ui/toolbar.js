@@ -709,15 +709,15 @@
      Default home: inside the timeline, immediately after the volume control. The launcher is always there;
      it expands into the strip. Dragging the grip floats the toolbar; double-click the grip, the dock placeholder
      or "Dock toolbar" puts it back. Position is deliberately not persisted: a refresh always re-docks. */
-  const OPEN_KEY = 'kefe.toolbar.open.v2';
+  const OPEN_KEY = 'kefe.toolbar.open.v3';
   const editingRoot = document.querySelector('.kefe-editing');
   const SCREEN_EDIT_PANELS = new Set(['lyrics', 'effects', 'background-effects', 'visualiser']);
   const dockHost = () => document.querySelector('.kefe-timeline');
   const inFullscreen = () => document.fullscreenElement === stage || stage.classList.contains('kefe-pseudo-fullscreen');
   let pos = { x: 12, y: 12 }, floating = false, dragging = null, isOpen = false;
   try { localStorage.removeItem('kefe.floating-toolbar.position.v4'); const savedOpen = localStorage.getItem(OPEN_KEY);
-    /* Phones start with the strip closed (the launcher opens it) so the editing area gets the room; a saved choice still wins. */
-    isOpen = savedOpen === null ? !window.matchMedia('(max-width: 760px), (pointer: coarse) and (max-height: 520px)').matches : savedOpen !== '0'; } catch (_) {}
+    /* The toolbar opens automatically in screen-editing panels on every device; a deliberate user collapse is preserved. */
+    isOpen = savedOpen === null ? true : savedOpen !== '0'; } catch (_) {}
 
   const clampPos = (x, y) => ({
     x: clamp(x, 8, Math.max(8, window.innerWidth - root.offsetWidth - 8)),
@@ -731,7 +731,7 @@
     const visible = !!active;
     root.classList.toggle('is-screen-editing', visible);
     ghost.classList.toggle('is-screen-editing', visible);
-    if (!visible && isOpen) setOpen(false);
+    // Hiding outside an editing panel must not overwrite the user's open/closed preference.
     if (!visible) closePopover(false);
   }
   function syncScreenEditing() {
@@ -874,7 +874,8 @@
   sync();
   seedHistory();
   syncScreenEditing();
-  setOpen(isOpen && root.classList.contains('is-screen-editing'));
+  // Keep the preferred open state while the toolbar is hidden on non-editing panels.
+  setOpen(isOpen);
   mountRoot();
   if (!root.isConnected) document.body.appendChild(root);
   emit('ready', true);
