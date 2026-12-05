@@ -62,10 +62,9 @@
           <span class="lp-brand__edition">LYRIC ENGINE / 01</span>
         </a>
         <nav class="lp-nav" aria-label="Main">
-          <a href="#quick-studio">Quick studio</a>
+          <a href="#lyrics">Lyric treatment</a>
           <a href="#visualisers">Visualisers</a>
-          <a href="#layers">Layers</a>
-          <a href="#how">How it works</a>
+          <a href="#workflow">How it works</a>
           <a href="#faq">FAQ</a>
         </nav>
         <div class="lp-header__actions">
@@ -90,9 +89,9 @@
             <p class="lp-hero__lead">One calm place to sync a line, shape its type and set it adrift in <b>light, colour and sound</b> — then take the whole composition with you.</p>
 
             <div class="lp-hero__starters" role="group" aria-label="Start from an effect">
-              <button class="lp-chip" type="button" data-hero-chip="Hold the light" data-hero-effect="apple"><i class="lp-chip__dot" aria-hidden="true"></i>Apple <kbd>01</kbd></button>
-              <button class="lp-chip" type="button" data-hero-chip="Write it in the dark" data-hero-effect="dotmatrix"><i class="lp-chip__dot" aria-hidden="true"></i>Dots <kbd>02</kbd></button>
-              <button class="lp-chip" type="button" data-hero-chip="Say it like a spark" data-hero-visualiser="kaleido-tunnel"><i class="lp-chip__dot" aria-hidden="true"></i>Kaleido <kbd>03</kbd></button>
+              <button class="lp-chip" type="button" data-hero-chip="apple"><i class="lp-chip__dot" aria-hidden="true"></i>Apple <kbd>01</kbd></button>
+              <button class="lp-chip" type="button" data-hero-chip="dotmatrix"><i class="lp-chip__dot" aria-hidden="true"></i>Dots <kbd>02</kbd></button>
+              <button class="lp-chip" type="button" data-hero-chip="kaleido-tunnel"><i class="lp-chip__dot" aria-hidden="true"></i>Kaleido <kbd>03</kbd></button>
             </div>
 
             <div class="lp-hero__actions">
@@ -102,60 +101,58 @@
             <p class="lp-hero__note">Free · No install · Audio and media stay on your device</p>
           </div>
 
-          <div class="lp-module" id="quick-studio" role="group" aria-labelledby="studio-title">
-            <div class="lp-module__bar">
-              <div class="lp-module__id">
-                <b id="studio-title">KEFE / Quick studio</b>
-                <span>LIVE CANVAS</span>
-              </div>
-              <span class="lp-live"><i aria-hidden="true"></i> Live preview · 16:9</span>
+        </div>
+      </section>
+
+      <section class="lp-section lp-lyrics" id="lyrics" aria-labelledby="lyrics-title">
+        <div class="lp-shell">
+          <div class="lp-section__head">
+            <div data-reveal>
+              <p class="lp-section__label">Lyric treatments</p>
+              <h2 class="lp-section__title" id="lyrics-title">The same line,<br><em>two ways to move.</em></h2>
             </div>
-            <div class="lp-module__body">
-              <div class="lp-module__controls">
-                <div class="lp-field">
-                  <div class="lp-field__head"><label for="quickLyrics">01 — Your words</label><span class="lp-steps" data-studio-count>3 lines in preview · loops</span></div>
-                  <textarea class="lp-input" id="quickLyrics" maxlength="420" spellcheck="false" placeholder="Hold the light&#10;Write it in the dark&#10;Say it like a spark">Hold the light
-Write it in the dark
-Say it like a spark</textarea>
-                  <p class="lp-field__note">One line at a time — the preview on the right updates as you type.</p>
+            <p class="lp-section__note" data-reveal data-reveal-delay="80">KEFE ships two lyric treatments. Swipe the deck: the front card steps back and the next one takes its place. Both run the editor's own renderer, so what you see here is what you get.</p>
+          </div>
+
+          <div class="lp-deck" data-deck data-reveal data-reveal-delay="120">
+            <div class="lp-deck__stage" data-deck-stage tabindex="0" role="group" aria-roledescription="carousel" aria-label="Lyric treatments, swipe or drag to browse">
+              <article class="lp-deck__card" data-deck-card="apple" data-index="0" aria-roledescription="slide" aria-label="1 of 2: Apple">
+                <div class="lp-deck__frame">
+                  <canvas class="lp-deck__canvas" data-deck-canvas data-effect="apple" width="640" height="360" aria-label="Apple: one line held in focus at a time"></canvas>
+                  <span class="lp-deck__badge">01</span>
+                  <span class="lp-deck__state" aria-hidden="true">Front</span>
                 </div>
-                <hr class="lp-line">
-                <fieldset class="lp-field" style="padding:0;border:0;min-width:0">
-                  <legend class="lp-field__head" style="padding:0;margin-bottom:7px;width:100%;display:flex">02 — Choose a treatment</legend>
-                  <div class="lp-seg" role="group" aria-label="Lyric effect">
-                    <button type="button" data-quick-effect="apple" aria-pressed="true"><strong>Apple</strong><span>Focus line</span></button>
-                    <button type="button" data-quick-effect="dotmatrix" aria-pressed="false"><strong>Dots</strong><span>Reactive grid</span></button>
-                  </div>
-                </fieldset>
-                <hr class="lp-line">
-                <div class="lp-field">
-                  <div class="lp-field__head"><span style="color:var(--lp-ink);font-size:11px;font-weight:600">03 — Set the atmosphere</span></div>
-                  <div class="lp-swatches" role="group" aria-label="Background colour">
-                    <button class="lp-swatch" type="button" data-swatch="#24364b" aria-pressed="true"><i style="background:#24364b"></i>Midnight</button>
-                    <button class="lp-swatch" type="button" data-swatch="#1d2a1c" aria-pressed="false"><i style="background:#1d2a1c"></i>Moss</button>
-                    <button class="lp-swatch" type="button" data-swatch="#3a1d1c" aria-pressed="false"><i style="background:#3a1d1c"></i>Ember</button>
-                    <button class="lp-swatch" type="button" data-swatch="#171219" aria-pressed="false"><i style="background:#171219"></i>Ink</button>
-                  </div>
-                  <div style="display:flex;gap:8px;margin-top:9px">
-                    <label class="lp-upload" for="quickBackground" style="flex:1"><svg style="width:13px;height:13px" aria-hidden="true"><use href="#lp-i-upload"/></svg> Add an image</label>
-                    <input id="quickColor" type="color" value="#24364b" aria-label="Background colour" style="width:38px;min-height:38px;padding:3px;border:1px solid var(--lp-line-strong);border-radius:10px;background:transparent;cursor:pointer">
-                  </div>
-                  <input id="quickBackground" type="file" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0">
-                  <p class="lp-field__note" id="quickBackgroundName" data-studio-file>Choose a colour, or add your own background image.</p>
+                <div class="lp-deck__body">
+                  <h3 class="lp-deck__title">Apple</h3>
+                  <p class="lp-deck__note">One line held in focus. The active lyric sits alone while the rest dim — the calmest way to read a song.</p>
+                  <div class="lp-deck__meta"><span class="lp-tag">Focus line</span><span class="lp-tag">Line timing</span></div>
                 </div>
-              </div>
-              <div class="lp-module__stage">
-                <div class="lp-stage">
-                  <canvas id="quickPreview" aria-label="Live lyric effect preview"></canvas>
-                  <span class="lp-stage__tag">KEFE · your words in motion</span>
-                  <span class="lp-stage__meta" data-studio-speed>10.2s loop</span>
+              </article>
+
+              <article class="lp-deck__card" data-deck-card="dotmatrix" data-index="1" aria-roledescription="slide" aria-label="2 of 2: Dots">
+                <div class="lp-deck__frame">
+                  <canvas class="lp-deck__canvas" data-deck-canvas data-effect="dotmatrix" width="640" height="360" aria-label="Dots: lyrics built from a luminous reactive grid"></canvas>
+                  <span class="lp-deck__badge">02</span>
+                  <span class="lp-deck__state" aria-hidden="true">Front</span>
                 </div>
-                <div class="lp-stage__foot">
-                  <p>Keep shaping in the editor: sync timing, add audio, then export.</p>
-                  <a class="lp-btn lp-btn--primary" href="./apps/web/editor.html">Continue in editor <svg aria-hidden="true"><use href="#lp-i-arrow"/></svg></a>
+                <div class="lp-deck__body">
+                  <h3 class="lp-deck__title">Dots</h3>
+                  <p class="lp-deck__note">Every word built from a luminous grid that answers the beat. Bolder, and it moves with the low end.</p>
+                  <div class="lp-deck__meta"><span class="lp-tag">Reactive grid</span><span class="lp-tag">Bass → pulse</span></div>
                 </div>
-              </div>
+              </article>
             </div>
+
+            <div class="lp-deck__controls">
+              <button class="lp-deck__arrow" type="button" data-deck-prev aria-label="Previous treatment">
+                <svg aria-hidden="true"><use href="#lp-i-chevron-left"/></svg>
+              </button>
+              <div class="lp-deck__pager" data-deck-pager aria-hidden="true"></div>
+              <button class="lp-deck__arrow" type="button" data-deck-next aria-label="Next treatment">
+                <svg aria-hidden="true"><use href="#lp-i-chevron-right"/></svg>
+              </button>
+            </div>
+            <p class="lp-deck__hint" aria-hidden="true"><span class="lp-gesture-touch">Swipe</span><span class="lp-gesture-pointer">Drag · arrow keys</span></p>
           </div>
         </div>
       </section>
@@ -212,131 +209,6 @@ Say it like a spark</textarea>
       </section>
 
 
-      <section class="lp-section lp-layers" id="layers" aria-labelledby="layers-title">
-        <div class="lp-shell">
-          <div class="lp-section__head">
-            <div data-reveal>
-              <p class="lp-section__label">Layer-by-layer control</p>
-              <h2 class="lp-section__title" id="layers-title">One poster.<br><em>Every layer yours.</em></h2>
-            </div>
-            <p class="lp-section__note" data-reveal data-reveal-delay="80">Type, subject and background stay separate — the way a layered poster is pulled apart and rebuilt. Scroll to open the stack, then swap the background: the type and subject hold still.</p>
-          </div>
-
-          <div class="lp-layers__grid">
-            <div class="lp-stack" data-stack data-reveal>
-              <p class="lp-stack__kicker" aria-hidden="true">KEFE / LAYER STACK <span data-stack-count>3 LAYERS · LIVE</span></p>
-              <div class="lp-stack__frame">
-                <div class="lp-stack__shadow" aria-hidden="true"></div>
-                <div class="lp-stack__layer lp-stack__layer--back" data-layer data-depth="0.34" data-index="01">
-                  <img class="lp-stack__back" data-stack-back src="./apps/web/app/landing/cobalt-bloom-poster.jpg" data-src="./apps/web/app/landing/cobalt-bloom.webp" width="480" height="480" alt="" aria-hidden="true" decoding="async">
-                  <span class="lp-stack__tag"><b>01</b>Background · visualiser</span>
-                </div>
-                <div class="lp-stack__layer lp-stack__layer--mid" data-layer data-depth="0.62" data-index="02">
-                  <div class="lp-stack__art" aria-hidden="true">
-                    <svg viewBox="0 0 320 240" role="presentation" focusable="false">
-                      <defs>
-                        <linearGradient id="lp-disc" x1="0" y1="0" x2="1" y2="1">
-                          <stop offset="0" stop-color="#7fb2ff"/><stop offset=".55" stop-color="#2f5dff"/><stop offset="1" stop-color="#0b1330"/>
-                        </linearGradient>
-                        <radialGradient id="lp-disc-glow" cx=".38" cy=".32" r=".7">
-                          <stop offset="0" stop-color="#ffffff" stop-opacity=".85"/><stop offset=".42" stop-color="#8fb6ff" stop-opacity=".2"/><stop offset="1" stop-color="#000000" stop-opacity="0"/>
-                        </radialGradient>
-                      </defs>
-                      <circle cx="160" cy="120" r="86" fill="url(#lp-disc)"/>
-                      <ellipse cx="160" cy="120" rx="86" ry="26" fill="none" stroke="#c7d8ff" stroke-opacity=".34"/>
-                      <ellipse cx="160" cy="120" rx="60" ry="18" fill="none" stroke="#c7d8ff" stroke-opacity=".22"/>
-                      <circle cx="136" cy="94" r="86" fill="url(#lp-disc-glow)"/>
-                      <circle cx="160" cy="120" r="7" fill="#08080a"/>
-                    </svg>
-                  </div>
-                  <span class="lp-stack__tag"><b>02</b>Subject · artwork</span>
-                </div>
-                <div class="lp-stack__layer lp-stack__layer--front" data-layer data-depth="1" data-index="03">
-                  <p class="lp-stack__type">Give every<br><em>lyric</em> its own feeling.</p>
-                  <span class="lp-stack__tag"><b>03</b>Type · lyric treatment</span>
-                </div>
-                <p class="lp-stack__hint" aria-hidden="true"><span></span>Scroll to separate</p>
-              </div>
-              <div class="lp-stack__sources" role="group" aria-label="Swap the background layer">
-                <span class="lp-stack__sources-label">Background layer</span>
-                <button class="lp-source" type="button" aria-pressed="true" data-stack-source="cobalt-bloom" data-poster="./apps/web/app/landing/cobalt-bloom-poster.jpg" data-animated="./apps/web/app/landing/cobalt-bloom.webp"><img src="./apps/web/app/landing/cobalt-bloom-poster.jpg" width="480" height="480" alt="" aria-hidden="true" decoding="async"><span>Cobalt Bloom</span></button>
-                <button class="lp-source" type="button" aria-pressed="false" data-stack-source="kaleido-tunnel" data-poster="./apps/web/app/landing/kaleido-tunnel-poster.jpg" data-animated="./apps/web/app/landing/kaleido-tunnel.webp"><img src="./apps/web/app/landing/kaleido-tunnel-poster.jpg" width="480" height="480" alt="" aria-hidden="true" decoding="async" loading="lazy"><span>Kaleido Tunnel</span></button>
-                <button class="lp-source" type="button" aria-pressed="false" data-stack-source="caustic-waves" data-poster="./apps/web/app/landing/caustic-waves-poster.jpg" data-animated="./apps/web/app/landing/caustic-waves.webp"><img src="./apps/web/app/landing/caustic-waves-poster.jpg" width="480" height="480" alt="" aria-hidden="true" decoding="async" loading="lazy"><span>Caustic Waves</span></button>
-              </div>
-              <p class="lp-stack__foot" aria-live="polite"><span data-stack-readout>Held in register</span></p>
-            </div>
-
-            <ul class="lp-layers__list">
-              <li data-reveal>
-                <b>01</b>
-                <div><h3>Background</h3><p>Start from a visualiser, a still or your own footage. Motion, speed and crop stay on their own layer.</p></div>
-              </li>
-              <li data-reveal data-reveal-delay="70">
-                <b>02</b>
-                <div><h3>Subject</h3><p>Artwork, a portrait or a product shot sits above the motion — never welded to it, always replaceable.</p></div>
-              </li>
-              <li data-reveal data-reveal-delay="140">
-                <b>03</b>
-                <div><h3>Type</h3><p>Lyrics get their own treatment, safe area and timing, so a font change never disturbs the scene below.</p></div>
-              </li>
-              <li class="lp-layers__note" data-reveal data-reveal-delay="200">
-                <div><h3>Layer, not flatten</h3><p>Edit one layer without rebuilding the rest. The stack recombines on every render — the same idea as a layered poster, running as motion.</p></div>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <section class="lp-section" id="how" aria-labelledby="features-title">
-        <div class="lp-shell">
-          <div class="lp-section__head">
-            <div data-reveal>
-              <p class="lp-section__label">A complete creative toolkit</p>
-              <h2 class="lp-section__title" id="features-title">Everything works<br><em>as one composition.</em></h2>
-            </div>
-            <p class="lp-section__note" data-reveal data-reveal-delay="80">Typography, timing, backgrounds and sound share one focused workspace — no plugins, no renders to babysit.</p>
-          </div>
-          <div class="lp-grid">
-            <article class="lp-card" data-reveal>
-              <div class="lp-card__top"><span class="lp-card__index">01</span><span class="lp-card__glyph"><svg aria-hidden="true"><use href="#lp-i-type"/></svg></span></div>
-              <h3>Apple &amp; Dots lyric treatments</h3>
-              <p>Apple's focus-line motion or Dots, where every lyric is built from a luminous, beat-reactive grid. Tune weight, tracking and colour.</p>
-              <div class="lp-card__meta"><span class="lp-tag">Focus line</span><span class="lp-tag">Reactive grid</span></div>
-            </article>
-            <article class="lp-card" data-reveal data-reveal-delay="70">
-              <div class="lp-card__top"><span class="lp-card__index">02</span><span class="lp-card__glyph"><svg aria-hidden="true"><use href="#lp-i-waves"/></svg></span></div>
-              <h3>Visuals that answer the track</h3>
-              <p>Kaleido Tunnel, Caustic Waves, Cobalt Bloom and more — each driven by the same live audio analysis as the lyric canvas.</p>
-              <div class="lp-card__meta"><span class="lp-tag">Bass → pulse</span><span class="lp-tag">Mids → light</span></div>
-            </article>
-            <article class="lp-card" data-reveal data-reveal-delay="140">
-              <div class="lp-card__top"><span class="lp-card__index">03</span><span class="lp-card__glyph"><svg aria-hidden="true"><use href="#lp-i-clock"/></svg></span></div>
-              <h3>Timing you can nudge</h3>
-              <p>Word-level sync with pickups, held words, splits and offset. Import enhanced LRC, or tap along and refine line by line.</p>
-              <div class="lp-card__meta"><span class="lp-tag">LRC import</span><span class="lp-tag">Word timing</span></div>
-            </article>
-            <article class="lp-card" data-reveal>
-              <div class="lp-card__top"><span class="lp-card__index">04</span><span class="lp-card__glyph"><svg aria-hidden="true"><use href="#lp-i-layers"/></svg></span></div>
-              <h3>Your media, one composition</h3>
-              <p>Drop in audio, artwork, a still background or looping video. Everything layers on one canvas with the lyrics.</p>
-              <div class="lp-card__meta"><span class="lp-tag">Audio</span><span class="lp-tag">Image</span><span class="lp-tag">Video</span></div>
-            </article>
-            <article class="lp-card" data-reveal data-reveal-delay="70">
-              <div class="lp-card__top"><span class="lp-card__index">05</span><span class="lp-card__glyph"><svg aria-hidden="true"><use href="#lp-i-export"/></svg></span></div>
-              <h3>16:9, 9:16 or 1:1</h3>
-              <p>Preview in the frame you'll publish, then export a video with the visuals and lyrics baked in — vertical cut included.</p>
-              <div class="lp-card__meta"><span class="lp-tag">Canvas</span><span class="lp-tag">WebM / MP4</span></div>
-            </article>
-            <article class="lp-card" data-reveal data-reveal-delay="140">
-              <div class="lp-card__top"><span class="lp-card__index">06</span><span class="lp-card__glyph"><svg aria-hidden="true"><use href="#lp-i-peaks"/></svg></span></div>
-              <h3>Private by default</h3>
-              <p>Your audio, artwork and lyrics never leave the browser. Microphone input is analysed without feeding back into your speakers.</p>
-              <div class="lp-card__meta"><span class="lp-tag">On-device</span><span class="lp-tag">No upload</span></div>
-            </article>
-          </div>
-        </div>
-      </section>
-
       <section class="lp-section" id="workflow" aria-labelledby="workflow-title">
         <div class="lp-shell">
           <div class="lp-section__head">
@@ -367,9 +239,9 @@ Say it like a spark</textarea>
           <div class="lp-faq" data-reveal>
             <details open><summary>Do I need to install anything?</summary><p>No. KEFE runs in your browser. Open the editor, add your media and work — there is no desktop app, account or plugin.</p></details>
             <details><summary>Can I use my own audio and background footage?</summary><p>Yes. KEFE takes local audio, image and video files. Your media is read from your device and is not uploaded.</p></details>
-            <details><summary>Which lyric effects and visualisers are available?</summary><p>Two lyric treatments — Apple's focus-line animation and Dots, a luminous reactive grid — alongside the visualiser library, including Kaleido Tunnel, Caustic Waves and Cobalt Bloom. Background, subject and type are kept as separate layers, so you can restyle one without rebuilding the rest.</p></details>
+            <details><summary>Which lyric effects and visualisers are available?</summary><p>Two lyric treatments — Apple's focus-line animation and Dots, a luminous reactive grid — alongside the visualiser library, including Kaleido Tunnel, Caustic Waves and Cobalt Bloom. Lyrics, artwork and background stay on their own layers as you build the scene.</p></details>
             <details><summary>Can I make a lyric video without a visualiser?</summary><p>Yes. Visualisers are optional — your lyrics, background and audio can carry the composition on their own.</p></details>
-            <details><summary>Does the quick studio export the finished video?</summary><p>No — the quick studio is an interactive preview that gets the look in place. Continue into the editor to sync media, configure the export and render.</p></details>
+            <details><summary>Can I try a treatment before committing?</summary><p>Yes. The two cards above are live previews of the same renderers the editor uses. Pick one, then continue there to sync your own lyrics and render the video.</p></details>
           </div>
         </div>
       </section>

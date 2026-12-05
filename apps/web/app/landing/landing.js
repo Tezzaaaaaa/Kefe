@@ -175,181 +175,220 @@
   const chromeReady = chromeSheets.some(canvas => mountChrome(canvas));
   if (!chromeReady) root.dataset.chromeFallback = 'true';
 
-  /* ── Hero starters ─────────────────────────────────────────────────────────── */
-  /* No prompt box: the hero offers three explicit starting points that reach into
-     the quick studio and set the real control, then bring the studio into view. */
+  /* ── Lyric treatment deck ─────────────────────────────────────────────────── */
+  /* Two cards, one in front. A swipe pushes the front card back and brings the
+     other forward; arrows and dots do the same thing for anyone not swiping.
+     Each card runs the editor's own Apple / Dots renderer on its own canvas, so
+     the preview cannot drift from the product. */
 
-  const studioInput = $('#quickLyrics');
-  const starterTarget = $("#quick-studio");
-  const flashStudio = () => {
-    starterTarget?.animate?.([
-      { boxShadow: '0 0 0 0 rgba(226,59,52,0)' },
-      { boxShadow: '0 0 0 3px rgba(226,59,52,.4)' },
-      { boxShadow: '0 0 0 0 rgba(226,59,52,0)' }
-    ], { duration: 1100, easing: 'ease-out' });
-  };
-  const goToStudio = () => {
-    starterTarget?.scrollIntoView({ behavior: still() ? 'auto' : 'smooth', block: 'center' });
-    flashStudio();
-  };
-  $$('[data-hero-chip]').forEach(chip => on(chip, 'click', () => {
-    const effect = chip.dataset.heroEffect;
-    if (effect) {
-      const button = $(`[data-quick-effect="${effect}"]`);
-      button?.click();
-      button?.setAttribute('aria-pressed', 'true');
-      if (studioInput) {
-        studioInput.value = chip.dataset.heroChip;
-        studioInput.dispatchEvent(new Event('input', { bubbles: true }));
+  const deck = (() => {
+    const root = $('[data-deck]');
+    if (!root) return null;
+    const stage = $('[data-deck-stage]', root);
+    const cards = $$('[data-deck-card]', root);
+    if (!stage || !cards.length) return null;
+    const prev = $('[data-deck-prev]', root);
+    const next = $('[data-deck-next]', root);
+    const pager = $('[data-deck-pager]', root);
+    const names = cards.map(card => $('.lp-deck__title', card)?.textContent?.trim() || card.dataset.deckCard);
+    let current = 0;
+    let visible = false;
+
+    /* The demo lyric. One line at a time is how both renderers work, so the loop
+       reads like a real focused-line treatment. */
+    const LYRICS = ['Hold the light', 'Write it in the dark', 'Say it like a spark'];
+    const LINE = 3.4;
+    const lines = LYRICS.map((text, i) => ({
+      time: i * LINE,
+      endTime: i * LINE + LYRICS.length * LINE - 0.08,
+      text
+    }));
+    const loopLength = LYRICS.length * LINE;
+
+    const painters = cards.map(card => {
+      const canvas = $('[data-deck-canvas]', card);
+      const ctx = canvas?.getContext('2d');
+      if (!ctx) return null;
+      const effect = canvas.dataset.effect || 'apple';
+      let raf = 0, last = 0, time = 0;
+      const fallback = (at, w, h) => {
+        const line = lines.find(item => at >= item.time && at < item.endTime) || lines[0];
+        if (!line) return;
+        ctx.save();
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#fafafa';
+        ctx.font = `600 ${Math.max(18, Math.min(40, w * .07))}px "Inter Tight", Inter, system-ui, sans-serif`;
+        ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 16;
+        ctx.fillText(line.text, w / 2, h / 2, w * .86);
+        ctx.restore();
+      };
+      const paint = at => {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width < 2 || rect.height < 2) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.round(rect.width * dpr), h = Math.round(rect.height * dpr);
+        if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+        /* Effects draw in CSS pixels; scale the backing store so the box is the layout. */
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, rect.width, rect.height);
+        const bg = ctx.createLinearGradient(0, 0, rect.width, rect.height);
+        if (effect === 'dotmatrix') {
+          bg.addColorStop(0, '#141019'); bg.addColorStop(.55, '#0d0b12'); bg.addColorStop(1, '#08070b');
+        } else {
+          bg.addColorStop(0, '#1b2637'); bg.addColorStop(.55, '#121a26'); bg.addColorStop(1, '#080c12');
+        }
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, rect.width, rect.height);
+        const haze = ctx.createRadialGradient(rect.width * .68, rect.height * .2, 0, rect.width * .68, rect.height * .2, rect.width * .78);
+        haze.addColorStop(0, effect === 'dotmatrix' ? 'rgba(255,120,90,.14)' : 'rgba(120,160,255,.18)');
+        haze.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = haze; ctx.fillRect(0, 0, rect.width, rect.height);
+        const at2 = at % loopLength;
+        const render = window.kefeEffects?.[effect];
+        if (typeof render === 'function') {
+          const style = effect === 'dotmatrix'
+            ? { effect, fontSize: Math.min(58, rect.width * .085) }
+            : { effect, fontSize: Math.min(66, rect.width * .082) };
+          try { render(ctx, rect.width, rect.height, style, lines, at2); return; } catch (error) { console.warn('[KEFE landing deck]', error); }
+        }
+        fallback(at2, rect.width, rect.height);
+      };
+      const step = now => {
+        if (!visible || still()) { raf = 0; return; }
+        const dt = last ? Math.min(.05, (now - last) / 1000) : 0;
+        last = now; time += dt;
+        paint(time);
+        raf = requestAnimationFrame(step);
+      };
+      const start = () => { if (!raf && visible && !still()) { last = 0; raf = requestAnimationFrame(step); } };
+      const stop = () => { cancelAnimationFrame(raf); raf = 0; last = 0; };
+      const freeze = () => { stop(); paint(Math.min(1.6, loopLength - .01)); };
+      if ('ResizeObserver' in window) new ResizeObserver(() => paint(still() ? 1.6 : time)).observe(canvas.parentElement);
+      on(reduced, 'change', () => { if (still()) freeze(); else start(); });
+      on(window, 'kefe-motion-change', () => { if (still()) freeze(); else start(); });
+      document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else start(); });
+      on(window, 'pagehide', stop, { once: true });
+      return { paint, start, stop, freeze, card };
+    }).filter(Boolean);
+
+    const paintDeck = () => {
+      cards.forEach((card, i) => {
+        /* Depth counts forward from the front card, wrapping: front 0, next 1. */
+        const depth = (i - current + cards.length) % cards.length;
+        card.dataset.depth = String(depth);
+        card.dataset.front = String(depth === 0);
+        card.style.setProperty('--deck-depth', String(depth));
+        card.setAttribute('aria-hidden', String(depth !== 0));
+        /* Keyboard and screen readers only reach the front card. */
+        card.inert = depth !== 0;
+      });
+      $$('[data-deck-dot]', pager).forEach((dot, i) => dot.setAttribute('aria-current', String(i === current)));
+      document.dispatchEvent(new CustomEvent('kefe-deck-select', { detail: { id: cards[current].dataset.deckCard, name: names[current] } }));
+    };
+
+    if (pager) {
+      cards.forEach((card, i) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'lp-pager-dot';
+        dot.dataset.deckDot = String(i);
+        dot.setAttribute('aria-label', `Show ${names[i]}`);
+        dot.addEventListener('click', () => go(i));
+        pager.appendChild(dot);
+      });
+      pager.removeAttribute('aria-hidden');
+      pager.setAttribute('role', 'group');
+      pager.setAttribute('aria-label', 'Choose a lyric treatment');
+    }
+
+    let locked = false;
+    function go(index) {
+      if (locked) return;
+      const target = (index + cards.length) % cards.length;
+      current = target;
+      paintDeck();
+      locked = true;
+      window.setTimeout(() => { locked = false; }, still() ? 0 : 620);
+    }
+
+    /* ── Drag / swipe ── */
+    /* The deck follows the finger a little, then commits at a quarter of the card
+       width. Vertical intent always stays with the page. */
+    let dragging = false, decided = false, startX = 0, startY = 0, deltaX = 0, pid = null;
+    const width = () => stage.getBoundingClientRect().width || 1;
+    const begin = event => {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      dragging = true; decided = false; deltaX = 0;
+      startX = event.clientX; startY = event.clientY; pid = event.pointerId;
+      root.dataset.dragging = 'true';
+    };
+    const move = event => {
+      if (!dragging || event.pointerId !== pid) return;
+      const dx = event.clientX - startX;
+      const dy = event.clientY - startY;
+      if (!decided) {
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+        if (Math.abs(dy) > Math.abs(dx) * 1.15) { dragging = false; root.dataset.dragging = 'false'; return; }
+        decided = true;
+        stage.setPointerCapture?.(event.pointerId);
       }
-      goToStudio();
+      event.preventDefault();
+      deltaX = dx;
+      root.style.setProperty('--deck-pull', String(clamp(dx / width(), -.5, .5).toFixed(3)));
+    };
+    const end = () => {
+      if (!dragging) { root.dataset.dragging = 'false'; return; }
+      dragging = false;
+      root.dataset.dragging = 'false';
+      root.style.removeProperty('--deck-pull');
+      const ratio = deltaX / width();
+      if (decided && ratio <= -.18) go(current + 1);
+      else if (decided && ratio >= .18) go(current - 1);
+      deltaX = 0; decided = false;
+    };
+    on(stage, 'pointerdown', begin);
+    on(stage, 'pointermove', move, { passive: false });
+    on(stage, 'pointerup', end);
+    on(stage, 'pointercancel', end);
+    on(stage, 'lostpointercapture', end);
+    on(stage, 'dragstart', event => event.preventDefault());
+    on(prev, 'click', () => go(current - 1));
+    on(next, 'click', () => go(current + 1));
+    on(stage, 'keydown', event => {
+      const stepMap = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 1, ArrowUp: -1 };
+      const step = stepMap[event.key];
+      if (step) { event.preventDefault(); go(current + step); }
+    });
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        painters.forEach(item => (visible ? item.start() : item.stop()));
+      }, { rootMargin: '180px' }).observe(root);
+    } else {
+      visible = true;
+    }
+    on(window, 'resize', () => painters.forEach(item => item.paint(still() ? 1.6 : 0)));
+    paintDeck();
+    painters.forEach(item => item.paint(still() ? 1.6 : 0));
+    return { go, get index() { return current; } };
+  })();
+
+  /* ── Hero starters ─────────────────────────────────────────────────────────── */
+  /* No prompt box: each starter moves the page to the thing it names — the lyric
+     deck for a treatment, the gallery for a visualiser — and selects it there. */
+
+  $$('[data-hero-chip]').forEach(chip => on(chip, 'click', () => {
+    const choice = chip.dataset.heroChip;
+    if (choice === 'kaleido-tunnel') {
+      $('#visualisers')?.scrollIntoView({ behavior: still() ? 'auto' : 'smooth', block: 'start' });
+      $('[data-demo-visualiser="kaleido-tunnel"]')?.click();
       return;
     }
-    /* The Kaleido starter opens the visualiser gallery instead — that is where the
-       motion it names actually lives. */
-    $('#visualisers')?.scrollIntoView({ behavior: still() ? 'auto' : 'smooth', block: 'start' });
-    $('[data-demo-visualiser="kaleido-tunnel"]')?.click();
+    const card = $(`[data-deck-card="${choice}"]`);
+    const index = card ? $$('[data-deck-card]', card.parentElement).indexOf(card) : 0;
+    deck?.go(index);
+    $('#lyrics')?.scrollIntoView({ behavior: still() ? 'auto' : 'smooth', block: 'start' });
   }));
-
-  /* ── Studio atmosphere swatches ────────────────────────────────────────────── */
-
-  const swatches = $$('[data-swatch]');
-  const colorInput = $('#quickColor');
-  if (swatches.length && colorInput) {
-    swatches.forEach(button => on(button, 'click', () => {
-      colorInput.value = button.dataset.swatch;
-      swatches.forEach(other => other.setAttribute('aria-pressed', String(other === button)));
-      colorInput.dispatchEvent(new Event('input', { bubbles: true }));
-    }));
-    on(colorInput, 'input', () => swatches.forEach(other => other.setAttribute('aria-pressed', String(other.dataset.swatch.toLowerCase() === colorInput.value.toLowerCase()))));
-  }
-
-  /* ── Quick studio preview ──────────────────────────────────────────────────── */
-  /* Reuses the editor's own Apple and Dots renderers so the landing preview cannot
-     drift from the product. Falls back to a centred line if either is missing. */
-
-  const studio = (() => {
-    const canvas = $('#quickPreview');
-    const input = $('#quickLyrics');
-    const counter = $('[data-studio-count]');
-    const effectButtons = $$('[data-quick-effect]');
-    const color = $('#quickColor');
-    const upload = $('#quickBackground');
-    const uploadNote = $('#quickBackgroundName');
-    const speed = $('[data-studio-speed]');
-    if (!canvas || !input) return null;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return null;
-    const LINE = 3.4;
-    let effect = 'apple', image = null, imageUrl = '', raf = 0, last = 0, time = 0, visible = true;
-    const rows = () => input.value.split(/\n+/).map(v => v.trim()).filter(Boolean).slice(0, 8);
-    /* Apple's renderer treats the line list as a scrolling stack: the sung line is
-       centred, later lines sit below at a lower opacity. Keep every line visible by
-       holding each one for its full window. */
-    const linesFor = () => {
-      const list = rows();
-      const total = Math.max(1, list.length) * LINE;
-      return list.map((text, i) => ({
-        time: i * LINE,
-        endTime: i * LINE + total - 0.08,
-        text
-      }));
-    };
-    const syncCount = () => {
-      const list = rows();
-      if (counter) counter.textContent = list.length ? `${list.length} line${list.length > 1 ? 's' : ''} in preview · loops` : 'Add a line to begin';
-      if (speed) speed.textContent = list.length ? `${(list.length * LINE).toFixed(1)}s loop` : '16:9 · canvas';
-    };
-    const fallback = (list, at, w, h) => {
-      const line = list.find(item => at >= item.time && at < item.endTime) || list[list.length - 1];
-      if (!line) return;
-      ctx.save();
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#fafafa';
-      ctx.font = `600 ${Math.max(22, Math.min(46, w * .072))}px "Inter Tight", Inter, system-ui, sans-serif`;
-      ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 18;
-      ctx.fillText(line.text, w / 2, h / 2, w * .86);
-      ctx.restore();
-    };
-    const paint = (at) => {
-      const rect = canvas.getBoundingClientRect();
-      if (rect.width < 2 || rect.height < 2) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = Math.round(rect.width * dpr), h = Math.round(rect.height * dpr);
-      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-      /* Effects draw in CSS pixels; scale the backing store so the box is the layout. */
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, rect.width, rect.height);
-      if (image) {
-        const scale = Math.max(rect.width / image.width, rect.height / image.height);
-        ctx.drawImage(image, (rect.width - image.width * scale) / 2, (rect.height - image.height * scale) / 2, image.width * scale, image.height * scale);
-        ctx.fillStyle = 'rgba(5,8,12,.42)'; ctx.fillRect(0, 0, rect.width, rect.height);
-      } else {
-        const bg = ctx.createLinearGradient(0, 0, rect.width, rect.height);
-        bg.addColorStop(0, color?.value || '#24364b');
-        bg.addColorStop(.55, '#111a26');
-        bg.addColorStop(1, '#080c12');
-        ctx.fillStyle = bg; ctx.fillRect(0, 0, rect.width, rect.height);
-        const haze = ctx.createRadialGradient(rect.width * .62, rect.height * .18, 0, rect.width * .62, rect.height * .18, rect.width * .7);
-        haze.addColorStop(0, 'rgba(120,160,255,.16)'); haze.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = haze; ctx.fillRect(0, 0, rect.width, rect.height);
-      }
-      const list = linesFor();
-      if (!list.length) return;
-      const at2 = time % (list.length * LINE);
-      const render = window.kefeEffects?.[effect];
-      if (typeof render === 'function') {
-        const style = effect === 'dotmatrix'
-          ? { effect, fontSize: Math.min(76, rect.width * .082) }
-          : { effect, fontSize: Math.min(92, rect.width * .078) };
-        /* The studio canvas is sized in CSS pixels so the shared effects lay out exactly
-           as they do in the editor's preview, regardless of device pixel ratio. */
-        try { render(ctx, rect.width, rect.height, style, list, at2); return; } catch (error) { console.warn('[KEFE landing studio]', error); }
-      }
-      fallbackLine(list, at2, rect.width, rect.height);
-    };
-    const step = now => {
-      if (!visible || still()) { raf = 0; return; }
-      const dt = last ? Math.min(.05, (now - last) / 1000) : 0;
-      last = now; time += dt;
-      paint(time);
-      raf = requestAnimationFrame(step);
-    };
-    const start = () => { if (!raf && visible && !still()) { last = 0; raf = requestAnimationFrame(step); } };
-    const stop = () => { cancelAnimationFrame(raf); raf = 0; last = 0; };
-    const setEffect = name => {
-      effect = name;
-      effectButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.quickEffect === name)));
-      if (still()) paint(Math.min(1.6, (rows().length || 1) * LINE - .01));
-    };
-    effectButtons.forEach(button => on(button, 'click', () => setEffect(button.dataset.quickEffect)));
-    on(input, 'input', () => { syncCount(); if (still()) paint(Math.min(1.6, (rows().length || 1) * LINE - .01)); else start(); });
-    on(color, 'input', () => { if (!image && still()) paint(time); });
-    on(upload, 'change', () => {
-      const file = upload.files?.[0];
-      if (!file) return;
-      if (!file.type.startsWith('image/')) { upload.value = ''; if (uploadNote) uploadNote.textContent = 'Choose an image file.'; return; }
-      if (imageUrl) URL.revokeObjectURL(imageUrl);
-      imageUrl = URL.createObjectURL(file);
-      image = new Image();
-      image.onload = () => { if (uploadNote) uploadNote.textContent = file.name; paint(time); };
-      image.onerror = () => { image = null; if (uploadNote) uploadNote.textContent = 'That image could not be loaded.'; paint(time); };
-      image.src = imageUrl;
-    });
-    if ('ResizeObserver' in window) new ResizeObserver(() => paint(still() ? Math.min(1.6, (rows().length || 1) * LINE - .01) : time)).observe(canvas.parentElement);
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) start(); else stop(); }, { rootMargin: '160px' }).observe(canvas);
-    }
-    on(reduced, 'change', () => { if (still()) { stop(); paint(Math.min(1.6, (rows().length || 1) * LINE - .01)); } else start(); });
-    on(window, 'kefe-motion-change', () => { if (still()) { stop(); paint(Math.min(1.6, (rows().length || 1) * LINE - .01)); } else start(); });
-    document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else start(); });
-    on(window, 'pagehide', () => { stop(); if (imageUrl) URL.revokeObjectURL(imageUrl); }, { once: true });
-    syncCount();
-    setEffect('apple');
-    paint(still() ? 1.6 : 0);
-    start();
-    return { paint, setEffect };
-  })();
 
   /* ── Visualiser carousel ───────────────────────────────────────────────────── */
   /* The three supplied references, unmodified apart from a 480 px delivery size.
@@ -559,72 +598,6 @@
     }
   }
 
-  /* ── Layer stack ──────────────────────────────────────────────────────────── */
-  /* Scroll progress through the section opens the three layers along their own
-     depth. Written once per frame as a single custom property so the CSS owns all
-     of the motion and a paused page simply holds its current opening. */
-  const stack = $('[data-stack]');
-  if (stack) {
-    const layers = $$('[data-layer]', stack);
-    const readout = $('[data-stack-readout]', stack);
-    const count = $('[data-stack-count]', stack);
-    if (count) count.textContent = `${layers.length} layers · live`;
-    let open = -1;
-    let queued = 0;
-    const measure = () => {
-      queued = 0;
-      const frame = stack.getBoundingClientRect();
-      const travel = Math.max(1, window.innerHeight * .72);
-      /* Reduced motion or a paused page keeps the stack fully open, so the layered
-         composition is still visible — it just stops tracking the scrollbar. */
-      const next = still() ? 1 : Math.max(0, Math.min(1, (window.innerHeight * .82 - frame.top) / travel));
-      if (Math.abs(next - open) < .002) return;
-      open = next;
-      stack.style.setProperty('--lp-open', next.toFixed(4));
-      if (readout) {
-        readout.textContent = next < .08 ? 'Held in register'
-          : next < .55 ? 'Separating the layers'
-          : next < .95 ? 'Three layers in motion'
-          : 'Every layer stays editable';
-      }
-    };
-    const schedule = () => { if (!queued) queued = requestAnimationFrame(measure); };
-    on(window, 'scroll', schedule, { passive: true });
-    on(window, 'resize', schedule);
-    on(window, 'kefe-motion-change', () => { open = -1; measure(); });
-    measure();
-    if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(stack);
-
-    /* Background layer swap: the type and subject layers never move — only the
-       scene behind them changes, which is the whole point of a layer stack. */
-    const back = $('[data-stack-back]', stack);
-    const frame = $('.lp-stack__frame', stack) || stack;
-    const sources = $$('[data-stack-source]', stack);
-    const swap = button => {
-      if (!back || button.getAttribute('aria-pressed') === 'true') return;
-      sources.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-      const poster = button.dataset.poster;
-      const animated = button.dataset.animated;
-      frame.classList.add('is-swapping');
-      window.setTimeout(() => {
-        back.src = still() ? poster : (animated || poster);
-        back.dataset.animated = String(!still());
-        frame.classList.remove('is-swapping');
-        const label = $('span', button)?.textContent?.trim() || 'visualiser';
-        if (readout) readout.textContent = `Background layer · ${label}`;
-      }, 180);
-    };
-    sources.forEach(button => on(button, 'click', () => swap(button)));
-    /* Motion pause freezes the background layer back to its first frame. */
-    on(window, 'kefe-motion-change', () => {
-      if (!back) return;
-      const active = sources.find(item => item.getAttribute('aria-pressed') === 'true') || sources[0];
-      if (!active) return;
-      back.src = still() ? active.dataset.poster : (active.dataset.animated || active.dataset.poster);
-    });
-    if (back && !still()) back.src = back.dataset.src || back.src;
-  }
-
   /* ── Scroll reveals ───────────────────────────────────────────────────────── */
 
   const revealables = $$('[data-reveal]');
@@ -640,7 +613,9 @@
           window.setTimeout(() => { el.dataset.revealed = 'true'; }, delay);
           io.unobserve(el);
         });
-      }, { rootMargin: '0px 0px -12% 0px', threshold: .04 });
+      /* Threshold 0 so a block taller than the viewport still reveals: the old .04
+         silently left any oversized section hidden for good. */
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0 });
       revealables.forEach(el => io.observe(el));
     } else {
       revealables.forEach(el => el.dataset.revealed = 'true');

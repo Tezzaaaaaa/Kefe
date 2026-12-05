@@ -55,8 +55,10 @@ for (const asset of ["app/chroma/chromatic-orb.gif", "app/vendor/gifuct/gifuct.m
       }
     }
     if (!/role="tablist"[^>]*aria-label="Choose a visualiser"/.test(html)) failures.push("Landing visualiser panel needs its tab list.");
+    /* The lyric deck is the landing's live treatment preview now; one card per
+       renderer the editor actually ships. */
     for (const effect of ["apple", "dotmatrix"]) {
-      if (!html.includes(`data-quick-effect="${effect}"`)) failures.push(`Landing page is missing its ${effect} studio treatment.`);
+      if (!html.includes(`data-deck-card="${effect}"`)) failures.push(`Landing page is missing its ${effect} lyric treatment card.`);
     }
   }
 }

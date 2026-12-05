@@ -12,8 +12,8 @@ import { fileURLToPath } from 'node:url';
    - every referenced local asset exists and is non-empty
    - the visualiser tablist keeps one tab per reference scene and the panels keep
      their poster + animated source pointers
-   - the studio form still reaches the editor, and the quick-effect chips map to
-     renderers exported by the editor's effect bundle
+   - the lyric deck keeps one card per real treatment, each on the editor's own
+     renderer, and the deck is a swipeable coverflow rather than a static list
    - the hero canvas keeps its reduced-motion and no-WebGL escape hatches */
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -68,20 +68,55 @@ check('hero and closing backdrops are wired to WebGL with a CSS fallback', () =>
   assert.match(js, /webglcontextlost|data-chrome-fallback/);
 });
 
-/* ── Layer stack ────────────────────────────────────────────────────────────── */
+/* ── Lyric treatment deck ───────────────────────────────────────────────────── */
 
-check('the layer-stack section keeps three depth-ordered layers', () => {
-  assert.match(html, /id="layers"/, 'missing #layers section');
-  const depths = [...html.matchAll(/data-layer\s+data-depth="([\d.]+)"/g)].map(m => Number(m[1])).sort((a, b) => a - b);
-  assert.equal(depths.length, 3, 'expected exactly three layers');
-  for (let i = 1; i < depths.length; i++) assert.ok(depths[i] > depths[i - 1], 'layer depths must increase front-to-back');
-  assert.match(html, /data-stack\b/, 'missing stack controller hook');
-  assert.match(html, /data-stack-readout/, 'missing live readout');
-  assert.match(js, /--lp-open/, 'the scroll controller must drive a single motion variable');
-  assert.match(css, /--lp-open/, 'the layers must consume the motion variable');
+const treatments = ['apple', 'dotmatrix'];
+check('one deck card per lyric treatment, on the real renderers', () => {
+  for (const effect of treatments) {
+    assert.match(html, new RegExp(`data-deck-card="${effect}"`), `missing deck card for ${effect}`);
+    assert.match(html, new RegExp(`data-deck-canvas[^>]*data-effect="${effect}"`), `card ${effect} needs its own canvas`);
+  }
+  const cards = [...html.matchAll(/data-deck-card=/g)].length;
+  assert.equal(cards, treatments.length, 'the deck must not list treatments the editor cannot render');
+  assert.match(js, /window\.kefeEffects\?\.\[effect\]/, 'the deck must call the editor renderer');
+  const apple = read('apps/web/app/effects/lyric-apple.js');
+  const dots = read('apps/web/app/effects/lyric-dot-matrix.js');
+  assert.match(apple, /kefeEffects\.apple\s*=/, 'the Apple renderer moved');
+  assert.match(dots, /\.dotmatrix\s*=/, 'the Dots renderer moved');
 });
-check('the layer stack holds still when motion is off', () => {
-  assert.match(js, /still\(\)\s*\?\s*1\s*:/, 'paused/reduced motion must open the stack, not freeze it shut');
+check('the deck is a swipeable coverflow, not a static pair', () => {
+  assert.match(html, /data-deck-stage/, 'missing deck stage');
+  assert.match(html, /data-deck-prev[\s\S]*data-deck-next|data-deck-next[\s\S]*data-deck-prev/, 'missing deck arrows');
+  assert.match(js, /data-deck-pager/, 'the deck needs dots');
+  assert.match(js, /pointerdown/, 'the deck must accept touch/pointer swipes');
+  assert.match(js, /setPointerCapture/, 'the drag must capture the pointer');
+  assert.match(js, /--deck-pull/, 'the drag must follow the finger');
+  assert.match(js, /dataset\.depth\s*=/, 'the deck must write each card depth');
+  assert.match(js, /dataset\.front\s*=/, 'the deck must mark the front card');
+  assert.match(css, /\.lp-deck__card\[data-depth='1'\]|\.lp-deck__card\[data-front='true'\]/, 'depth must drive the coverflow');
+  assert.match(css, /--deck-depth/, 'the coverflow transform reads the depth variable');
+  /* The settle lives in the card's own transition block. */
+  const cardRule = css.slice(css.indexOf('.lp-deck__card {'), css.indexOf('.lp-deck__card[data-front'));
+  assert.match(cardRule, /transition:[\s\S]*cubic-bezier/, 'the cards need a spring settle');
+  assert.ok(/touch-action:\s*pan-y/.test(css), 'vertical page scroll must win over the swipe');
+});
+check('only the front card is reachable', () => {
+  assert.match(js, /card\.inert = depth !== 0/, 'off-screen cards must leave the tab order');
+  assert.match(js, /aria-hidden/, 'off-screen cards must be hidden from assistive tech');
+});
+
+/* ── Retired sections stay retired ──────────────────────────────────────────── */
+
+check('the removed sections are gone and nothing links to them', () => {
+  for (const gone of ['id="how"', 'id="layers"', 'id="quick-studio"', 'class="lp-module"', 'class="lp-stack"']) {
+    assert.ok(!html.includes(gone), `${gone} is still in the page`);
+  }
+  assert.ok(!/#quick-studio|#layers|#how"/.test(html), 'a link still points at a removed section');
+  assert.ok(!/A complete creative toolkit|Quick studio|One poster\./.test(html), 'copy for a removed section is still there');
+  assert.ok(!/data-quick-effect|quickLyrics|quickPreview|data-stack/.test(html + js), 'controller code for a removed section is still wired');
+  for (const dead of ['lp-module', 'lp-stack', 'lp-layers', 'lp-card', 'lp-grid']) {
+    assert.ok(!new RegExp(`\\.${dead}[\\w-]*`).test(css), `${dead} styles are still in the sheet`);
+  }
 });
 
 /* ── Reference visualisers ──────────────────────────────────────────────────── */
@@ -111,39 +146,14 @@ check('the reference assets stay inside the file-size budget', () => {
   }
 });
 
-/* ── Studio module ──────────────────────────────────────────────────────────── */
-
-check('the quick studio is reachable and still opens the editor', () => {
-  assert.match(html, /id="quick-studio"/, 'the quick studio needs an anchor target');
-  assert.match(html, /href="#quick-studio"/, 'the header must link to the quick studio');
+check('the page still routes into the editor', () => {
   assert.match(html, /href="\.\/apps\/web\/editor\.html"/, 'the page must offer a route into the editor');
   assert.doesNotMatch(html, /data-hero-prompt|class="lp-prompt"/, 'the AI prompt composer is retired');
 });
-check('the visualiser gallery is a real swipeable carousel', () => {
-  assert.match(html, /data-demo-track/, 'missing carousel track');
-  assert.match(html, /data-demo-viewport/, 'missing carousel viewport');
-  assert.match(html, /data-demo-prev[\s\S]*data-demo-next|data-demo-next[\s\S]*data-demo-prev/, 'missing carousel arrows');
-  assert.match(js, /pointerdown/, 'the carousel must accept touch/pointer swipes');
-  assert.match(js, /pointermove/, 'the carousel must follow the drag');
-  assert.match(js, /setPointerCapture/, 'the drag must capture the pointer');
-  const panGuard = /touch-action:\s*pan-y/.test(css) || /touch-action/.test(js);
-  assert.ok(panGuard, 'vertical page scroll must win over horizontal drag');
-  for (const scene of scenes) assert.match(html, new RegExp(`data-visualiser-panel="${scene}"`));
-  const slides = [...html.matchAll(/data-visualiser-panel=/g)].length;
-  assert.equal(slides, scenes.length, 'every scene needs its own slide');
-});
-check('quick-effect chips map to real editor renderers', () => {
-  const chips = [...html.matchAll(/data-quick-effect="(\w+)"/g)].map(m => m[1]);
-  assert.ok(chips.length >= 2, 'expected at least two quick-effect chips');
-  const apple = read('apps/web/app/effects/lyric-apple.js');
-  const dots = read('apps/web/app/effects/lyric-dot-matrix.js');
-  if (chips.includes('apple')) assert.match(apple, /kefeEffects\.apple\s*=/);
-  if (chips.includes('dotmatrix')) assert.match(dots, /\.dotmatrix\s*=/);
-  assert.match(js, /window\.kefeEffects/);
-});
-check('the studio and backdrops honour reduced motion', () => {
+check('the deck and backdrops honour reduced motion', () => {
   assert.match(js, /prefers-reduced-motion|data-motion|kefe-motion-change/);
   assert.match(css, /prefers-reduced-motion/);
+  assert.match(js, /still\(\)\s*\?\s*1\.6\s*:/, 'a paused deck must hold a representative frame');
 });
 
 if (failures.length) {
@@ -151,5 +161,5 @@ if (failures.length) {
   for (const failure of failures) console.error(`  - ${failure}`);
   process.exit(1);
 }
-const layerCount = [...html.matchAll(/data-layer\s+data-depth/g)].length;
-console.log(`PASS: landing page — ${htmlClasses.size} styled classes, ${scenes.length} reference visualisers, ${layerCount}-layer stack, ${localRefs.size} assets, studio + reduced motion intact`);
+const deckCards = [...html.matchAll(/data-deck-card=/g)].length;
+console.log(`PASS: landing page — ${htmlClasses.size} styled classes, ${scenes.length} reference visualisers, ${deckCards}-card lyric deck, ${localRefs.size} assets, reduced motion intact`);
