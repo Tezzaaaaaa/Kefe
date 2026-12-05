@@ -1,6 +1,7 @@
 (function (root) {
   'use strict';
   var CDN = 'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2';
+  var AUTO_SYNC_SCRIPT_URL = typeof document !== 'undefined' && document.currentScript ? document.currentScript.src : '';
   var cached = null;
   var forcedAlignerPromise = null;
   var forcedAligner = null;
@@ -356,23 +357,61 @@
       if (ctx && typeof ctx.close === 'function') { try { await ctx.close(); } catch (_) {} }
     }
   }
-  async function transcribe(model, status, signal) {
-    status('Decoding and resampling audio to 16 kHz…');
-    var decoded = await decodeAudio(signal);
-    if (signal && signal.aborted) throw new DOMException('Cancelled', 'AbortError');
+  async function transcribeAudio(audio, model, status) {
     status('Loading speech model; first use downloads it for browser caching…');
     var tf = await import(CDN);
-    if (signal && signal.aborted) throw new DOMException('Cancelled', 'AbortError');
     tf.env.allowLocalModels = false;
     var pipe = await tf.pipeline('automatic-speech-recognition', 'Xenova/whisper-' + model, {
       progress_callback: function (p) { if (p && p.status === 'progress') status('Downloading speech model… ' + Math.round(p.progress || 0) + '%'); }
     });
-    if (signal && signal.aborted) throw new DOMException('Cancelled', 'AbortError');
     status('Recognising vocals and word timestamps…');
-    var result = await pipe(decoded.audio, { return_timestamps: 'word', chunk_length_s: 30, stride_length_s: 5 });
+    var result = await pipe(audio, { return_timestamps: 'word', chunk_length_s: 30, stride_length_s: 5 });
     return (result.chunks || []).map(function (chunk) {
       return [String(chunk.text || '').trim(), chunk.timestamp[0], chunk.timestamp[1] == null ? chunk.timestamp[0] : chunk.timestamp[1]];
     }).filter(function (w) { return w[0] && Number.isFinite(w[1]); });
+  }
+  function runWorkerRequest(data, transfer, status, signal) {
+    if (typeof root.Worker !== 'function' || !AUTO_SYNC_SCRIPT_URL) return Promise.reject(new Error('Background audio processing is unavailable in this browser.'));
+    var worker;
+    try { worker = new root.Worker(new URL('auto-sync-worker.js', AUTO_SYNC_SCRIPT_URL)); }
+    catch (error) { return Promise.reject(new Error('Could not start background audio processing: ' + (error && error.message ? error.message : String(error)))); }
+    return new Promise(function (resolve, reject) {
+      var settled = false;
+      function finish(error, result) {
+        if (settled) return;
+        settled = true;
+        if (signal) signal.removeEventListener('abort', onAbort);
+        worker.terminate();
+        if (error) reject(error); else resolve(result);
+      }
+      function onAbort() { finish(new DOMException('Cancelled', 'AbortError')); }
+      worker.onmessage = function (event) {
+        var message = event.data || {};
+        if (message.status) { status(message.status); return; }
+        if (message.error) { finish(new Error(message.error)); return; }
+        if (Object.prototype.hasOwnProperty.call(message, 'result')) { finish(null, message.result); return; }
+        finish(new Error('Background audio processing returned an invalid response.'));
+      };
+      worker.onerror = function (event) {
+        if (event && typeof event.preventDefault === 'function') event.preventDefault();
+        finish(new Error('Background audio processing stopped unexpectedly. Please retry.'));
+      };
+      if (signal) {
+        if (signal.aborted) { onAbort(); return; }
+        signal.addEventListener('abort', onAbort, { once: true });
+      }
+      try { worker.postMessage(data, transfer || []); }
+      catch (error) { finish(error); }
+    });
+  }
+  async function transcribe(model, status, signal) {
+    status('Decoding and resampling audio to 16 kHz…');
+    var decoded = await decodeAudio(signal);
+    if (signal && signal.aborted) throw new DOMException('Cancelled', 'AbortError');
+    if (typeof root.Worker === 'function' && AUTO_SYNC_SCRIPT_URL) {
+      return runWorkerRequest({ type: 'transcribe', model: model, audio: decoded.audio.buffer }, [decoded.audio.buffer], status, signal);
+    }
+    return transcribeAudio(decoded.audio, model, status);
   }
   function loadScript(src) {
     return new Promise(function (resolve, reject) {
@@ -513,7 +552,7 @@
     var help = document.createElement('div'); help.className = 'kefe-meta'; help.textContent = 'Pasted plain lyrics? KEFE can listen to the song and add the timing (a few minutes the first time).';
     var controls = document.createElement('div'); controls.className = 'kefe-download-row'; controls.style.cssText = 'display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0;';
     var select = document.createElement('select'); select.className = 'kefe-select'; select.setAttribute('aria-label', 'Speech recognition model');
-    [['tiny.en','English · Fast (default)'],['base.en','English · More accurate'],['ctc.en','English · Precise alignment'],['tiny','Other languages · Fast'],['base','Other languages · Balanced'],['small','Other languages · Most accurate']].forEach(function (pair) { var o = document.createElement('option'); o.value = pair[0]; o.textContent = pair[1]; select.appendChild(o); });
+    [['tiny','Multilingual · Fast (default)'],['base','Multilingual · Balanced'],['small','Multilingual · More accurate'],['tiny.en','English · Fast'],['base.en','English · More accurate'],['ctc.en','English · Precise alignment']].forEach(function (pair) { var o = document.createElement('option'); o.value = pair[0]; o.textContent = pair[1]; select.appendChild(o); });
     var go = document.createElement('button'); go.type = 'button'; go.className = 'kefe-btn primary'; go.textContent = 'Auto-sync to audio';
     var cancelBtn = document.createElement('button'); cancelBtn.type = 'button'; cancelBtn.className = 'kefe-btn'; cancelBtn.textContent = 'Cancel auto-time'; cancelBtn.hidden = true;
     var undo = document.createElement('button'); undo.type = 'button'; undo.className = 'kefe-btn kefe-undo-autotime'; undo.textContent = 'Undo auto-time'; undo.disabled = true;
@@ -592,6 +631,7 @@
   }
   root.kefeAutoSync = {
     align: align,
+    transcribeAudio: transcribeAudio,
     autoWindows: autoWindows,
     parseLyrics: parseLyrics,
     validateReport: validateReport
