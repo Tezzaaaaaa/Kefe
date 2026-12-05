@@ -161,3 +161,5 @@ html:root .kefe-editor .kefe-step-hint {
 
 /* Export has no Next: the hidden attribute must beat the button skins. */
 html:root .kefe-editor .kefe-step-next[hidden] { display: none !important; }
+
+html:root .kefe-editor #kefe-settings-panel .kefe-step-progress > button.kefe-step-dot { background: none !important; border: 0 !important; box-shadow: none !important; }

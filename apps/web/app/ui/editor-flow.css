@@ -195,3 +195,11 @@ html:root body:has(.kefe-editor) {
   overscroll-behavior: auto !important;
 }
 html:root .kefe-editor .kefe-preview .kefe-stage { touch-action: pan-y pinch-zoom !important; }
+
+/* LOCKED: no settings box may trap a swipe. */
+html:root body .kefe-editor #kefe-settings-panel :is(.kefe-settings-columns, #lyricEffectOptions) {
+  overflow-y: visible !important;
+  max-height: none !important;
+  overscroll-behavior-y: auto !important;
+}
+html:root body #lyricEffectOptions#lyricEffectOptions#lyricEffectOptions { overscroll-behavior-y: auto !important; }
