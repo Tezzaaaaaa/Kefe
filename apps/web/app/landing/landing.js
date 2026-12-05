@@ -175,71 +175,41 @@
   const chromeReady = chromeSheets.some(canvas => mountChrome(canvas));
   if (!chromeReady) root.dataset.chromeFallback = 'true';
 
-  /* ── Hero prompt typing ────────────────────────────────────────────────────── */
-  /* The reference page opens on an input with rotating example prompts. KEFE's
-     hero does the same, then offers the same prompt in the studio. */
+  /* ── Hero starters ─────────────────────────────────────────────────────────── */
+  /* No prompt box: the hero offers three explicit starting points that reach into
+     the quick studio and set the real control, then bring the studio into view. */
 
-  const prompts = [
-    'Make “Hold the light” feel like a slow sunrise…',
-    'A lyric video for a 112 BPM night drive…',
-    'Set my hook in chrome type over cobalt bloom…',
-    'Give a chorus the weight of a film trailer…'
-  ];
-  const typingHost = $('[data-hero-prompt]');
   const studioInput = $('#quickLyrics');
-  const heroForm = $('[data-hero-form]');
-  const sharePrompt = () => {
-    if (!studioInput) return;
-    let idea = (typingHost?.textContent || prompts[0]).trim();
-    /* Strip the prompt's trailing ellipsis, keep the hook in quotes when there is one. */
-    const quoted = /["“](.+?)["”]/.exec(idea);
-    idea = quoted ? quoted[1] : idea.replace(/…$/, '').trim();
-    studioInput.value = idea;
-    studioInput.dispatchEvent(new Event('input', { bubbles: true }));
-    $('.lp-prompt')?.animate?.([
-      { boxShadow: '0 0 0 0 rgba(226,59,52,.0)' },
+  const starterTarget = $("#quick-studio");
+  const flashStudio = () => {
+    starterTarget?.animate?.([
+      { boxShadow: '0 0 0 0 rgba(226,59,52,0)' },
       { boxShadow: '0 0 0 3px rgba(226,59,52,.4)' },
-      { boxShadow: '0 0 0 0 rgba(226,59,52,.0)' }
+      { boxShadow: '0 0 0 0 rgba(226,59,52,0)' }
     ], { duration: 1100, easing: 'ease-out' });
   };
-  if (typingHost) {
-    if (still()) {
-      typingHost.textContent = prompts[0];
-    } else {
-      let index = 0, pos = 0, deleting = false, timer = 0;
-      const tick = () => {
-        const text = prompts[index];
-        if (!deleting) {
-          pos++;
-          typingHost.textContent = text.slice(0, pos);
-          if (pos >= text.length) { deleting = true; timer = window.setTimeout(tick, 2600); return; }
-          timer = window.setTimeout(tick, 34 + Math.random() * 44);
-        } else {
-          pos -= 2;
-          if (pos <= 0) { pos = 0; deleting = false; index = (index + 1) % prompts.length; timer = window.setTimeout(tick, 420); return; }
-          typingHost.textContent = text.slice(0, pos);
-          timer = window.setTimeout(tick, 16);
-        }
-      };
-      timer = window.setTimeout(tick, 900);
-      on(window, 'kefe-motion-change', () => {
-        window.clearTimeout(timer);
-        if (still()) typingHost.textContent = prompts[0]; else { index = 0; pos = 0; deleting = false; timer = window.setTimeout(tick, 200); }
-      });
-      document.addEventListener('visibilitychange', () => { if (document.hidden) window.clearTimeout(timer); });
+  const goToStudio = () => {
+    starterTarget?.scrollIntoView({ behavior: still() ? 'auto' : 'smooth', block: 'center' });
+    flashStudio();
+  };
+  $$('[data-hero-chip]').forEach(chip => on(chip, 'click', () => {
+    const effect = chip.dataset.heroEffect;
+    if (effect) {
+      const button = $(`[data-quick-effect="${effect}"]`);
+      button?.click();
+      button?.setAttribute('aria-pressed', 'true');
+      if (studioInput) {
+        studioInput.value = chip.dataset.heroChip;
+        studioInput.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      goToStudio();
+      return;
     }
-    on($('[data-hero-try]'), 'click', () => {
-      if (studioInput) { studioInput.value = typingHost.textContent || prompts[0]; studioInput.dispatchEvent(new Event('input', { bubbles: true })); }
-    });
-    /* Submitting the hero prompt shares what was typed with the quick studio and
-       lets the form carry on to the editor. */
-    on(heroForm, 'submit', () => sharePrompt());
-    on(heroForm, 'click', event => {
-      const chip = event.target.closest?.('[data-hero-chip]');
-      if (chip) { typingHost.textContent = chip.dataset.heroChip; sharePrompt(); }
-    });
-    on($('[data-hero-share]'), 'click', event => { event.preventDefault(); sharePrompt(); });
-  }
+    /* The Kaleido starter opens the visualiser gallery instead — that is where the
+       motion it names actually lives. */
+    $('#visualisers')?.scrollIntoView({ behavior: still() ? 'auto' : 'smooth', block: 'start' });
+    $('[data-demo-visualiser="kaleido-tunnel"]')?.click();
+  }));
 
   /* ── Studio atmosphere swatches ────────────────────────────────────────────── */
 
@@ -381,16 +351,20 @@
     return { paint, setEffect };
   })();
 
-  /* ── Visualiser tabs ───────────────────────────────────────────────────────── */
+  /* ── Visualiser carousel ───────────────────────────────────────────────────── */
   /* The three supplied references, unmodified apart from a 480 px delivery size.
-     Each tab owns one animated WebP; it is attached when the tab is selected and
-     detached when another tab takes over, so only one animation decodes at a time. */
+     They live side by side on one track, so the gallery can be swiped, dragged or
+     stepped through with the arrows and the tab row — one animated WebP decodes at
+     a time, because a slide only fetches its source once it comes into range. */
 
   const tabs = $$('[data-demo-visualiser]');
   const stage = $('#visualiserDemoStage');
   if (tabs.length && stage) {
-    const panels = new Map();
-    $$('[data-visualiser-panel]', stage).forEach(panel => panels.set(panel.dataset.visualiserPanel, panel));
+    const viewport = $('[data-demo-viewport]', stage);
+    const track = $('[data-demo-track]', stage);
+    const prev = $('[data-demo-prev]', stage);
+    const next = $('[data-demo-next]', stage);
+    const pager = $('[data-demo-pager]', stage);
     const caption = $('#visualiserDemoTitle');
     const captionNote = $('#visualiserDemoDescription');
     const meta = $('#visualiserDemoMeta');
@@ -399,50 +373,182 @@
       'caustic-waves': ['Caustic Waves', 'Light folded through water. 72 frames · 2.88 s loop.'],
       'cobalt-bloom': ['Cobalt Bloom', 'Ink blooming in cobalt. 24 frames · 0.96 s loop.']
     };
-    let current = '';
-    const setTab = id => {
-      if (id === current) return;
-      current = id;
-      tabs.forEach(tab => {
-        const active = tab.dataset.demoVisualiser === id;
+    const ids = tabs.map(tab => tab.dataset.demoVisualiser);
+    const panels = new Map();
+    $$('[data-visualiser-panel]', track).forEach((panel, index) => panels.set(panel.dataset.visualiserPanel, { panel, index }));
+    let current = -1;
+    let offset = 0;
+
+    if (pager) {
+      ids.forEach((id, index) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'lp-pager-dot';
+        dot.dataset.demoDot = String(index);
+        dot.setAttribute('aria-label', `Show ${labels[id]?.[0] || id}`);
+        dot.addEventListener('click', () => setSlide(index));
+        pager.appendChild(dot);
+      });
+      pager.removeAttribute('aria-hidden');
+      pager.setAttribute('role', 'group');
+      pager.setAttribute('aria-label', 'Choose a visualiser');
+    }
+
+    /* Paint the track at the current slide. A short transition gives the swipe its
+       settle; while a finger is down we set the offset directly. */
+    const paint = (animate = true) => {
+      track.style.transition = animate && !still() ? 'transform .52s cubic-bezier(.22,.9,.2,1)' : 'none';
+      track.style.transform = `translate3d(${-offset * 100}%, 0, 0)`;
+    };
+
+    const loadSlide = index => {
+      const id = ids[index];
+      const entry = panels.get(id);
+      if (!entry) return;
+      const media = $('img[data-src]', entry.panel);
+      if (!media) return;
+      const animated = media.dataset.src;
+      if (animated && media.getAttribute('src') !== animated) {
+        media.src = animated;
+        media.dataset.animated = 'true';
+      }
+    };
+
+    function setSlide(index, { focus = false, wrap = true } = {}) {
+      /* Arrows and tabs wrap around; a swipe stops at the ends instead, matching the
+         rubber-band the finger already felt while dragging. */
+      let target = index;
+      if (target < 0 || target >= ids.length) {
+        if (!wrap) { offset = current; paint(); return; }
+        target = (target + ids.length) % ids.length;
+      }
+      if (target === current) return;
+      current = target;
+      offset = target;
+      tabs.forEach((tab, i) => {
+        const active = i === target;
         tab.setAttribute('aria-selected', String(active));
         tab.tabIndex = active ? 0 : -1;
         const dot = $('[data-tab-dot]', tab);
         if (dot) dot.dataset.on = String(active);
+        if (active && focus) tab.focus();
       });
-      panels.forEach((panel, key) => {
-        const active = key === id;
-        panel.hidden = !active;
+      panels.forEach(({ panel, index: i }) => {
+        const active = i === target;
         panel.dataset.active = String(active);
-        if (!active) return;
-        /* The markup ships the poster still as `src`; the animated source lives in
-           `data-src` and replaces it the first time the scene is shown, so only the
-           scene in view ever pays for its animation. */
-        const media = $('img[data-src]', panel);
-        if (!media) return;
-        const animated = media.dataset.src;
-        if (animated && media.getAttribute('src') !== animated) {
-          media.src = animated;
-          media.dataset.animated = 'true';
-        }
+        panel.hidden = false;
+        panel.setAttribute('aria-hidden', String(!active));
+        panel.inert = !active;
       });
-      const [title, note] = labels[id] || ['', ''];
+      $$('[data-demo-dot]', pager).forEach((dot, i) => dot.setAttribute('aria-current', String(i === target)));
+      loadSlide(target);
+      /* Neighbours animate too, so the first swipe in either direction is instant. */
+      loadSlide((target + 1) % ids.length);
+      loadSlide((target - 1 + ids.length) % ids.length);
+      paint();
+      const [title, note] = labels[ids[target]] || ['', ''];
       if (caption) caption.textContent = title;
       if (captionNote) captionNote.textContent = note;
-      if (meta) meta.textContent = `${title} · reference animation`;
-      document.dispatchEvent(new CustomEvent('kefe-visualiser-select', { detail: { id } }));
+      if (meta) meta.textContent = `${title} · ${target + 1} / ${ids.length}`;
+      if (prev) prev.disabled = false;
+      if (next) next.disabled = false;
+      document.dispatchEvent(new CustomEvent('kefe-visualiser-select', { detail: { id: ids[target] } }));
+    }
+
+    /* ── Drag / swipe ── */
+    let dragging = false, startX = 0, startY = 0, deltaX = 0, decided = false, pid = null;
+    const width = () => viewport.getBoundingClientRect().width || 1;
+    const begin = event => {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      dragging = true; decided = false; deltaX = 0;
+      startX = event.clientX; startY = event.clientY; pid = event.pointerId;
+      track.style.transition = 'none';
     };
-    /* Warm the other two scenes once the section is near the viewport so the tab
-       switch feels instant without competing with the hero for bandwidth. */
-    const warm = () => panels.forEach(panel => {
-      const media = $('img[data-src]', panel);
-      if (media?.dataset.src && !media.dataset.warmed) {
+    const move = event => {
+      if (!dragging || event.pointerId !== pid) return;
+      const dx = event.clientX - startX;
+      const dy = event.clientY - startY;
+      if (!decided) {
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+        /* Vertical intent stays with the page — never hijack a normal scroll. */
+        if (Math.abs(dy) > Math.abs(dx) * 1.15) { dragging = false; return; }
+        decided = true;
+        viewport.setPointerCapture?.(event.pointerId);
+        viewport.dataset.dragging = 'true';
+      }
+      event.preventDefault();
+      deltaX = dx;
+      const pull = dx / width();
+      /* Resist at the ends instead of scrolling into empty space. */
+      const atStart = current === 0 && dx > 0;
+      const atEnd = current === ids.length - 1 && dx < 0;
+      const eased = (atStart || atEnd) ? pull * .28 : pull;
+      track.style.transform = `translate3d(${-(offset - eased) * 100}%, 0, 0)`;
+    };
+    const end = () => {
+      if (!dragging) { viewport.dataset.dragging = 'false'; return; }
+      dragging = false;
+      delete viewport.dataset.dragging;
+      const ratio = deltaX / width();
+      const threshold = decided ? .16 : .0001;
+      if (ratio <= -threshold) setSlide(current + 1, { wrap: false });
+      else if (ratio >= threshold) setSlide(current - 1, { wrap: false });
+      else paint();
+      deltaX = 0; decided = false;
+    };
+    on(viewport, 'pointerdown', begin);
+    on(viewport, 'pointermove', move, { passive: false });
+    on(viewport, 'pointerup', end);
+    on(viewport, 'pointercancel', end);
+    on(viewport, 'lostpointercapture', end);
+    on(viewport, 'dragstart', event => event.preventDefault());
+    /* Trackpad / touch horizontal scrolling inside the viewport on desktop. */
+    let wheelLock = 0;
+    on(viewport, 'wheel', event => {
+      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+      if (Math.abs(event.deltaX) < 12) return;
+      event.preventDefault();
+      if (wheelLock) return;
+      wheelLock = window.setTimeout(() => { wheelLock = 0; }, 420);
+      setSlide(current + (event.deltaX > 0 ? 1 : -1));
+    }, { passive: false });
+
+    on(prev, 'click', () => setSlide(current - 1));
+    on(next, 'click', () => setSlide(current + 1));
+    tabs.forEach((tab, index) => on(tab, 'click', () => setSlide(index)));
+    on(viewport, 'keydown', event => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+      if (step) { event.preventDefault(); setSlide(current + step); return; }
+      if (event.key === 'Home') { event.preventDefault(); setSlide(0); }
+      if (event.key === 'End') { event.preventDefault(); setSlide(ids.length - 1); }
+    });
+    const list = $('[role="tablist"]', stage.parentElement) || tabs[0].parentElement;
+    on(list, 'keydown', event => {
+      const map = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+      const step = map[event.key];
+      let target;
+      if (step !== undefined) { const i = tabs.indexOf(document.activeElement); target = tabs[(i + step + tabs.length) % tabs.length]; }
+      else if (event.key === 'Home') target = tabs[0];
+      else if (event.key === 'End') target = tabs[tabs.length - 1];
+      if (!target) return;
+      event.preventDefault();
+      target.focus();
+      setSlide(tabs.indexOf(target));
+    });
+
+    setSlide(0);
+    on(window, 'resize', () => paint(false));
+    on(window, 'kefe-motion-change', () => paint(false));
+
+    /* Warm every scene once the gallery is near the viewport. */
+    const warm = () => $$('img[data-src]', track).forEach(media => {
+      if (media.dataset.src && !media.dataset.warmed) {
         media.dataset.warmed = 'true';
         const preload = new Image();
         preload.src = media.dataset.src;
       }
     });
-    if (stage && 'IntersectionObserver' in window) {
+    if ('IntersectionObserver' in window) {
       new IntersectionObserver(([entry], observer) => {
         if (!entry.isIntersecting) return;
         observer.disconnect();
@@ -451,20 +557,6 @@
     } else {
       setTimeout(warm, 1200);
     }
-    tabs.forEach(tab => on(tab, 'click', () => setTab(tab.dataset.demoVisualiser)));
-    const list = $('[role="tablist"]', stage.parentElement) || tabs[0].parentElement;
-    on(list, 'keydown', event => {
-      const map = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
-      const step = map[event.key];
-      let next;
-      if (step !== undefined) { const i = tabs.indexOf(document.activeElement); next = tabs[(i + step + tabs.length) % tabs.length]; }
-      else if (event.key === 'Home') next = tabs[0];
-      else if (event.key === 'End') next = tabs[tabs.length - 1];
-      if (!next) return;
-      event.preventDefault();
-      next.focus(); setTab(next.dataset.demoVisualiser);
-    });
-    setTab(tabs[0].dataset.demoVisualiser);
   }
 
   /* ── Layer stack ──────────────────────────────────────────────────────────── */
@@ -556,14 +648,6 @@
   }
 
   /* ── Sticky header state + year ───────────────────────────────────────────── */
-
-  /* Key 3 in the hero is visually "Kaleido"; it should show the reference scene,
-     not just swap a lyric line. */
-  const heroKaleido = $('[data-hero-visualiser]');
-  on(heroKaleido, 'click', () => {
-    const tab = $('[data-demo-visualiser="kaleido-tunnel"]');
-    if (tab) { tab.click(); $('#visualisers')?.scrollIntoView({ behavior: still() ? 'auto' : 'smooth', block: 'start' }); }
-  });
 
   const header = $('.site-header');
   if (header) {

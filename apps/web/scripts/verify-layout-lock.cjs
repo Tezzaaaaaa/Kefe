@@ -1,8 +1,10 @@
-/* KEFE layout lock verification.
+/* KEFE layout verification.
 
    Loads the built editor at fixed desktop, tablet and phone viewports, walks every settings
-   section, and asserts that the layout is locked to one spacing and sizing system:
+   section, and asserts that the layout is one spacing and sizing system:
      - nothing overflows the page horizontally or pokes out of its parent
+     - the document scrolls as one page when the content is taller than the screen
+       (the preview is never crushed to make a locked viewport fit)
      - top-level blocks never overlap and share identical left/right edges
      - the gap between stacked blocks is always one token (--lk-gap)
      - sibling blocks inside a section use the same gap and the same edges
@@ -51,8 +53,15 @@ async function measure(page) {
     const problem = msg => out.problems.push(msg);
 
     out.docOverflow = document.documentElement.scrollWidth - document.documentElement.clientWidth;
-    out.docVOverflow = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-    if (out.docVOverflow > 2) problem(`document overflows viewport vertically by ${out.docVOverflow}px`);
+    if (out.docOverflow > 2) problem(`document overflows viewport horizontally by ${out.docOverflow}px`);
+    /* The editor is a flowing page now: tall content must produce document scroll,
+       not a nested scroller and not a squeezed preview. */
+    out.pageScrolls = document.documentElement.scrollHeight > document.documentElement.clientHeight + 2;
+    const scrollers = [...document.querySelectorAll("#kefe-settings-panel, .kefe-settings-mount, .kefe-settings-columns, #kefe-workspace-content-panel")]
+      .filter(n => n.getBoundingClientRect().height > 1 && /(auto|scroll)/.test(getComputedStyle(n).overflowY));
+    if (out.pageScrolls && scrollers.length) problem(`the page scrolls but ${scrollers.length} settings container(s) still scroll internally`);
+    const preview = document.querySelector(".kefe-preview");
+    if (preview && preview.getBoundingClientRect().height < 150) problem(`preview collapsed to ${Math.round(preview.getBoundingClientRect().height)}px`);
 
     /* Top-level stacked blocks, in reading order. */
     const toolbar = document.querySelector("#kefeFloatingToolbar");

@@ -39,6 +39,8 @@
     <symbol id="lp-i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="2.4"/><path d="M4 12h16M12 4v16"/></symbol>
     <symbol id="lp-i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5m0 0L8 9m4-4 4 4M5 17v1.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V17"/></symbol>
     <symbol id="lp-i-waves" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5c2.2-2.6 4.4-2.6 6.6 0s4.4 2.6 6.6 0 3.6-2.2 4.8-1.4M3 14.5c2.2-2.6 4.4-2.6 6.6 0s4.4 2.6 6.6 0 3.6-2.2 4.8-1.4M3 20.5c2.2-1.6 4.4-1.6 6.6 0s4.4 1.6 6.6 0 3.6-1.4 4.8-.8"/></symbol>
+    <symbol id="lp-i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5 8 12l6.5 7"/></symbol>
+    <symbol id="lp-i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5 16 12l-6.5 7"/></symbol>
     <symbol id="lp-i-mouse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="5"/><path d="M12 6.5v3.5"/></symbol>
   </svg>
 
@@ -46,12 +48,21 @@
     <header class="site-header lp-header" data-elevated="false">
       <div class="lp-shell lp-header__row">
         <a class="lp-brand" href="#top" aria-label="KEFE home">
-          <span class="lp-brand__mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4v16M5 12l9-8M5 12l9 8"/></svg></span>
+          <span class="lp-brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 64 64" role="presentation" focusable="false">
+              <g fill="#08080a">
+                <rect x="15" y="16" width="9" height="32" rx="1.2"/>
+                <path d="M24 16h11.5L24.5 32z"/>
+                <path d="M24 32h11.5L24.5 48H24z"/>
+              </g>
+              <circle cx="41" cy="40" r="8" fill="#3070D0"/>
+            </svg>
+          </span>
           <span class="lp-brand__name">KEFE</span>
           <span class="lp-brand__edition">LYRIC ENGINE / 01</span>
         </a>
         <nav class="lp-nav" aria-label="Main">
-          <a href="#studio">Quick studio</a>
+          <a href="#quick-studio">Quick studio</a>
           <a href="#visualisers">Visualisers</a>
           <a href="#layers">Layers</a>
           <a href="#how">How it works</a>
@@ -78,25 +89,11 @@
             <h1 class="lp-hero__title" id="hero-title">Give every lyric<br><em>its own feeling.</em></h1>
             <p class="lp-hero__lead">One calm place to sync a line, shape its type and set it adrift in <b>light, colour and sound</b> — then take the whole composition with you.</p>
 
-            <form class="lp-prompt" id="studio" aria-label="Start a lyric video" autocomplete="off" action="./apps/web/editor.html" data-hero-form>
-              <div class="lp-prompt__field">
-                <svg aria-hidden="true"><use href="#lp-i-spark"/></svg>
-                <span class="lp-prompt__text" aria-live="polite">
-                  <span class="lp-prompt__typed" data-hero-prompt></span><i class="lp-caret" aria-hidden="true"></i>
-                </span>
-                <button class="lp-prompt__send" type="submit" aria-label="Open the quick studio with this prompt">
-                  <svg aria-hidden="true"><use href="#lp-i-arrow"/></svg>
-                </button>
-              </div>
-              <div class="lp-prompt__foot">
-                <span>Describe a lyric video, or start from an effect</span>
-                <div class="lp-prompt__chips">
-                  <button class="lp-chip" type="button" data-hero-chip="Hold the light" data-hero-effect="apple">Apple <kbd>01</kbd></button>
-                  <button class="lp-chip" type="button" data-hero-chip="Write it in the dark" data-hero-effect="dotmatrix">Dots <kbd>02</kbd></button>
-                  <button class="lp-chip" type="button" data-hero-chip="Say it like a spark" data-hero-visualiser>Kaleido <kbd>03</kbd></button>
-                </div>
-              </div>
-            </form>
+            <div class="lp-hero__starters" role="group" aria-label="Start from an effect">
+              <button class="lp-chip" type="button" data-hero-chip="Hold the light" data-hero-effect="apple"><i class="lp-chip__dot" aria-hidden="true"></i>Apple <kbd>01</kbd></button>
+              <button class="lp-chip" type="button" data-hero-chip="Write it in the dark" data-hero-effect="dotmatrix"><i class="lp-chip__dot" aria-hidden="true"></i>Dots <kbd>02</kbd></button>
+              <button class="lp-chip" type="button" data-hero-chip="Say it like a spark" data-hero-visualiser="kaleido-tunnel"><i class="lp-chip__dot" aria-hidden="true"></i>Kaleido <kbd>03</kbd></button>
+            </div>
 
             <div class="lp-hero__actions">
               <a class="lp-btn lp-btn--accent lp-btn--lg" href="./apps/web/editor.html">Start with your track <svg aria-hidden="true"><use href="#lp-i-arrow"/></svg></a>
@@ -105,7 +102,7 @@
             <p class="lp-hero__note">Free · No install · Audio and media stay on your device</p>
           </div>
 
-          <div class="lp-module" role="group" aria-labelledby="studio-title">
+          <div class="lp-module" id="quick-studio" role="group" aria-labelledby="studio-title">
             <div class="lp-module__bar">
               <div class="lp-module__id">
                 <b id="studio-title">KEFE / Quick studio</b>
@@ -181,22 +178,29 @@ Say it like a spark</textarea>
               </div>
               <span class="lp-visualiser__meta" id="visualiserDemoMeta">Kaleido Tunnel · reference animation</span>
             </div>
-            <div class="lp-visualiser__stage" id="visualiserDemoStage">
-              <div class="lp-visualiser__panel" id="lp-panel-kaleido" role="tabpanel" aria-labelledby="lp-tab-kaleido" data-visualiser-panel="kaleido-tunnel" data-active="true">
-                <img data-src="./apps/web/app/landing/kaleido-tunnel.webp" src="./apps/web/app/landing/kaleido-tunnel-poster.jpg" width="480" height="480" alt="Kaleido Tunnel: a twelve-fold neon mandala rotating like a tunnel" decoding="async">
+            <div class="lp-visualiser__stage" id="visualiserDemoStage" data-demo-stage>
+              <div class="lp-visualiser__viewport" data-demo-viewport tabindex="0" role="group" aria-roledescription="carousel" aria-label="Reference visualisers, swipe or drag to browse">
+                <div class="lp-visualiser__track" data-demo-track>
+                  <div class="lp-visualiser__panel" role="group" aria-roledescription="slide" aria-label="1 of 3" id="lp-panel-kaleido" role="tabpanel" aria-labelledby="lp-tab-kaleido" data-visualiser-panel="kaleido-tunnel" data-active="true">
+                    <img data-src="./apps/web/app/landing/kaleido-tunnel.webp" src="./apps/web/app/landing/kaleido-tunnel-poster.jpg" width="480" height="480" alt="Kaleido Tunnel: a twelve-fold neon mandala rotating like a tunnel" draggable="false" decoding="async">
+                  </div>
+                  <div class="lp-visualiser__panel" role="group" aria-roledescription="slide" aria-label="2 of 3" id="lp-panel-caustic" role="tabpanel" aria-labelledby="lp-tab-caustic" data-visualiser-panel="caustic-waves" hidden>
+                    <img data-src="./apps/web/app/landing/caustic-waves.webp" src="./apps/web/app/landing/caustic-waves-poster.jpg" width="480" height="480" alt="Caustic Waves: blue light folded through moving water" draggable="false" decoding="async" loading="lazy">
+                  </div>
+                  <div class="lp-visualiser__panel" role="group" aria-roledescription="slide" aria-label="3 of 3" id="lp-panel-cobalt" role="tabpanel" aria-labelledby="lp-tab-cobalt" data-visualiser-panel="cobalt-bloom" hidden>
+                    <img data-src="./apps/web/app/landing/cobalt-bloom.webp" src="./apps/web/app/landing/cobalt-bloom-poster.jpg" width="480" height="480" alt="Cobalt Bloom: blue ink blooming into soft petals" draggable="false" decoding="async" loading="lazy">
+                  </div>
+                </div>
               </div>
-              <div class="lp-visualiser__panel" id="lp-panel-caustic" role="tabpanel" aria-labelledby="lp-tab-caustic" data-visualiser-panel="caustic-waves" hidden>
-                <img data-src="./apps/web/app/landing/caustic-waves.webp" src="./apps/web/app/landing/caustic-waves-poster.jpg" width="480" height="480" alt="Caustic Waves: blue light folded through moving water" decoding="async" loading="lazy">
-              </div>
-              <div class="lp-visualiser__panel" id="lp-panel-cobalt" role="tabpanel" aria-labelledby="lp-tab-cobalt" data-visualiser-panel="cobalt-bloom" hidden>
-                <img data-src="./apps/web/app/landing/cobalt-bloom.webp" src="./apps/web/app/landing/cobalt-bloom-poster.jpg" width="480" height="480" alt="Cobalt Bloom: blue ink blooming into soft petals" decoding="async" loading="lazy">
-              </div>
+              <button class="lp-visualiser__arrow lp-visualiser__arrow--prev" type="button" data-demo-prev aria-label="Previous visualiser"><svg aria-hidden="true"><use href="#lp-i-chevron-left"/></svg></button>
+              <button class="lp-visualiser__arrow lp-visualiser__arrow--next" type="button" data-demo-next aria-label="Next visualiser"><svg aria-hidden="true"><use href="#lp-i-chevron-right"/></svg></button>
+              <div class="lp-visualiser__pager" data-demo-pager aria-hidden="true"></div>
               <div class="lp-visualiser__caption">
                 <div>
                   <strong id="visualiserDemoTitle">Kaleido Tunnel</strong>
                   <p id="visualiserDemoDescription">Twelve-fold mandala in a slow tunnel spin. 24 frames · 0.96 s loop.</p>
                 </div>
-                <span>Reference motion · audio-reactive in the editor</span>
+                <span>Swipe · drag · arrow keys</span>
               </div>
             </div>
             <div class="lp-visualiser__rail">
@@ -394,7 +398,17 @@ Say it like a spark</textarea>
     <footer class="lp-footer">
       <div class="lp-shell lp-footer__row">
         <a class="lp-brand" href="#top" aria-label="KEFE home">
-          <span class="lp-brand__mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4v16M5 12l9-8M5 12l9 8"/></svg></span>
+          <span class="lp-brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 64 64" role="presentation" focusable="false">
+              <rect width="64" height="64" rx="15" fill="currentColor"/>
+              <g fill="#08080a">
+                <rect x="14" y="13" width="10" height="38"/>
+                <path d="M24 13h13.5L27 31.5z"/>
+                <path d="M24 33h13.5L27 51h-3z"/>
+              </g>
+              <circle cx="42.5" cy="41.5" r="6.5" fill="#3070D0"/>
+            </svg>
+          </span>
           <span class="lp-brand__name">KEFE</span>
         </a>
         <div class="lp-footer__links">

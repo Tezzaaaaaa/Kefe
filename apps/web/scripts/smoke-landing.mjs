@@ -113,9 +113,24 @@ check('the reference assets stay inside the file-size budget', () => {
 
 /* ── Studio module ──────────────────────────────────────────────────────────── */
 
-check('the studio form still reaches the editor', () => {
-  assert.match(html, /id="studio"/);
-  assert.match(html, /action="\.\/apps\/web\/editor\.html"/);
+check('the quick studio is reachable and still opens the editor', () => {
+  assert.match(html, /id="quick-studio"/, 'the quick studio needs an anchor target');
+  assert.match(html, /href="#quick-studio"/, 'the header must link to the quick studio');
+  assert.match(html, /href="\.\/apps\/web\/editor\.html"/, 'the page must offer a route into the editor');
+  assert.doesNotMatch(html, /data-hero-prompt|class="lp-prompt"/, 'the AI prompt composer is retired');
+});
+check('the visualiser gallery is a real swipeable carousel', () => {
+  assert.match(html, /data-demo-track/, 'missing carousel track');
+  assert.match(html, /data-demo-viewport/, 'missing carousel viewport');
+  assert.match(html, /data-demo-prev[\s\S]*data-demo-next|data-demo-next[\s\S]*data-demo-prev/, 'missing carousel arrows');
+  assert.match(js, /pointerdown/, 'the carousel must accept touch/pointer swipes');
+  assert.match(js, /pointermove/, 'the carousel must follow the drag');
+  assert.match(js, /setPointerCapture/, 'the drag must capture the pointer');
+  const panGuard = /touch-action:\s*pan-y/.test(css) || /touch-action/.test(js);
+  assert.ok(panGuard, 'vertical page scroll must win over horizontal drag');
+  for (const scene of scenes) assert.match(html, new RegExp(`data-visualiser-panel="${scene}"`));
+  const slides = [...html.matchAll(/data-visualiser-panel=/g)].length;
+  assert.equal(slides, scenes.length, 'every scene needs its own slide');
 });
 check('quick-effect chips map to real editor renderers', () => {
   const chips = [...html.matchAll(/data-quick-effect="(\w+)"/g)].map(m => m[1]);

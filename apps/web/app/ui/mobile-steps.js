@@ -9,13 +9,23 @@
   /* Background and Visualisers share one backing section; the step attribute scopes their
      respective slots so they remain distinct steps without moving or cloning editor controls. */
   const STEPS = [
-    { id: 'media', section: 'media', short: 'Media', title: 'Add your song' },
-    { id: 'lyrics', section: 'lyric-sync', short: 'Lyrics', title: 'Check your lyrics' },
-    { id: 'style', section: 'lyric-effects', short: 'Effects', label: 'Lyric Effects', title: 'Choose a lyric effect' },
-    { id: 'background', section: 'background', short: 'Background', title: 'Set the background' },
-    { id: 'visualiser', section: 'background', short: 'Visualiser', title: 'Add a visualiser' },
-    { id: 'export', section: 'export', short: 'Export', title: 'Export your video' },
+    { id: 'media', section: 'media', short: 'Media', title: 'Add your song', hint: 'Drop a track or video to begin', glyph: 'music' },
+    { id: 'lyrics', section: 'lyric-sync', short: 'Lyrics', title: 'Check your lyrics', hint: 'Line and word timing', glyph: 'text' },
+    { id: 'style', section: 'lyric-effects', short: 'Effects', label: 'Lyric Effects', title: 'Choose a lyric effect', hint: 'Pick how words move', glyph: 'spark' },
+    { id: 'background', section: 'background', short: 'Background', title: 'Set the background', hint: 'Colour, motion or your own film', glyph: 'image' },
+    { id: 'visualiser', section: 'background', short: 'Visualiser', title: 'Add a visualiser', hint: 'Reference motion for the beat', glyph: 'waves' },
+    { id: 'export', section: 'export', short: 'Export', title: 'Export your video', hint: 'Render the finished frame', glyph: 'download' },
   ];
+  /* One 20×20 glyph per step. Mono line icons keep the compact bar readable at 40px. */
+  const GLYPHS = {
+    music: 'M8 4v10.5a2.2 2.2 0 1 1-1.6-2.1M8 4l6-1.4v3.2M14 5.8V15a2.2 2.2 0 1 1-1.6-2.1',
+    text: 'M4 7h12M4 11h8M4 15h10',
+    spark: 'M10 3.5l1.6 4.2 4.4 1.6-4.4 1.6L10 15l-1.6-4.1L4 9.3l4.4-1.6z',
+    image: 'M3.5 5.5h13v9h-13zM3.5 12l3.4-3 3 2.6 2.2-1.9 4.4 3.4M12.6 8.3h.01',
+    waves: 'M3 8c2-3.2 4-3.2 6 0s4 3.2 6 0M3 13c2-3.2 4-3.2 6 0s4 3.2 6 0',
+    download: 'M10 3.5v8m0 0-3-3m3 3 3-3M4 14.5v1a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-1',
+  };
+  const glyph = name => '<svg class="kefe-step-glyph" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="' + (GLYPHS[name] || GLYPHS.spark) + '" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const PHONE = window.matchMedia('(max-width: 760px), (pointer: coarse) and (max-height: 520px)');
   const AUTO_ADVANCE_DELAY = 1100;
 
@@ -56,6 +66,11 @@
     });
     $('.kefe-step-count', header).textContent = 'Step ' + (index + 1) + ' of ' + STEPS.length;
     $('.kefe-step-title', header).textContent = step.title;
+    const hint = $('.kefe-step-hint', header);
+    if (hint) hint.textContent = step.hint || '';
+    /* The rail under every step fills to the current position in one gesture, so the
+       bar reads as a single journey rather than six unrelated buttons. */
+    header.style.setProperty('--kefe-step-progress', String(index / (STEPS.length - 1)));
     header.setAttribute('aria-label', 'Editing steps, step ' + (index + 1) + ' of ' + STEPS.length);
 
     const last = index === STEPS.length - 1;
@@ -109,9 +124,10 @@
   function setPreviewLarge(large) {
     document.documentElement.classList.toggle('kefe-preview-large', large);
     const button = $('.kefe-step-preview', header);
+    /* aria-pressed describes the large state, and the label describes the action. */
     button.setAttribute('aria-pressed', String(large));
-    button.textContent = large ? 'Smaller preview' : 'Bigger preview';
-    button.setAttribute('aria-label', large ? 'Restore compact preview' : 'Expand preview');
+    button.textContent = large ? 'Compact preview' : 'Bigger preview';
+    button.title = large ? 'Show the compact preview' : 'Expand the preview';
     button.hidden = false;
     window.dispatchEvent(new Event('resize'));
     window.dispatchEvent(new Event('kefe-stage-resize'));
@@ -123,13 +139,21 @@
     header.setAttribute('role', 'group');
     header.setAttribute('aria-label', 'Editing steps');
     const dots = STEPS.map((step, i) =>
-      '<button type="button" class="kefe-step-dot" data-step="' + i + '" aria-label="Step ' + (i + 1) + ': ' + (step.label || step.short) + '"><span class="kefe-step-number">' + (i + 1) + '</span><span class="kefe-step-label">' + (step.label || step.short) + '</span></button>'
+      '<button type="button" class="kefe-step-dot" data-step="' + i + '" aria-label="Step ' + (i + 1) + ': ' + (step.label || step.short) + '">' +
+        '<span class="kefe-step-rail" aria-hidden="true"><span class="kefe-step-rail-fill"></span></span>' +
+        '<span class="kefe-step-top"><span class="kefe-step-glyph-host">' + glyph(step.glyph) + '</span><span class="kefe-step-number">' + (i + 1) + '</span></span>' +
+        '<span class="kefe-step-label">' +
+          (step.label && step.label !== step.short
+            ? '<span class="kefe-step-label-full">' + step.label + '</span><span class="kefe-step-label-short">' + step.short + '</span>'
+            : step.label || step.short) +
+        '</span>' +
+      '</button>'
     ).join('');
     header.innerHTML =
-      '<div class="kefe-step-progress">' + dots + '</div>' +
+      '<div class="kefe-step-progress" role="list">' + dots + '</div>' +
       '<div class="kefe-step-line">' +
-        '<div class="kefe-step-text"><span class="kefe-step-count"></span><strong class="kefe-step-title" aria-live="polite"></strong></div>' +
-        '<button type="button" class="kefe-step-preview" aria-pressed="false">Bigger preview</button>' +
+        '<div class="kefe-step-text"><span class="kefe-step-count"></span><strong class="kefe-step-title" aria-live="polite"></strong><span class="kefe-step-hint"></span></div>' +
+        '<button type="button" class="kefe-step-preview" aria-pressed="true">Bigger preview</button>' +
       '</div>';
 
     nav = document.createElement('div');
@@ -198,6 +222,11 @@
     const found = STEPS.findIndex(step => step.section === currentSectionId());
     index = found >= 0 ? found : 0;
     document.documentElement.dataset.kefeStep = STEPS[index].id;
+    /* Large preview is the default; the toggle only opts into the compact size. */
+    if (!document.documentElement.dataset.kefePreview) {
+      document.documentElement.dataset.kefePreview = 'large';
+      setPreviewLarge(true);
+    }
     render();
   }
 
