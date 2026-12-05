@@ -186,3 +186,12 @@ html:root .kefe-editor .kefe-stage > #kefeFloatingToolbar.is-preview-overlay {
 @media (prefers-reduced-motion: reduce) {
   html:root .kefe-editor .kefe-stage > #kefeFloatingToolbar.is-preview-overlay { transition: none; }
 }
+
+/* LOCKED: the document is the only scroller. A body that is itself a scroll container with
+   overscroll-behavior:none swallows every wheel and swipe before it reaches the page, and
+   touch-action:none on the stage did the same for fingers on the preview. */
+html:root body:has(.kefe-editor) {
+  overflow: visible !important;
+  overscroll-behavior: auto !important;
+}
+html:root .kefe-editor .kefe-preview .kefe-stage { touch-action: pan-y pinch-zoom !important; }

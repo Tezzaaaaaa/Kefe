@@ -72,13 +72,14 @@ const server = http.createServer((req, res) => {
       assert.equal(await page.locator('.kefe-step-preview').count(), 0, 'no compact view control');
       const progress = await page.locator('.kefe-step-progress').boundingBox();
       assert.ok(progress.x >= 0 && progress.x + progress.width <= width + 1, 'step labels fit the viewport');
-      // LOCKED: the preview moves with the page when it scrolls.
-      await page.evaluate(() => scrollTo(0, 0));
-      const before = (await page.locator('.kefe-preview').boundingBox()).y;
-      const moved = await page.evaluate(() => { scrollTo({ top: 120, behavior: 'instant' }); return scrollY; });
-      const after = (await page.locator('.kefe-preview').boundingBox()).y;
-      assert.ok(Math.abs((before - after) - moved) <= 1, `preview scrolls with the page at ${width}px`);
-      if (width <= 760) assert.ok(moved > 0, 'phone editor page scrolls');
+      // LOCKED: a real wheel gesture over the preview scrolls the page, and the preview moves with it.
+      await page.locator('.kefe-step-dot').nth(2).click();
+      await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+      const box = await page.locator('.kefe-preview').boundingBox();
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.35);
+      await page.mouse.wheel(0, 200);
+      await page.waitForFunction(() => scrollY > 0, null, { timeout: 3000 });
+      assert.ok((await page.locator('.kefe-preview').boundingBox()).y < box.y, `preview scrolls with the page at ${width}px`);
 
       // Step buttons support direct navigation and keyboard activation.
       await page.locator('.kefe-step-dot').nth(2).focus();
