@@ -601,7 +601,9 @@
         if (signal.aborted) throw new DOMException('Cancelled', 'AbortError');
         status.textContent = 'Matching recognised words to your lyrics and building timestamps…';
         await new Promise(function (resolve) { setTimeout(resolve, 0); });
-        var result = align(cached.words, sourceLyrics, options);
+        var result = typeof root.Worker === 'function' && AUTO_SYNC_SCRIPT_URL
+          ? await runWorkerRequest({ type: 'align', asr: cached.words, text: sourceLyrics, meta: options }, [], function (message) { status.textContent = message; }, signal)
+          : align(cached.words, sourceLyrics, options);
         var pct = Math.round(100 * result.matched / result.words);
         var nextLines = model.parseLrc(result.lrc);
         if (!nextLines.length) throw new Error('The timing result could not be applied to the lyric editor.');
