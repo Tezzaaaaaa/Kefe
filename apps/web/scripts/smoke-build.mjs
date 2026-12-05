@@ -6,7 +6,7 @@ import { runInNewContext } from "node:vm";
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const root = resolve(scriptDir, "..", "dist-beui");
 const repoRoot = resolve(scriptDir, "../../..");
-const pages = ["index.html", "editor.html", "legal/privacy.html", "legal/terms.html", "apple-lyrics-standalone.html"];
+const pages = ["index.html", "editor.html", "legal/privacy.html", "legal/terms.html", "apple-lyrics-standalone.html", "launch-manifesto.html"];
 const failures = [];
 
 function checkLocalRef(pagePath, page, ref, assetRoot = root) {
