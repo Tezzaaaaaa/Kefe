@@ -503,3 +503,16 @@ html:root .kefe-editor #kefe-settings-panel .kefe-panel[data-panel-view="visuali
     transform: scaleX(1);
   }
 }
+
+@media (max-width: 520px) {
+  html:root .kefe-editor #kefe-settings-panel #kefeBackgroundEffectOptions,
+  html:root .kefe-editor #kefe-settings-panel .kv-grid.kv-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 360px) {
+  html:root .kefe-editor #kefe-settings-panel #kefeBackgroundEffectOptions,
+  html:root .kefe-editor #kefe-settings-panel .kv-grid.kv-gallery {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
