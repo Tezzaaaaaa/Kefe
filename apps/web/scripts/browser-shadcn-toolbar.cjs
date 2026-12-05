@@ -37,7 +37,7 @@ const server = http.createServer((req, res) => {
       page.on('console', message => { if (message.type() === 'error' && /hydrat|react error/i.test(message.text())) errors.push(message.text()); });
       await page.goto(`http://127.0.0.1:${server.address().port}/editor.html`);
       await page.waitForFunction(() => document.querySelectorAll('#kefeFloatingToolbar .kft-main > .kft-cluster[data-shadcn-hydrated="true"]').length === 6);
-      await page.locator('.kefe-section[data-panel="effects"]').click();
+      await page.locator('.kefe-step-dot').nth(2).click();
       await page.waitForFunction(() => {
         const toolbar = document.getElementById('kefeFloatingToolbar');
         return toolbar?.classList.contains('is-screen-editing') && toolbar.classList.contains('is-open') && getComputedStyle(toolbar).display !== 'none';

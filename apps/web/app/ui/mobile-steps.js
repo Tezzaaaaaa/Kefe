@@ -11,7 +11,7 @@
   const STEPS = [
     { id: 'media', section: 'media', short: 'Media', title: 'Add your song', hint: 'Drop a track or video to begin', glyph: 'music' },
     { id: 'lyrics', section: 'lyric-sync', short: 'Lyrics', title: 'Check your lyrics', hint: 'Line and word timing', glyph: 'text' },
-    { id: 'style', section: 'lyric-effects', short: 'Effects', label: 'Treatment', title: 'Choose a treatment', hint: 'Pick how words move', glyph: 'spark' },
+    { id: 'style', section: 'lyric-effects', short: 'Effects', title: 'Choose an effect', hint: 'Pick how words move', glyph: 'spark' },
     { id: 'background', section: 'background', short: 'Background', title: 'Set the background', hint: 'Colour, motion or your own film', glyph: 'image' },
     { id: 'visualiser', section: 'background', short: 'Visualiser', title: 'Add a visualiser', hint: 'Reference motion for the beat', glyph: 'waves' },
     { id: 'export', section: 'export', short: 'Export', title: 'Export your video', hint: 'Render the finished frame', glyph: 'download' },

@@ -30,7 +30,7 @@ const server = http.createServer((req, res) => {
       const expected = [
         ['Add your song', 'media', 'Media', 'media'],
         ['Check your lyrics', 'lyrics', 'Lyrics', 'lyric-sync'],
-        ['Choose a treatment', 'style', 'TreatmentEffects', 'lyric-effects'],
+        ['Choose an effect', 'style', 'Effects', 'lyric-effects'],
         ['Set the background', 'background', 'Background', 'background'],
         ['Add a visualiser', 'visualiser', 'Visualiser', 'background'],
         ['Export your video', 'export', 'Export', 'export'],
