@@ -57,7 +57,7 @@ function variantFor(button) {
 
 function sizeFor(button) {
   if (isIconOnly(button)) return 'icon';
-  if (button.classList.contains('kefe-mini') || button.classList.contains('kefe-step-preview')) return 'sm';
+  if (button.classList.contains('kefe-mini')) return 'sm';
   return 'default';
 }
 

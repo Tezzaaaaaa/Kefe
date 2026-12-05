@@ -29,7 +29,7 @@ html:has(.kefe-editor) {
   html:has(.kefe-editor) { --ef-preview-h: clamp(200px, 30dvh, 360px); }
 }
 @media (max-width: 760px) {
-  html:has(.kefe-editor) { --ef-preview-h: clamp(200px, 30dvh, 340px); }
+  html:has(.kefe-editor) { --ef-preview-h: clamp(200px, 32dvh, 340px); }
   /* One column: keep the stage inside the viewport width at 16:9 rather than letting
      the fixed height letterbox it, so the phone gets the whole frame, not a slice. */
   html:has(.kefe-editor) :is(.kefe-preview, .kefe-stage) { max-height: var(--ef-preview-h); }

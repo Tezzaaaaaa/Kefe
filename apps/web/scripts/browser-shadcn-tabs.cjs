@@ -30,7 +30,7 @@ const server = http.createServer((req, res) => {
       const expected = [
         ['Add your song', 'media', 'Media', 'media'],
         ['Check your lyrics', 'lyrics', 'Lyrics', 'lyric-sync'],
-        ['Choose a lyric effect', 'style', 'Lyric Effects', 'lyric-effects'],
+        ['Choose a treatment', 'style', 'TreatmentEffects', 'lyric-effects'],
         ['Set the background', 'background', 'Background', 'background'],
         ['Add a visualiser', 'visualiser', 'Visualiser', 'background'],
         ['Export your video', 'export', 'Export', 'export'],
@@ -69,19 +69,16 @@ const server = http.createServer((req, res) => {
         return slides.length > 0 && slides.every(node => node.dataset.kind === 'Background');
       });
 
-      if (width <= 760) {
-        const preview = page.locator('.kefe-step-preview');
-        assert.equal(await preview.isVisible(), true, 'preview sizing control is available on phones');
-        await preview.click();
-        assert.equal(await preview.getAttribute('aria-pressed'), 'true', 'preview can expand');
-        assert.equal(await preview.isVisible(), true, 'preview control remains available after expanding');
-        await preview.click();
-        assert.equal(await preview.getAttribute('aria-pressed'), 'false', 'preview can return to compact size');
-      } else {
-        assert.equal(await page.locator('.kefe-step-preview').isVisible(), false, 'preview sizing control is reserved for compact layouts');
-        const progress = await page.locator('.kefe-step-progress').boundingBox();
-        assert.ok(progress.x >= 0 && progress.x + progress.width <= width + 1, 'desktop step labels fit the viewport');
-      }
+      assert.equal(await page.locator('.kefe-step-preview').count(), 0, 'no compact view control');
+      const progress = await page.locator('.kefe-step-progress').boundingBox();
+      assert.ok(progress.x >= 0 && progress.x + progress.width <= width + 1, 'step labels fit the viewport');
+      // LOCKED: the preview moves with the page when it scrolls.
+      await page.evaluate(() => scrollTo(0, 0));
+      const before = (await page.locator('.kefe-preview').boundingBox()).y;
+      const moved = await page.evaluate(() => { scrollTo({ top: 120, behavior: 'instant' }); return scrollY; });
+      const after = (await page.locator('.kefe-preview').boundingBox()).y;
+      assert.ok(Math.abs((before - after) - moved) <= 1, `preview scrolls with the page at ${width}px`);
+      if (width <= 760) assert.ok(moved > 0, 'phone editor page scrolls');
 
       // Step buttons support direct navigation and keyboard activation.
       await page.locator('.kefe-step-dot').nth(2).focus();

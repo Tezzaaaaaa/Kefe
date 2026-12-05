@@ -174,8 +174,7 @@ html:root .kefe-editor .kefe-workspace-tabs > .kefe-workspace-tab[aria-selected=
 }
 
 /* ── Mobile steps: same vocabulary ─────────────────────────────────────────────────── */
-html:root .kefe-editor .kefe-step-back,
-html:root .kefe-editor .kefe-step-preview {
+html:root .kefe-editor .kefe-step-back {
   background: transparent !important;
   border: 1px solid var(--shad-input) !important;
   box-shadow: var(--shad-shadow-xs) !important;

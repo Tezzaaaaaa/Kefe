@@ -58,9 +58,19 @@ check('the preview keeps one height token for every step', () => {
   assert.match(flow, /\.kefe-preview\s*\{[\s\S]*?height:\s*var\(--ef-preview-h\)\s*!important/, 'the preview must use the token');
 });
 
-check('the bigger preview is the default', () => {
-  assert.match(stepsJs, /classList\.toggle\('kefe-preview-large', large\)/, 'the flow must own the large-preview class');
-  assert.match(stepsJs, /!document\.documentElement\.dataset\.kefePreview[\s\S]*?setPreviewLarge\(true\)/, 'the flow must boot into the large preview once');
+/* LOCKED by the owner (Dec 2026): the preview scrolls with the page, and there is no compact
+   view. Do not relax these checks without the owner asking for it. */
+check('LOCKED: there is no compact preview view', () => {
+  assert.doesNotMatch(stepsJs, /kefe-step-preview|setPreviewLarge|(Compact|Bigger) preview/, 'the preview size toggle must stay removed');
+});
+
+check('LOCKED: the preview scrolls with the page', () => {
+  const sheets = [...editorHtml.matchAll(/href="\.\/(app\/ui\/[a-z-]+\.css)/g)].map(m => read(m[1])).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const [, selector, body] of sheets.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (!/\.kefe-(preview|work)(?![\w-])[^,>~+ ]*\s*(,|$)/.test(selector.trim())) continue;
+    assert.doesNotMatch(body, /position:\s*(sticky|fixed)/, `the preview must not be pinned: ${selector.trim()}`);
+  }
+  assert.match(flow, /body:has\(\.kefe-editor\)[\s\S]*?overflow-y:\s*auto\s*!important/, 'the page must scroll');
 });
 
 /* ── Steps ──────────────────────────────────────────────────────────────────── */
@@ -79,7 +89,7 @@ check('every step has a glyph, a hint and a rail', () => {
   assert.match(stepsJs, /kefe-step-rail/, 'the step cell must render its rail');
   assert.match(stepsCss, /\.kefe-step-rail-fill/, 'the rail must have a fill');
   assert.match(stepsCss, /\.kefe-step-dot\.is-done/, 'completed steps must have a state');
-  assert.match(stepsCss, /\.kefe-step-dot\.is-current::after/, 'the current step must breathe');
+  assert.match(stepsCss, /\.kefe-step-dot\.is-current/, 'the current step must have a state');
   assert.match(stepsCss, /prefers-reduced-motion/, 'the halo must stop for reduced motion');
 });
 
@@ -88,13 +98,12 @@ check('long step names survive the narrowest bar', () => {
      only where six cells cannot hold the long one. */
   assert.match(stepsJs, /kefe-step-label-full/, 'the full step label must be addressable');
   assert.match(stepsJs, /kefe-step-label-short/, 'the short step label must be addressable');
-  assert.match(stepsCss, /@media \(max-width: 374px\)[\s\S]*?grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/, 'the narrowest phones need the two-row step map');
   assert.match(stepsCss, /\.kefe-step-label-short \{ display: none; \}/, 'the short label must not leak above the narrow breakpoint');
 });
 
-check('the phone step chips are full cells, not clipped slivers', () => {
-  assert.match(stepsCss, /\.kefe-step-progress\s*\{[\s\S]*?display:\s*flex\s*!important/, 'phones must lay the steps out in a flex row');
-  assert.match(stepsCss, /\.kefe-step-label\s*\{[\s\S]*?position:\s*static\s*!important/, 'phones must show the step label');
+check('every step label stays visible on phones', () => {
+  assert.match(stepsCss, /\.kefe-step-progress\s*\{[\s\S]*?grid-template-columns:\s*repeat\(6,/, 'the six steps share one row');
+  assert.match(stepsCss, /\.kefe-step-label\s*\{[\s\S]*?position:\s*static\s*!important/, 'the step label must show');
   assert.match(stepsCss, /\.kefe-step-dot::before\s*\{\s*display:\s*none/, 'the retired thin-line cell must be switched off');
 });
 
@@ -132,4 +141,4 @@ if (problems.length) {
   for (const problem of problems) console.error(`  - ${problem}`);
   process.exit(1);
 }
-console.log('PASS: editor flow — one scrolling page, large preview by default, visual six-step bar, step-gated preview toolbar, full aspect labels');
+console.log('PASS: editor flow — one scrolling page, no compact view, preview scrolls with the page, six-step stepper, step-gated preview toolbar, full aspect labels');

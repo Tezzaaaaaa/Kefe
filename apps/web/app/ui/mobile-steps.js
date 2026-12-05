@@ -1,8 +1,8 @@
 /* KEFE — six-step editor navigation.
 
    Presents the six original editor sections as one guided flow on desktop and mobile. The stepper
-   drives the existing settings adapter; the preview-size control and optional media-to-lyrics
-   advance remain phone-only. No editor panels or state are duplicated. */
+   drives the existing settings adapter; the optional media-to-lyrics advance remains phone-only.
+   There is deliberately one preview size: no compact view. No editor panels or state are duplicated. */
 (() => {
   'use strict';
 
@@ -121,18 +121,6 @@
     }
   }
 
-  function setPreviewLarge(large) {
-    document.documentElement.classList.toggle('kefe-preview-large', large);
-    const button = $('.kefe-step-preview', header);
-    /* aria-pressed describes the large state, and the label describes the action. */
-    button.setAttribute('aria-pressed', String(large));
-    button.textContent = large ? 'Compact preview' : 'Bigger preview';
-    button.title = large ? 'Show the compact preview' : 'Expand the preview';
-    button.hidden = false;
-    window.dispatchEvent(new Event('resize'));
-    window.dispatchEvent(new Event('kefe-stage-resize'));
-  }
-
   function build() {
     header = document.createElement('div');
     header.className = 'kefe-step-header';
@@ -153,7 +141,6 @@
       '<div class="kefe-step-progress" role="list">' + dots + '</div>' +
       '<div class="kefe-step-line">' +
         '<div class="kefe-step-text"><span class="kefe-step-count"></span><strong class="kefe-step-title" aria-live="polite"></strong><span class="kefe-step-hint"></span></div>' +
-        '<button type="button" class="kefe-step-preview" aria-pressed="true">Bigger preview</button>' +
       '</div>';
 
     nav = document.createElement('div');
@@ -169,10 +156,7 @@
 
     header.addEventListener('click', event => {
       const dot = event.target.closest('.kefe-step-dot');
-      if (dot) { goTo(Number(dot.dataset.step)); return; }
-      if (event.target.closest('.kefe-step-preview')) {
-        setPreviewLarge(!document.documentElement.classList.contains('kefe-preview-large'));
-      }
+      if (dot) goTo(Number(dot.dataset.step));
     });
     nav.addEventListener('click', event => {
       if (event.target.closest('.kefe-step-back')) goTo(index - 1);
@@ -222,11 +206,6 @@
     const found = STEPS.findIndex(step => step.section === currentSectionId());
     index = found >= 0 ? found : 0;
     document.documentElement.dataset.kefeStep = STEPS[index].id;
-    /* Large preview is the default; the toggle only opts into the compact size. */
-    if (!document.documentElement.dataset.kefePreview) {
-      document.documentElement.dataset.kefePreview = 'large';
-      setPreviewLarge(true);
-    }
     render();
   }
 

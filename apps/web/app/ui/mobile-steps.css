@@ -99,7 +99,6 @@
   white-space: nowrap;
 }
 .kefe-step-header.is-auto .kefe-step-title { color: var(--shad-primary, #d92f33); }
-.kefe-step-preview { display: none; }
 .kefe-step-nav {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -170,9 +169,8 @@ html:root[data-kefe-step="visualiser"] .kefe-editor .kbc-group .kefe-background-
     --lk-header-h: 52px;
     --lk-ctl: 36px;
     --lk-ctl-s: 36px;
-    --lk-preview-h: clamp(180px, 34dvh, 320px);
+    --lk-preview-h: clamp(200px, 42dvh, 360px);
   }
-  html:root.kefe-preview-large { --lk-preview-h: clamp(200px, 42dvh, 360px); }
 
   html:root .kefe-editor #kefe-settings-panel > .kefe-step-header {
     gap: 4px;
@@ -217,25 +215,6 @@ html:root[data-kefe-step="visualiser"] .kefe-editor .kbc-group .kefe-background-
   .kefe-step-line { gap: 8px; }
   .kefe-step-count { font-size: 10px; }
   .kefe-step-title { font-size: 14px; }
-  .kefe-step-preview {
-    display: inline-flex;
-    flex: 0 0 auto;
-    align-items: center;
-    justify-content: center;
-    min-height: 36px;
-    padding: 0 10px;
-    border: 1px solid var(--shad-border, #34353c);
-    border-radius: 999px;
-    background: var(--shad-card, #202126);
-    color: var(--shad-foreground, #f5f5f5);
-    font: inherit;
-    font-size: 12px;
-    font-weight: 650;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .kefe-step-preview[aria-pressed="true"] { border-color: var(--shad-primary, #d92f33); }
-
   html:root .kefe-editor #kefe-settings-panel > .kefe-step-nav {
     width: 100%;
     max-width: none;
@@ -260,8 +239,7 @@ html:root[data-kefe-step="visualiser"] .kefe-editor .kbc-group .kefe-background-
     .shad-upload-browse,
     .kefe-chip,
     .kefe-section-tabs-trigger,
-    .kefe-vis-tabs > button,
-    .kefe-step-preview
+    .kefe-vis-tabs > button
   ) {
     min-height: 36px !important;
     height: 36px !important;
