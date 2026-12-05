@@ -51,7 +51,8 @@
       align-items: center; gap: clamp(28px, 6vw, 88px); padding: 116px max(var(--page-gutter), calc((100vw - var(--page-width)) / 2)) 78px;
       isolation: isolate; overflow: hidden;
     }
-    .hero-backdrop { position: absolute; z-index: -2; inset: 0; overflow: hidden; background: radial-gradient(ellipse at 78% 38%, rgba(217,47,51,.18), transparent 42%), radial-gradient(ellipse at 68% 78%, rgba(65,111,157,.16), transparent 48%), var(--shad-background); }
+     .hero-backdrop { position: absolute; z-index: -2; inset: 0; overflow: hidden; background: var(--shad-background); }
+    .hero-backdrop canvas { position:absolute; inset:0; width:100%; height:100%; opacity:.58; object-fit:cover; }
     .hero-backdrop:after {
       position: absolute; inset: 0;
       background: linear-gradient(90deg, rgba(10,10,10,.96) 0%, rgba(10,10,10,.84) 34%, rgba(10,10,10,.42) 72%, rgba(10,10,10,.58) 100%), linear-gradient(0deg, var(--shad-background) 0%, transparent 32%);
@@ -71,6 +72,16 @@
     .showcase-head p:last-child { max-width: 330px; margin: 0 0 2px; color: var(--shad-muted-foreground); font-size: 12px; line-height: 1.75; }
     .effect-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; max-width: var(--page-width); margin: 0 auto; }
     .effect-grid--current { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .visualiser-demo { max-width:var(--page-width); margin:0 auto; overflow:hidden; border:1px solid var(--shad-border); border-radius:var(--shad-radius-lg); background:var(--shad-card); }
+    .visualiser-demo-tabs { display:flex; gap:4px; padding:8px; border-bottom:1px solid var(--shad-border); background:var(--shad-card); }
+    .visualiser-demo-tabs [role="tab"] { min-height:36px; padding:0 15px; border:1px solid transparent; border-radius:7px; background:transparent; color:var(--shad-muted-foreground); font:500 11px var(--font-ui); cursor:pointer; }
+    .visualiser-demo-tabs [aria-selected="true"] { border-color:var(--shad-border); background:var(--shad-background); color:var(--shad-foreground); }
+    .visualiser-demo-frame { position:relative; aspect-ratio:16/9; min-height:300px; overflow:hidden; background:#080b12; }
+    .visualiser-demo-frame .kefe-stage { position:absolute; inset:0; width:100%; height:100%; overflow:hidden; }
+    .visualiser-demo-frame .kefe-stage canvas { position:absolute; inset:0; width:100%; height:100%; }
+    .visualiser-demo-caption { position:absolute; z-index:5; right:16px; bottom:14px; left:16px; display:flex; align-items:center; justify-content:space-between; gap:12px; pointer-events:none; text-shadow:0 1px 8px #000; }
+    .visualiser-demo-caption strong { font-size:12px; font-weight:600; }
+    .visualiser-demo-caption span { color:rgba(255,255,255,.72); font-size:10px; }
     .effect-card { min-width: 0; overflow: hidden; border: 1px solid var(--shad-border); border-radius: var(--shad-radius-lg); background: var(--shad-card); box-shadow: var(--shad-shadow-xs); transition: border-color .2s, transform .2s; }
     .effect-card:hover { border-color: var(--shad-border-strong); transform: translateY(-2px); }
     .effect-renderer { display: block; width: 100%; height: clamp(300px, 31vw, 420px); background: var(--shad-muted); }
@@ -92,6 +103,10 @@
       .showcase-head { align-items: flex-start; flex-direction: column; gap: 14px; margin-bottom: 24px; }
       .showcase-head h2 { font-size: clamp(36px, 10vw, 48px); }
       .effect-grid,.effect-grid--current { grid-template-columns: 1fr; gap: 14px; }
+      .visualiser-demo-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px; }
+      .visualiser-demo-tabs [role="tab"] { padding-inline:5px; font-size:10px; }
+      .visualiser-demo-frame { min-height:230px; aspect-ratio:4/3; }
+      .visualiser-demo-caption { align-items:flex-start; flex-direction:column; gap:3px; }
       .effect-renderer { height: 300px; }
       .effect-card:hover { transform: none; }
       .effect-caption { min-height: 58px; padding-inline: 15px; }
@@ -211,7 +226,7 @@
     </header>
     <main id="top">
       <section class="hero">
-        <div class="hero-backdrop" aria-hidden="true"></div>
+        <div class="hero-backdrop" aria-hidden="true"><canvas id="causticHeroCanvas"></canvas></div>
         <div class="hero-copy">
           <p class="eyebrow">The lyric video studio</p>
           <h1>Give every lyric<br><span>its own feeling.</span></h1>
@@ -305,12 +320,21 @@ Say it like a spark</textarea>
       </section>
       <section class="showcase" id="effects" aria-labelledby="effects-title">
         <div class="showcase-head">
-          <div><p class="section-label">The current lyric effects</p><h2 id="effects-title">Two treatments.<br>Distinct expression.</h2></div>
-          <p>These previews use the same Apple and Dots renderers available in the KEFE editor.</p>
+          <div><p class="section-label">Visualiser examples</p><h2 id="effects-title">Motion with a pulse.<br>Made for your music.</h2></div>
+          <p>Switch between three of KEFE’s current visualisers. The examples use the same renderers and reference animations as the editor.</p>
         </div>
-        <div class="effect-grid effect-grid--current">
-          <article class="effect-card" data-slot="card"><canvas class="effect-renderer" data-effect="apple" aria-label="Live Apple lyric effect preview"></canvas><div class="effect-caption"><strong>01 &nbsp; Apple</strong><span>Focus-line animation</span></div></article>
-          <article class="effect-card" data-slot="card"><canvas class="effect-renderer" data-effect="dotmatrix" aria-label="Live Dots lyric effect preview"></canvas><div class="effect-caption"><strong>02 &nbsp; Dots</strong><span>Luminous reactive grid</span></div></article>
+        <div class="visualiser-demo" aria-label="KEFE visualiser examples">
+          <div class="visualiser-demo-tabs" role="tablist" aria-label="Choose a visualiser">
+            <button type="button" role="tab" id="demo-tab-lattice" aria-controls="visualiserDemoStage" aria-selected="true" data-demo-visualiser="lattice-drive">Lattice Drive</button>
+            <button type="button" role="tab" id="demo-tab-kaleido" aria-controls="visualiserDemoStage" aria-selected="false" data-demo-visualiser="kaleido-tunnel">Kaleido Tunnel</button>
+            <button type="button" role="tab" id="demo-tab-chrome" aria-controls="visualiserDemoStage" aria-selected="false" data-demo-visualiser="chrome-tiles">Chrome Tiles</button>
+          </div>
+          <div class="visualiser-demo-frame" id="visualiserDemoStage">
+            <div class="kefe-stage" aria-hidden="true"></div>
+            <div class="kefe-vis-tabs" hidden></div>
+            <div class="kefe-visualiser-form" hidden></div>
+            <div class="visualiser-demo-caption"><strong id="visualiserDemoTitle">Lattice Drive</strong><span id="visualiserDemoDescription">Audio-reactive 3D geometry</span></div>
+          </div>
         </div>
       </section>
     </main>
@@ -321,6 +345,80 @@ Say it like a spark</textarea>
 <script src="./apps/web/app/effects/core.js?v=lyrics-safe-area-20261205-1"></script>
 <script src="./apps/web/app/effects/lyric-apple.js?v=lyrics-safe-area-20261205-1"></script>
 <script src="./apps/web/app/effects/lyric-dot-matrix.js?v=lyrics-safe-area-20261205-1"></script>
+<script src="./apps/web/app/visualiser/shader-vis.js?v=landing-visualisers-20261205-1"></script>
+<script src="./apps/web/app/visualiser/lattice-drive.js?v=landing-visualisers-20261205-1"></script>
+<script src="./apps/web/app/visualiser/reference-motion.js?v=landing-visualisers-20261205-1"></script>
+<script>
+(() => {
+  'use strict';
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hero = document.getElementById('causticHeroCanvas');
+  if (hero) {
+    const ctx = hero.getContext('2d');
+    let sheets = [], manifest, frame = 0, elapsed = 0, last = 0, raf = 0, ready = false;
+    const base = './apps/web/app/visualiser/references/';
+    const load = async () => {
+      try {
+        const response = await fetch(base + 'manifest.json');
+        if (!response.ok) throw new Error('Caustic Waves manifest unavailable');
+        manifest = (await response.json())['caustic-waves'];
+        sheets = await Promise.all(manifest.sheets.map(src => new Promise((resolve,reject) => {
+          const img = new Image(); img.onload=()=>resolve(img); img.onerror=reject; img.src=base+src;
+        })));
+        ready = true; paint();
+      } catch (error) { console.warn('[KEFE landing Caustic Waves]', error); }
+    };
+    function paint(now=0) {
+      if (!ready) return;
+      const rect=hero.getBoundingClientRect(), dpr=Math.min(devicePixelRatio||1,1.5);
+      const w=Math.max(1,Math.round(rect.width*dpr)),h=Math.max(1,Math.round(rect.height*dpr));
+      if(hero.width!==w||hero.height!==h){hero.width=w;hero.height=h;}
+      const duration=manifest.durations[frame]||40;
+      const sheet=sheets[Math.floor(frame/manifest.perSheet)];
+      const cell=frame%manifest.perSheet, sw=manifest.width, sh=manifest.height;
+      ctx.clearRect(0,0,w,h);
+      if(sheet) {
+        const scale=Math.max(w/sw,h/sh), dw=sw*scale,dh=sh*scale;
+        ctx.drawImage(sheet,(cell%manifest.columns)*sw,Math.floor(cell/manifest.columns)*sh,sw,sh,(w-dw)/2,(h-dh)/2,dw,dh);
+      }
+      if(!reduced && now) {
+        if(last) elapsed+=Math.min(100,now-last);
+        last=now;
+        while(elapsed>=duration){elapsed-=duration;frame=(frame+1)%manifest.frames;}
+        raf=requestAnimationFrame(paint);
+      }
+    }
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAnimationFrame(raf);else if(!reduced){last=0;raf=requestAnimationFrame(paint);}});
+    load().then(()=>{if(!reduced)raf=requestAnimationFrame(paint);});
+    window.addEventListener('pagehide',()=>cancelAnimationFrame(raf),{once:true});
+  }
+  const tabs=[...document.querySelectorAll('[data-demo-visualiser]')];
+  const labels={
+    'lattice-drive':['Lattice Drive','Audio-reactive 3D geometry'],
+    'kaleido-tunnel':['Kaleido Tunnel','Original reference animation · audio-reactive'],
+    'chrome-tiles':['Chrome Tiles','Reflective tiled motion · audio-reactive']
+  };
+  function select(id) {
+    const nativeTab=document.querySelector('.kefe-vis-tabs [data-visualiser="'+id+'"]');
+    if(!nativeTab)return;
+    nativeTab.click();
+    const engine=id==='lattice-drive'?window.kefeLatticeDrive:window.kefeReferenceMotion?.engines?.().find(item=>item.id===id);
+    if(engine)engine.setEnabled(true);
+    tabs.forEach(tab=>{const active=tab.dataset.demoVisualiser===id;tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;});
+    const [title,description]=labels[id];
+    document.getElementById('visualiserDemoTitle').textContent=title;
+    document.getElementById('visualiserDemoDescription').textContent=description;
+  }
+  tabs.forEach(tab=>tab.addEventListener('click',()=>select(tab.dataset.demoVisualiser)));
+  document.querySelector('.visualiser-demo-tabs')?.addEventListener('keydown',event=>{
+    if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
+    event.preventDefault();const index=tabs.indexOf(document.activeElement);
+    const next=tabs[(index+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length];next.focus();select(next.dataset.demoVisualiser);
+  });
+  const init=()=>{if(document.querySelector('.kefe-vis-tabs [data-visualiser="lattice-drive"]'))select('lattice-drive');};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(init,0),{once:true});else setTimeout(init,0);
+})();
+</script>
 <script>
 (() => {
   'use strict';
