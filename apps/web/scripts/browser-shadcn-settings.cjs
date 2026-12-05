@@ -136,7 +136,9 @@ const server = http.createServer((req, res) => {
       await page.locator('[data-workspace-tab="audio-visuals"]').evaluate(node => node.click());
       await page.waitForSelector('.shad-vis-tabs-host .kv-card', { state: 'attached' });
       const cards = page.locator('.shad-vis-tabs-host .kv-card');
-      assert.equal(await cards.count(), 4);
+      const expectedVisualisers = await page.locator('.shad-vis-backing-controls > .kefe-vis-option').count();
+      assert.ok(expectedVisualisers >= 4, 'all registered visualisers are available');
+      assert.equal(await cards.count(), expectedVisualisers);
       for (let index = 0; index < await cards.count(); index++) {
         const card = cards.nth(index);
         const value = await card.getAttribute('data-visualiser');
