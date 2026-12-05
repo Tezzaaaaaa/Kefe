@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0a0a0a">
+  <meta name="theme-color" content="#ffffff">
   <meta name="description" content="Create expressive lyric videos with KEFE. Shape the words, set the atmosphere and export for any screen.">
   <title>KEFE — Lyric video, reimagined</title>
   <link rel="icon" href="./apps/web/assets/favicon-BWppFTml.svg" type="image/svg+xml">
@@ -224,6 +224,41 @@
       .preview-actions .shad-btn { width:100%; }
       .generator-row { gap:8px; }
     }
+
+    /* Clean light landing + swipe card rails */
+    html:root:not(#x), html:root:not(#x) body { color-scheme:light; --shad-background:#fff; --shad-foreground:#141416; --shad-card:#fff; --shad-muted:#f4f4f6; --shad-muted-foreground:#6b6b74; --shad-border:#ececf0; --shad-border-strong:#dcdce3; --ease:cubic-bezier(.22,1,.36,1); }
+    .topbar { background:rgba(255,255,255,.86); }
+    .shad-btn { border-radius:999px; }
+    .hero { display:flex; flex-direction:column; justify-content:center; text-align:center; min-height:0; padding-block:72px 40px; }
+    .hero-backdrop { display:none; }
+    .hero-copy { max-width:820px; }
+    .hero h1 { margin-inline:auto; font-size:clamp(44px,5.6vw,72px); }
+    .hero-copy p.lead { margin-inline:auto; }
+    .hero-actions { justify-content:center; }
+    .showcase { padding-block:44px; }
+    .showcase-head h2 { font-size:clamp(28px,3vw,38px); }
+    .rail-nav { display:flex; gap:8px; margin-left:auto; }
+    .rail-nav button { width:40px; height:40px; border:1px solid var(--shad-border-strong); border-radius:50%; background:#fff; color:inherit; font-size:16px; cursor:pointer; transition:opacity .25s, box-shadow .25s, transform .25s var(--ease); }
+    .rail-nav button:hover:not(:disabled) { box-shadow:0 6px 18px rgba(0,0,0,.1); transform:translateY(-1px); }
+    .rail-nav button:disabled { opacity:.3; cursor:default; }
+    .rail { display:flex; gap:18px; max-width:var(--page-width); margin:0 auto; padding:8px 2px 22px; overflow-x:auto; overscroll-behavior-x:contain; scroll-snap-type:x mandatory; scrollbar-width:none; cursor:grab; user-select:none; }
+    .rail::-webkit-scrollbar { display:none; }
+    .rail.is-moving { scroll-snap-type:none; cursor:grabbing; }
+    .card { flex:0 0 calc((100% - 36px) / 3); scroll-snap-align:start; overflow:hidden; padding:0; border:1px solid var(--shad-border); border-radius:20px; background:#fff; color:inherit; font:inherit; text-align:left; transition:transform .45s var(--ease), box-shadow .45s var(--ease); }
+    .card:hover { transform:translateY(-6px); box-shadow:0 18px 40px rgba(20,20,30,.12); }
+    .card-media { position:relative; aspect-ratio:4/3; overflow:hidden; background:#10141d; }
+    .card-media canvas, .card-media img { display:block; width:100%; height:100%; object-fit:cover; transition:transform .7s var(--ease); }
+    .card:hover .card-media img { transform:scale(1.05); }
+    .card-go { position:absolute; right:12px; bottom:12px; padding:9px 14px; border:0; border-radius:999px; background:#fff; color:#141416; font-size:11px; font-weight:600; opacity:0; transform:translateY(8px); transition:opacity .3s, transform .45s var(--ease); }
+    .card:hover .card-go, .card:focus-within .card-go, .card:focus-visible .card-go { opacity:1; transform:none; }
+    .card-text { display:block; padding:14px 16px 16px; }
+    .card-text strong { display:block; font-size:14px; }
+    .card-text span { display:block; margin-top:3px; color:var(--shad-muted-foreground); font-size:11px; }
+    button.card { cursor:pointer; }
+    button.card[aria-selected="true"] { border-color:var(--shad-primary); box-shadow:0 0 0 1px var(--shad-primary); }
+    .visualiser-demo { border-radius:20px; margin-bottom:14px; color:#fff; }
+    @media(max-width:900px) { .card { flex-basis:calc((100% - 18px) / 2); } }
+    @media(max-width:600px) { .card { flex-basis:82%; } .card-go { opacity:1; transform:none; } .rail-nav { display:none; } .hero { min-height:0; padding-block:48px 24px; } }
   </style>
 </head>
 <body>
@@ -232,7 +267,8 @@
       <a class="wordmark" href="#top" aria-label="KEFE home"><img src="./apps/web/assets/favicon-BWppFTml.svg" alt="">KEFE</a>
       <nav class="topbar-right" aria-label="Main navigation">
         <a class="top-link" href="#studio">Quick studio</a>
-        <a class="top-link" href="#effects">Effects</a>
+        <a class="top-link" href="#effects">Lyric effects</a>
+        <a class="top-link" href="#visualisers">Visualisers</a>
         <a class="top-link" href="./apps/web/index.html">CHROMA visualiser</a>
         <a class="shad-btn shad-btn--outline" data-slot="button" href="./apps/web/editor.html">Open editor <span aria-hidden="true">↗</span></a>
       </nav>
@@ -252,6 +288,42 @@
         <p class="hero-note">Type · Motion · Sound</p>
       </section>
 
+      <section class="showcase" id="effects" aria-labelledby="lyrics-title">
+        <div class="showcase-head">
+          <div><p class="section-label">Lyric effect examples</p><h2 id="lyrics-title">Pick how your words move.</h2></div>
+          <div class="rail-nav" data-rail="lyricRail"><button type="button" data-dir="-1" aria-label="Previous">←</button><button type="button" data-dir="1" aria-label="Next">→</button></div>
+        </div>
+        <div class="rail" id="lyricRail">
+          <article class="card"><div class="card-media"><canvas class="effect-renderer" data-effect="apple" data-tint="#253344" aria-label="Apple · Midnight lyric effect example"></canvas><a class="card-go" href="#studio" data-try="apple">Try it</a></div><div class="card-text"><strong>Apple · Midnight</strong><span>Focus-line lyrics</span></div></article>
+          <article class="card"><div class="card-media"><canvas class="effect-renderer" data-effect="dotmatrix" data-tint="#18212d" aria-label="Dots · Signal lyric effect example"></canvas><a class="card-go" href="#studio" data-try="dotmatrix">Try it</a></div><div class="card-text"><strong>Dots · Signal</strong><span>Reactive luminous grid</span></div></article>
+          <article class="card"><div class="card-media"><canvas class="effect-renderer" data-effect="apple" data-tint="#5a2424" aria-label="Apple · Ember lyric effect example"></canvas><a class="card-go" href="#studio" data-try="apple">Try it</a></div><div class="card-text"><strong>Apple · Ember</strong><span>Warm focus-line</span></div></article>
+          <article class="card"><div class="card-media"><canvas class="effect-renderer" data-effect="dotmatrix" data-tint="#2c1d48" aria-label="Dots · Violet lyric effect example"></canvas><a class="card-go" href="#studio" data-try="dotmatrix">Try it</a></div><div class="card-text"><strong>Dots · Violet</strong><span>Grid on deep purple</span></div></article>
+          <article class="card"><div class="card-media"><canvas class="effect-renderer" data-effect="apple" data-tint="#0f4650" aria-label="Apple · Lagoon lyric effect example"></canvas><a class="card-go" href="#studio" data-try="apple">Try it</a></div><div class="card-text"><strong>Apple · Lagoon</strong><span>Cool focus-line</span></div></article>
+          <article class="card"><div class="card-media"><canvas class="effect-renderer" data-effect="dotmatrix" data-tint="#143826" aria-label="Dots · Forest lyric effect example"></canvas><a class="card-go" href="#studio" data-try="dotmatrix">Try it</a></div><div class="card-text"><strong>Dots · Forest</strong><span>Grid on dark green</span></div></article>
+        </div>
+      </section>
+      <section class="showcase" id="visualisers" aria-labelledby="effects-title">
+        <div class="showcase-head">
+          <div><p class="section-label">Visualiser examples</p><h2 id="effects-title">Motion with a pulse.<br>Made for your music.</h2></div>
+          <div class="rail-nav" data-rail="visRail"><button type="button" data-dir="-1" aria-label="Previous">←</button><button type="button" data-dir="1" aria-label="Next">→</button></div>
+        </div>
+        <div class="visualiser-demo" aria-label="KEFE visualiser examples">
+          <div class="visualiser-demo-frame" id="visualiserDemoStage">
+            <div class="kefe-stage" aria-hidden="true"></div>
+            <div class="kefe-vis-tabs" hidden></div>
+            <div class="kefe-visualiser-form" hidden></div>
+            <div class="visualiser-demo-caption"><strong id="visualiserDemoTitle">Lattice Drive</strong><span id="visualiserDemoDescription">Audio-reactive 3D geometry</span></div>
+          </div>
+        </div>
+        <div class="rail" id="visRail" role="tablist" aria-label="Choose a visualiser">
+          <button class="card" type="button" role="tab" aria-controls="visualiserDemoStage" aria-selected="true" data-demo-visualiser="lattice-drive"><span class="card-media" style="display:block"><img src="./apps/web/app/assets/landing/lattice-drive.jpg" alt="" draggable="false"></span><span class="card-text"><strong>Lattice Drive</strong><span>Audio-reactive 3D geometry</span></span></button>
+          <button class="card" type="button" role="tab" aria-controls="visualiserDemoStage" aria-selected="false" data-demo-visualiser="kaleido-tunnel"><span class="card-media" style="display:block"><img src="./apps/web/app/assets/landing/kaleido-tunnel.jpg" alt="" draggable="false"></span><span class="card-text"><strong>Kaleido Tunnel</strong><span>Reference animation, audio-reactive</span></span></button>
+          <button class="card" type="button" role="tab" aria-controls="visualiserDemoStage" aria-selected="false" data-demo-visualiser="chrome-tiles"><span class="card-media" style="display:block"><img src="./apps/web/app/assets/landing/chrome-tiles.jpg" alt="" draggable="false"></span><span class="card-text"><strong>Chrome Tiles</strong><span>Reflective tiled motion</span></span></button>
+          <button class="card" type="button" role="tab" aria-controls="visualiserDemoStage" aria-selected="false" data-demo-visualiser="prismatic-orb"><span class="card-media" style="display:block"><img src="./apps/web/app/assets/landing/prismatic-orb.jpg" alt="" draggable="false"></span><span class="card-text"><strong>Prismatic Orb</strong><span>Reference animation, audio-reactive</span></span></button>
+          <button class="card" type="button" role="tab" aria-controls="visualiserDemoStage" aria-selected="false" data-demo-visualiser="caustic-waves"><span class="card-media" style="display:block"><img src="./apps/web/app/assets/landing/caustic-waves.jpg" alt="" draggable="false"></span><span class="card-text"><strong>Caustic Waves</strong><span>Reference animation, audio-reactive</span></span></button>
+          <button class="card" type="button" role="tab" aria-controls="visualiserDemoStage" aria-selected="false" data-demo-visualiser="cobalt-bloom"><span class="card-media" style="display:block"><img src="./apps/web/app/assets/landing/cobalt-bloom.jpg" alt="" draggable="false"></span><span class="card-text"><strong>Cobalt Bloom</strong><span>Reference animation, audio-reactive</span></span></button>
+        </div>
+      </section>
       <section class="generator-section" id="studio" aria-labelledby="studio-title">
         <div class="section-wrap">
           <div class="intro-head">
@@ -331,25 +403,6 @@ Say it like a spark</textarea>
           </div>
         </div>
       </section>
-      <section class="showcase" id="effects" aria-labelledby="effects-title">
-        <div class="showcase-head">
-          <div><p class="section-label">Visualiser examples</p><h2 id="effects-title">Motion with a pulse.<br>Made for your music.</h2></div>
-          <p>Switch between three of KEFE’s current visualisers. The examples use the same renderers and reference animations as the editor.</p>
-        </div>
-        <div class="visualiser-demo" aria-label="KEFE visualiser examples">
-          <div class="visualiser-demo-tabs" role="tablist" aria-label="Choose a visualiser">
-            <button type="button" role="tab" id="demo-tab-lattice" aria-controls="visualiserDemoStage" aria-selected="true" data-demo-visualiser="lattice-drive">Lattice Drive</button>
-            <button type="button" role="tab" id="demo-tab-kaleido" aria-controls="visualiserDemoStage" aria-selected="false" data-demo-visualiser="kaleido-tunnel">Kaleido Tunnel</button>
-            <button type="button" role="tab" id="demo-tab-chrome" aria-controls="visualiserDemoStage" aria-selected="false" data-demo-visualiser="chrome-tiles">Chrome Tiles</button>
-          </div>
-          <div class="visualiser-demo-frame" id="visualiserDemoStage">
-            <div class="kefe-stage" aria-hidden="true"></div>
-            <div class="kefe-vis-tabs" hidden></div>
-            <div class="kefe-visualiser-form" hidden></div>
-            <div class="visualiser-demo-caption"><strong id="visualiserDemoTitle">Lattice Drive</strong><span id="visualiserDemoDescription">Audio-reactive 3D geometry</span></div>
-          </div>
-        </div>
-      </section>
     </main>
     <footer class="closing"><a class="wordmark" href="#top">KEFE</a><p>Lyric video, made yours.</p></footer>
   </div>
@@ -409,7 +462,10 @@ Say it like a spark</textarea>
   const labels={
     'lattice-drive':['Lattice Drive','Audio-reactive 3D geometry'],
     'kaleido-tunnel':['Kaleido Tunnel','Original reference animation · audio-reactive'],
-    'chrome-tiles':['Chrome Tiles','Reflective tiled motion · audio-reactive']
+    'chrome-tiles':['Chrome Tiles','Reflective tiled motion · audio-reactive'],
+    'prismatic-orb':['Prismatic Orb','Original reference animation · audio-reactive'],
+    'caustic-waves':['Caustic Waves','Original reference animation · audio-reactive'],
+    'cobalt-bloom':['Cobalt Bloom','Original reference animation · audio-reactive']
   };
   function select(id) {
     const nativeTab=document.querySelector('.kefe-vis-tabs [data-visualiser="'+id+'"]');
@@ -423,7 +479,7 @@ Say it like a spark</textarea>
     document.getElementById('visualiserDemoDescription').textContent=description;
   }
   tabs.forEach(tab=>tab.addEventListener('click',()=>select(tab.dataset.demoVisualiser)));
-  document.querySelector('.visualiser-demo-tabs')?.addEventListener('keydown',event=>{
+  document.getElementById('visRail')?.addEventListener('keydown',event=>{
     if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
     event.preventDefault();const index=tabs.indexOf(document.activeElement);
     const next=tabs[(index+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length];next.focus();select(next.dataset.demoVisualiser);
@@ -459,9 +515,10 @@ Say it like a spark</textarea>
       const dpr=Math.min(window.devicePixelRatio||1,2),width=Math.round(rect.width*dpr),height=Math.round(rect.height*dpr);
       if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
       const ctx=canvas.getContext('2d'); if(!ctx)return;
-      ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,rect.width,rect.height);
-      const bg=ctx.createLinearGradient(0,0,rect.width,rect.height);bg.addColorStop(0,effect==='apple'?'#253344':'#18212d');bg.addColorStop(.55,'#111a26');bg.addColorStop(1,'#080c12');ctx.fillStyle=bg;ctx.fillRect(0,0,rect.width,rect.height);
-      try{draw(ctx,rect.width,rect.height,styles[effect],samples[effect],t);}catch(error){console.error('[KEFE landing preview]',effect,error);}
+      const zoom=effect==='dotmatrix'?2.6:1,vw=rect.width*zoom,vh=rect.height*zoom;
+      ctx.setTransform(dpr/zoom,0,0,dpr/zoom,0,0);ctx.clearRect(0,0,vw,vh);
+      const bg=ctx.createLinearGradient(0,0,vw,vh);bg.addColorStop(0,canvas.dataset.tint);bg.addColorStop(.55,'#111a26');bg.addColorStop(1,'#080c12');ctx.fillStyle=bg;ctx.fillRect(0,0,vw,vh);
+      try{draw(ctx,vw,vh,styles[effect],samples[effect],t);}catch(error){console.error('[KEFE landing preview]',effect,error);}
     });
     if(!reduceMotion)requestAnimationFrame(render);
   }
@@ -523,6 +580,65 @@ Say it like a spark</textarea>
   document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAnimationFrame(frame);else if(!reduceMotion){cancelAnimationFrame(frame);frame=requestAnimationFrame(tick);}});
   window.addEventListener('pagehide',()=>{cancelAnimationFrame(frame);if(imageUrl)URL.revokeObjectURL(imageUrl);},{once:true});
   setEffect('apple');paint(performance.now());if(!reduceMotion)frame=requestAnimationFrame(tick);
+})();
+</script>
+
+<script>
+(() => {
+  'use strict';
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.querySelectorAll('[data-rail]').forEach(nav => {
+    const rail = document.getElementById(nav.dataset.rail);
+    const buttons = [...nav.children];
+    let raf = 0, goal = 0, drag = null, dragged = false;
+    const max = () => rail.scrollWidth - rail.clientWidth;
+    const step = () => rail.children[0].getBoundingClientRect().width + 18;
+    const sync = () => { buttons[0].disabled = rail.scrollLeft < 2; buttons[1].disabled = rail.scrollLeft > max() - 2; };
+    const stop = () => { cancelAnimationFrame(raf); raf = 0; rail.classList.remove('is-moving'); };
+    function glide(index) {
+      const to = Math.max(0, Math.min(max(), index * step()));
+      stop(); goal = to;
+      if (reduce) { rail.scrollLeft = to; return; }
+      const from = rail.scrollLeft, start = performance.now();
+      rail.classList.add('is-moving');
+      const frame = now => {
+        const p = Math.min(1, (now - start) / 620);
+        rail.scrollLeft = from + (to - from) * (1 - Math.pow(1 - p, 4));
+        if (p < 1) raf = requestAnimationFrame(frame); else stop();
+      };
+      raf = requestAnimationFrame(frame);
+    }
+    buttons.forEach(b => b.addEventListener('click', () => glide(Math.round((raf ? goal : rail.scrollLeft) / step()) + Number(b.dataset.dir))));
+    rail.addEventListener('scroll', sync, { passive: true });
+    rail.addEventListener('wheel', stop, { passive: true });
+    rail.addEventListener('pointerdown', e => {
+      dragged = false;
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      stop();
+      drag = { x: e.clientX, left: rail.scrollLeft, lastX: e.clientX, t: e.timeStamp, v: 0 };
+    });
+    window.addEventListener('pointermove', e => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x;
+      if (Math.abs(dx) > 5) { dragged = true; rail.classList.add('is-moving'); }
+      if (!dragged) return;
+      rail.scrollLeft = drag.left - dx;
+      drag.v = (drag.lastX - e.clientX) / Math.max(1, e.timeStamp - drag.t);
+      drag.lastX = e.clientX; drag.t = e.timeStamp;
+    });
+    const release = e => {
+      if (!drag) return;
+      const velocity = e.timeStamp - drag.t < 80 ? drag.v : 0;
+      drag = null;
+      if (dragged) glide(Math.round((rail.scrollLeft + velocity * 220) / step()));
+    };
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
+    rail.addEventListener('click', e => { if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; } }, true);
+    rail.addEventListener('dragstart', e => e.preventDefault());
+    new ResizeObserver(sync).observe(rail);
+  });
+  document.querySelectorAll('[data-try]').forEach(link => link.addEventListener('click', () => document.querySelector('[data-quick-effect="' + link.dataset.try + '"]')?.click()));
 })();
 </script>
 
