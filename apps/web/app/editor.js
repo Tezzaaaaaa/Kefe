@@ -777,12 +777,13 @@
     try{localStorage.setItem(effectDefaultsKey,JSON.stringify(defaults));return true;}catch(_){return false;}
   }
   function setEffect(id){
+    const changed=state.effect!==id;
     state.effect=id;
     window.kefeStyle?.activate?.(id);
     applyEffectDefault(id);
     const savedDefaults=readEffectDefaults()[id];
     const lyricStudio=window.kefeLyricStudio;
-    if(lyricStudio?.applySettings){
+    if(changed&&lyricStudio?.applySettings){
       if(savedDefaults?.lyricStudio){
         const settings=lyricStudio.settings();
         if(settings.mode!=='line')lyricStudio.applySettings({...settings,mode:'line'});
