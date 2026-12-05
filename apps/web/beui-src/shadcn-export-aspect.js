@@ -4,10 +4,12 @@
    select (setting .value and firing "change", exactly like the toolbar does) and mirrors it back,
    so it cannot drift from the canvas, lyrics layout or export size. */
 
+/* Wording rule: the ratio is the bold value, then the shape, then where it fits —
+   each on its own line, short enough to stay on one row inside the preview column. */
 const RATIOS = [
-  ["16:9", "Landscape", "YouTube · Landscape"],
-  ["9:16", "Portrait", "TikTok · Reels · Shorts"],
-  ["1:1", "Square", "Instagram · Square"],
+  ["16:9", "Landscape", "YouTube · web"],
+  ["9:16", "Portrait", "Reels · TikTok · Shorts"],
+  ["1:1", "Square", "Feed posts · album art"],
 ];
 
 /* Same arithmetic as the exporter's dimsForRes() in editor.js. */
@@ -42,7 +44,8 @@ function buildPicker({ id, labelId, labelText, select, resolution, format, withS
     button.dataset.variant = "outline";
     button.dataset.aspect = value;
     button.setAttribute("aria-pressed", "false");
-    button.title = `${name} ${value} · ${platforms}`;
+    button.title = `${value} ${name} · ${platforms}`;
+    button.setAttribute("aria-label", `${value} ${name}, best for ${platforms}`);
     button.innerHTML = `<span class="kefe-export-aspect-ratio">${value}</span><span class="kefe-export-aspect-name">${platforms}</span>`;
     button.addEventListener("click", () => {
       if (select.value === value) return;

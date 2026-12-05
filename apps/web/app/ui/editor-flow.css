@@ -1,0 +1,188 @@
+/* KEFE — one flowing page.
+
+   Loaded after layout-lock.css, so this is the final authority on the editor frame.
+   It replaces the locked-viewport shell with an ordinary scrolling document:
+
+     1. Nothing is pinned to 100dvh. The header, preview, transport, step header and
+        the settings workspace stack in normal flow, and the page scrolls over all of
+        them, so a phone gets the same preview it gets on desktop and the small screen
+        is no longer squeezed into the leftover space.
+     2. The preview keeps a single height token for every size (--ef-preview-h), so the
+        stage is identical no matter which step is open. Fullscreen still works.
+     3. The settings workspace no longer scrolls by itself: it grows and the document
+        scrolls instead. The compact step bar can remain reachable while editing long
+        sections without freezing the preview.
+     4. The floating toolbar rides at the bottom of the preview only while a visual
+        editing step (Lyrics → Visualiser) is open, then goes away for Export.
+
+   Scoped to :has(.kefe-editor) so no other page can pick these rules up. */
+
+/* ── Tokens ──────────────────────────────────────────────────────────────────── */
+
+html:has(.kefe-editor) {
+  --ef-preview-h: clamp(220px, 34dvh, 460px);
+  --ef-gap: 12px;
+  --ef-gutter: 12px;
+  --ef-toolbar-h: 44px;
+}
+@media (max-width: 1000px), (min-width: 1000px) and (max-height: 540px) {
+  html:has(.kefe-editor) { --ef-preview-h: clamp(200px, 30dvh, 360px); }
+}
+@media (max-width: 760px) {
+  html:has(.kefe-editor) { --ef-preview-h: clamp(200px, 30dvh, 340px); }
+  /* One column: keep the stage inside the viewport width at 16:9 rather than letting
+     the fixed height letterbox it, so the phone gets the whole frame, not a slice. */
+  html:has(.kefe-editor) :is(.kefe-preview, .kefe-stage) { max-height: var(--ef-preview-h); }
+  html:has(.kefe-editor) .kefe-preview { height: auto !important; min-height: 0 !important; }
+  html:has(.kefe-editor) .kefe-preview > .kefe-stage.is-16x9 {
+    height: auto !important;
+    max-height: var(--ef-preview-h);
+    width: 100%;
+  }
+}
+/* Portrait keeps the 16:9 stage inside the phone width without eating the page. */
+@media (min-width: 1000px) and (min-height: 540px) {
+  /* A large preview is the default on desktop: the controls are beside it, so the
+     canvas takes the widest shape that still leaves the transport room. */
+  html:has(.kefe-editor) {
+    --ef-preview-h: min(calc(100dvh - var(--lk-header-h) - 140px),
+                         calc((100vw - var(--lk-side-w, 560px) - 24px) * .5625), 720px);
+  }
+  /* Vertical posts keep the same box but cap the square inside it. */
+  html:has(.kefe-editor):has(.kefe-stage.is-9x16) {
+    --ef-preview-h: min(calc(100dvh - var(--lk-header-h) - 140px),
+                        calc(100vw - var(--lk-side-w, 560px) - 24px), 720px);
+  }
+}
+
+/* ── Document flow ───────────────────────────────────────────────────────────── */
+
+html:has(.kefe-editor),
+body:has(.kefe-editor) {
+  height: auto !important;
+  min-height: 100dvh !important;
+  max-height: none !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: none;
+}
+
+html:root .kefe-editor {
+  grid-template-rows: var(--lk-header-h) auto auto !important;
+  height: auto !important;
+  min-height: 100dvh !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+/* The header stays available; everything else scrolls under it like a normal site. */
+html:root .kefe-editor > .kefe-sidebar {
+  position: sticky !important;
+  top: 0;
+  z-index: 60 !important;
+  background: var(--bg, #171719);
+  border-bottom: 1px solid var(--line-soft, rgba(255, 255, 255, .07));
+}
+
+html:root .kefe-editor > .kefe-work,
+html:root .kefe-editor > .kefe-editing {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+/* ── Preview ─────────────────────────────────────────────────────────────────── */
+
+html:root .kefe-editor .kefe-preview {
+  height: var(--ef-preview-h) !important;
+  min-height: var(--ef-preview-h) !important;
+  max-height: var(--ef-preview-h) !important;
+  position: relative;
+}
+
+/* ── Settings workspace: grows instead of scrolling internally ───────────────── */
+
+html:root .kefe-editor .kefe-settings-mount,
+html:root .kefe-editor #kefe-settings-panel,
+html:root .kefe-editor .kefe-settings-columns,
+html:root .kefe-editor #kefe-workspace-content-panel,
+html:root .kefe-editor .kefe-workspace:not([hidden]) {
+  height: auto !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+  overscroll-behavior: auto !important;
+}
+
+/* The step header sticks under the app header while its section scrolls, so Back /
+   Next stay one tap away on a phone without pinning the whole workspace. */
+html:root .kefe-editor #kefe-settings-panel > .kefe-step-header {
+  position: sticky;
+  top: var(--lk-header-h);
+  z-index: 40;
+  padding: 8px var(--lk-gutter) 10px !important;
+  margin: 0 !important;
+  background: color-mix(in srgb, var(--bg, #171719) 88%, transparent);
+  border-bottom: 1px solid var(--line-soft, rgba(255, 255, 255, .07));
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+}
+
+/* The primary action rides at the bottom of the viewport once the step content is
+   taller than the screen; it never covers the preview while it is in view. */
+@media (max-width: 760px) {
+  html:root .kefe-editor #kefe-settings-panel > .kefe-step-nav {
+    position: sticky;
+    bottom: 0;
+    z-index: 40;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 8px 0 0 !important;
+    padding: 10px var(--lk-gutter) calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+    background: color-mix(in srgb, var(--bg, #171719) 92%, transparent);
+    border-top: 1px solid var(--line-soft, rgba(255, 255, 255, .07));
+    backdrop-filter: blur(18px) saturate(1.2);
+    -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  }
+}
+
+/* ── Preview overlay toolbar: visual editing steps only ──────────────────────── */
+
+/* Lyrics, Effects, Background and Visualiser keep the toolbar over the bottom of the
+   preview. Export (and Media) do not — there is nothing to nudge over the canvas. */
+html:root[data-kefe-step="export"] .kefe-editor .kefe-stage > #kefeFloatingToolbar.is-preview-overlay,
+html:root[data-kefe-step="media"] .kefe-editor .kefe-stage > #kefeFloatingToolbar.is-preview-overlay {
+  display: none !important;
+}
+
+/* Clear the transport bar inside the stage so the strip never covers the scrubber. */
+html:root .kefe-editor .kefe-stage > #kefeFloatingToolbar.is-preview-overlay {
+  bottom: calc(var(--lk-timeline-h, 44px) + 18px) !important;
+  transition: opacity .2s ease, transform .24s cubic-bezier(.2, .8, .2, 1);
+}
+/* The strip narrows on phones instead of overflowing the frame: the ratio label and the
+   ratio popover are the first things to go, the tools stay. */
+@media (max-width: 560px) {
+  html:root .kefe-editor .kefe-stage > #kefeFloatingToolbar.is-preview-overlay {
+    bottom: calc(var(--lk-timeline-h, 44px) + 12px) !important;
+    max-width: calc(100% - 20px) !important;
+  }
+  html:root .kefe-editor .kefe-stage > #kefeFloatingToolbar.is-preview-overlay .kft-bar {
+    gap: 2px !important;
+    padding: 4px !important;
+  }
+  html:root .kefe-editor .kefe-stage > #kefeFloatingToolbar.is-preview-overlay .kft-cell--ratio > span { display: none !important; }
+  html:root .kefe-editor .kefe-stage > #kefeFloatingToolbar.is-preview-overlay .kft-cell { min-width: 32px !important; }
+}
+@media (max-width: 400px) {
+  html:root .kefe-editor .kefe-stage > #kefeFloatingToolbar.is-preview-overlay :is(.kft-btn, .kft-cell) {
+    min-width: 30px !important;
+    height: 30px !important;
+  }
+  html:root .kefe-editor .kefe-stage > #kefeFloatingToolbar.is-preview-overlay .kft-btn > svg { width: 15px; height: 15px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:root .kefe-editor .kefe-stage > #kefeFloatingToolbar.is-preview-overlay { transition: none; }
+}
