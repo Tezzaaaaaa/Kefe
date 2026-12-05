@@ -205,16 +205,16 @@ html:root[data-kefe-step="visualiser"] .kefe-editor .kbc-group .kefe-background-
   .kefe-step-dot.is-current::before { background: var(--shad-primary, #d92f33); }
   .kefe-step-dot:focus-visible { border-radius: 6px; }
 
-  .kefe-step-line { gap: 10px; }
-  .kefe-step-count { font-size: 11px; }
-  .kefe-step-title { font-size: 16px; }
+  .kefe-step-line { gap: 8px; }
+  .kefe-step-count { font-size: 10px; }
+  .kefe-step-title { font-size: 14px; }
   .kefe-step-preview {
     display: inline-flex;
     flex: 0 0 auto;
     align-items: center;
     justify-content: center;
-    min-height: 36px;
-    padding: 0 12px;
+    min-height: 30px;
+    padding: 0 10px;
     border: 1px solid var(--shad-border, #34353c);
     border-radius: 999px;
     background: var(--shad-card, #202126);
@@ -238,10 +238,10 @@ html:root[data-kefe-step="visualiser"] .kefe-editor .kbc-group .kefe-background-
   .kefe-step-nav.is-last { grid-template-columns: minmax(0, 1fr); }
   .kefe-step-back,
   .kefe-step-next {
-    min-height: 48px;
-    padding: 0 14px;
-    border-radius: 12px;
-    font-size: 15px;
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-size: 13px;
   }
 }
 
