@@ -1,142 +1,98 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f5f6f9">
-  <meta name="description" content="Upload a poster or image and shape its visual direction with KEFE Poster Beautification.">
-  <title>Poster Beautification — KEFE</title>
-  <link rel="icon" href="./apps/web/assets/favicon-BWppFTml.svg" type="image/svg+xml">
-  <style>
-    :root{color-scheme:light;--ink:#202124;--muted:#858991;--soft:#f4f5f8;--line:#e9ebf0;--accent:#e34b43;--page:780px;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-    *{box-sizing:border-box}html{min-height:100%;background:#f5f6f9}body{margin:0;color:var(--ink);background:#fff;min-height:100vh;-webkit-font-smoothing:antialiased}button,input,textarea{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}
-    .app{width:min(100%,900px);min-height:100vh;margin:auto;background:#fff}.topbar{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(20px,5vw,42px);border-bottom:1px solid #f0f1f4}.brand{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;letter-spacing:-.04em}.brand img{width:30px;height:30px}.top-actions{display:flex;align-items:center;gap:14px}.top-actions a{font-size:12px;color:#747982}.top-actions .editor-link{padding:9px 13px;border:1px solid var(--line);border-radius:9px;color:var(--ink)}
-    main{width:min(100% - 48px,var(--page));margin:0 auto;padding:30px 0 64px}.examples{position:relative;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:0;height:390px;margin:4px 0 18px;padding:12px 0 22px}.example{position:relative;height:320px;overflow:hidden;border-radius:24px;box-shadow:0 12px 34px #252b381c;background:#f0ede7}.example:nth-child(1){transform:rotate(-4deg) translateX(8px) scale(.94);z-index:1}.example:nth-child(2){height:360px;transform:translateY(-4px);z-index:2}.example:nth-child(3){transform:rotate(4deg) translateX(-8px) scale(.94);z-index:1}.poster{position:absolute;inset:0;padding:22px 15px;display:flex;flex-direction:column;align-items:center;text-align:center;overflow:hidden}.poster:before{content:"";position:absolute;inset:0;background:linear-gradient(145deg,#ffffffa8,transparent 42%)}.poster>*{position:relative}.poster .mini{font-size:9px;letter-spacing:.2em;color:#6d665e}.poster h3{margin:16px 0 6px;font-family:Georgia,serif;font-size:clamp(17px,3vw,27px);line-height:1.05;font-weight:500;color:#38352f}.poster p{font-size:9px;line-height:1.5;color:#716a60}.duck{background:linear-gradient(150deg,#f5f2e9,#e5d7bd 55%,#b85c35)}.duck .food{margin-top:auto;width:100%;height:45%;border-radius:50% 50% 20% 20%;background:radial-gradient(ellipse at 50% 45%,#b74b25 0 25%,#d47a3e 26% 40%,#f5e8cf 42% 60%,#fff 62%);filter:drop-shadow(0 8px 8px #65452d55)}.duck .stamp{margin-top:12px;padding:5px 9px;background:#fff9;border:1px solid #d7c8b5;font-size:8px}.noodles{background:linear-gradient(160deg,#d6b47c,#f4e5c7 54%,#9caa79)}.noodles h3{font-size:24px}.noodles .bowl{width:78%;aspect-ratio:1;margin:15px auto 8px;border-radius:50%;background:radial-gradient(circle at 50% 48%,#e9dfbd 0 38%,#758b62 39% 43%,#f8f2dc 44% 56%,#71856c 58% 64%,#e4d3aa 65%);box-shadow:0 10px 16px #50412b44}.noodles .caption{padding:8px 10px;background:#fff9;border-radius:5px;font-size:9px}.festival{background:linear-gradient(160deg,#e74b2e,#f8c2a5 50%,#fff0dd)}.festival h3{margin-top:28px;font-size:24px;letter-spacing:.03em}.festival .moon{width:74px;height:74px;margin:20px auto 10px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff8d9,#e8bb75 55%,#bd714a);box-shadow:0 0 0 8px #fff5}.festival .columns{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-top:auto}.festival .columns span{height:42px;background:#fff9;border-radius:4px}
-    h1{margin:4px 0 42px;text-align:center;font-size:clamp(28px,5vw,40px);font-weight:650;letter-spacing:-.055em}.field-head{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:0 0 16px}.field-head label,.field-head h2{margin:0;font-size:clamp(17px,3vw,21px);font-weight:600;letter-spacing:-.035em}.count{font-size:15px;color:#9a9da4;white-space:nowrap}.count strong{font-weight:500}.required{color:var(--accent)}
-    .dropzone{position:relative;display:flex;min-height:230px;align-items:center;justify-content:center;flex-direction:column;gap:14px;border:2px dashed #e7eaf0;border-radius:22px;background:#f7f8fa;color:#737780;transition:border-color .18s,background .18s;cursor:pointer}.dropzone.drag{border-color:#a9b6ca;background:#f0f3f8}.dropzone svg{width:36px;height:36px;stroke:#686d75}.dropzone strong{font-size:17px;font-weight:500}.dropzone small{font-size:12px;color:#9a9da4}.dropzone input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-    .uploads{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-top:12px}.upload-thumb{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--soft)}.upload-thumb img{width:100%;height:100%;object-fit:cover}.remove-upload{position:absolute;top:5px;right:5px;width:24px;height:24px;border:0;border-radius:50%;background:#16181dcc;color:white;font-size:16px;line-height:1}
-    .direction{margin-top:54px}.direction label{display:block;margin:0 0 16px;font-size:21px;font-weight:600;letter-spacing:-.035em}.direction textarea{display:block;width:100%;min-height:168px;padding:25px 26px;resize:vertical;border:0;border-radius:22px;outline:none;background:#f5f6f9;color:var(--ink);font-size:16px;line-height:1.7}.direction textarea::placeholder{color:#999da5}.direction textarea:focus{box-shadow:inset 0 0 0 1px #d8dce4}
-    .generate{position:sticky;bottom:14px;display:block;width:calc(100% + 36px);min-height:68px;margin:24px -18px 0;border:0;border-radius:23px;background:#24262b;color:white;font-size:19px;font-weight:600;box-shadow:0 8px 24px #16181a1a}.generate:disabled{background:#d1d2d4;color:#fff;cursor:not-allowed;box-shadow:none}.generate:not(:disabled):active{transform:translateY(1px)}.status{min-height:22px;margin:12px 0 0;text-align:center;color:#7c8189;font-size:12px}
-    .result{display:none;margin-top:28px;padding:20px;border:1px solid var(--line);border-radius:18px;background:#fff}.result.show{display:block}.result-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.result-head h2{margin:0;font-size:17px}.result canvas{display:block;width:100%;max-height:620px;object-fit:contain;border-radius:10px;background:#f1f1f1}.result-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}.result-actions a,.result-actions button{padding:10px 14px;border:1px solid var(--line);border-radius:9px;background:white;font-size:12px}
-    .privacy{margin:16px 0 0;text-align:center;color:#a0a3aa;font-size:11px;line-height:1.6}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-    @media(max-width:600px){.topbar{height:60px;padding-inline:20px}.brand{font-size:16px}.top-actions{gap:8px}.top-actions a{font-size:11px}.top-actions .editor-link{padding:8px 10px}main{width:calc(100% - 48px);padding-top:20px}.examples{height:350px;margin-top:0;margin-bottom:14px}.example{height:286px;border-radius:21px}.example:nth-child(2){height:328px}.example:nth-child(1){transform:rotate(-4deg) translateX(8px) scale(.92)}.example:nth-child(3){transform:rotate(4deg) translateX(-8px) scale(.92)}.poster{padding:18px 10px}.noodles h3,.festival h3{font-size:20px}h1{margin-bottom:42px}.dropzone{min-height:214px}.direction{margin-top:52px}.direction label{font-size:19px}.direction textarea{min-height:165px;padding:20px 22px;font-size:15px}.generate{min-height:64px;font-size:18px}.uploads{grid-template-columns:repeat(4,minmax(0,1fr))}}
-    @media(min-width:760px){main{padding-top:34px}.examples{height:410px}.dropzone{min-height:250px}}
-    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f6f9">
+<meta name="description" content="KEFE Poster Beautification">
+<title>Poster Beautification — KEFE</title>
+<link rel="icon" href="./apps/web/assets/favicon-BWppFTml.svg" type="image/svg+xml">
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#202124;background:#f4f5f8;font-synthesis:none;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;--sheet:#fff;--ink:#202124;--muted:#92959c;--line:#e7e9ee;--accent:#e34d43}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#f4f5f8}body{min-height:100svh}button,input,textarea{font:inherit}button{cursor:pointer}
+.site-header{height:114px;max-width:1100px;margin:auto;padding:0 26px;display:flex;align-items:center;justify-content:space-between;color:#17191d}.brand{display:flex;align-items:center;gap:12px;font-size:23px;font-weight:700;letter-spacing:-1px}.brand img{width:50px;height:50px}.header-actions{display:flex;gap:22px;align-items:center}.header-actions a{color:inherit;text-decoration:none}.profile{width:58px;height:58px;border:1px solid #d7d9de;border-radius:50%;display:grid;place-items:center}.profile svg{width:27px;height:27px}.menu{width:42px;height:42px;border:0;background:none;padding:7px}.menu span{display:block;height:2px;background:#222;margin:7px 0;border-radius:2px}
+.backdrop{position:fixed;inset:0;background:rgba(0,0,0,.48);z-index:2;pointer-events:none}
+.sheet{position:relative;z-index:3;width:min(100%,900px);min-height:calc(100svh - 114px);margin:0 auto;background:var(--sheet);border-radius:40px 40px 0 0;padding:84px clamp(22px,5.2vw,44px) 70px;box-shadow:0 -8px 38px #1519230a}
+.close{position:absolute;right:24px;top:25px;width:60px;height:60px;border-radius:50%;border:2px solid #e7e9ee;background:#fff;display:grid;place-items:center;color:#26292e;z-index:4}.close svg{width:30px;height:30px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round}
+.carousel{height:420px;position:relative;max-width:730px;margin:0 auto 48px;overflow:visible;perspective:1100px;touch-action:pan-y}.poster-card{position:absolute;top:50%;left:50%;width:31%;height:390px;transform-origin:center center;border-radius:28px;overflow:hidden;background:#f2f2f2;box-shadow:0 16px 38px #20263322;transition:transform .78s cubic-bezier(.22,.75,.22,1),opacity .65s ease,filter .65s ease;will-change:transform,opacity}.poster-card img{display:block;width:100%;height:100%;object-fit:cover}.poster-card.pos-left{transform:translate(-150%,-50%) rotate(-5deg) scale(.91);z-index:1;opacity:.95}.poster-card.pos-center{transform:translate(-50%,-50%) rotate(0) scale(1);z-index:3;opacity:1}.poster-card.pos-right{transform:translate(50%,-50%) rotate(5deg) scale(.91);z-index:2;opacity:.97}.poster-card.pos-hidden-left{transform:translate(-240%,-50%) rotate(-9deg) scale(.78);opacity:0;z-index:0}.poster-card.pos-hidden-right{transform:translate(140%,-50%) rotate(9deg) scale(.78);opacity:0;z-index:0}
+h1{margin:0 0 48px;text-align:center;font-size:clamp(32px,5vw,42px);line-height:1.15;font-weight:650;letter-spacing:-1.5px}
+.field{margin:0 0 48px}.field-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}.field-heading label,.field-heading h2,.field>label{font-size:clamp(19px,3vw,23px);line-height:1.3;font-weight:600;letter-spacing:-.55px;margin:0}.required{color:var(--accent)}.counter{font-size:18px;color:#9699a0;white-space:nowrap}.dropzone{height:280px;position:relative;border:2px dashed #e8ebf0;border-radius:26px;background:#f6f7fa;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;color:#6d7077;cursor:pointer;transition:background .2s,border-color .2s}.dropzone.drag{background:#eef1f7;border-color:#aeb7c7}.dropzone svg{width:43px;height:43px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}.dropzone span{font-size:21px}.dropzone small{font-size:13px;color:#a0a3aa;margin-top:-13px}.dropzone input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.upload-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:14px}.thumb{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#f0f1f4}.thumb img{width:100%;height:100%;object-fit:cover}.thumb button{position:absolute;right:6px;top:6px;width:26px;height:26px;border:0;border-radius:50%;background:#202124d9;color:white;font-size:18px;line-height:1}
+.direction{margin-top:0}.direction>label{display:block;margin:0 0 20px;font-size:clamp(19px,3vw,23px);font-weight:600;letter-spacing:-.55px}.direction textarea{width:100%;height:178px;resize:vertical;border:0;outline:0;border-radius:24px;background:#f5f6f9;padding:26px 28px;font-size:19px;line-height:1.55;color:var(--ink)}.direction textarea::placeholder{color:#999ca3}.direction textarea:focus{box-shadow:inset 0 0 0 1px #d9dce3}
+.option-field{margin-top:38px}.option-title{margin:0 0 16px;font-size:19px;font-weight:600;letter-spacing:-.35px}.chips{display:flex;flex-wrap:wrap;gap:10px}.chip{position:relative}.chip input{position:absolute;opacity:0;pointer-events:none}.chip span{min-height:42px;padding:10px 16px;display:flex;align-items:center;border:1px solid #e4e6eb;border-radius:12px;color:#60646c;background:#fff;font-size:14px;transition:background .15s,border-color .15s,color .15s}.chip input:checked+span{background:#f0f3f9;border-color:#aeb8ca;color:#20242b}.chip input:focus-visible+span{outline:2px solid #7186ad;outline-offset:2px}
+.generate{width:100%;height:76px;margin:34px 0 0;border:0;border-radius:24px;background:#24262b;color:white;font-size:21px;font-weight:600;transition:opacity .2s,transform .2s}.generate:disabled{background:#d1d2d4;color:#fff;cursor:not-allowed}.generate:not(:disabled):active{transform:scale(.995)}.status{min-height:20px;margin:14px 0 0;text-align:center;font-size:13px;color:#888d95}.editor-link{display:block;text-align:center;margin:26px 0 0;color:#777c84;text-decoration:none;font-size:13px}
+@media(min-width:760px){.sheet{min-height:calc(100svh - 114px)}.poster-card{width:31%;height:390px}.carousel{height:430px}}
+@media(max-width:600px){.site-header{height:194px;padding:0 25px;align-items:center}.brand{font-size:23px;gap:10px}.brand img{width:51px;height:51px}.header-actions{gap:24px}.profile{width:58px;height:58px}.sheet{margin-top:0;min-height:calc(100svh - 194px);border-radius:40px 40px 0 0;padding:84px 25px 48px}.close{right:24px;top:25px;width:60px;height:60px}.carousel{height:420px;margin-bottom:48px;margin-left:-12px;margin-right:-12px;width:calc(100% + 24px)}.poster-card{width:31%;height:390px;border-radius:27px}.poster-card.pos-left{transform:translate(-150%,-50%) rotate(-5deg) scale(.91)}.poster-card.pos-right{transform:translate(50%,-50%) rotate(5deg) scale(.91)}h1{font-size:40px;margin-bottom:48px;letter-spacing:-1.8px}.field{margin-bottom:54px}.field-heading{margin-bottom:20px}.field-heading label{font-size:21px}.counter{font-size:17px}.dropzone{height:280px;border-radius:25px;gap:24px}.dropzone span{font-size:21px}.direction>label{font-size:21px;margin-bottom:20px}.direction textarea{height:178px;padding:26px 27px;font-size:19px}.option-field{margin-top:34px}.option-title{font-size:18px}.generate{height:76px;margin-top:32px}.upload-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:380px){.sheet{padding-left:20px;padding-right:20px}.poster-card{width:32%;height:355px}.carousel{height:390px}.poster-card.pos-left{transform:translate(-142%,-50%) rotate(-5deg) scale(.89)}.poster-card.pos-right{transform:translate(42%,-50%) rotate(5deg) scale(.89)}h1{font-size:35px}.field-heading label{font-size:19px}.dropzone{height:245px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
 </head>
 <body>
-<div class="app">
-  <header class="topbar">
-    <a class="brand" href="./" aria-label="KEFE home"><img src="./apps/web/assets/favicon-BWppFTml.svg" alt="">KEFE Studio</a>
-    <nav class="top-actions" aria-label="Main navigation"><a href="#upload">Poster Beautification</a><a class="editor-link" href="./apps/web/editor.html">Open editor ↗</a></nav>
-  </header>
-  <main>
-    <section class="examples" aria-label="Poster beautification examples">
-      <article class="example"><div class="poster duck"><span class="mini">CHEF'S SPECIAL</span><h3>Golden oven<br>roast duck</h3><p>Crispy and fragrant<br>Fresh from the oven</p><span class="stamp">TRADITIONAL RECIPE</span><div class="food"></div></div></article>
-      <article class="example"><div class="poster noodles"><span class="mini">季节限定 · SEASONAL</span><h3>Sanfu cool<br>Fresh debut</h3><div class="bowl"></div><span class="caption">Fresh ingredients · Made with care</span></div></article>
-      <article class="example"><div class="poster festival"><span class="mini">AUTUMN CELEBRATION</span><h3>Mid-Autumn<br>Festival</h3><p>Enjoy the reunion</p><div class="moon"></div><div class="columns"><span></span><span></span></div></div></article>
-    </section>
-    <h1>Poster Beautification</h1>
-    <form id="beautifyForm">
-      <section id="upload" aria-labelledby="uploadLabel">
-        <div class="field-head"><label id="uploadLabel" for="imageInput">Upload existing materials <span class="required">*</span></label><span class="count"><strong id="uploadCount">0</strong> / 10</span></div>
-        <label class="dropzone" id="dropzone" for="imageInput">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
-          <strong>Upload pictures</strong><small>JPG, PNG or WebP · Up to 10 images</small>
-          <input id="imageInput" type="file" accept="image/jpeg,image/png,image/webp" multiple>
-        </label>
-        <div class="uploads" id="uploads" aria-live="polite"></div>
-      </section>
-      <section class="direction">
-        <label for="direction">The direction of beautification</label>
-        <textarea id="direction" maxlength="1200" placeholder="For example: help me make this poster more beautiful, more advanced and more refreshing; you can also write what you don't want to change."></textarea>
-      </section>
-      <button class="generate" id="generateButton" type="submit" disabled>Generate</button>
-      <p class="status" id="status" role="status" aria-live="polite">Upload at least one image to begin.</p>
-    </form>
-    <section class="result" id="result" aria-labelledby="resultTitle">
-      <div class="result-head"><h2 id="resultTitle">Beautified preview</h2><span class="count">Local preview</span></div>
-      <canvas id="resultCanvas" width="1200" height="1500"></canvas>
-      <div class="result-actions"><button type="button" id="editAgain">Edit brief</button><a id="downloadResult" download="kefe-poster-preview.png">Save PNG ↗</a></div>
-    </section>
-    <p class="privacy">Your uploaded images are previewed locally in this browser. They are not sent to a server.</p>
-  </main>
-</div>
+<header class="site-header">
+<a class="brand" href="./" aria-label="KEFE home"><img src="./apps/web/assets/favicon-BWppFTml.svg" alt="">KEFE Studio</a>
+<nav class="header-actions" aria-label="Site navigation"><a class="profile" href="./apps/web/editor.html" aria-label="Open editor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="5"/><path d="M3.5 21c.7-4.1 3.8-6.5 8.5-6.5s7.8 2.4 8.5 6.5"/></svg></a><button class="menu" type="button" aria-label="Open navigation" onclick="location.href='./apps/web/editor.html'"><span></span><span></span><span></span></button></nav>
+</header>
+<div class="backdrop" aria-hidden="true"></div>
+<main class="sheet">
+<button class="close" type="button" aria-label="Close poster beautification" onclick="location.href='./apps/web/editor.html'"><svg viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+<section class="carousel" id="posterCarousel" aria-label="Poster beautification examples">
+<img class="poster-card pos-left" alt="Poster design example" decoding="async">
+<img class="poster-card pos-center" alt="Poster design example" decoding="async">
+<img class="poster-card pos-right" alt="Poster design example" decoding="async">
+<img class="poster-card pos-hidden-left" alt="" aria-hidden="true" decoding="async">
+<img class="poster-card pos-hidden-right" alt="" aria-hidden="true" decoding="async">
+</section>
+<h1>Poster beautification</h1>
+<form id="beautifyForm">
+<section class="field" aria-labelledby="uploadLabel">
+<div class="field-heading"><label id="uploadLabel" for="imageInput">Upload existing materials <span class="required">*</span></label><span class="counter"><span id="uploadCount">0</span> / 10</span></div>
+<label class="dropzone" id="dropzone" for="imageInput">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5"/><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span>Upload pictures</span><small>JPG, PNG or WebP</small><input id="imageInput" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+</label>
+<div class="upload-grid" id="uploads" aria-live="polite"></div>
+</section>
+<section class="field direction"><label for="direction">The direction of beautification</label><textarea id="direction" maxlength="2000" placeholder="For example: help me become more beautiful, more advanced and more refreshing; you can also write where you don't want to change."></textarea></section>
+<section class="option-field" aria-labelledby="ratioTitle"><h2 class="option-title" id="ratioTitle">Output ratio</h2><div class="chips" id="ratioOptions">
+<label class="chip"><input type="radio" name="ratio" value="original" checked><span>Original</span></label>
+<label class="chip"><input type="radio" name="ratio" value="3:4"><span>3:4</span></label><label class="chip"><input type="radio" name="ratio" value="1:1"><span>1:1</span></label><label class="chip"><input type="radio" name="ratio" value="9:16"><span>9:16</span></label><label class="chip"><input type="radio" name="ratio" value="4:3"><span>4:3</span></label><label class="chip"><input type="radio" name="ratio" value="16:9"><span>16:9</span></label>
+</div></section>
+<section class="option-field" aria-labelledby="scopeTitle"><h2 class="option-title" id="scopeTitle">Edit scope</h2><div class="chips">
+<label class="chip"><input type="checkbox" name="scope" value="layout"><span>Layout</span></label><label class="chip"><input type="checkbox" name="scope" value="color"><span>Colour</span></label><label class="chip"><input type="checkbox" name="scope" value="main_visual"><span>Main visual</span></label><label class="chip"><input type="checkbox" name="scope" value="style"><span>Style</span></label><label class="chip"><input type="checkbox" name="scope" value="redesign"><span>Redesign</span></label>
+</div></section>
+<button class="generate" id="generateButton" type="submit" disabled>Generate</button><p class="status" id="status" role="status" aria-live="polite">Upload pictures to continue.</p>
+</form>
+<a class="editor-link" href="./apps/web/editor.html">Open KEFE editor ↗</a>
+</main>
 <script>
-(() => {
-  'use strict';
-  const input=document.getElementById('imageInput');
-  const zone=document.getElementById('dropzone');
-  const uploads=document.getElementById('uploads');
-  const count=document.getElementById('uploadCount');
-  const button=document.getElementById('generateButton');
-  const status=document.getElementById('status');
-  const form=document.getElementById('beautifyForm');
-  const result=document.getElementById('result');
-  const canvas=document.getElementById('resultCanvas');
-  const ctx=canvas.getContext('2d');
-  let files=[],urls=[];
-  const release=()=>{urls.forEach(URL.revokeObjectURL);urls=[];};
-  function addFiles(list){
-    const accepted=[...list].filter(file=>/^image\/(jpeg|png|webp)$/.test(file.type));
-    const invalid=list.length-accepted.length;
-    const next=[...files,...accepted].slice(0,10);
-    files=next;renderUploads();
-    status.textContent=invalid?'Some files were skipped. Use JPG, PNG or WebP.':files.length===10?'Maximum of 10 images selected.':files.length?'Add a direction, then generate a preview.':'Upload at least one image to begin.';
-    if(list.length>accepted.length+Math.max(0,10-files.length))status.textContent='Maximum of 10 images. Extra files were not added.';
-  }
-  function renderUploads(){
-    release();uploads.replaceChildren();
-    files.forEach((file,index)=>{
-      const url=URL.createObjectURL(file);urls.push(url);
-      const item=document.createElement('div');item.className='upload-thumb';
-      const image=document.createElement('img');image.src=url;image.alt='Uploaded image '+(index+1);
-      const remove=document.createElement('button');remove.type='button';remove.className='remove-upload';remove.textContent='×';remove.setAttribute('aria-label','Remove image '+(index+1));
-      remove.addEventListener('click',()=>{files.splice(index,1);renderUploads();count.textContent=files.length;button.disabled=!files.length;status.textContent=files.length?'Image removed.':'Upload at least one image to begin.';});
-      item.append(image,remove);uploads.append(item);
-    });
-    count.textContent=files.length;button.disabled=!files.length;
-  }
-  input.addEventListener('change',()=>{addFiles(input.files);input.value='';});
-  ['dragenter','dragover'].forEach(type=>zone.addEventListener(type,event=>{event.preventDefault();zone.classList.add('drag');}));
-  ['dragleave','drop'].forEach(type=>zone.addEventListener(type,event=>{event.preventDefault();zone.classList.remove('drag');}));
-  zone.addEventListener('drop',event=>addFiles(event.dataTransfer.files));
-  function roundedRect(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r);}
-  async function generate(){
-    const file=files[0];if(!file)return;
-    button.disabled=true;button.textContent='Preparing preview…';status.textContent='Creating a polished layout preview from your first image.';
-    try{
-      const image=await createImageBitmap(file);
-      const W=1200,H=Math.round(W*image.height/image.width),scale=Math.min(1,1500/H);
-      canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);
-      const w=canvas.width,h=canvas.height;
-      ctx.fillStyle='#f4f0e9';ctx.fillRect(0,0,w,h);
-      const pad=Math.round(w*.055),head=Math.round(h*.075),footer=Math.round(h*.11);
-      ctx.save();ctx.filter='saturate(1.08) contrast(1.03)';
-      const maxImageH=h-head-footer-pad*2,ratio=Math.min((w-pad*2)/image.width,maxImageH/image.height);
-      const iw=image.width*ratio,ih=image.height*ratio;
-      ctx.drawImage(image,(w-iw)/2,head+pad+(maxImageH-ih)/2,iw,ih);ctx.restore();
-      const grad=ctx.createLinearGradient(0,head,0,head+pad*2);grad.addColorStop(0,'rgba(20,24,29,.78)');grad.addColorStop(1,'rgba(20,24,29,0)');
-      ctx.fillStyle=grad;ctx.fillRect(0,head,w,pad*2);
-      ctx.fillStyle='#fff';ctx.font='600 '+Math.max(13,w*.018)+'px Arial,sans-serif';ctx.textAlign='left';ctx.fillText('KEFE  /  POSTER STUDY',pad,head+pad*.72);
-      ctx.fillStyle='#242a30';ctx.fillRect(0,h-footer,w,footer);
-      const brief=document.getElementById('direction').value.trim();
-      ctx.fillStyle='#fff';ctx.textAlign='left';ctx.font='600 '+Math.max(16,w*.026)+'px Arial,sans-serif';
-      const title=brief?brief.split(/[.!?\n]/)[0].trim():'A refined visual direction';
-      const maxWidth=w-pad*2;let line='',y=h-footer+pad*.85,step=Math.max(22,w*.034);
-      for(const word of title.split(/\s+/)){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){ctx.fillText(line,pad,y);line=word;y+=step;}else line=test;if(y>h-footer+footer*.68)break;}
-      if(line&&y<=h-footer+footer*.8)ctx.fillText(line.slice(0,90),pad,y);
-      ctx.fillStyle='#c9cdd1';ctx.font='400 '+Math.max(10,w*.012)+'px Arial,sans-serif';ctx.fillText('VISUAL CONCEPT  ·  '+new Date().getFullYear(),pad,h-pad*.55);
-      image.close();
-      document.getElementById('downloadResult').href=canvas.toDataURL('image/png');
-      result.classList.add('show');result.scrollIntoView({behavior:'smooth',block:'start'});
-      status.textContent='Preview ready. Save the PNG or refine your direction.';
-    }catch(error){status.textContent='The selected image could not be prepared. Try another image.';}
-    finally{button.disabled=!files.length;button.textContent='Generate';}
-  }
-  form.addEventListener('submit',event=>{event.preventDefault();generate();});
-  document.getElementById('editAgain').addEventListener('click',()=>{result.classList.remove('show');document.getElementById('direction').focus();});
-  window.addEventListener('pagehide',release,{once:true});
+(()=>{'use strict';
+const posterBase='https://xiuxiu-pro-new.meitudata.com/poster/';
+const posterFiles=['92cdc5c21fa1ebf2fac26465a1dbd85d.png','5c7d74210f1fb86fe610925f27dea449.png','d768f117af8a51bf37928ffe1b1c33f9.png','7273c5993041a09db4410c1e6a8cb9c2.png','59bd7bc9e64ccc601f54942a05254243.png','12745dac097fd41f7583a774b8e1560b.png','3f642a1f61b78a0d2f2b44dbddac118e.png','87d54213e5034cee3d6f83d5a66eeb1d.png'];
+const cards=[...document.querySelectorAll('.poster-card')],reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let active=0,timer=0;
+function paintCarousel(){
+ const positions=[active-1,active,active+1,active-2,active+2];
+ const classes=['pos-left','pos-center','pos-right','pos-hidden-left','pos-hidden-right'];
+ cards.forEach((card,i)=>{const index=(positions[i]+posterFiles.length)%posterFiles.length;card.className='poster-card '+classes[i];card.src=posterBase+posterFiles[index];card.alt=i===1?'Poster beautification example '+(active+1):'';});
+}
+function advance(){active=(active+1)%posterFiles.length;paintCarousel();}
+paintCarousel();
+if(!reduceMotion){timer=window.setInterval(advance,3000);}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearInterval(timer);timer=0;}else if(!reduceMotion&&!timer)timer=setInterval(advance,3000);});
+const input=document.getElementById('imageInput'),zone=document.getElementById('dropzone'),grid=document.getElementById('uploads'),count=document.getElementById('uploadCount'),button=document.getElementById('generateButton'),status=document.getElementById('status');
+let files=[],objectUrls=[];
+function release(){objectUrls.forEach(URL.revokeObjectURL);objectUrls=[];}
+function render(){
+ release();grid.replaceChildren();
+ files.forEach((file,index)=>{const url=URL.createObjectURL(file);objectUrls.push(url);const item=document.createElement('div');item.className='thumb';const img=document.createElement('img');img.src=url;img.alt='Selected image '+(index+1);const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.setAttribute('aria-label','Remove image '+(index+1));remove.addEventListener('click',()=>{files.splice(index,1);render();});item.append(img,remove);grid.append(item);});
+ count.textContent=files.length;button.disabled=!files.length;
+}
+function add(list){const valid=[...list].filter(f=>/^image\/(jpeg|png|webp)$/.test(f.type));const room=10-files.length;files.push(...valid.slice(0,room));render();status.textContent=valid.length>room?'Maximum of 10 images reached.':files.length?'Images added. Set your direction and options.':'Upload pictures to continue.';}
+input.addEventListener('change',()=>{add(input.files);input.value='';});
+['dragenter','dragover'].forEach(name=>zone.addEventListener(name,e=>{e.preventDefault();zone.classList.add('drag');}));
+['dragleave','drop'].forEach(name=>zone.addEventListener(name,e=>{e.preventDefault();zone.classList.remove('drag');}));
+zone.addEventListener('drop',e=>add(e.dataTransfer.files));
+document.getElementById('beautifyForm').addEventListener('submit',e=>{e.preventDefault();if(!files.length)return;const ratio=document.querySelector('input[name="ratio"]:checked').value;const scope=[...document.querySelectorAll('input[name="scope"]:checked')].map(el=>el.value);status.textContent='Your brief is ready: '+files.length+' image(s), '+ratio+' output, '+(scope.length?scope.join(', '):'no edit scope selected')+'. Image generation is not connected to this page yet.';});
+window.addEventListener('pagehide',()=>{clearInterval(timer);release();},{once:true});
 })();
 </script>
 </body>
