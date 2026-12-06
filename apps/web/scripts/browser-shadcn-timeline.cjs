@@ -77,7 +77,16 @@ function audioFixture() {
         await page.waitForFunction(() => Math.abs(Number(document.getElementById('kefeTime').value) - 8) < 0.2);
       }
       await page.locator('#playButton').click();
-      await page.waitForFunction(() => !document.getElementById('kefeAudio').paused && document.getElementById('kefeAudio').currentTime > 8.15);
+      try {
+        await page.waitForFunction(() => !document.getElementById('kefeAudio').paused && document.getElementById('kefeAudio').currentTime > 8.15, { timeout: 3000 });
+      } catch (error) {
+        const diagnostics = await page.evaluate(() => {
+          const audio = document.getElementById('kefeAudio');
+          const context = window.kefeAudioGraph?.context?.();
+          return { paused: audio?.paused, currentTime: audio?.currentTime, duration: audio?.duration, readyState: audio?.readyState, networkState: audio?.networkState, error: audio?.error ? { code: audio.error.code, message: audio.error.message } : null, currentSrc: audio?.currentSrc, audioContextState: context?.state || 'none', playButtonLabel: document.getElementById('playButton')?.getAttribute('aria-label') };
+        });
+        throw new Error('Playback diagnostic at ' + width + 'px: ' + JSON.stringify(diagnostics) + '; ' + error.message);
+      }
       assert.equal(await page.locator('#playButton').getAttribute('aria-label'), 'Pause');
       await page.locator('#playButton').click();
       await page.waitForFunction(() => document.getElementById('kefeAudio').paused);
