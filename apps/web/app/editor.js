@@ -1211,7 +1211,8 @@
     button.setAttribute('title',playing?'Pause':'Play');
     button.innerHTML=window.kefeIcon?window.kefeIcon(playing?'pause':'play',playing?'kefe-pause-icon':'kefe-play-icon'):'<span data-kefe-icon="'+(playing?'pause':'play')+'" data-icon-class="'+(playing?'kefe-pause-icon':'kefe-play-icon')+'" aria-hidden="true"></span>';
   }
-  document.getElementById('playButton').onclick=async()=>{
+  /* addEventListener, not .onclick: hydrating the button with React overwrites .onclick with a no-op. */
+  document.getElementById('playButton').addEventListener('click',async()=>{
     if(audio.src){
       if(audio.paused){
         /* The transport has no separate mute control: always restore audible playback
@@ -1241,7 +1242,7 @@
         }
       }else audio.pause();
     }else{state.time=state.time>=30?0:state.time+.05;updateTime();draw();}
-  };
+  });
   document.getElementById('restartButton')?.addEventListener('click',()=>{
     if(audio.src)audio.currentTime=0;
     if(video.src)video.currentTime=0;
