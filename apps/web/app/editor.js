@@ -1219,6 +1219,15 @@
         audio.muted=false;
         const graph=window.kefeAudioGraph?.ensure?.();
         const audioContext=graph?.ac||window.kefeAudioGraph?.context?.();
+        /* Start the media element synchronously inside the user's click/tap gesture.
+           Awaiting AudioContext.resume() first can consume transient user activation,
+           causing play() to be rejected by mobile browser autoplay policies. */
+        let playbackResult;
+        try{
+          playbackResult=audio.play().then(()=>({ok:true}),error=>({ok:false,error}));
+        }catch(error){
+          playbackResult=Promise.resolve({ok:false,error});
+        }
         if(audioContext&&audioContext.state!=='running'){
           try{
             await audioContext.resume();
@@ -1231,7 +1240,8 @@
           }
         }
         try{
-          await audio.play();
+          const playback=await playbackResult;
+          if(!playback.ok)throw playback.error;
           if(audio.paused)throw new Error('The media did not start playing');
         }catch(error){
           console.warn('[KEFE audio playback]',error);
