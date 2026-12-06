@@ -1211,37 +1211,60 @@
     button.setAttribute('title',playing?'Pause':'Play');
     button.innerHTML=window.kefeIcon?window.kefeIcon(playing?'pause':'play',playing?'kefe-pause-icon':'kefe-play-icon'):'<span data-kefe-icon="'+(playing?'pause':'play')+'" data-icon-class="'+(playing?'kefe-pause-icon':'kefe-play-icon')+'" aria-hidden="true"></span>';
   }
-  document.getElementById('playButton').onclick=async()=>{
-    if(audio.src){
-      if(audio.paused){
-        /* The transport has no separate mute control: always restore audible playback
-           when the user explicitly presses Play. Keep the volume slider's level intact. */
-        audio.muted=false;
-        const graph=window.kefeAudioGraph?.ensure?.();
-        const audioContext=graph?.ac||window.kefeAudioGraph?.context?.();
-        if(audioContext&&audioContext.state!=='running'){
-          try{
-            await audioContext.resume();
-            if(audioContext.state!=='running')throw new Error('Audio output is still suspended');
-          }catch(error){
-            console.warn('[KEFE audio context]',error);
-            const msg='Audio context could not resume: '+(error?.message||'unknown audio output error');
-            setLyricsStatus(msg);
-            window.kefeAlert?.(msg,{variant:'warning',title:'Audio output suspended'});
-          }
-        }
-        try{
-          await audio.play();
-          if(audio.paused)throw new Error('The media did not start playing');
-        }catch(error){
-          console.warn('[KEFE audio playback]',error);
-          const msg='Could not play this media file: '+(error?.message||'unknown playback error');
-          setLyricsStatus(msg);
-          window.kefeAlert?.(msg,{variant:'destructive',title:'Playback failed'});
-        }
-      }else audio.pause();
-    }else{state.time=state.time>=30?0:state.time+.05;updateTime();draw();}
-  };
+  /* Delegate transport clicks from the document: React hydrates the existing button
+     later and may replace DOM0 handlers. Capture phase keeps playback tied to the
+     original user gesture on desktop and mobile. */
+  document.addEventListener('click', event => {
+    const target = event.target instanceof Element ? event.target.closest('#playButton') : null;
+    if (!target) return;
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (!audio.src) {
+      state.time = state.time >= 30 ? 0 : state.time + .05;
+      updateTime();
+      draw();
+      return;
+    }
+    if (!audio.paused) {
+      audio.pause();
+      return;
+    }
+
+    audio.muted = false;
+    let playback;
+    try {
+      /* Start media synchronously, before any graph setup or awaited work. */
+      playback = audio.play();
+    } catch (error) {
+      reportPlaybackFailure(error);
+      return;
+    }
+
+    const graph = window.kefeAudioGraph?.ensure?.();
+    const audioContext = graph?.ac || window.kefeAudioGraph?.context?.();
+    if (audioContext && audioContext.state !== 'running') {
+      Promise.resolve().then(() => audioContext.resume()).then(() => {
+        if (audioContext.state !== 'running') throw new Error('Audio output is still suspended');
+      }).catch(error => {
+        console.warn('[KEFE audio context]', error);
+        const message = 'Audio context could not resume: ' + (error?.message || 'unknown audio output error');
+        setLyricsStatus(message);
+        window.kefeAlert?.(message, { variant: 'warning', title: 'Audio output suspended' });
+      });
+    }
+
+    Promise.resolve(playback).then(() => {
+      if (audio.paused) throw new Error('The media did not start playing');
+    }).catch(reportPlaybackFailure);
+  }, true);
+
+  function reportPlaybackFailure(error) {
+    console.warn('[KEFE audio playback]', error);
+    const message = 'Could not play this media file: ' + (error?.message || 'unknown playback error');
+    setLyricsStatus(message);
+    window.kefeAlert?.(message, { variant: 'destructive', title: 'Playback failed' });
+  }
   document.getElementById('restartButton')?.addEventListener('click',()=>{
     if(audio.src)audio.currentTime=0;
     if(video.src)video.currentTime=0;
