@@ -1217,17 +1217,16 @@
         /* The transport has no separate mute control: always restore audible playback
            when the user explicitly presses Play. Keep the volume slider's level intact. */
         audio.muted=false;
-        const graph=window.kefeAudioGraph?.ensure?.();
-        const audioContext=graph?.ac||window.kefeAudioGraph?.context?.();
-        /* Start the media element synchronously inside the user's click/tap gesture.
-           Awaiting AudioContext.resume() first can consume transient user activation,
-           causing play() to be rejected by mobile browser autoplay policies. */
+        /* Request media playback before creating/resuming Web Audio. Both operations
+           can trigger browser autoplay policy; the media element gets the click gesture first. */
         let playbackResult;
         try{
           playbackResult=audio.play().then(()=>({ok:true}),error=>({ok:false,error}));
         }catch(error){
           playbackResult=Promise.resolve({ok:false,error});
         }
+        const graph=window.kefeAudioGraph?.ensure?.();
+        const audioContext=graph?.ac||window.kefeAudioGraph?.context?.();
         if(audioContext&&audioContext.state!=='running'){
           try{
             await audioContext.resume();
