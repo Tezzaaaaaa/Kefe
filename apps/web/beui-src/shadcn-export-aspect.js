@@ -46,7 +46,7 @@ function buildPicker({ id, labelId, labelText, select, resolution, format, withS
     button.setAttribute("aria-pressed", "false");
     button.title = `${value} ${name} · ${platforms}`;
     button.setAttribute("aria-label", `${value} ${name}, best for ${platforms}`);
-    button.innerHTML = `<span class="kefe-export-aspect-ratio">${value}</span><span class="kefe-export-aspect-name">${platforms}</span>`;
+    button.innerHTML = `<span class="kefe-export-aspect-ratio">${value}</span><span class="kefe-export-aspect-name">${id === "kefeStartAspect" ? name : platforms}</span>`;
     button.addEventListener("click", () => {
       if (select.value === value) return;
       select.value = value;
