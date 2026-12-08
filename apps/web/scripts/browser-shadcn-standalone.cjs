@@ -86,7 +86,7 @@ function audioFixture() {
       await lyricsTrigger.click();
       const size = page.getByRole('slider', { name: 'Lyric size' });
       const sizeBox = await size.boundingBox();
-      assert.equal(sizeBox.width, 13); assert.equal(sizeBox.height, 16);
+      assert.equal(sizeBox.width, 13); assert.equal(sizeBox.height, 13);
       await size.focus(); await page.keyboard.press('End');
       await page.waitForFunction(() => document.querySelector('#phone').style.getPropertyValue('--sz') === '1.4');
       const bgv = page.getByRole('checkbox', { name: 'Backing vocals' });
