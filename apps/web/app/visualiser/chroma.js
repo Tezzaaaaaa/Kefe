@@ -364,4 +364,8 @@
   if (document.readyState !== 'loading') init();
   document.addEventListener('DOMContentLoaded', init, { once: true });
   window.addEventListener('load', init, { once: true });
+  document.addEventListener('click', event => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (target?.closest('[data-workspace-tab="audio-visuals"]')) queueMicrotask(init);
+  });
 })();
