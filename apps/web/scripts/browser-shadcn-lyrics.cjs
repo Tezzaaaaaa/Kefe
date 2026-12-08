@@ -31,6 +31,7 @@ const server = http.createServer((req, res) => {
       await page.waitForSelector('#lyricsInput[data-shadcn-hydrated="true"]', { state: 'attached' });
       assert.equal(await page.evaluate(() => document.getElementById('lyricsInput') === window.__originalLyricsInput), true, 'textarea hydration retains the editor input');
       // Version 1 projects saved before this migration remain readable.
+      await page.waitForSelector('#kefeVisLatticeDriveView input[type="range"]', { state: 'attached' });
       await page.evaluate(async () => {
         const speed = document.querySelector('#kefeVisLatticeDriveView input[type="range"]');
         speed.value = '1.4'; speed.dispatchEvent(new Event('input', { bubbles: true }));
@@ -41,6 +42,7 @@ const server = http.createServer((req, res) => {
       await page.reload();
       await page.waitForFunction(() => window.kefeProjectAutosave && document.getElementById('lyricsInput')?.dataset.shadcnHydrated === 'true');
       await page.evaluate(() => window.kefeProjectAutosave.ready);
+      await page.waitForSelector('#kefeVisLatticeDriveView input[type="range"]', { state: 'attached' });
       assert.equal(await page.locator('#kefeVisLatticeDriveView input[type="range"]').first().inputValue(), '1.4', 'version 1 autosaves still restore');
       await page.locator('[data-workspace-tab="content"]').evaluate(node => node.click());
       await page.locator('#kefe-subtab-lyric-sync').evaluate(node => node.click());
