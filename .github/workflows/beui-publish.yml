@@ -17,7 +17,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: beui-publish-main-v2
+  group: beui-publish-main-v3
   cancel-in-progress: false
 
 jobs:
