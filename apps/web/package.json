@@ -17,7 +17,7 @@
     "test:syntax": "node scripts/check-syntax.mjs",
     "test:build": "node scripts/smoke-build.mjs",
     "test:browser": "node scripts/test-browsers.mjs",
-    "test:browser:install": "playwright install chromium webkit"
+    "test:browser:install": "playwright install chromium"
   },
   "devDependencies": {
     "jsdom": "26.1.0",
