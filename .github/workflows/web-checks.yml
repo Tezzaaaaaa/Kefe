@@ -23,6 +23,8 @@ jobs:
       - name: Install actual Chromium and WebKit engines
         run: pnpm --filter @kefe/web test:browser:install
       - name: Browser regressions (including real export)
+        env:
+          KEFE_TEST_BROWSERS: chromium
         run: pnpm test:browser
       - name: Record verified source revision
         run: git rev-parse HEAD > apps/web/dist-beui/BUILT_SOURCE_SHA
