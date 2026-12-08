@@ -37,7 +37,7 @@ const server = http.createServer((req, res) => {
       if (!(await first.count())) {
         const diagnostics = await page.evaluate(() => ({
           stage: !!document.querySelector('.kefe-stage'), form: !!document.querySelector('.kefe-visualiser-form'), nav: !!document.querySelector('.kefe-vis-tabs'),
-          core: typeof window.SpectrumBloomCore, renderer: typeof window.ChromaRenderer, gifuct: typeof window.gifuct, chroma: typeof window.kefeChroma,
+          core: typeof window.SpectrumBloomCore, renderer: typeof window.ChromaRenderer, gifuct: typeof window.gifuct, chroma: typeof window.kefeChroma, initDebug: window.__kefeChromaInitDebug || null,
           tabs: [...document.querySelectorAll('.kefe-vis-option [data-visualiser]')].map(node => node.dataset.visualiser),
           scripts: [...document.scripts].filter(node => /chroma|gifuct/.test(node.src)).map(node => ({ src: node.src, ready: node.readyState || 'loaded' })),
         }));
