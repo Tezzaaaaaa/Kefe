@@ -4,6 +4,7 @@
   'use strict';
 
   const ID = 'chroma';
+  const initDebug = window.__kefeChromaInitDebug = { loaded: true, attempts: 0, last: 'script-loaded' };
   const CANVAS_ID = 'kefeChromaCanvas';
   const defaults = { reactivity: 1, flow: 1, distortion: 0.42, glow: 0, palette: 0, autoRotate: true };
   const paletteNames = ['Spectrum', 'Acid', 'Heat', 'Glacier'];
@@ -156,12 +157,14 @@
   }
 
   function init() {
-    if (mounted || window.kefeChroma) return;
+    initDebug.attempts++;
+    if (mounted || window.kefeChroma) { initDebug.last = 'already-mounted'; return; }
     const tabs = document.querySelector('.kefe-vis-tabs');
     const form = document.querySelector('.kefe-visualiser-form');
     stage = document.querySelector('.kefe-stage');
-    if (!tabs || !form || !stage) return;
+    if (!tabs || !form || !stage) { initDebug.last = `missing-mountpoints:${!tabs ? 'tabs ' : ''}${!form ? 'form ' : ''}${!stage ? 'stage' : ''}`.trim(); return; }
     if (!window.ChromaRenderer || !window.gifuct) {
+      initDebug.last = `missing-dependencies:${!window.ChromaRenderer ? 'renderer ' : ''}${!window.gifuct ? 'gifuct' : ''}`.trim();
       reportError(new Error('Chromatic Orb dependencies are unavailable'));
       return;
     }
@@ -185,6 +188,7 @@
         Object.assign(renderer.activeCanvas.style, canvas.style);
       }
     } catch (error) {
+      initDebug.last = 'renderer-constructor-error'; initDebug.error = String(error?.stack || error);
       reportError(error);
       return;
     }
@@ -359,6 +363,7 @@
     };
     syncPowerUI();
     mounted = true;
+    initDebug.last = 'mounted';
   }
 
   if (document.readyState !== 'loading') init();
@@ -366,6 +371,6 @@
   window.addEventListener('load', init, { once: true });
   document.addEventListener('click', event => {
     const target = event.target instanceof Element ? event.target : null;
-    if (target?.closest('[data-workspace-tab="audio-visuals"]')) requestAnimationFrame(init);
+    if (target?.closest('[data-workspace-tab="audio-visuals"]')) { initDebug.lastEvent = 'workspace-click'; requestAnimationFrame(init); }
   }, true);
 })();
