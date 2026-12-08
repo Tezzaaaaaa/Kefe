@@ -33,7 +33,11 @@ check("Reference scenes participate in preview transforms",editor.includes("docu
 
 const chroma=read("app/visualiser/chroma.js");
 const renderer=read("app/chroma/renderer.js");
-check("Chromatic Orb preserves the GIF reference",renderer.includes('chromatic-orb.gif')&&renderer.includes('gifuct')&&chroma.includes('frames: renderer.frames.length'));
+const core=read("app/chroma/core.js");
+check("Chromatic Orb preserves the supplied GIF reference",renderer.includes('gifuct')&&renderer.includes('CORE.scene(')&&core.includes('spectrum-bloom.gif')&&core.includes('chromatic-orb.gif')&&chroma.includes('frames: renderer.frames.length')&&renderer.includes('CORE.referenceTime'));
+check("Both reference scenes stay registered in the shared core",core.includes('spectrum-bloom.gif')&&core.includes('chromatic-orb.gif')&&core.includes('SCENES')&&core.includes('DEFAULT_SCENE'));
+check("Scene switching reuses one canvas through switchScene",renderer.includes('switchScene(')&&renderer.includes('loadScene('));
+check("Frame timing is authored in milliseconds, not seconds",renderer.includes('elapsed += this.frameSeconds(frame) * 1000'));
 check("Chromatic Orb reads shared audio through readFrequencyData",chroma.includes('readFrequencyData')&&chroma.includes('audioSample')&&chroma.includes('band(35, 180)'));
 check("Chromatic Orb uses shared frame gate and offline render loop",chroma.includes('window.kefeFrameGate')&&chroma.includes('createRenderLoop'));
 check("Chromatic Orb has mutually-exclusive lifecycle and power",chroma.includes("'kefe-visualiser-select'")&&chroma.includes('setActive(true)')&&chroma.includes('setEnabled(!enabled)')&&chroma.includes("Continue with Lattice Drive")&&chroma.includes('lattice-drive'));
@@ -41,7 +45,13 @@ check("Chromatic Orb exposes preview and export canvas contracts",chroma.include
 check("export compositor selects Chromatic Orb",editor.includes('window.kefeChroma?.getState?.().enabled')&&editor.includes('window.kefeChroma.canvas?.()')&&editor.includes("blend:'source-over'"));
 check("preview transforms include both Chromatic Orb canvases",editor.includes('window.kefeChroma?.canvases?.()'));
 check("gallery presents Chromatic Orb with original artwork",tabs.includes('chroma:')&&tabs.includes('Chromatic Orb')&&tabs.includes('art: "chroma"')&&read('beui-src/shadcn-kefe.css').includes('chromatic-orb-preview.png'));
-for(const file of ['app/vendor/gifuct/gifuct.min.js','app/chroma/renderer.js','app/visualiser/chroma.js'])check(`source and published pages load ${file}`,page.includes(file)&&builtPage.includes(file));
+for(const file of ['app/vendor/gifuct/gifuct.min.js','app/chroma/core.js','app/chroma/renderer.js','app/visualiser/chroma.js'])check(`source and published pages load ${file}`,page.includes(file)&&builtPage.includes(file));
+const bloomPage=read("index.html"), bloomCore=read("app/chroma/core.js"), bloomBridge=read("app/chroma/app.js"), bloomStudio=read("beui-src/spectrum-bloom-studio.js");
+check("Spectrum Bloom home loads its core, bridge and React studio",["app/chroma/core.js","app/chroma/renderer.js","app/chroma/audio.js","app/chroma/app.js","beui-src/spectrum-bloom-studio.js"].every(file=>bloomPage.includes(file)));
+check("Spectrum Bloom shader core stays WebGL and pure",bloomCore.includes("gl_FragColor")&&bloomCore.includes("uPlateOrigin")&&!bloomCore.includes("document."));
+check("Spectrum Bloom bridge waits for the React stage",bloomBridge.includes('MutationObserver')&&bloomBridge.includes('spectrum-bloom-mounted')&&bloomBridge.includes('window.spectrumBloom'));
+check("Spectrum Bloom studio is built from shadcn primitives",['components/ui/button.js','components/ui/slider.js','components/ui/tabs.js','components/ui/card.js','components/ui/dialog.js'].every(file=>bloomStudio.includes(file)));
+check("Spectrum Bloom reference delay is the supplied 3 cs",bloomCore.includes("FRAME_DELAY = 0.03"));
 
 if(failures.length){console.error("Visualiser wiring audit failed:");failures.forEach(x=>console.error(" - "+x));process.exit(1);}
 console.log("Visualiser wiring audit passed: Chromatic Orb, Lattice Drive, Prismatic Orb, Chrome Tiles, Kaleido Tunnel, Caustic Waves and Cobalt Bloom are fully connected.");

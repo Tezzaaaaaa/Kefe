@@ -128,6 +128,10 @@
         this.master.gain.cancelScheduledValues(this.context.currentTime);
         this.master.gain.setTargetAtTime(this.volume, this.context.currentTime, 0.025);
       }
+      const output = document.getElementById("volume");
+      if (output && Number(output.value) !== Math.round(this.volume * 100)) {
+        output.value = Math.round(this.volume * 100);
+      }
     }
 
     async toggle() {
@@ -135,6 +139,7 @@
       if (this.source === "microphone") {
         this.stopMicrophone();
         this.source = "idle";
+        this.playing = false;
         this.title = "Chromatic study";
         this.subtitle = "Built-in soundscape · 112 BPM";
         this.emit();

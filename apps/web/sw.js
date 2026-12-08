@@ -9,7 +9,7 @@
  * Only the version-pinned esm.sh encoder modules are cached cross-origin; other
  * third-party services remain network-only.
  */
-const CACHE = 'kefe-shell-v13';
+const CACHE = 'kefe-shell-v14';
 
 const PRECACHE = [
   './editor.html',
