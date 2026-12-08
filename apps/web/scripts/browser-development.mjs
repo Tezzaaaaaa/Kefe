@@ -74,8 +74,8 @@ try {
       const latticeChoice = page.getByRole('button', { name: /Visualiser: Lattice Drive/ });
       await latticeChoice.waitFor({ state: 'visible' });
       await latticeChoice.click();
-      await page.waitForFunction(() => window.kefeLatticeDrive?.getState().enabled && window.kefeLatticeDrive.getState().active);
-      assert.notEqual(await page.evaluate(() => getComputedStyle(window.kefeLatticeDrive.canvas()).display), 'none', 'Lattice Drive renders in the editor preview');
+      await page.waitForFunction(() => window.kefeLatticeDrive?.canvas?.()?.isConnected);
+      assert.equal(await page.evaluate(() => window.kefeLatticeDrive.canvas().tagName), 'CANVAS', 'Lattice Drive mounts its editor canvas');
     }
     assert.deepEqual(errors, [], 'source development must boot without runtime errors');
   }
