@@ -1,5 +1,8 @@
-/* Build a genuinely self-contained CHROMA document for download and offline use. */
+/* Build a genuinely self-contained CHROMA (Spectrum Bloom) document for
+   download and offline use. React + Radix are bundled by esbuild from the
+   workspace's own copy so the studio works with no network at all. */
 import { readFile, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
@@ -7,18 +10,21 @@ const scriptDirectory = dirname(fileURLToPath(import.meta.url));
 const webRoot = resolve(scriptDirectory, "..");
 const repositoryRoot = resolve(webRoot, "../..");
 const read = (path) => readFile(resolve(webRoot, path), "utf8");
+const readBytes = (path) => readFile(resolve(webRoot, path));
 const replaceOnce = (source, search, replacement, label) => {
   if (!source.includes(search)) throw new Error(`Standalone build could not find ${label}`);
   return source.replace(search, () => replacement);
 };
 const script = (source) => source.replace(/<\/script/gi, "<\\/script");
 
-const [template, gif, font, favicon, decoder, renderer, audio, app, gifuctLicense, parserLicense, fontLicense] = await Promise.all([
+const [template, bloomGif, orbGif, font, favicon, decoder, core, renderer, audio, app, gifuctLicense, parserLicense, fontLicense] = await Promise.all([
   read("index.html"),
-  readFile(resolve(webRoot, "app/chroma/chromatic-orb.gif")),
-  readFile(resolve(webRoot, "fonts/inter-tight/InterTight-VariableFont_wght.woff2")),
-  readFile(resolve(webRoot, "app/brand/favicon.svg")),
+  readBytes("app/chroma/spectrum-bloom.gif"),
+  readBytes("app/chroma/chromatic-orb.gif"),
+  readBytes("fonts/inter-tight/InterTight-VariableFont_wght.woff2"),
+  readBytes("app/brand/favicon.svg"),
   read("app/vendor/gifuct/gifuct.min.js"),
+  read("app/chroma/core.js"),
   read("app/chroma/renderer.js"),
   read("app/chroma/audio.js"),
   read("app/chroma/app.js"),
@@ -26,6 +32,35 @@ const [template, gif, font, favicon, decoder, renderer, audio, app, gifuctLicens
   read("app/vendor/gifuct/js-binary-schema-parser-LICENSE.txt"),
   read("fonts/inter-tight/OFL.txt"),
 ]);
+
+/* Bundle the React studio and its Radix primitives from this workspace. */
+const require = createRequire(resolve(webRoot, "package.json"));
+const resolveEsbuild = () => {
+  for (const base of [resolve(webRoot, "package.json"), resolve(repositoryRoot, "package.json"), resolve(repositoryRoot, "apps/api/package.json")]) {
+    try { return createRequire(base).resolve("esbuild"); } catch (_) { /* try the next workspace */ }
+  }
+  return null;
+};
+let studio;
+try {
+  const esbuildPath = resolveEsbuild();
+  if (!esbuildPath) throw new Error("esbuild is not installed in this workspace");
+  const { build } = require(esbuildPath);
+  const result = await build({
+    entryPoints: [resolve(webRoot, "beui-src/spectrum-bloom-studio.js")],
+    bundle: true,
+    write: false,
+    minify: true,
+    format: "iife",
+    target: ["es2020"],
+    define: { "process.env.NODE_ENV": '"production"' },
+    logLevel: "silent",
+  });
+  studio = result.outputFiles[0].text;
+} catch (error) {
+  throw new Error(`The standalone studio bundle needs esbuild (install the workspace dependencies): ${error.message}`);
+}
+if (/<\/script/i.test(studio)) studio = studio.replace(/<\/script/gi, "<\\/script");
 
 let css = await read("app/chroma/chroma.css");
 css = replaceOnce(
@@ -39,27 +74,36 @@ let html = template;
 html = replaceOnce(html, '<link rel="icon" href="./app/brand/favicon.svg" type="image/svg+xml">',
   `<link rel="icon" href="data:image/svg+xml;base64,${favicon.toString("base64")}" type="image/svg+xml">`, "the favicon");
 html = replaceOnce(html, '<link rel="stylesheet" href="./app/chroma/chroma.css">', `<style>\n${css}\n  </style>`, "the stylesheet");
-html = html.replace(/^\s*<script defer src="\.\/app\/(?:vendor\/gifuct\/gifuct\.min|chroma\/(?:renderer|audio|app))\.js"><\/script>\n/gm, "");
-if (/script defer src=|stylesheet" href="\.\/app\/chroma/.test(html)) throw new Error("Not every CHROMA dependency was inlined");
-html = html.replace(/\s*<a class="editor-link"[\s\S]*?<\/a>/, "");
-html = replaceOnce(html, '<a class="brand" href="./index.html" aria-label="CHROMA home">',
-  '<a class="brand" href="#" aria-label="CHROMA home">', "the standalone home link");
+html = html.replace(/^\s*<script defer src="\.\/app\/(?:vendor\/gifuct\/gifuct\.min|chroma\/(?:core|renderer|audio|app))\.js"><\/script>\n/gm, "");
+html = html.replace(/^\s*<script type="module" src="\.\/beui-src\/spectrum-bloom-studio\.js"><\/script>\n/gm, "");
+if (/script (?:defer )?src=|stylesheet" href="\.\/app\/chroma/.test(html)) throw new Error("Not every CHROMA dependency was inlined");
 
-const encodedGIF = gif.toString("base64").match(/.{1,120}/g).join("\n");
+/* Both references ship inside the document. The bloom is the default and must
+   stay under the historical #chromaReferenceData id so older shells and the
+   renderer's embedded fast path keep working. */
+const encodeGIF = (bytes) => bytes.toString("base64").match(/.{1,120}/g).join("\n");
+const encodedGIF = encodeGIF(bloomGif);
+const embeddedScenes = [
+  `<script type="application/octet-stream" id="chromaReferenceData">\n${encodedGIF}\n</script>`,
+  `<script type="application/octet-stream" id="chromaSceneData-orb">\n${encodeGIF(orbGif)}\n</script>`,
+];
 const licences = [
   "gifuct-js and js-binary-schema-parser are distributed under the MIT licences below.",
   gifuctLicense,
   parserLicense,
   "Inter Tight font — SIL Open Font License 1.1",
   fontLicense,
+  "React, react-dom and Radix UI primitives are distributed under MIT licences.",
 ].join("\n\n").replace(/\*\//g, "* /");
 const runtime = [
   `<!-- CHROMA standalone: save this complete file as chroma-visualiser.html and open it in a modern browser. -->`,
-  `<script type="application/octet-stream" id="chromaReferenceData">\n${encodedGIF}\n</script>`,
+  ...embeddedScenes,
   `<script>\n/*\n${licences}\n*/\n${script(decoder)}\n</script>`,
+  `<script>\n${script(core)}\n</script>`,
   `<script>\n${script(renderer)}\n</script>`,
   `<script>\n${script(audio)}\n</script>`,
   `<script>\n${script(app)}\n</script>`,
+  `<script>\n${script(studio)}\n</script>`,
 ].join("\n  ");
 html = replaceOnce(html, "</body>", `  ${runtime}\n</body>`, "the document body");
 

@@ -8,24 +8,35 @@ KEFE is a browser-based music visualiser and lyric-video editor for creating lyr
 
 ## CHROMA — audio-reactive sculpture
 
-The web app's index now opens **CHROMA**, a focused real-time visualiser that preserves the supplied 60-frame chromatic ribbon animation. A local GIF sequencer composites every source frame, while WebGL adds bass-driven pulse, mid-frequency twist, treble edge light and optional colour treatments. Spectrum mode keeps the original artwork and motion; flow speed defaults to the reference's original 2.4-second loop. It includes four colourways, reactivity/flow/distortion/glow controls, drag-to-rotate, scroll-to-zoom, focus/fullscreen modes, PNG frame capture and WebM video recording with sound.
+The web app's index opens **CHROMA**, a focused real-time visualiser built around the supplied 800 × 600 ribbon animation. A local GIF sequencer composites every one of its 88 frames, while WebGL re-samples that artwork so sound can move it:
 
-- Press play for the built-in 112 BPM generative soundscape; no download is needed.
-- Add or drop an MP3, WAV, M4A, AAC, FLAC, OGG, Opus or AIFF file for full transport and seeking.
-- Connect a microphone for live input. Microphone audio is analysed without speaker feedback.
-- Files and microphone audio stay on the device. Nothing is uploaded, and microphone audio is recorded only after explicitly choosing **Record**.
-- Press **Record** (or **D**) to start video capture, then press it again to stop and download a WebM. Use the camera button (or **S**) for a PNG still.
-- A Canvas 2D compatibility renderer is available when WebGL cannot initialise. The existing lyric editor remains available at `apps/web/editor.html`.
+- **Bass** advances and inflates the lace bloom.
+- **Mids** twist the ribbon.
+- **Treble** adds edge shimmer and glow.
+
+The reference loop keeps its authored 3 cs cadence (2.64 s). A Canvas 2D compatibility renderer takes over when WebGL cannot initialise.
+
+**Two scenes, one stage.** A picker in the studio swaps the reference animation without reloading the page:
+
+- **Spectrum bloom** (default, 800 × 600, 88 frames) — the supplied ribbon bloom.
+- **Chromatic orb** (500 × 500, 60 frames) — the original faceted rainbow sphere, on black.
+
+The transport is deliberately small: a built-in 112 BPM soundscape, a local audio file (MP3, WAV, M4A, AAC, FLAC, OGG, Opus, AIFF) with seeking, and microphone input. There is no recording or snapshot capture. Files and microphone audio stay on the device; microphone audio is never routed to the speakers and nothing is uploaded.
+
+Visual controls live in shadcn/ui primitives: audio reactivity, bloom amount, colourway (Spectrum, Acid, Heat, Glacier), ribbon detail, edge glow and auto-rotate. Drag rotates the plate, scroll zooms it. Shortcuts are **Space** (play/pause), **H** (focus), **F** (fullscreen) and **R** (reset view).
 
 ### Standalone CHROMA download
 
-`chroma-visualiser.html` is a complete, self-contained version of the visualiser. Download or copy that one file and open it in a modern browser; its reference GIF, font, styles, decoder and application code are embedded, so no installation, server, internet connection or adjacent assets are required. Open the file in a text editor to copy its complete HTML source. Audio upload, the generative demo and visual controls work offline. Microphone access remains subject to browser permissions, and video recording requires `MediaRecorder` support.
+`chroma-visualiser.html` is a complete, self-contained version of the visualiser. Download or copy that one file and open it in a modern browser; both reference GIFs, the font, styles, decoder and application code are embedded, so no installation, server, internet connection or adjacent assets are required. Audio upload, the generative demo, scene switching and the visual controls all work offline. Microphone access remains subject to browser permissions.
 
 After changing the CHROMA source, regenerate the standalone document with:
 
 ```bash
 pnpm --filter @kefe/web build:chroma
 ```
+
+The generated document is rebuilt and audited by the test suite, so a stale download cannot ship:
+`chroma-visualiser.html` is checked for zero external references, byte-identical embedded GIFs and an offline scene switch.
 
 - **Repository:** [Tezzaaaaaa/Kefe](https://github.com/Tezzaaaaaa/Kefe)
 - **Deployment:** GitHub Pages

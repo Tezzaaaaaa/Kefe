@@ -6,6 +6,7 @@ on:
     # Generated commits must not trigger another publication. All source changes
     # (including fonts, manifests and workflow/tooling changes) do get verified.
     paths-ignore:
+      - "apps/web/index.html"
       - "apps/web/editor.html"
       - "apps/web/apple-lyrics-standalone.html"
       - "apps/web/assets/**"
@@ -47,6 +48,9 @@ jobs:
             echo "::notice::Main advanced while verification ran. A newer queued run owns publication."
             exit 0
           fi
+          # The published home page is the built shell: it loads the verified
+          # bundle and inlined studio styles instead of the development modules.
+          cp apps/web/dist-beui/index.html apps/web/index.html
           cp apps/web/dist-beui/editor.html apps/web/editor.html
           cp apps/web/dist-beui/apple-lyrics-standalone.html apps/web/apple-lyrics-standalone.html
           rm -rf apps/web/assets
@@ -55,11 +59,11 @@ jobs:
           cp apps/web/dist-beui/legal/terms.html apps/web/legal/terms.html
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add apps/web/editor.html apps/web/apple-lyrics-standalone.html apps/web/assets apps/web/legal/privacy.html apps/web/legal/terms.html
+          git add apps/web/index.html apps/web/editor.html apps/web/apple-lyrics-standalone.html apps/web/assets apps/web/legal/privacy.html apps/web/legal/terms.html
           if git diff --cached --quiet; then
-            echo "Built editor assets are already current."
+            echo "Built assets are already current."
           else
-            git commit -m "Publish verified editor build for $SOURCE_SHA"
+            git commit -m "Publish verified build for $SOURCE_SHA"
             # No force push/rebase: a racing source push must fail rather than publish stale output.
             git push origin HEAD:main
           fi

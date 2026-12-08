@@ -174,7 +174,9 @@
     });
     stage.insertBefore(canvas, document.getElementById('kefeCanvas') || null);
     try {
-      renderer = new window.ChromaRenderer(canvas, cfg, { interactions: false });
+      /* This editor scene is the original orb; the bloom lives on the CHROMA
+         home page. Name the scene so the renderer loads the right reference. */
+      renderer = new window.ChromaRenderer(canvas, cfg, { interactions: false, scene: 'orb' });
       if (renderer.activeCanvas !== canvas) {
         renderer.activeCanvas.id = 'kefeChromaFallbackCanvas';
         renderer.activeCanvas.setAttribute('aria-label', 'Chromatic Orb compatibility visualiser output');

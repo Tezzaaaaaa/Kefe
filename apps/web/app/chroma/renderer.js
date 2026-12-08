@@ -1,100 +1,15 @@
-/* CHROMA — reference-faithful GIF sequencer with WebGL audio deformation.
-   All 60 source frames are composited locally. Spectrum mode preserves the
-   reference artwork; audio adds pulse, twist, playback energy and edge light. */
+/* CHROMA — SPECTRUM BLOOM renderer.
+   The supplied 800 × 600 GIF is decoded locally; its own 88 frames are the
+   bloom. WebGL (or, if unavailable, a Canvas 2D compatibility path) samples
+   those frames through the shader core in core.js so audio drives the arch. */
 (function () {
   "use strict";
 
-  const VERTEX = `
-    attribute vec2 aPosition;
-    void main() { gl_Position = vec4(aPosition, 0.0, 1.0); }
-  `;
+  const CORE = window.SpectrumBloomCore;
+  if (!CORE) throw new Error("The SPECTRUM BLOOM core did not load.");
 
-  const FRAGMENT = `
-    #ifdef GL_FRAGMENT_PRECISION_HIGH
-      precision highp float;
-    #else
-      precision mediump float;
-    #endif
-
-    uniform vec2 uResolution;
-    uniform sampler2D uFrame;
-    uniform float uTime;
-    uniform float uBass;
-    uniform float uMid;
-    uniform float uHigh;
-    uniform float uLevel;
-    uniform float uReactivity;
-    uniform float uDistortion;
-    uniform float uGlow;
-    uniform float uPalette;
-    uniform float uZoom;
-    uniform float uReferenceScale;
-    uniform vec2 uRotation;
-
-    mat2 rotate2d(float angle) {
-      float c = cos(angle), s = sin(angle);
-      return mat2(c, -s, s, c);
-    }
-
-    vec3 rgb2hsv(vec3 c) {
-      vec4 K = vec4(0.0, -1.0 / 3.0, 2.0 / 3.0, -1.0);
-      vec4 p = mix(vec4(c.bg, K.wz), vec4(c.gb, K.xy), step(c.b, c.g));
-      vec4 q = mix(vec4(p.xyw, c.r), vec4(c.r, p.yzx), step(p.x, c.r));
-      float d = q.x - min(q.w, q.y);
-      float e = 1.0e-10;
-      return vec3(abs(q.z + (q.w - q.y) / (6.0 * d + e)), d / (q.x + e), q.x);
-    }
-
-    vec3 hsv2rgb(vec3 c) {
-      vec3 rgb = clamp(abs(mod(c.x * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0);
-      return c.z * mix(vec3(1.0), rgb, c.y);
-    }
-
-    vec3 colourway(vec3 source) {
-      if (uPalette < 0.5) return source;
-      vec3 hsv = rgb2hsv(source);
-      if (hsv.y < 0.02 || hsv.z < 0.005) return source;
-      if (uPalette < 1.5) hsv.x = mix(0.14, 0.47, hsv.x);
-      else if (uPalette < 2.5) hsv.x = fract(0.94 + hsv.x * 0.22);
-      else hsv.x = mix(0.48, 0.78, hsv.x);
-      hsv.y = min(1.0, hsv.y * 1.04);
-      return hsv2rgb(hsv);
-    }
-
-    void main() {
-      float unit = min(uResolution.x, uResolution.y);
-      vec2 p = (gl_FragCoord.xy - 0.5 * uResolution.xy) / unit;
-      float pulse = 1.0 + uBass * uReactivity * 0.085;
-      p /= max(0.2, uZoom * pulse);
-      p = rotate2d(uRotation.x * 0.30) * p;
-      p.x += p.y * uRotation.y * 0.16;
-
-      /* The reference already contains its signature twist. Only the audio and
-         the user's adjustment add deformation; the default remains faithful. */
-      float centre = exp(-dot(p, p) * 5.0);
-      float twist = uMid * uReactivity * 0.10 + (uDistortion - 0.42) * 0.22;
-      p = rotate2d(twist * centre) * p;
-      p.x += sin(p.y * 15.0 + uTime * 1.4) * uMid * uReactivity * 0.004 * centre;
-
-      vec2 uv = vec2(0.5) + vec2(p.x, -p.y) / uReferenceScale;
-      vec3 source = texture2D(uFrame, uv).rgb;
-      vec3 colour = colourway(source);
-
-      if (uGlow > 0.001) {
-        vec2 texel = vec2(1.0 / 500.0) * (1.0 + uGlow * 2.0);
-        vec3 soft = texture2D(uFrame, uv + vec2(texel.x, 0.0)).rgb;
-        soft += texture2D(uFrame, uv - vec2(texel.x, 0.0)).rgb;
-        soft += texture2D(uFrame, uv + vec2(0.0, texel.y)).rgb;
-        soft += texture2D(uFrame, uv - vec2(0.0, texel.y)).rgb;
-        soft = colourway(soft * 0.25);
-        colour += soft * uGlow * (0.10 + uHigh * uReactivity * 0.18);
-      }
-
-      colour *= 1.0 + uLevel * uReactivity * 0.10;
-      colour += source * uHigh * uReactivity * 0.025;
-      gl_FragColor = vec4(clamp(colour, 0.0, 1.0), 1.0);
-    }
-  `;
+  const FRAME_SECONDS = CORE.FRAME_DELAY;
+  const { clamp, fract, smoothstep, fbm2D } = CORE;
 
   class ChromaRenderer {
     constructor(canvas, settings, options = {}) {
@@ -102,6 +17,8 @@
       this.stage = canvas.parentElement;
       this.settings = settings;
       this.options = options;
+      this.scene = CORE.scene(options.scene);
+      this.resizeSource(this.scene);
       this.gl = null;
       this.program = null;
       this.uniforms = {};
@@ -109,30 +26,48 @@
       this.fallbackContext = null;
       this.frames = [];
       this.frameIndex = -1;
-      this.compositeIndex = -1;
+      this.uploadedIndex = -1;
       this.duration = 0;
+      this.loopSeconds = CORE.LOOP_SECONDS;
       this.ready = false;
       this.time = 0;
       this.lastTime = 0;
       this.drag = { x: 0, y: 0, targetX: 0, targetY: 0 };
       this.zoom = 1;
       this.zoomTarget = 1;
-      this.referenceScale = 1.38;
       this.fps = 60;
       this.frameCount = 0;
       this.fpsStarted = performance.now();
-      this.reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      this.reducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
       this.mode = "webgl";
-      this.compositeCanvas = document.createElement("canvas");
-      this.compositeCanvas.width = 500;
-      this.compositeCanvas.height = 500;
-      this.compositeContext = this.compositeCanvas.getContext("2d", { alpha: false });
       this.patchCanvas = document.createElement("canvas");
       this.patchContext = this.patchCanvas.getContext("2d");
+      this.compositeCanvas = document.createElement("canvas");
+      this.compositeContext = this.compositeCanvas.getContext("2d", { willReadFrequently: true });
+      this.compositeIndex = -1;
       this.restoreFrame = null;
+      this.preview = null;
       this.initGL();
       if (options.interactions !== false) this.bindInteraction();
       this.load();
+    }
+
+    /* The scene owns the source size, its plate and its ground colour. */
+    resizeSource(scene) {
+      this.scene = scene;
+      this.plate = scene.plate;
+      this.plateOrigin = [scene.centre[0] - scene.plate / 2, scene.centre[1] - scene.plate / 2];
+      this.ground = scene.ground;
+      this.edgeFade = scene.edgeFade;
+      this.source = { width: scene.width, height: scene.height, data: null };
+      if (this.compositeCanvas) {
+        this.compositeCanvas.width = scene.width;
+        this.compositeCanvas.height = scene.height;
+        this.compositeIndex = -1;
+        this.preview = null;
+        this.previewData = null;
+        this.restoreFrame = null;
+      }
     }
 
     compile(type, source) {
@@ -148,6 +83,14 @@
       return shader;
     }
 
+    uniformNames() {
+      return [
+        "uResolution", "uSource", "uSourceSize", "uPlateOrigin", "uPlateSize", "uRotation",
+        "uZoom", "uTime", "uPulse", "uTwist", "uWarp", "uRim", "uEnergy", "uGlow", "uPalette",
+        "uReactivity", "uBass", "uMid", "uHigh", "uLevel", "uGround", "uGain", "uEdgeFade",
+      ];
+    }
+
     initGL() {
       try {
         const gl = this.canvas.getContext("webgl", {
@@ -160,8 +103,8 @@
         });
         if (!gl) throw new Error("WebGL is unavailable");
         this.gl = gl;
-        const vertex = this.compile(gl.VERTEX_SHADER, VERTEX);
-        const fragment = this.compile(gl.FRAGMENT_SHADER, FRAGMENT);
+        const vertex = this.compile(gl.VERTEX_SHADER, CORE.VERTEX_SHADER);
+        const fragment = this.compile(gl.FRAGMENT_SHADER, CORE.FRAGMENT_SHADER);
         const program = gl.createProgram();
         gl.attachShader(program, vertex);
         gl.attachShader(program, fragment);
@@ -179,24 +122,27 @@
         const position = gl.getAttribLocation(program, "aPosition");
         gl.enableVertexAttribArray(position);
         gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
-        [
-          "uResolution", "uFrame", "uTime", "uBass", "uMid", "uHigh", "uLevel",
-          "uReactivity", "uDistortion", "uGlow", "uPalette", "uZoom", "uReferenceScale", "uRotation",
-        ].forEach((name) => { this.uniforms[name] = gl.getUniformLocation(program, name); });
+        this.uniformNames().forEach((name) => { this.uniforms[name] = gl.getUniformLocation(program, name); });
         this.texture = gl.createTexture();
         gl.bindTexture(gl.TEXTURE_2D, this.texture);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-        gl.uniform1i(this.uniforms.uFrame, 0);
-        gl.clearColor(0, 0, 0, 1);
+        gl.uniform1i(this.uniforms.uSource, 0);
+        gl.uniform2f(this.uniforms.uSourceSize, this.source.width, this.source.height);
+        gl.uniform2f(this.uniforms.uPlateOrigin, this.plateOrigin[0], this.plateOrigin[1]);
+        gl.uniform1f(this.uniforms.uPlateSize, this.plate);
+        gl.uniform3f(this.uniforms.uGround, this.ground, this.ground, this.ground);
+        gl.uniform1f(this.uniforms.uGain, this.scene.gain);
+        gl.uniform1f(this.uniforms.uEdgeFade, this.scene.edgeFade);
+        gl.clearColor(0.086, 0.086, 0.086, 1);
         this.canvas.addEventListener("webglcontextlost", (event) => {
           event.preventDefault();
           window.dispatchEvent(new CustomEvent("chroma-renderer-message", { detail: "Graphics paused. Reload to restore the renderer." }));
         });
       } catch (error) {
-        console.warn("[CHROMA] Using the 2D fallback:", error.message);
+        console.warn("[CHROMA] Using the 2D compatibility renderer:", error.message);
         this.initFallback();
       }
     }
@@ -206,7 +152,7 @@
       this.canvas.style.display = "none";
       const fallback = document.createElement("canvas");
       fallback.className = "chroma-fallback";
-      fallback.setAttribute("aria-label", "Reference audio-reactive ribbon sculpture, compatibility renderer");
+      fallback.setAttribute("aria-label", "Audio-reactive spectrum bloom, compatibility renderer");
       this.canvas.parentElement.insertBefore(fallback, this.canvas.nextSibling);
       this.activeCanvas = fallback;
       this.fallbackContext = fallback.getContext("2d");
@@ -214,66 +160,108 @@
     }
 
     async load() {
+      return this.loadScene(this.scene, { announce: true });
+    }
+
+    /* Loads one scene's GIF into the plate. `announce` is false for live scene
+       switches so the studio keeps its single mount and only the stage changes. */
+    async loadScene(scene, options = {}) {
+      this.ready = false;
+      this.frames = [];
+      this.frameIndex = -1;
+      this.uploadedIndex = -1;
+      this.resizeSource(scene);
       try {
         /* Keep embedded/offline loading asynchronous so lifecycle listeners are
            registered before the ready event, just as they are with fetch(). */
         await Promise.resolve();
         if (!window.gifuct) throw new Error("The GIF sequencer did not load.");
         let buffer;
-        const embeddedReference = document.getElementById("chromaReferenceData");
-        if (embeddedReference) {
-          const binary = window.atob(embeddedReference.textContent.trim());
+        /* Offline builds embed each scene as base64. The default scene keeps the
+           historical #chromaReferenceData id; other scenes use chromaSceneData-<id>. */
+        const embedded = document.getElementById(`chromaSceneData-${scene.id}`)
+          || (scene.id === CORE.DEFAULT_SCENE ? document.getElementById("chromaReferenceData") : null);
+        if (embedded && embedded.textContent.trim()) {
+          const binary = window.atob(embedded.textContent.trim());
           const bytes = new Uint8Array(binary.length);
           for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
           buffer = bytes.buffer;
         } else {
-          const response = await fetch("./app/chroma/chromatic-orb.gif");
+          const response = await fetch(scene.source);
           if (!response.ok) throw new Error("The reference animation could not be loaded.");
           buffer = await response.arrayBuffer();
         }
         const gif = window.gifuct.parseGIF(buffer);
         this.frames = window.gifuct.decompressFrames(gif, true);
         if (!this.frames.length) throw new Error("The reference animation has no frames.");
+        /* Frame starts and duration are milliseconds (sequenceFrame() works in
+           ms); the loop length is published in seconds for the readouts. */
         let elapsed = 0;
         this.frames.forEach((frame) => {
           frame.start = elapsed;
-          elapsed += Math.max(20, frame.delay || 40);
+          elapsed += this.frameSeconds(frame) * 1000;
         });
         this.duration = elapsed;
+        this.loopSeconds = elapsed / 1000;
+        this.time = 0;
         this.resetComposite();
-        this.drawGIFFrame(0);
+        this.drawFrame(0);
         this.uploadFrame();
         this.ready = true;
-        window.dispatchEvent(new CustomEvent("chroma-renderer-ready"));
+        window.dispatchEvent(new CustomEvent("chroma-renderer-ready", { detail: { scene: scene.id } }));
+        if (options.announce !== false) {
+          window.dispatchEvent(new CustomEvent("chroma-renderer-message", { detail: { scene: scene.id } }));
+        }
+        return true;
       } catch (error) {
         console.error("[CHROMA]", error);
         window.dispatchEvent(new CustomEvent("chroma-renderer-message", { detail: error.message }));
+        return false;
       }
+    }
+
+    /* Live scene switch: the same canvas, a different reference. */
+    async switchScene(id) {
+      const next = CORE.scene(id);
+      if (next.id === this.scene.id && this.ready) return true;
+      this.resizeSource(next);
+      return this.loadScene(next);
+    }
+
+    /* Both references are authored at 3–4 cs per frame. A decoded delay of 0 or
+       undefined means "not authored" (the bloom's first frame), not "instant":
+       fall back to the 30 ms cadence and keep the browser's 20 ms floor. */
+    frameSeconds(frame) {
+      const delay = Number.isFinite(frame.delay) && frame.delay > 0 ? frame.delay : FRAME_SECONDS * 1000;
+      return Math.max(20, delay) / 1000;
     }
 
     resetComposite() {
       this.compositeContext.globalCompositeOperation = "source-over";
-      this.compositeContext.fillStyle = "#000";
-      this.compositeContext.fillRect(0, 0, 500, 500);
+      this.compositeContext.fillStyle = this.ground > 0.05 ? "#222222" : "#000000";
+      this.compositeContext.fillRect(0, 0, this.compositeCanvas.width, this.compositeCanvas.height);
       this.compositeIndex = -1;
       this.restoreFrame = null;
     }
 
-    applyGIFFrame(index) {
+    applyFrame(index) {
+      const context = this.compositeContext;
+      const width = this.compositeCanvas.width;
+      const height = this.compositeCanvas.height;
       const previous = this.frames[this.compositeIndex];
       if (previous) {
         if (previous.disposalType === 2) {
           const dims = previous.dims;
-          this.compositeContext.fillStyle = "#000";
-          this.compositeContext.fillRect(dims.left, dims.top, dims.width, dims.height);
+          context.fillStyle = "#222222";
+          context.fillRect(dims.left, dims.top, dims.width, dims.height);
         } else if (previous.disposalType === 3 && this.restoreFrame) {
-          this.compositeContext.putImageData(this.restoreFrame, 0, 0);
+          context.putImageData(this.restoreFrame, 0, 0);
           this.restoreFrame = null;
         }
       }
       const frame = this.frames[index];
       const dims = frame.dims;
-      if (frame.disposalType === 3) this.restoreFrame = this.compositeContext.getImageData(0, 0, 500, 500);
+      if (frame.disposalType === 3) this.restoreFrame = context.getImageData(0, 0, width, height);
       if (this.patchCanvas.width !== dims.width || this.patchCanvas.height !== dims.height) {
         this.patchCanvas.width = dims.width;
         this.patchCanvas.height = dims.height;
@@ -281,14 +269,14 @@
       const image = this.patchContext.createImageData(dims.width, dims.height);
       image.data.set(frame.patch);
       this.patchContext.putImageData(image, 0, 0);
-      this.compositeContext.drawImage(this.patchCanvas, dims.left, dims.top);
+      context.drawImage(this.patchCanvas, dims.left, dims.top);
       this.compositeIndex = index;
     }
 
-    drawGIFFrame(index) {
+    drawFrame(index) {
       if (index === this.compositeIndex) return false;
       if (index < this.compositeIndex || index > this.compositeIndex + 1) this.resetComposite();
-      while (this.compositeIndex < index) this.applyGIFFrame(this.compositeIndex + 1);
+      while (this.compositeIndex < index) this.applyFrame(this.compositeIndex + 1);
       this.frameIndex = index;
       return true;
     }
@@ -304,7 +292,7 @@
     bindInteraction() {
       let pointer = null;
       this.stage.addEventListener("pointerdown", (event) => {
-        if (event.target.closest("button, input, a")) return;
+        if (event.target.closest("button, input, a, [role=slider], [role=switch], [role=tab]")) return;
         pointer = { id: event.pointerId, x: event.clientX, y: event.clientY, yaw: this.drag.targetX, pitch: this.drag.targetY };
         this.stage.setPointerCapture(event.pointerId);
       });
@@ -329,6 +317,12 @@
       });
     }
 
+    resetView() {
+      this.drag.targetX = 0;
+      this.drag.targetY = 0;
+      this.zoomTarget = 1;
+    }
+
     resize() {
       const rect = this.stage.getBoundingClientRect();
       if (rect.width < 2 || rect.height < 2) return false;
@@ -346,8 +340,8 @@
         canvas.width = width;
         canvas.height = height;
       }
-      this.referenceScale = rect.width < 600 ? 1.55 : 1.38;
       if (this.gl && !this.gl.isContextLost()) this.gl.viewport(0, 0, width, height);
+      if (this.fallbackContext) this.fallbackContext.imageSmoothingEnabled = true;
       return true;
     }
 
@@ -356,18 +350,31 @@
       if (location) this.gl.uniform1f(location, value);
     }
 
-    updateSequence(audio) {
-      if (!this.ready || !this.frames.length) return;
-      const milliseconds = ((this.time * 1000) % this.duration + this.duration) % this.duration;
-      let index = this.frames.length - 1;
+    /* Reference frame for the current clock, in frames. */
+    sequenceFrame(time) {
+      if (!this.frames.length) return 0;
+      const position = ((time * 1000) % this.duration + this.duration) % this.duration;
       for (let i = 0; i < this.frames.length; i += 1) {
         const frame = this.frames[i];
-        if (milliseconds >= frame.start && milliseconds < frame.start + Math.max(20, frame.delay || 40)) {
-          index = i;
-          break;
-        }
+        const span = this.frameSeconds(frame) * 1000;
+        if (position >= frame.start && position < frame.start + span) return i;
       }
-      if (this.drawGIFFrame(index)) this.uploadFrame();
+      return this.frames.length - 1;
+    }
+
+    loopPhase(time) {
+      if (!this.loopSeconds) return 0;
+      return fract(time / this.loopSeconds);
+    }
+
+    updateSequence(uniforms, audio) {
+      if (!this.ready || !this.frames.length) return;
+      const sourceTime = CORE.referenceTime(this.time, uniforms);
+      const index = this.sequenceFrame(sourceTime);
+      if (this.drawFrame(index)) {
+        this.uploadFrame();
+        if (this.fallbackContext) this.preview = null;
+      }
     }
 
     render(now, audio) {
@@ -380,16 +387,25 @@
         mid: audio.active ? audio.mid : 0,
         high: audio.active ? audio.high : 0,
         level: audio.active ? audio.level : 0,
+        active: !!audio.active,
       };
-      if (this.ready && settings.autoRotate) {
-        const motionScale = this.reducedMotion ? 0.15 : 1;
-        this.time += dt * settings.flow * motionScale * (1 + input.bass * settings.reactivity * 0.22);
+      const uniforms = CORE.audioUniforms(settings, input);
+      /* One clock drives both the plate rotation and the reference frames, so
+         the artwork keeps moving before audio starts. Bass accelerates it. */
+      this.clock = CORE.advance(this.clock === undefined ? 0 : this.clock, dt, settings, input);
+      this.time = this.clock;
+      this.rotation = 0;
+      if (this.ready && settings.autoRotate && !this.reducedMotion) {
+        this.rotation = this.time * 0.05;
       }
       const ease = 1 - Math.exp(-dt * 8);
       this.drag.x += (this.drag.targetX - this.drag.x) * ease;
       this.drag.y += (this.drag.targetY - this.drag.y) * ease;
       this.zoom += (this.zoomTarget - this.zoom) * ease;
-      this.updateSequence(audio);
+      this.updateSequence(uniforms, input);
+
+      const glow = (settings.glow === undefined ? 0.18 : settings.glow);
+      const palette = this.resolvePalette(settings);
 
       if (this.mode === "webgl" && this.gl && !this.gl.isContextLost()) {
         const gl = this.gl;
@@ -400,21 +416,24 @@
           gl.bindTexture(gl.TEXTURE_2D, this.texture);
           gl.uniform2f(this.uniforms.uResolution, this.activeCanvas.width, this.activeCanvas.height);
           this.uniform1f("uTime", this.time);
-          this.uniform1f("uBass", input.bass);
-          this.uniform1f("uMid", input.mid);
-          this.uniform1f("uHigh", input.high);
-          this.uniform1f("uLevel", input.level);
+          this.uniform1f("uPulse", uniforms.pulse);
+          this.uniform1f("uTwist", uniforms.twist);
+          this.uniform1f("uWarp", uniforms.warp);
+          this.uniform1f("uRim", uniforms.rim);
+          this.uniform1f("uEnergy", uniforms.energy);
+          this.uniform1f("uGlow", glow);
+          this.uniform1f("uPalette", palette);
           this.uniform1f("uReactivity", settings.reactivity);
-          this.uniform1f("uDistortion", settings.distortion);
-          this.uniform1f("uGlow", settings.glow);
-          this.uniform1f("uPalette", settings.palette);
+          this.uniform1f("uBass", uniforms.bass);
+          this.uniform1f("uMid", uniforms.mid);
+          this.uniform1f("uHigh", uniforms.high);
+          this.uniform1f("uLevel", uniforms.level);
           this.uniform1f("uZoom", this.zoom);
-          this.uniform1f("uReferenceScale", this.referenceScale);
-          gl.uniform2f(this.uniforms.uRotation, this.drag.x, this.drag.y);
+          gl.uniform2f(this.uniforms.uRotation, this.drag.x + (this.rotation || 0), this.drag.y);
           gl.drawArrays(gl.TRIANGLES, 0, 3);
         }
       } else if (this.fallbackContext) {
-        this.drawFallback(input);
+        this.drawFallback(uniforms, palette, glow);
       }
 
       this.frameCount += 1;
@@ -425,26 +444,127 @@
       }
     }
 
-    drawFallback(audio) {
+    resolvePalette(settings) {
+      return settings.palette ? settings.palette : 0;
+    }
+
+    buildPreview() {
+      /* Cache a small premultiplied copy of the current frame for the 2D path. */
+      const source = this.compositeCanvas;
+      const width = 400;
+      const height = 300;
+      if (!this.preview) {
+        this.preview = document.createElement("canvas");
+        this.preview.width = width;
+        this.preview.height = height;
+        this.previewContext = this.preview.getContext("2d");
+        this.previewContext.imageSmoothingEnabled = true;
+      }
+      this.previewContext.drawImage(source, 0, 0, width, height);
+      this.previewData = this.previewContext.getImageData(0, 0, width, height).data;
+    }
+
+    drawFallback(uniforms, palette, glow) {
       const ctx = this.fallbackContext;
       const width = this.activeCanvas.width;
       const height = this.activeCanvas.height;
-      ctx.fillStyle = "#000";
-      ctx.fillRect(0, 0, width, height);
-      if (!this.ready) return;
-      const size = Math.min(width, height) * this.referenceScale * this.zoom * (1 + audio.bass * this.settings.reactivity * 0.085);
-      ctx.save();
-      ctx.translate(width / 2, height / 2);
-      ctx.rotate(this.drag.x * 0.3);
-      if (this.settings.palette === 1) ctx.filter = "hue-rotate(65deg)";
-      else if (this.settings.palette === 2) ctx.filter = "hue-rotate(300deg) saturate(1.1)";
-      else if (this.settings.palette === 3) ctx.filter = "hue-rotate(145deg)";
-      if (this.settings.glow > 0) {
-        ctx.shadowColor = "rgba(105, 95, 190, 0.45)";
-        ctx.shadowBlur = this.settings.glow * 24;
+      if (!this.ready) {
+        ctx.fillStyle = "#161616";
+        ctx.fillRect(0, 0, width, height);
+        return;
       }
-      ctx.drawImage(this.compositeCanvas, -size / 2, -size / 2, size, size);
-      ctx.restore();
+      if (!this.previewData || !this.previewFrame || this.previewFrame !== this.frameIndex) {
+        this.buildPreview();
+        this.previewFrame = this.frameIndex;
+      }
+      const unit = Math.min(width, height);
+      const scale = unit / 2 / this.plate;
+      const image = ctx.createImageData(width, height);
+      const data = image.data;
+      const preview = this.previewData;
+      const previewWidth = 400;
+      const previewHeight = 300;
+      const origin = this.plateOrigin;
+      const warp = uniforms.warp;
+      const yaw = this.drag.x * 0.22 + (this.rotation || 0) * 0.22;
+      const pitch = this.drag.y;
+      const zoom = this.zoom * uniforms.pulse;
+      const cosYaw = Math.cos(yaw);
+      const sinYaw = Math.sin(yaw);
+      const twist = uniforms.twist * 0.6;
+      const cosTwist = Math.cos(twist);
+      const sinTwist = Math.sin(twist);
+      const time = this.time;
+      for (let y = 0; y < height; y += 1) {
+        const rowBase = y * width;
+        for (let x = 0; x < width; x += 1) {
+          let px = (x + 0.5 - 0.5 * width) / unit;
+          let py = (y + 0.5 - 0.5 * height) / unit;
+          px /= zoom;
+          py /= zoom;
+          let rx = px * cosYaw - py * sinYaw;
+          let ry = px * sinYaw + py * cosYaw;
+          px = rx; py = ry;
+          px += py * pitch * 0.12;
+          rx = px * cosTwist - py * sinTwist;
+          ry = px * sinTwist + py * cosTwist;
+          px = rx; py = ry;
+          const n1 = fbm2D(px * 3.1, py * 3.1 + time * 0.10, 3);
+          const n2 = fbm2D(px * 3.1 + 4.2, py * 3.1 + 1.7 - time * 0.08, 3);
+          px += (n1 - 0.5) * warp;
+          py += (n2 - 0.5) * warp;
+          const plateX = 0.5 + px;
+          const plateY = 0.5 - py;
+          const su = (origin[0] + plateX * this.plate) / this.source.width;
+          const sv = (origin[1] + plateY * this.plate) / this.source.height;
+          const index = (rowBase + x) * 4;
+          const groundLevel = Math.round(this.ground * 255);
+          if (su < 0 || su > 1 || sv < 0 || sv > 1) {
+            data[index] = groundLevel; data[index + 1] = groundLevel; data[index + 2] = groundLevel; data[index + 3] = 255;
+            continue;
+          }
+          const sx = Math.min(previewWidth - 1, Math.max(0, Math.round(su * (previewWidth - 1))));
+          const sy = Math.min(previewHeight - 1, Math.max(0, Math.round(sv * (previewHeight - 1))));
+          const si = (sy * previewWidth + sx) * 4;
+          let r = preview[si];
+          let g = preview[si + 1];
+          let b = preview[si + 2];
+          if (palette) {
+            const remapped = this.remap(r, g, b, palette);
+            r = remapped[0]; g = remapped[1]; b = remapped[2];
+          }
+          const rad = Math.sqrt((plateX - 0.5) * (plateX - 0.5) + (plateY - 0.5) * (plateY - 0.5)) * 2;
+          const rim = smoothstep(0, 0.16, rad) * (1 - smoothstep(0.74, 0.98, rad));
+          const lift = 1 + uniforms.energy + rim * uniforms.rim * 0.3 + glow * 0.06;
+          data[index] = clamp(Math.round(r * lift), 0, 255);
+          data[index + 1] = clamp(Math.round(g * lift + rim * uniforms.rim * 12), 0, 255);
+          data[index + 2] = clamp(Math.round(b * lift + rim * uniforms.rim * 20), 0, 255);
+          data[index + 3] = 255;
+        }
+      }
+      ctx.putImageData(image, 0, 0);
+    }
+
+    remap(r, g, b, palette) {
+      const max = Math.max(r, g, b);
+      const min = Math.min(r, g, b);
+      const delta = max - min;
+      if (max < 6 || delta < 6) return [r, g, b];
+      let hue;
+      if (max === r) hue = ((g - b) / delta) % 6;
+      else if (max === g) hue = (b - r) / delta + 2;
+      else hue = (r - g) / delta + 4;
+      hue /= 6;
+      if (hue < 0) hue += 1;
+      const saturation = delta / max;
+      const value = max / 255;
+      let next = hue;
+      if (palette === 1) next = 0.14 + (0.47 - 0.14) * hue;
+      else if (palette === 2) next = fract(0.94 + hue * 0.22);
+      else if (palette === 3) next = 0.48 + (0.78 - 0.48) * hue;
+      const k = (n) => (n + next * 6) % 6;
+      const f = (n) => value - value * Math.min(1, saturation * 1.04) * Math.max(0, Math.min(k(n), 4 - k(n), 1));
+      return [Math.round(f(5) * 255), Math.round(f(3) * 255), Math.round(f(1) * 255)];
     }
 
     snapshot() {
