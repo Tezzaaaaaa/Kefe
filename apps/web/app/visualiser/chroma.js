@@ -20,7 +20,7 @@
   } catch (_) { /* Storage is optional. */ }
 
   let stage, canvas, renderer, loop, tab, view, power, powerState, presetSet;
-  let enabled = false, active = false, rendererError = null, wasOffline = false;
+  let enabled = false, active = false, rendererError = null, wasOffline = false, mounted = false;
   let bins = null;
   const smooth = { bass: 0, mid: 0, high: 0, level: 0 };
   const scope = window.kefeResilience?.createScope?.();
@@ -156,6 +156,7 @@
   }
 
   function init() {
+    if (mounted || window.kefeChroma) return;
     const tabs = document.querySelector('.kefe-vis-tabs');
     const form = document.querySelector('.kefe-visualiser-form');
     stage = document.querySelector('.kefe-stage');
@@ -165,6 +166,7 @@
       return;
     }
 
+    document.getElementById(CANVAS_ID)?.remove();
     canvas = document.createElement('canvas');
     canvas.id = CANVAS_ID;
     canvas.setAttribute('aria-label', 'Chromatic Orb visualiser output');
@@ -356,8 +358,10 @@
       }),
     };
     syncPowerUI();
+    mounted = true;
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
-  else init();
+  if (document.readyState !== 'loading') init();
+  document.addEventListener('DOMContentLoaded', init, { once: true });
+  window.addEventListener('load', init, { once: true });
 })();
