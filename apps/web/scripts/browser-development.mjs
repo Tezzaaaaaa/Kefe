@@ -66,17 +66,16 @@ try {
       await page.waitForSelector('#lyricsInput[data-shadcn-hydrated="true"]', { state: 'attached', timeout: 30000 });
       assert.equal(await page.locator('#kefeAutoSync').count(), 1, 'classic auto-sync script executes without ESM helper errors');
       assert.equal(await page.locator('#lyricsInput[data-shadcn-hydrated="true"]').count(), 1, 'source React bridges mount');
-      await page.waitForFunction(() => window.kefeChroma?.getState().frames === 60 && window.kefeChroma?.getState().duration === 2400);
-      assert.equal(await page.locator('.kv-card[data-visualiser="chroma"]').count(), 1, 'Chromatic Orb joins the editor gallery');
-      for (const id of ['lattice-drive', 'chroma', 'prismatic-orb', 'chrome-tiles', 'kaleido-tunnel', 'caustic-waves', 'cobalt-bloom']) {
-        assert.ok(await page.locator(`.kefe-vis-tabs [data-visualiser="${id}"]`).count());
+      const editorVisualisers = ['lattice-drive', 'prismatic-orb', 'chrome-tiles', 'kaleido-tunnel', 'caustic-waves', 'cobalt-bloom'];
+      for (const id of editorVisualisers) {
+        assert.equal(await page.locator(`.kefe-vis-tabs [data-visualiser="${id}"]`).count(), 1, `${id} is registered in the editor`);
       }
       await page.getByRole('button', { name: 'Step 5: Visualiser', exact: true }).click();
-      const chromaChoice = page.getByRole('button', { name: /Visualiser: Chromatic Orb/ });
-      await chromaChoice.waitFor({ state: 'visible' });
-      await chromaChoice.click();
-      await page.waitForFunction(() => window.kefeChroma.getState().enabled && window.kefeChroma.getState().active && window.kefeChroma.isReady());
-      assert.notEqual(await page.evaluate(() => getComputedStyle(window.kefeChroma.canvas()).display), 'none', 'Chromatic Orb renders in the editor preview');
+      const latticeChoice = page.getByRole('button', { name: /Visualiser: Lattice Drive/ });
+      await latticeChoice.waitFor({ state: 'visible' });
+      await latticeChoice.click();
+      await page.waitForFunction(() => window.kefeLatticeDrive?.getState().enabled && window.kefeLatticeDrive.getState().active);
+      assert.notEqual(await page.evaluate(() => getComputedStyle(window.kefeLatticeDrive.canvas()).display), 'none', 'Lattice Drive renders in the editor preview');
     }
     assert.deepEqual(errors, [], 'source development must boot without runtime errors');
   }
