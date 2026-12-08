@@ -25,6 +25,12 @@ The transport is deliberately small: a built-in 112 BPM soundscape, a local audi
 
 Visual controls live in shadcn/ui primitives: audio reactivity, bloom amount, colourway (Spectrum, Acid, Heat, Glacier), ribbon detail, edge glow and auto-rotate. Drag rotates the plate, scroll zooms it. Shortcuts are **Space** (play/pause), **H** (focus), **F** (fullscreen) and **R** (reset view).
 
+### Standalone visualiser suite
+
+`visualiser-suite.html` gathers all five scenes — Lattice Tunnel, Lattice Drive, Capsule, Solar Ring and Ethereal Suite — behind one shell: one scene rail, one stage that follows each artwork's proportions, one transport (load a track, play/pause, demo, mute, fullscreen) and one control column generated from whichever scene is active. The active scene is the only sound source, so switching scenes never restarts a track and two engines never play at once. The single file embeds the fonts, artwork and every scene's code; open it directly in a browser.
+
+Shortcuts are **1–5** (scenes), **Space** (play/pause), **F** (fullscreen), **M** (mute), and dropping an audio file on the stage loads it.
+
 ### Standalone CHROMA download
 
 `chroma-visualiser.html` is a complete, self-contained version of the visualiser. Download or copy that one file and open it in a modern browser; both reference GIFs, the font, styles, decoder and application code are embedded, so no installation, server, internet connection or adjacent assets are required. Audio upload, the generative demo, scene switching and the visual controls all work offline. Microphone access remains subject to browser permissions.
