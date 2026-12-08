@@ -32,7 +32,7 @@ const server = http.createServer((req, res) => {
       assert.equal(await page.evaluate(() => document.getElementById('lyricsInput') === window.__originalLyricsInput), true, 'textarea hydration retains the editor input');
       // Version 1 projects saved before this migration remain readable.
       await page.evaluate(async () => {
-        const speed = document.querySelector('#kefeVisChromaView input[type="range"]');
+        const speed = document.querySelector('#kefeVisLatticeDriveView input[type="range"]');
         speed.value = '1.4'; speed.dispatchEvent(new Event('input', { bubbles: true }));
         await window.kefeProjectAutosave.saveNow();
         const key = 'kefe.project.autosave.v1', saved = JSON.parse(localStorage.getItem(key));
@@ -41,7 +41,7 @@ const server = http.createServer((req, res) => {
       await page.reload();
       await page.waitForFunction(() => window.kefeProjectAutosave && document.getElementById('lyricsInput')?.dataset.shadcnHydrated === 'true');
       await page.evaluate(() => window.kefeProjectAutosave.ready);
-      assert.equal(await page.locator('#kefeVisChromaView input[type="range"]').first().inputValue(), '1.4', 'version 1 autosaves still restore');
+      assert.equal(await page.locator('#kefeVisLatticeDriveView input[type="range"]').first().inputValue(), '1.4', 'version 1 autosaves still restore');
       await page.locator('[data-workspace-tab="content"]').evaluate(node => node.click());
       await page.locator('#kefe-subtab-lyric-sync').evaluate(node => node.click());
       const lyrics = page.getByRole('textbox', { name: 'Lyrics', exact: true });
@@ -81,7 +81,7 @@ const server = http.createServer((req, res) => {
       await page.keyboard.insertText('!');
       await page.waitForFunction(() => document.getElementById('lyricsInput').value.endsWith('line!'));
       await page.evaluate(() => {
-        const speed = document.querySelector('#kefeVisChromaView input[type="range"]');
+        const speed = document.querySelector('#kefeVisLatticeDriveView input[type="range"]');
         speed.value = '1.7'; speed.dispatchEvent(new Event('input', { bubbles: true }));
       });
       await page.evaluate(() => window.kefeProjectAutosave.saveNow());
@@ -89,7 +89,7 @@ const server = http.createServer((req, res) => {
       await page.waitForFunction(() => window.kefeProjectAutosave && document.getElementById('lyricsInput')?.dataset.shadcnHydrated === 'true');
       await page.evaluate(() => window.kefeProjectAutosave.ready);
       assert.equal(await page.locator('#lyricsInput').inputValue(), '[00:01.00] First line\n[00:02.00] Second line!');
-      assert.equal(await page.locator('#kefeVisChromaView input[type="range"]').first().inputValue(), '1.7', 'other control values remain stable when lyric rows exist');
+      assert.equal(await page.locator('#kefeVisLatticeDriveView input[type="range"]').first().inputValue(), '1.7', 'other control values remain stable when lyric rows exist');
       assert.equal(await page.locator('#lyricsInput').evaluate(node => node.style.textAlign), 'left', 'alignment persists after reload');
       assert.deepEqual(errors, [], `no page or hydration errors at ${width}px`);
       await context.close();
