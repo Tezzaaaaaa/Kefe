@@ -17,13 +17,15 @@ permissions:
   contents: read
 
 concurrency:
-  group: beui-publish-main-v5
+  group: beui-publish-main-v6
   cancel-in-progress: false
 
 jobs:
   verify:
     if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/web-checks.yml
+    with:
+      publish_mode: true
   publish:
     needs: verify
     runs-on: ubuntu-24.04
