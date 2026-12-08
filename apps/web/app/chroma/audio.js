@@ -2,6 +2,17 @@
 (function () {
   "use strict";
 
+  /* Filenames are untrusted input. They are rendered as text today, but the
+     value is normalised here so no future renderer can reinterpret it as HTML. */
+  function labelFromFilename(name) {
+    const base = String(name || "")
+      .replace(/\.[^.]+$/, "")
+      .replace(/[<>&"'`]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    return base.slice(0, 120) || "Untitled track";
+  }
+
   const clamp = (value, min = 0, max = 1) => Math.max(min, Math.min(max, value));
 
   class ChromaAudio {
@@ -175,7 +186,10 @@
         this.element.load();
         this.source = "file";
         this.playing = false;
-        this.title = file.name.replace(/\.[^.]+$/, "") || "Untitled track";
+        /* The file name is only ever shown as text, but keep the stored value
+           plain: strip the extension and collapse anything that could ever be
+           read as markup before it reaches the studio. */
+        this.title = labelFromFilename(file.name);
         const size = file.size ? ` · ${(file.size / 1024 / 1024).toFixed(1)} MB` : "";
         this.subtitle = `Local audio${size}`;
         this.pending = false;

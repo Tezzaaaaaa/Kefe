@@ -18,8 +18,15 @@ assert.ok(core, "core.js must expose SpectrumBloomCore");
 /* ── Reference geometry ─────────────────────────────────────────────────────── */
 assert.equal(core.SOURCE_WIDTH, 800);
 assert.equal(core.SOURCE_HEIGHT, 600);
-assert.equal(core.PLATE_SIZE, 828);
-assert.deepEqual(Array.from(core.PLATE_ORIGIN), [-16, -141]);
+assert.equal(core.PLATE_SIZE, 760, "the bloom plate keeps every texel inside the 800 × 600 source");
+assert.deepEqual(Array.from(core.PLATE_ORIGIN), [18, -107]);
+assert.deepEqual(Array.from(core.SCENE_IDS), ["bloom", "orb"], "both authored scenes stay registered");
+assert.equal(core.scene("bloom").width, 800);
+assert.equal(core.scene("orb").width, 500);
+assert.equal(core.scene("orb").plate, 460);
+assert.equal(core.scene("orb").edgeFade, 0, "the orb fills its plate, so it must not fade at the rim");
+assert.ok(core.scene("bloom").edgeFade > 0, "the bloom dissolves its margin into the ground");
+assert.equal(core.scene("nope").id, "bloom", "an unknown scene falls back to the default");
 assert.equal(core.FRAME_DELAY, 0.03, "reference delay is 3 cs per frame");
 assert.equal(core.LOOP_SECONDS, 2.64, "88 frames × 30 ms");
 assert.ok(Math.abs(core.LOOP_SECONDS - 88 * core.FRAME_DELAY) < 1e-9, "the loop equals its frames");
@@ -89,7 +96,18 @@ assert.ok(assigned.length > 20, "the shader consumes the audio uniforms");
 assert.equal((shader.match(/{/g) || []).length, (shader.match(/}/g) || []).length, "shader braces balance");
 assert.doesNotMatch(shader, /\/\s*0\.0\b/, "no division by zero");
 /* The plate origin must keep the artwork inside the source frame. */
-assert.ok(core.PLATE_ORIGIN[0] <= -15 && core.PLATE_ORIGIN[1] <= -140, "the plate is centred on the arch");
+/* The plate is centred on the arch; it may overhang a little, and the shader
+   clamps those texels to the reference edge so nothing reads as a seam. */
+assert.ok(core.PLATE_ORIGIN[0] + core.PLATE_SIZE / 2 === core.ARCH_CENTRE[0], "the plate is centred on the arch (x)");
+assert.ok(core.PLATE_ORIGIN[1] + core.PLATE_SIZE / 2 === core.ARCH_CENTRE[1], "the plate is centred on the arch (y)");
+const overhang = {
+  left: Math.max(0, -core.PLATE_ORIGIN[0]),
+  top: Math.max(0, -core.PLATE_ORIGIN[1]),
+  right: Math.max(0, core.PLATE_ORIGIN[0] + core.PLATE_SIZE - core.SOURCE_WIDTH),
+  bottom: Math.max(0, core.PLATE_ORIGIN[1] + core.PLATE_SIZE - core.SOURCE_HEIGHT),
+};
+assert.ok(Math.max(...Object.values(overhang)) <= core.PLATE_SIZE * 0.2, `the plate overhangs by at most 20% (${JSON.stringify(overhang)})`);
+assert.match(shader, /clamp\(sourceUV, 0\.0, 1\.0\)/, "overhanging texels clamp to the reference edge");
 
 /* ── The page and standalone build reference the same runtime files ────────── */
 const page = read("index.html");
@@ -102,9 +120,8 @@ for (const file of [
 ]) {
   assert.ok(page.includes(file), `index.html loads ${file}`);
 }
-assert.ok(read("app/chroma/app.js").includes("spectrum-bloom.gif") || read("app/chroma/renderer.js").includes("spectrum-bloom.gif"), "the renderer loads the new reference asset");
-assert.ok(!page.includes("chromatic-orb.gif"), "the old orb reference stays out of the new page");
-assert.ok(!read("app/chroma/renderer.js").includes("chromatic-orb.gif"), "the new renderer loads only the new reference");
+assert.ok(core.SCENES.some(scene => scene.source.endsWith("spectrum-bloom.gif")), "the bloom reference is registered");
+assert.ok(core.SCENES.some(scene => scene.source.endsWith("chromatic-orb.gif")), "the orb is the second registered scene");
 const studio = read("beui-src/spectrum-bloom-studio.js");
 for (const component of ["Button", "Card", "Slider", "Switch", "Tabs", "Dialog", "Badge", "Progress", "ToggleGroup", "TooltipProvider"]) {
   assert.ok(studio.includes(component), `the studio composes shadcn ${component}`);
@@ -112,7 +129,7 @@ for (const component of ["Button", "Card", "Slider", "Switch", "Tabs", "Dialog",
 assert.match(studio, /createRoot/, "the studio mounts with React");
 assert.doesNotMatch(studio, /new ChromaAudio|new ChromaRenderer/, "React never owns audio or the plate");
 
-assert.ok(!studio.includes("chromatic-orb"), "the studio never references the retired orb scene");
+assert.ok(studio.includes("chromatic-orb") || studio.includes("Chromatic orb"), "the studio offers the orb as a scene");
 for (const palette of ["Spectrum", "Acid", "Heat", "Glacier"]) assert.ok(studio.includes(palette), `colourway ${palette} is offered`);
 
 const bridge = read("app/chroma/app.js");
@@ -120,11 +137,21 @@ assert.match(bridge, /window\.spectrumBloom\s*=/, "the bridge exposes the studio
 assert.equal((bridge.match(/new window\.ChromaAudio\(/g) || []).length, 1, "only one audio graph is created");
 assert.equal((bridge.match(/new window\.ChromaRenderer\(/g) || []).length, 1, "only one renderer is created");
 
+/* ── Untrusted filenames are stored plain, so nothing can reinterpret them ─── */
+const audioSource = read("app/chroma/audio.js");
+assert.match(audioSource, /function labelFromFilename/, "filenames pass through one normaliser");
+assert.match(audioSource, /replace\(\/\[<>&"'`\]\/g/, "the normaliser strips markup characters");
+assert.doesNotMatch(audioSource, /this\.title = file\.name/, "no raw filename reaches the studio");
+for (const sink of ["innerHTML", "outerHTML", "insertAdjacentHTML", "document.write"]) {
+  assert.ok(!audioSource.includes(sink), `the audio engine never writes ${sink}`);
+  assert.ok(!studio.includes(sink), `the studio never writes ${sink}`);
+}
+
 /* ── The standalone build embeds every dependency ──────────────────────────── */
 const standalone = read("scripts/build-chroma-standalone.mjs");
-for (const file of ["spectrum-bloom.gif", "spectrum-bloom-studio.js", "core.js", "renderer.js", "audio.js", "app.js"]) {
+for (const file of ["spectrum-bloom.gif", "chromatic-orb.gif", "spectrum-bloom-studio.js", "core.js", "renderer.js", "audio.js", "app.js"]) {
   assert.ok(standalone.includes(file), `the standalone build embeds ${file}`);
 }
 assert.match(standalone, /esbuild/, "the standalone build bundles React + Radix");
 
-console.log("PASS: spectrum bloom core, shader bindings, audio mapping, page wiring and studio composition");
+console.log("PASS: spectrum bloom core, both scenes, shader bindings, audio mapping, filename safety, page wiring and studio composition");

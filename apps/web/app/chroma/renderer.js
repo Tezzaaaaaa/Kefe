@@ -87,7 +87,7 @@
       return [
         "uResolution", "uSource", "uSourceSize", "uPlateOrigin", "uPlateSize", "uRotation",
         "uZoom", "uTime", "uPulse", "uTwist", "uWarp", "uRim", "uEnergy", "uGlow", "uPalette",
-        "uReactivity", "uBass", "uMid", "uHigh", "uLevel",
+        "uReactivity", "uBass", "uMid", "uHigh", "uLevel", "uGround", "uGain", "uEdgeFade",
       ];
     }
 
