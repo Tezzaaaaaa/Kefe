@@ -18,10 +18,8 @@ const server = http.createServer((req, res) => {
     browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.CHROMIUM_EXECUTABLE_PATH } : {}) });
     for (const width of [1440, 390]) {
       const context = await browser.newContext({ viewport: { width, height: 844 }, serviceWorkers: 'block' });
-      const page = await context.newPage(), errors = [], consoleErrors = [], failedRequests = [];
+      const page = await context.newPage(), errors = [];
       page.on('pageerror', error => errors.push(error.message));
-      page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()); });
-      page.on('requestfailed', request => failedRequests.push(`${request.url()}: ${request.failure()?.errorText || 'failed'}`));
       await page.goto(`http://127.0.0.1:${server.address().port}/editor.html`);
       await page.locator('[data-workspace-tab="audio-visuals"]').evaluate(node => node.click());
       await page.waitForSelector('.shad-vis-tabs-host', { state: 'attached' });
@@ -33,21 +31,12 @@ const server = http.createServer((req, res) => {
       assert.equal(await gallery.locator('[data-slot="tabs-trigger"]').count(), expectedGalleryItems);
       assert.equal(await gallery.locator('[data-slot="switch"]').count(), expectedGalleryItems);
       const tabs = gallery.locator('[data-slot="tabs-trigger"]');
-      const first = gallery.locator('[role="tab"][data-visualiser="chroma"]'), second = gallery.locator('[role="tab"][data-visualiser="lattice-drive"]');
-      if (!(await first.count())) {
-        const diagnostics = await page.evaluate(() => ({
-          stage: !!document.querySelector('.kefe-stage'), form: !!document.querySelector('.kefe-visualiser-form'), nav: !!document.querySelector('.kefe-vis-tabs'),
-          core: typeof window.SpectrumBloomCore, renderer: typeof window.ChromaRenderer, gifuct: typeof window.gifuct, chroma: typeof window.kefeChroma, initDebug: window.__kefeChromaInitDebug || null,
-          tabs: [...document.querySelectorAll('.kefe-vis-option [data-visualiser]')].map(node => node.dataset.visualiser),
-          scripts: [...document.scripts].filter(node => /chroma|gifuct/.test(node.src)).map(node => ({ src: node.src, ready: node.readyState || 'loaded' })),
-        }));
-        throw new Error(`Chromatic Orb tab missing at ${width}px: ${JSON.stringify(diagnostics)}; page errors: ${errors.join(' | ')}; console errors: ${consoleErrors.join(' | ')}; failed requests: ${failedRequests.join(' | ')}`);
-      }
+      const first = gallery.locator('[role="tab"][data-visualiser="prismatic-orb"]'), second = gallery.locator('[role="tab"][data-visualiser="lattice-drive"]');
       const firstId = await first.getAttribute('data-visualiser');
       const secondId = await second.getAttribute('data-visualiser');
       // The unified carousel is the visible UI; the Radix gallery remains its backing state.
       await page.locator('.kefe-step-dot[data-step="4"]').click();
-      const firstPick = page.getByRole('button', { name: /^Visualiser: Chromatic Orb/ });
+      const firstPick = page.getByRole('button', { name: /^Visualiser: Prismatic Orb/ });
       const secondPick = page.getByRole('button', { name: /^Visualiser: Lattice Drive/ });
       await secondPick.focus(); await page.keyboard.press('Enter');
       await page.waitForFunction(id => document.querySelector(`.shad-vis-tabs-host [data-visualiser="${id}"][role="tab"]`)?.getAttribute('aria-selected') === 'true', secondId);
