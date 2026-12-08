@@ -1849,5 +1849,6 @@ html:root .kefe-alert .shad-btn.kefe-alert-close { min-width: 28px; min-height: 
   color: var(--shad-popover-foreground);
   box-shadow: var(--shad-shadow-md);
 }
-
-
+/* A backdrop hidden behind a newer modal must not intercept its controls. */
+.shad-dialog-backdrop[aria-hidden="true"],
+.shad-dialog-backdrop[data-aria-hidden="true"] { pointer-events: none; }
