@@ -97,6 +97,41 @@ const VISUALISER_PRESENTATION = {
     order: 7,
     description: "Apple-event light trails and glass renders that move with the music.",
   },
+  "haze-glow": {
+    name: "Haze Glow",
+    icon: "◍",
+    art: "haze-glow",
+    order: 8,
+    description: "A grainy dusk pill gradient that drifts and swells with the track.",
+  },
+  "fluted-glow": {
+    name: "Fluted Glow",
+    icon: "▮",
+    art: "fluted-glow",
+    order: 9,
+    description: "Warm light reeded through irregular vertical glass strips.",
+  },
+  "grain-bands": {
+    name: "Grain Bands",
+    icon: "▨",
+    art: "grain-bands",
+    order: 10,
+    description: "Grainy diagonal colour bands breathing over a cream glow.",
+  },
+  "sphere-grid": {
+    name: "Sphere Grid",
+    icon: "⊙",
+    art: "sphere-grid",
+    order: 11,
+    description: "A grid of glossy spheres pulsing in travelling waves.",
+  },
+  "serpentine": {
+    name: "Serpentine",
+    icon: "〰",
+    art: "serpentine",
+    order: 12,
+    description: "Rainbow serpent ribbons flowing and swaying with the track.",
+  },
 };
 
 /* After choosing an engine, bring its settings into view so the choice visibly does something. */

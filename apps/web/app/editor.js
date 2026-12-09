@@ -2198,7 +2198,7 @@
   let visualiserZoom=1,visualiserPanX=0,visualiserPanY=0;
   const applyVisualiserPreviewTransform=()=>{
     const transform=`translate3d(${visualiserPanX}px,${visualiserPanY}px,0) scale(${visualiserZoom})`;
-    [document.getElementById('kefeLatticeDriveCanvas'),...document.querySelectorAll('[data-reference-visualiser]'),...(window.kefeChroma?.canvases?.()||[])].forEach(el=>{if(el)el.style.transform=transform;});
+    [document.getElementById('kefeLatticeDriveCanvas'),document.getElementById('kefeHazeGlowCanvas'),...document.querySelectorAll('[data-reference-visualiser]'),...document.querySelectorAll('[data-base-visualiser]'),...(window.kefeChroma?.canvases?.()||[])].forEach(el=>{if(el)el.style.transform=transform;});
   };
   if(previewStage){
     previewStage.style.touchAction='none';
@@ -2289,6 +2289,10 @@
     if(reference)return {canvas:reference.canvas(),blend:'source-over',isReady:()=>reference.isReady(),prepareFrame:t=>reference.prepareFrame(t),reset:()=>reference.resetAudio()};
     const lattice=window.kefeLatticeDrive;
     if(lattice?.getState?.().enabled)return {canvas:lattice.canvas(),blend:'source-over',isReady:()=>lattice.isReady()};
+    const haze=window.kefeHazeGlow;
+    if(haze?.getState?.().enabled)return {canvas:haze.canvas(),blend:'source-over',isReady:()=>haze.isReady()};
+    const baseMotion=window.kefeBaseMotion?.current?.();
+    if(baseMotion)return {canvas:baseMotion.canvas(),blend:'source-over',isReady:()=>baseMotion.isReady()};
     const shader=window.kefeShaderVis?.current?.();
     if(shader)return {canvas:shader,blend:'source-over',isReady:()=>true};
     if(window.kefeChroma?.getState?.().enabled)return {canvas:window.kefeChroma.canvas?.()||document.getElementById('kefeChromaCanvas'),blend:'source-over',isReady:()=>window.kefeChroma?.isReady?.()===true};
