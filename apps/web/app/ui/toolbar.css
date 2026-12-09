@@ -791,3 +791,6 @@ html .kefe-editor .kefe-timeline > #kefeFloatingToolbar > .kft-bar {
 .kefe-floating-toolbar.is-preview-docked .kft-bar { max-width: 100%; }
 .kefe-floating-toolbar.kft-hide-labels .kft-label,
 .kefe-floating-toolbar.kft-hide-labels .kft-field-label { display: none !important; }
+
+
+.kefe-floating-toolbar.is-preview-docked .kft-grip { display: inline-flex; align-items: center; justify-content: center; }
