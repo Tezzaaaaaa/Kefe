@@ -40,7 +40,7 @@ jobs:
         run: |
           cd apps/web
           node scripts/browser-shadcn-export.cjs
-          node scripts/browser-shadcn-toolbar.cjs
+          node scripts/browser-toolbar-drag.cjs
           node scripts/browser-shadcn-layout.cjs
       - name: Record verified source revision
         run: git rev-parse HEAD > apps/web/dist-beui/BUILT_SOURCE_SHA
