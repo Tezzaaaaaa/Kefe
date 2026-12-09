@@ -324,12 +324,13 @@
     }
 
     resize() {
-      const rect = this.stage.getBoundingClientRect();
+      const ex = window.kefeExportSize;
+      const rect = ex ? { width: ex.w, height: ex.h } : this.stage.getBoundingClientRect();
       if (rect.width < 2 || rect.height < 2) return false;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.6);
+      const dpr = ex ? 1 : Math.min(window.devicePixelRatio || 1, 1.6);
       let width = Math.round(rect.width * dpr);
       let height = Math.round(rect.height * dpr);
-      const maxSide = 1600;
+      const maxSide = ex ? 3840 : 1600;
       const largest = Math.max(width, height);
       if (largest > maxSide) {
         width = Math.round(width * maxSide / largest);

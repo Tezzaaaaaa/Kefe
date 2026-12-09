@@ -2407,6 +2407,9 @@
         if(usesProjectVideo)try{video.pause();}catch(_){}
         if(isFluid)window.kefeFluidInk?.reset?.();
         canvas.width=dims[0];canvas.height=dims[1];
+        /* Visualisers size their canvas to the on-screen preview; during an offline render they must draw at the export size or the file is an upscaled, soft copy of the preview. */
+        window.kefeExportSize={w:dims[0],h:dims[1]};
+        window.dispatchEvent(new Event('kefe-stage-resize'));
         const result=await engine.run({
           slowGuard:legacyOk,format:wantMp4?'mp4':'webm',width:dims[0],height:dims[1],fps:exportFps,audioBuffer:decoded,signal,start:clip?clip.start:0,length:clip?clip.length:0,
           onPlan:plan=>{
@@ -2451,6 +2454,8 @@
         return result;
       }finally{
         window.kefeAudioGraph?.setOfflineSource?.(null);
+        window.kefeExportSize=null;
+        window.dispatchEvent(new Event('kefe-stage-resize'));
         rl?.endOffline();
         bg?.offlineEnd?.();
         if(usesProjectVideo)engine.resetSeek?.(video);

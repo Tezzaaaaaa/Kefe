@@ -107,9 +107,9 @@
   }
   function resize(){
     if(!canvas||!stage)return false;
-    const r=stage.getBoundingClientRect();
+    const ex=window.kefeExportSize,r=ex?{width:ex.w,height:ex.h}:stage.getBoundingClientRect();
     if(r.width<2||r.height<2)return false;
-    dpr=Math.min(window.devicePixelRatio||1,2);
+    dpr=ex?1:Math.min(window.devicePixelRatio||1,2);
     width=Math.max(2,Math.round(r.width*dpr));height=Math.max(2,Math.round(r.height*dpr));
     if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
     if(gl&&!gl.isContextLost())gl.viewport(0,0,width,height);

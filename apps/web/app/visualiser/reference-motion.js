@@ -152,8 +152,8 @@
       energy = energy.map((n, i) => n + (target[i] - n) * (1 - Math.exp(-dt * (target[i] > n ? 26 : 8))));
     }
     function paint(image, index) {
-      const rect = stage.getBoundingClientRect(); if (rect.width < 2 || rect.height < 2) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const ex = window.kefeExportSize, rect = ex ? { width: ex.w, height: ex.h } : stage.getBoundingClientRect(); if (rect.width < 2 || rect.height < 2) return;
+      const dpr = ex ? 1 : Math.min(window.devicePixelRatio || 1, 2);
       const width = Math.round(rect.width * dpr), height = Math.round(rect.height * dpr);
       if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
       ctx.filter = 'none'; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, width, height);
