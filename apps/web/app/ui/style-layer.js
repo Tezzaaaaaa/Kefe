@@ -83,12 +83,20 @@
       try { paint(ctx); } finally { renderingEffect = previousEffect; }
       return;
     }
+    var splitBackground = paint.kefeSplitBackground === true;
+    if (splitBackground) {
+      /* Effects with their own opaque artwork paint that artwork straight to the
+         output first. Only the foreground is outlined, glowed and moved here. */
+      try { paint(ctx, { backgroundOnly: true }); }
+      finally { renderingEffect = previousEffect; }
+      renderingEffect = id;
+    }
     layerA = sized(layerA || document.createElement('canvas'), w, h);
     var a = layerA.getContext('2d');
     a.setTransform(1, 0, 0, 1, 0, 0); a.globalAlpha = 1; a.globalCompositeOperation = 'source-over'; a.filter = 'none';
     a.clearRect(0, 0, w, h);
     try {
-      paint(a);
+      paint(a, splitBackground ? { foregroundOnly: true } : undefined);
       var dx = w * state.offsetX / 100, dy = h * state.offsetY / 100;
       var u = Math.min(w, h) / 720;
       ctx.save();

@@ -608,7 +608,11 @@
     if(W<2||H<2)return;
     ctx.clearRect(0,0,W,H);
     // Keep all rendered lyrics and title-card text inside the safe margin (toolbar "Safe-area inset", default 5%).
-    const safeInset=currentSafeInset()/100;
+    // Effects that paint an opaque full-bleed backdrop (kefeSplitBackground, e.g. Chains, Match Cut, Film Grain) are exempt:
+    // they bleed the artwork to the canvas edge and lay their text out inside the safe area themselves (U.safeArea), so a hard clip
+    // would only amputate the backdrop and slice the page into a floating inset on black.
+    const fullBleed=!!state.effect&&window.kefeEffects?.[state.effect]?.kefeSplitBackground===true;
+    const safeInset=fullBleed?0:currentSafeInset()/100;
     const safeX=Math.round(W*safeInset),safeY=Math.round(H*safeInset);
     ctx.save();
     ctx.beginPath();
@@ -625,9 +629,10 @@
           // Display mode / case come from the lyric studio; colours, size, outline, glow and placement from the style layer.
           const shown=studio?studio.shape(state.lines,state.effect):state.lines;
           const style=styler?styler.style(currentStyle()):currentStyle();
-          const paintEffect=g=>{
-            fn(g,W,H,style,shown,effT,titleArtImage);
+          const paintEffect=(g,layer)=>{
+            fn(g,W,H,style,shown,effT,titleArtImage,layer);
           };
+          paintEffect.kefeSplitBackground=fn.kefeSplitBackground===true;
           // Apple lyrics scroll beneath the pinned title-card header; other effects use the full canvas.
           if(!lyricLayer)lyricLayer=document.createElement('canvas');
           if(lyricLayer.width!==W||lyricLayer.height!==H){lyricLayer.width=W;lyricLayer.height=H;}
@@ -849,7 +854,9 @@
     const style=styler?.style?styler.style(base):base;
     const lines=[effectPreviewLine(EFFECT_PREVIEW_PHRASE)];
     try{
-      if(styler?.post)styler.post(ctx,W,H,target=>fn(target,W,H,style,lines,time,null),id);
+      const paintEffect=(target,layer)=>fn(target,W,H,style,lines,time,null,layer);
+      paintEffect.kefeSplitBackground=fn.kefeSplitBackground===true;
+      if(styler?.post)styler.post(ctx,W,H,paintEffect,id);
       else fn(ctx,W,H,style,lines,time,null);
       return true;
     }catch(error){
@@ -2371,6 +2378,8 @@
         if(window.kefeAudioOverlay)window.kefeAudioOverlay.paint(compositeCtx,dims[0],dims[1]);
         if(window.kefeBackground)window.kefeBackground.paintTransparency(compositeCtx,dims[0],dims[1]);
         compositeCtx.drawImage(canvas,0,0,dims[0],dims[1]);
+        /* Shared analog film treatment sits above the visualiser, lyrics and title card. */
+        if (window.kefeFilmGrain?.isEnabled?.()) window.kefeFilmGrain.paint(compositeCtx,dims[0],dims[1],state.time);
       };
     }
 

@@ -7063,6 +7063,13 @@ html:has(body.kefe-standalone-lyrics){box-sizing:border-box;padding-top:env(safe
 
 /* Local KEFE font faces — registered here with the shared design stylesheet. */
 @font-face {
+  font-family: "Kefe Blackletter";
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url("../../fonts/unifrakturmaguntia/UnifrakturMaguntia-Book.ttf") format("truetype");
+}
+@font-face {
   font-family: "Open Sans";
   font-weight: 300;
   font-style: normal;
@@ -11510,3 +11517,194 @@ html, body {
 .kefe-stage {
   box-shadow: none !important;
 }
+
+/* Chains lyric effect controls */
+.kefe-chains-controls {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r2);
+  background: var(--surface-hi);
+  box-shadow: var(--inner);
+}
+.kefe-chains-controls[hidden] { display: none; }
+.kefe-chains-controls-title {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: var(--font-xs);
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.kefe-chains-control { display: grid; gap: 6px; min-width: 0; }
+.kefe-chains-control-wide { grid-column: 1 / -1; }
+.kefe-chains-control > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: var(--font-xs);
+  font-weight: 650;
+}
+.kefe-chains-control output { font-variant-numeric: tabular-nums; }
+.kefe-chains-control .kefe-select { min-height: 38px; }
+.kefe-chains-control input[type="range"] { width: 100%; margin: 0; accent-color: #78ff2a; }
+@media (max-width: 700px) {
+  .kefe-chains-controls { grid-template-columns: 1fr; }
+  .kefe-chains-control-wide { grid-column: auto; }
+}
+
+/* Match Cut lyric effect controls */
+.kefe-matchcut-controls {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r2);
+  background: var(--surface-hi);
+  box-shadow: var(--inner);
+}
+.kefe-matchcut-controls[hidden] { display: none; }
+.kefe-matchcut-controls-title {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: var(--font-xs);
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.kefe-matchcut-control { display: grid; gap: 6px; min-width: 0; }
+.kefe-matchcut-control-wide { grid-column: 1 / -1; }
+.kefe-matchcut-control > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: var(--font-xs);
+  font-weight: 650;
+}
+.kefe-matchcut-control output { font-variant-numeric: tabular-nums; }
+.kefe-matchcut-control .kefe-select { min-height: 38px; }
+.kefe-matchcut-control input[type="range"] { width: 100%; margin: 0; accent-color: #ffd84d; }
+@media (max-width: 700px) {
+  .kefe-matchcut-controls { grid-template-columns: 1fr; }
+  .kefe-matchcut-control-wide { grid-column: auto; }
+}
+
+/* Film Grain lyric effect controls */
+.kefe-filmgrain-controls {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r2);
+  background: var(--surface-hi);
+  box-shadow: var(--inner);
+}
+.kefe-filmgrain-controls[hidden] { display: none; }
+.kefe-filmgrain-controls-title {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: var(--font-xs);
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.kefe-filmgrain-control { display: grid; gap: 6px; min-width: 0; }
+.kefe-filmgrain-control-wide { grid-column: 1 / -1; }
+.kefe-filmgrain-control > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: var(--font-xs);
+  font-weight: 650;
+}
+.kefe-filmgrain-control output { font-variant-numeric: tabular-nums; }
+.kefe-filmgrain-control .kefe-select { min-height: 38px; }
+.kefe-filmgrain-control input[type="range"] { width: 100%; margin: 0; accent-color: #ffd88a; }
+@media (max-width: 700px) {
+  .kefe-filmgrain-controls { grid-template-columns: 1fr; }
+  .kefe-filmgrain-control-wide { grid-column: auto; }
+}
+
+/* Clean Minimal lyric effect controls */
+.kefe-cleanminimal-controls {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r2);
+  background: var(--surface-hi);
+  box-shadow: var(--inner);
+}
+.kefe-cleanminimal-controls[hidden] { display: none; }
+.kefe-cleanminimal-controls-title {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: var(--font-xs);
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.kefe-cleanminimal-control { display: grid; gap: 6px; min-width: 0; }
+.kefe-cleanminimal-control-wide { grid-column: 1 / -1; }
+.kefe-cleanminimal-control > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: var(--font-xs);
+  font-weight: 650;
+}
+.kefe-cleanminimal-control output { font-variant-numeric: tabular-nums; }
+.kefe-cleanminimal-control .kefe-select { min-height: 38px; }
+.kefe-cleanminimal-control input[type="range"] { width: 100%; margin: 0; accent-color: #cf4b32; }
+@media (max-width: 700px) {
+  .kefe-cleanminimal-controls { grid-template-columns: 1fr; }
+  .kefe-cleanminimal-control-wide { grid-column: auto; }
+}
+
+/* Shared film-grain overlay canvas and panel group */
+.kefe-film-grain-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  border-radius: 0;
+}
+.kefe-film-grain-controls {
+  display: grid;
+  gap: 12px;
+  padding: 2px 2px 0;
+}
+.kefe-film-grain-toggle { padding: 2px 0; }
+.kefe-film-grain-field > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.kefe-film-grain-field output { font-variant-numeric: tabular-nums; }
+.kefe-film-grain-field input[type="range"] { width: 100%; margin: 0; accent-color: #ffd88a; }
+.kefe-film-grain-note { margin: 0; line-height: 1.35; }

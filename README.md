@@ -71,7 +71,11 @@ The preview combines the lyric/title-card canvas with a dedicated visualiser can
 
 ### Lyric effects
 
-The editor includes 53 lyric effects: Karaoke, Bounce Karaoke, Apple, and 50 Signature LyricFX effects grouped as Kinetic Dynamics, Glow Shaders, Cyber Networks, Rare Gem Treatments, Liquid & Organic, and Dimensional Depth.
+The editor includes five core lyric effects: **Apple**, **Dots**, **Chains**, **Match Cut**, and **Film Grain**. Chains recreates the gritty neon lyric-video treatment with oversized italic display type, word-by-word punch animations, procedural chain and barbed-wire artwork, grain, embers, and controls for colour, glow, motion, casing, reveal style and backdrop.
+
+Match Cut recreates the cinematic editorial newspaper look as a photographed scene: a dark blurred room with warm bokeh, a tilted aged broadsheet (blackletter nameplate with a signal-red word, reversed-out navigation bar, edition row, halftone press photograph of a leaning sitter and faux copy columns), and heavy grotesque caps for the lyric line. Words ink themselves in as they are sung under a yellow marker sweep, and a hand-drawn navy “match-cut” circle scribbles itself around the active word. Controls cover paper tint, marker colour, circle pen colour, match-cut punch, print grain, reveal style, casing and backdrop.
+
+Film Grain recreates the vintage projected-intertitle look: warm emulsion, 24 fps flicker, dust, scratches, gate weave, and words that burn in as they are sung. A shared **Film grain overlay** switch in the Lyric Effects panel layers the same animated treatment over any visualiser/lyric combination, and exports receive it too.
 
 Effects provide different animation and typography treatments. Available controls depend on the selected effect. Use the shared style controls for colours, text size, placement, outline and glow, with font overrides where available.
 
