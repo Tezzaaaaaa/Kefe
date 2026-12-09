@@ -1255,6 +1255,94 @@ html[data-theme="day"] {
   filter: blur(1px);
 }
 
+.kv-preview[data-art="haze-glow"] {
+  background: #000;
+}
+.kv-preview[data-art="haze-glow"]::before {
+  inset: 15% 7%;
+  border-radius: 999px;
+  background: linear-gradient(100deg, #6a3df5 0%, #35aef2 30%, #c9a0e8 56%, #f59a22 78%, #5a28e8 100%);
+  filter: blur(9px) saturate(1.15);
+}
+.kv-preview[data-art="haze-glow"]::after {
+  background:
+    repeating-radial-gradient(circle at 32% 42%, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, transparent 55%, rgba(6, 8, 14, 0.42)),
+    linear-gradient(105deg, rgba(255, 255, 255, 0.1), transparent 32% 68%, rgba(255, 255, 255, 0.05));
+}
+.kv-preview[data-art="fluted-glow"] {
+  background: #050403;
+}
+.kv-preview[data-art="fluted-glow"]::before {
+  inset: -18%;
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.62) 0 5px, rgba(0, 0, 0, 0.12) 5px 13px, rgba(0, 0, 0, 0.68) 13px 16px),
+    radial-gradient(ellipse at 30% 42%, rgba(255, 150, 60, 0.9), transparent 55%),
+    radial-gradient(ellipse at 74% 68%, rgba(255, 196, 96, 0.75), transparent 52%),
+    linear-gradient(180deg, #1a0e05, #000);
+  filter: blur(1px) saturate(1.15);
+}
+.kv-preview[data-art="fluted-glow"]::after {
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 240, 220, 0.13) 0 1px, transparent 1px 16px),
+    linear-gradient(180deg, rgba(255, 206, 150, 0.07), transparent 65%);
+  filter: none;
+  mix-blend-mode: screen;
+}
+.kv-preview[data-art="grain-bands"] {
+  background: #06332a;
+}
+.kv-preview[data-art="grain-bands"]::before {
+  inset: -18%;
+  background:
+    radial-gradient(ellipse at 78% 82%, rgba(244, 226, 198, 0.85), transparent 55%),
+    repeating-linear-gradient(115deg,
+      #8fbf3f 0 12px, #57a84e 12px 26px, #2f7f49 26px 38px,
+      #0f5240 38px 54px, #06332a 54px 72px, #0b5c46 72px 88px, #177a55 88px 104px);
+  filter: blur(1.5px) saturate(1.1);
+}
+.kv-preview[data-art="grain-bands"]::after {
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.05) 0 1px, transparent 1px 3px);
+  filter: none;
+  mix-blend-mode: overlay;
+}
+.kv-preview[data-art="sphere-grid"] {
+  background-color: #000;
+}
+.kv-preview[data-art="sphere-grid"]::before {
+  background-image: radial-gradient(circle at 50% 36%, #f0f3fa 0%, #c3cde2 14%, #46547e 38%, #141c36 62%, #05070f 76%);
+  background-size: 25% 12.5%;
+  background-color: #000;
+  filter: none;
+}
+.kv-preview[data-art="sphere-grid"]::after {
+  background:
+    radial-gradient(circle at 43% 30%, rgba(255, 255, 255, 0.22), transparent 40%),
+    linear-gradient(180deg, rgba(120, 150, 220, 0.06), transparent 60%);
+  filter: none;
+  mix-blend-mode: screen;
+}
+.kv-preview[data-art="serpentine"] {
+  background: #14101c;
+}
+.kv-preview[data-art="serpentine"]::before {
+  inset: -18%;
+  background: repeating-linear-gradient(180deg,
+    #ff4a4a 0 9%, #ffb02e 9% 18%, #f5e663 18% 27%, #3ec46b 27% 36%,
+    #35aef2 36% 45%, #7a4bf2 45% 54%, #ff5fc8 54% 63%, #c2f53f 63% 72%);
+  border-radius: 34% / 10%;
+  filter: blur(7px) saturate(1.3) brightness(0.95);
+}
+.kv-preview[data-art="serpentine"]::after {
+  background:
+    repeating-linear-gradient(180deg, rgba(20, 16, 28, 0.55) 0 7%, transparent 7% 15%),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.5), transparent 30%, transparent 70%, rgba(0, 0, 0, 0.5));
+  filter: none;
+  mix-blend-mode: multiply;
+}
+
 .kv-preview[data-art="generic"] {
   background:
     radial-gradient(circle at 30% 30%, rgba(214, 96, 255, 0.55), transparent 48%),

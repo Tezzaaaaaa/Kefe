@@ -98,6 +98,7 @@ SOFTWARE.
 | mp4-muxer 5.2.2 (Vanilagy) | `apps/web/app/vendor/mp4-muxer/` | MIT (`LICENSE` beside the file) | Retained vendor copy; no longer used by the active export pipeline |
 | webm-muxer 5.1.4 (Vanilagy) | `apps/web/app/vendor/webm-muxer/` | MIT (`LICENSE` beside the file) | Retained vendor copy; no longer used by the active export pipeline |
 | gifuct-js 2.1.2 (Matt Way) | `apps/web/app/vendor/gifuct/` | MIT (`LICENSE.txt` beside the file) | Parses and decompresses the CHROMA reference GIF locally |
+| Hazeglow 0.6.1 (Jakub Šalmík) | `apps/web/app/vendor/hazeglow/` | MIT (`LICENSE` beside the file) | WebGL2 gradient renderer behind the Haze Glow visualiser; configuration authored at hazeglow.dev/generator |
 | js-binary-schema-parser 2.0.3 (Matt Way) | Bundled in `apps/web/app/vendor/gifuct/gifuct.min.js` | MIT (`js-binary-schema-parser-LICENSE.txt` beside the file) | Binary GIF parsing dependency |
 
 ## User-supplied visualiser reference media
@@ -109,6 +110,12 @@ authorship and media licences were not provided; the repository software licence
 does not establish rights to these animations. Embedded marks are retained. See
 [media provenance and source hashes](docs/REFERENCE-VISUALISERS.md) for the
 reference-motion assets and confirm redistribution permission before public distribution.
+
+The four base JPEGs in `apps/web/app/visualiser/bases/` (Fluted Glow, Grain Bands,
+Sphere Grid and Serpentine) were supplied by the user as still images and ship
+unmodified; the audio-reactive treatments are applied at runtime. Their original
+authorship and licences were not provided either; confirm redistribution permission
+before public distribution.
 
 
 Mediabunny and its AAC encoder extension are used unmodified under MPL-2.0. The AAC extension includes a single-threaded WebAssembly build of FFmpeg's AAC-LC encoder under LGPL-2.1-or-later; the upstream package includes the applicable FFmpeg licence files and build provenance. Source: https://github.com/Vanilagy/mediabunny and https://mediabunny.dev/guide/extensions/aac-encoder.

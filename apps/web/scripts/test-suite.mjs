@@ -12,6 +12,8 @@ const scripts = [
   'test-spectrum-bloom.mjs',
   'test-spectrum-scenes.mjs',
   'test-editor-chroma-orb.mjs',
+  'test-haze-glow.mjs',
+  'test-base-motion.mjs',
   'verify-visualiser-wiring.mjs',
   /* The standalone document is rebuilt from source before it is audited, so the
      checked file is always the one this revision produces. */
