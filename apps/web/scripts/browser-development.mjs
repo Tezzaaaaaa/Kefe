@@ -92,6 +92,7 @@ try {
       assert.equal(await page.evaluate(() => window.kefeLatticeDrive.canvas().tagName), 'CANVAS', 'Lattice Drive mounts its editor canvas');
     }
     assert.deepEqual(errors, [], 'source development must boot without runtime errors');
+    assert.deepEqual(failedRequests, [], 'source development must not fail local asset requests');
   }
   console.log('PASS: real source development boot, classic scripts, React bridges and disabled service worker');
 } finally {
