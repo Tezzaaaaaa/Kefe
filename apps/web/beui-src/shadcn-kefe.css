@@ -1852,3 +1852,14 @@ html:root .kefe-alert .shad-btn.kefe-alert-close { min-width: 28px; min-height: 
 /* A backdrop hidden behind a newer modal must not intercept its controls. */
 .shad-dialog-backdrop[aria-hidden="true"],
 .shad-dialog-backdrop[data-aria-hidden="true"] { pointer-events: none !important; }
+
+
+/* Settings dialog: concise toolbar operation guide and behaviour preferences. */
+.shad-toolbar-settings { display: grid; gap: 12px; margin-top: 18px; padding: 16px; border: 1px solid var(--shad-border); border-radius: 12px; background: var(--shad-card); }
+.shad-toolbar-settings-heading h3 { margin: 0; font-size: 14px; font-weight: 650; }
+.shad-toolbar-settings-heading p, .shad-toolbar-help p { margin: 5px 0 0; color: var(--shad-muted-foreground); font-size: 12px; line-height: 1.5; }
+.shad-toolbar-help { display: grid; gap: 6px; padding: 10px 12px; border-radius: 8px; background: var(--shad-muted); }
+.shad-toolbar-help p { margin: 0; }
+.shad-toolbar-help strong { color: var(--shad-foreground); }
+.shad-toolbar-pref-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.shad-toolbar-reset { justify-self: start; }
