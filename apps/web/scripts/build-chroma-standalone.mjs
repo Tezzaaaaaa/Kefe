@@ -71,12 +71,19 @@ css = replaceOnce(
 );
 
 let html = template;
-html = replaceOnce(html, '<link rel="icon" href="./app/brand/favicon.svg" type="image/svg+xml">',
-  `<link rel="icon" href="data:image/svg+xml;base64,${favicon.toString("base64")}" type="image/svg+xml">`, "the favicon");
-html = replaceOnce(html, '<link rel="stylesheet" href="./app/chroma/chroma.css">', `<style>\n${css}\n  </style>`, "the stylesheet");
-html = html.replace(/^\s*<script defer src="\.\/app\/(?:vendor\/gifuct\/gifuct\.min|chroma\/(?:core|renderer|audio|app))\.js"><\/script>\n/gm, "");
-html = html.replace(/^\s*<script type="module" src="\.\/beui-src\/spectrum-bloom-studio\.js"><\/script>\n/gm, "");
-if (/script (?:defer )?src=|stylesheet" href="\.\/app\/chroma/.test(html)) throw new Error("Not every CHROMA dependency was inlined");
+const faviconLink = /<link\b[^>]*rel="icon"[^>]*>/i;
+if (!faviconLink.test(html)) throw new Error("Standalone build could not find the favicon link");
+html = html.replace(faviconLink, `<link rel="icon" href="data:image/svg+xml;base64,${favicon.toString("base64")}" type="image/svg+xml">`);
+const stylesheetLink = /<link\b(?=[^>]*rel="stylesheet")(?=[^>]*href="[^"]+")[^>]*>/i;
+if (!stylesheetLink.test(html)) throw new Error("Standalone build could not find the stylesheet link");
+html = html.replace(stylesheetLink, `<style>\n${css}\n  </style>`);
+/* The checked-in app shell is Vite-built: runtime and studio code are in
+   fingerprinted modules. The standalone output bundles those same sources
+   directly, so remove either source-form or built-form script references. */
+html = html.replace(/^[ \t]*<script\b[^>]*\bsrc="[^"]+"[^>]*><\/script>[ \t]*\r?\n?/gm, "");
+html = html.replace(/^[ \t]*<script type="module" src="\.\/beui-src\/spectrum-bloom-studio\.js"><\/script>[ \t]*\r?\n?/gm, "");
+html = html.replace(/^[ \t]*<link\b[^>]*rel="modulepreload"[^>]*>[ \t]*\r?\n?/gm, "");
+if (/<script\b[^>]+src=|<link\b[^>]+(?:stylesheet|modulepreload)[^>]+href=/i.test(html)) throw new Error("Not every CHROMA dependency was inlined");
 
 /* Both references ship inside the document. The bloom is the default and must
    stay under the historical #chromaReferenceData id so older shells and the
