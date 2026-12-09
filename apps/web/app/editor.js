@@ -2374,6 +2374,8 @@
         if(window.kefeAudioOverlay)window.kefeAudioOverlay.paint(compositeCtx,dims[0],dims[1]);
         if(window.kefeBackground)window.kefeBackground.paintTransparency(compositeCtx,dims[0],dims[1]);
         compositeCtx.drawImage(canvas,0,0,dims[0],dims[1]);
+        /* Shared analog film treatment sits above the visualiser, lyrics and title card. */
+        if (window.kefeFilmGrain?.isEnabled?.()) window.kefeFilmGrain.paint(compositeCtx,dims[0],dims[1],state.time);
       };
     }
 

@@ -1,4 +1,4 @@
-/* Verify KEFE exposes only the retained Apple, Dots, Chains and Match Cut lyric effects. */
+/* Verify KEFE exposes only the retained Apple, Dots, Chains, Match Cut and Film Grain lyric effects. */
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
@@ -12,8 +12,8 @@ const sandbox = { window: {} };
 vm.createContext(sandbox);
 vm.runInContext(read("app/effects/manifest.js"), sandbox, { filename: "manifest.js" });
 const manifest = Array.from(sandbox.window.KEFE_EFFECTS || []);
-assert.deepEqual(manifest.map(item => item.key), ["apple", "dotmatrix", "chains", "matchcut"], "only Apple, Dots, Chains and Match Cut may appear in the lyric-effect roster");
-assert.deepEqual(manifest.map(item => item.label), ["Apple", "Dots", "Chains", "Match Cut"], "the retained effects must use the requested labels");
+assert.deepEqual(manifest.map(item => item.key), ["apple", "dotmatrix", "chains", "matchcut", "filmgrain"], "only Apple, Dots, Chains, Match Cut and Film Grain may appear in the lyric-effect roster");
+assert.deepEqual(manifest.map(item => item.label), ["Apple", "Dots", "Chains", "Match Cut", "Film Grain"], "the retained effects must use the requested labels");
 assert.ok(manifest.every(item => item.description), "all retained effects need descriptions");
 
 for (const page of ["editor.source.html", "editor.html"]) {
@@ -24,6 +24,8 @@ for (const page of ["editor.source.html", "editor.html"]) {
   assert.match(html, /effects\/lyric-dot-matrix\.js/, page + " must load Dots");
   if (page === "editor.source.html") assert.match(html, /effects\/lyric-chains\.js/, "editor source must load Chains before the published page is regenerated");
   if (page === "editor.source.html") assert.match(html, /effects\/lyric-matchcut\.js/, "editor source must load Match Cut before the published page is regenerated");
+  if (page === "editor.source.html") assert.match(html, /effects\/lyric-filmgrain\.js/, "editor source must load Film Grain before the published page is regenerated");
+  if (page === "editor.source.html") assert.match(html, /ui\/film-grain\.js/, "editor source must load the shared Film grain overlay");
   for (const retired of [
     "lyric-karaoke.js", "lyric-premium-kit.js", "lyric-signature-pack.js",
     "lyric-signature-four.js", "lyric-typography-pack.js", "lyricfx-matrix-pack.js",
@@ -48,7 +50,16 @@ const chains = read("app/effects/lyric-chains.js");
 assert.match(chains, /E\.chains\s*=/, "Chains must register its renderer");
 assert.match(chains, /chains\.kefeSplitBackground\s*=\s*true/, "Chains must keep its backdrop separate from shared foreground styling");
 for (const control of ["color", "glow", "motion", "backdrop", "reveal"]) assert.ok(chains.includes(control), "Chains must retain its " + control + " control");
+const filmgrain = read("app/effects/lyric-filmgrain.js");
+assert.match(filmgrain, /E\.filmgrain\s*=/, "Film Grain must register its renderer");
+assert.match(filmgrain, /filmgrain\.kefeSplitBackground\s*=\s*true/, "Film Grain must keep its projection backdrop separate from shared foreground styling");
+for (const control of ["tint", "flicker", "grain", "scratches", "gate", "backdrop", "reveal"]) assert.ok(filmgrain.includes(control), "Film Grain must retain its " + control + " control");
+const overlay = read("app/ui/film-grain.js");
+assert.match(overlay, /window\.kefeFilmGrain/, "the shared film-grain overlay must expose its paint API");
+assert.match(overlay, /kefeFilmGrainOverlay/, "the shared film-grain overlay must mount a preview canvas");
+const editorSource = read("app/editor.js");
+assert.match(editorSource, /kefeFilmGrain\?\.isEnabled\?\.\(\)[\s\S]*kefeFilmGrain\.paint/, "export compositing must receive the shared film-grain overlay");
 const background = read("app/visualiser/background.js");
 assert.match(background, /if\(!enabled\)\{g\.clearRect\(0,0,w,h\);g\.restore\(\);return;\}/, "the background layer must stay transparent when no background effect is enabled");
 
-console.log("Lyric effects verified: Apple + Dots + Chains + Match Cut; Dots stay transparent; Chains owns its gritty backdrop; Match Cut owns its newsprint backdrop; disabled background layer clears to transparency.");
+console.log("Lyric effects verified: Apple + Dots + Chains + Match Cut + Film Grain; Dots stay transparent; Chains owns its gritty backdrop; Match Cut owns its newsprint backdrop; Film Grain owns its projection backdrop and shared overlay; disabled background layer clears to transparency.");
