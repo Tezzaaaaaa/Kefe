@@ -815,9 +815,8 @@
     closePopover(false); tip.hidden = true;
     const r = root.getBoundingClientRect();
     dragging = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top, moved: false, from: r };
-    grip.setPointerCapture?.(e.pointerId);
   });
-  grip.addEventListener('pointermove', e => {
+  window.addEventListener('pointermove', e => {
     if (!dragging || e.pointerId !== dragging.id) return;
     if (!dragging.moved) {
       if (Math.hypot(e.clientX - dragging.dx - dragging.from.left, e.clientY - dragging.dy - dragging.from.top) < 4) return;
@@ -835,7 +834,7 @@
     dragging = null; root.classList.remove('is-dragging');
     if (moved) { emit('position', pos); requestAnimationFrame(() => window.dispatchEvent(new Event('kefe-preview-fit'))); }
   };
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => grip.addEventListener(t, stopDrag));
+  ['pointerup', 'pointercancel'].forEach(t => window.addEventListener(t, stopDrag));
   grip.addEventListener('keydown', e => {
     if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home'].includes(e.key) || window.kefeToolbarPreferences?.allowDrag === false || lockPos.getAttribute('aria-pressed') === 'true' || inFullscreen()) return;
     e.preventDefault();
