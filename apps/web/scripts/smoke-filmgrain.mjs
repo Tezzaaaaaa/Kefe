@@ -24,7 +24,7 @@ function context() {
 function canvas() { return { width: 0, height: 0, getContext: context }; }
 const storage = new Map();
 const window = {
-  KEFE_TYPE: { effects: { filmgrain: { family: 'AuraSerif', weight: 400, min: 30, max: 210, lineHeight: .96 } } },
+  KEFE_TYPE: { effects: { filmgrain: { family: 'Georgia', weight: 400, min: 30, max: 210, lineHeight: .96 } } },
   addEventListener() {}, removeEventListener() {}
 };
 const document = {
@@ -43,7 +43,7 @@ for (const file of ['app/effects/core.js', 'app/effects/film-analog.js', 'app/ef
 const renderer = window.kefeEffects?.filmgrain;
 assert.equal(typeof renderer, 'function', 'Film Grain renderer is registered');
 assert.equal(renderer.kefeSplitBackground, true, 'Film Grain declares a separate background layer');
-const style = { effect: 'filmgrain', fontSize: 150, textColor: '', kefeMotionFont: 'AuraSerif' };
+const style = { effect: 'filmgrain', fontSize: 150, textColor: '', kefeMotionFont: 'Georgia' };
 const lines = [{
   text: 'projecting the line', time: 1, endTime: 2.7,
   words: [

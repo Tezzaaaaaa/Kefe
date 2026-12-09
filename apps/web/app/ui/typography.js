@@ -14,26 +14,26 @@
     chains:              'Anton',
     matchcut:            'Anton', // heavy grotesque caps headline (matches the reference display face)
     blackletter:         'Kefe Blackletter', // masthead blackletter (OFL UnifrakturMaguntia)
-    filmgrain:           'AuraSerif',
+    filmgrain:           'Georgia',
     cleanminimal:        'Anton',
     brat:                'Archivo Narrow',
     eternal:             'Homemade Apple',
-    tracklist:           'Kefe Tracklist Cursive',
+    tracklist:           'Homemade Apple',
     aurora:              'Bricolage Grotesque',
     typewriter:          'Courier Prime',
-    pulse:               'AuraSerif', // * KEFE original merged font
-    rise:                'Boulder', // * KEFE original merged font
+    pulse:               'Georgia',
+    rise:                'Anton',
     instagram:           'Inter Tight',
-    fadeup:              'BlockParty', // * KEFE original merged font
+    fadeup:              'Anton',
     decrypt:             'Inter',
-    blur:                'VogueNoir', // * KEFE original merged font
-    shiny:               'BubblegumDisplay', // * KEFE original merged font
+    blur:                'Georgia',
+    shiny:               'Baloo 2',
     // New lyric effects
     barbie:              'Baloo 2',
     elasticpop:          'Bangers',
     flipcards:           'Urbanist',
     karaoke:             'Boogaloo',
-    trailer:             'Kefe Tracklist Cursive',
+    trailer:             'Homemade Apple',
     // Next batch (effects coming next)
     analogtv:            'VT323',
     fancy:               'Anton',
@@ -79,8 +79,6 @@
     { family: 'Archivo Narrow', weight: 900, style: 'italic', file: 'fonts/archivo-narrow/ArchivoNarrow-Italic-VariableFont_wght.woff2' },
     // Homemade Apple
     { family: 'Homemade Apple',    weight: 400, style: 'normal', file: 'fonts/homemade-apple/HomemadeApple-Regular.woff2' },
-    // Kefe Tracklist Cursive
-    { family: 'Kefe Tracklist Cursive', weight: 400, style: 'normal', file: 'fonts/kefe-tracklist-cursive/KefeTracklistCursive-Regular.woff2' },
     // Courier Prime
     { family: 'Courier Prime',     weight: 400, style: 'normal', file: 'fonts/courier-prime/CourierPrime-Regular.woff2' },
     { family: 'Courier Prime',     weight: 700, style: 'normal', file: 'fonts/courier-prime/CourierPrime-Bold.woff2' },
@@ -108,13 +106,8 @@
     // New lyric-effect fonts
     { family: 'Anton', weight: 400, style: 'normal', file: 'fonts/anton/Anton-Regular.woff2' },
     { family: 'VT323', weight: 400, style: 'normal', file: 'fonts/vt323/VT323-Regular.woff2' },
-    { family: 'AuraSerif', weight: 400, style: 'normal', file: 'fonts/aura-serif/AuraSerif.woff2' },
-    { family: 'BlockParty', weight: 400, style: 'normal', file: 'fonts/block-party/BlockParty.woff2' },
-    { family: 'Kefe Tracklist Cursive', weight: 400, style: 'normal', file: 'fonts/kefe-tracklist-cursive/KefeTracklistCursive-Regular.woff2' },
-    { family: 'VogueNoir', weight: 400, style: 'normal', file: 'fonts/vogue-noir/VogueNoir.woff2' },
     // Kefe Blackletter — matchcut masthead (UnifrakturMaguntia, OFL)
     { family: 'Kefe Blackletter', weight: 400, style: 'normal', file: 'fonts/unifrakturmaguntia/UnifrakturMaguntia-Book.ttf' },
-    { family: 'BubblegumDisplay', weight: 400, style: 'normal', file: 'fonts/bubblegum-display/BubblegumDisplay.woff2' },
     // Bricolage Grotesque
     { family: 'Bricolage Grotesque', weight: 200, style: 'normal', file: 'fonts/bricolage-grotesque/BricolageGrotesque-VariableFont_opsz-wdth-wght.woff2' },
     { family: 'Bricolage Grotesque', weight: 300, style: 'normal', file: 'fonts/bricolage-grotesque/BricolageGrotesque-VariableFont_opsz-wdth-wght.woff2' },
@@ -123,8 +116,6 @@
     { family: 'Bricolage Grotesque', weight: 600, style: 'normal', file: 'fonts/bricolage-grotesque/BricolageGrotesque-VariableFont_opsz-wdth-wght.woff2' },
     { family: 'Bricolage Grotesque', weight: 700, style: 'normal', file: 'fonts/bricolage-grotesque/BricolageGrotesque-VariableFont_opsz-wdth-wght.woff2' },
     { family: 'Bricolage Grotesque', weight: 800, style: 'normal', file: 'fonts/bricolage-grotesque/BricolageGrotesque-VariableFont_opsz-wdth-wght.woff2' },
-    // Boulder — for Rise effect
-    { family: 'Boulder',        weight: 400, style: 'normal', file: 'fonts/boulder/Boulder-Regular.woff2' },
     // Baloo 2 — for Barbie effect
     { family: 'Baloo 2',           weight: 800, style: 'normal', file: 'fonts/baloo2/Baloo2-800.woff2' },
     // Bangers — elasticpop

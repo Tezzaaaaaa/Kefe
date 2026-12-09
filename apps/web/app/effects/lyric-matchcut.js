@@ -72,7 +72,7 @@
     ctx.font = `400 ${Math.max(12, Number(size) || 48)}px "${family}", "Archivo Narrow", Arial, sans-serif`;
   }
   function setBodyFont(ctx, size) {
-    ctx.font = `400 ${Math.max(9, Number(size) || 24)}px "AuraSerif", Georgia, "Times New Roman", serif`;
+    ctx.font = `400 ${Math.max(9, Number(size) || 24)}px Georgia, Georgia, "Times New Roman", serif`;
   }
   function setHeadlineFont(ctx, size, style) {
     const contract = window.KEFE_TYPE?.effects?.matchcut || {};
@@ -83,7 +83,7 @@
     ctx.font = `400 ${Math.max(10, Number(size) || 46)}px "Kefe Blackletter", Georgia, serif`;
   }
   function setSerifFont(ctx, size, weight) {
-    ctx.font = `${weight || 700} ${Math.max(7, Number(size) || 11)}px "AuraSerif", Georgia, "Times New Roman", serif`;
+    ctx.font = `${weight || 700} ${Math.max(7, Number(size) || 11)}px Georgia, Georgia, "Times New Roman", serif`;
   }
   function activeColor(style, settings) {
     const custom = window.kefeStyle?.state?.(style?.effect || 'matchcut')?.textColor;

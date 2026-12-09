@@ -12,6 +12,7 @@ const jobs = scripts.map(script => ({ script, browser: 'chromium' }));
 for (const browser of (process.env.KEFE_TEST_BROWSERS || 'chromium,webkit').split(',')) {
   if (!['chromium', 'webkit'].includes(browser)) throw new Error(`Unknown browser: ${browser}`);
   jobs.push({ script: 'browser-review.cjs', browser });
+  jobs.push({ script: 'browser-export-capability.cjs', browser });
 }
 for (const { script, browser } of jobs) {
   console.log(`\n--- ${script} (${browser}) ---`);

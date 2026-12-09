@@ -7,7 +7,7 @@
     "build": "pnpm run typecheck && pnpm -r --if-present run build",
     "typecheck:libs": "tsc --build",
     "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./apps/**\" --if-present run typecheck",
-    "test": "pnpm --filter @kefe/web test",
+    "test": "pnpm --filter @kefe/web test && pnpm --filter @workspace/api-server test",
     "test:browser": "pnpm --filter @kefe/web test:browser",
     "check": "pnpm typecheck && pnpm test && pnpm --filter @kefe/web build && pnpm --filter @kefe/web test:build"
   },

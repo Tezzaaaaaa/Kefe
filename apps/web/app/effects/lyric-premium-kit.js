@@ -403,7 +403,7 @@
     if ('fontKerning' in ctx) ctx.fontKerning = 'normal';
   };
   /* Nearest weight the family really ships. Asking a single-weight display face
-     (Anton, Baloo 2, AuraSerif...) for 900 makes the browser fake-bold it, which
+     (Anton, Baloo 2, Georgia...) for 900 makes the browser fake-bold it, which
      smears counters and ruins hairlines; the real cut always looks better. */
   const weightCache = new Map();
   Fx.fontWeight = (family, wanted) => {

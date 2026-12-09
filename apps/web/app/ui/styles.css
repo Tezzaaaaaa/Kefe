@@ -7245,13 +7245,6 @@ html:has(body.kefe-standalone-lyrics){box-sizing:border-box;padding-top:env(safe
   src: url("../../fonts/homemade-apple/HomemadeApple-Regular.woff2") format("woff2");
 }
 @font-face {
-  font-family: "Kefe Tracklist Cursive";
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-  src: url("../../fonts/kefe-tracklist-cursive/KefeTracklistCursive-Regular.woff2") format("woff2");
-}
-@font-face {
   font-family: "Courier Prime";
   font-weight: 400;
   font-style: normal;
@@ -7413,34 +7406,6 @@ html:has(body.kefe-standalone-lyrics){box-sizing:border-box;padding-top:env(safe
   src: url("../../fonts/vt323/VT323-Regular.woff2") format("woff2");
 }
 @font-face {
-  font-family: "AuraSerif";
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-  src: url("../../fonts/aura-serif/AuraSerif.woff2") format("woff2");
-}
-@font-face {
-  font-family: "BlockParty";
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-  src: url("../../fonts/block-party/BlockParty.woff2") format("woff2");
-}
-@font-face {
-  font-family: "VogueNoir";
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-  src: url("../../fonts/vogue-noir/VogueNoir.woff2") format("woff2");
-}
-@font-face {
-  font-family: "BubblegumDisplay";
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-  src: url("../../fonts/bubblegum-display/BubblegumDisplay.woff2") format("woff2");
-}
-@font-face {
   font-family: "Bricolage Grotesque";
   font-weight: 200;
   font-style: normal;
@@ -7488,13 +7453,6 @@ html:has(body.kefe-standalone-lyrics){box-sizing:border-box;padding-top:env(safe
   font-style: normal;
   font-display: swap;
   src: url("../../fonts/bricolage-grotesque/BricolageGrotesque-VariableFont_opsz-wdth-wght.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Boulder";
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-  src: url("../../fonts/boulder/Boulder-Regular.woff2") format("woff2");
 }
 @font-face {
   font-family: "Baloo 2";
