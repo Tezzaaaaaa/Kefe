@@ -99,8 +99,7 @@ function LyricsSettings({ container }) {
       h(Select, { value, onValueChange: onChange },
         h(SelectTrigger, { "aria-label": label }, h(SelectValue)),
         h(SelectContent, { container }, options.map(option =>
-          h(SelectItem, { key: option.value, value: option.value }, option.label)))));
-  const nativeToggle = document.getElementById("lyricsEnabledToggle");
+          h(SelectItem, { key: option.value, value: option.value }, option.label))))));
   return h("section", { className: "shad-lyrics-settings", "aria-labelledby": "shad-lyrics-settings-title" },
     h("div", { className: "shad-lyrics-settings-heading" },
       h("div", null,
