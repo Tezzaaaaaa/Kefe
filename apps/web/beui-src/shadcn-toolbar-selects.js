@@ -37,6 +37,12 @@ function mount(source) {
           event.preventDefault();
           triggerRef.current?.focus({ preventScroll: true });
         },
+        onEscapeKeyDown: event => {
+          // A toolbar Popover is a separate React root and consumes Escape at
+          // document capture before Radix can dismiss this Select itself.
+          event.preventDefault();
+          if (open) { open = false; render(); }
+        },
       }, options.map((option, index) => h(SelectItem, { value: `item-${index}`, key: index }, option.label || ' ')))));
   }
   flushSync(render);

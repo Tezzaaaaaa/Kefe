@@ -16,6 +16,8 @@ try {
   const context = await browser.newContext(); // Do not block workers: verify the actual dev guard.
   await context.route('https://**/*', route => route.abort());
   const page = await context.newPage(), errors = [];
+  await page.route('**/assets/button-*.js', route => route.abort());
+  await page.route('**/assets/toggle-group-*.js', route => route.abort());
   page.on('pageerror', error => errors.push(error.message));
   for (const route of ['/', '/editor.html']) {
     await page.goto(`http://localhost:${vite.httpServer.address().port}${route}`);
@@ -41,6 +43,7 @@ try {
       await page.waitForFunction(() => window.spectrumBloom.getState().playing, null, { timeout: 5000 });
       await page.waitForTimeout(600);
       assert.ok(await page.evaluate(() => window.spectrumBloom.audio.smooth.bass > 0), 'the generative demo feeds the analyser');
+      await page.getByRole('tab', { name: 'Signal' }).click();
       assert.equal(await page.locator('#frequencyGraph i').count(), 32, 'CHROMA input monitor is live');
       /* The second scene is a real reference swap, not a restyle. */
       assert.equal(await page.locator('.bloom-scene').count(), 2, 'the scene picker offers both references');
@@ -68,7 +71,7 @@ try {
       assert.equal(await page.locator('#lyricsInput[data-shadcn-hydrated="true"]').count(), 1, 'source React bridges mount');
       const editorVisualisers = ['lattice-drive', 'prismatic-orb', 'chrome-tiles', 'kaleido-tunnel', 'caustic-waves', 'cobalt-bloom'];
       for (const id of editorVisualisers) {
-        assert.equal(await page.locator(`.kefe-vis-tabs [data-visualiser="${id}"]`).count(), 1, `${id} is registered in the editor`);
+        assert.equal(await page.locator(`.kefe-vis-tabs .kv-tab[role="tab"][data-visualiser="${id}"]`).count(), 1, `${id} has one visible shadcn tab in the editor`);
       }
       await page.getByRole('button', { name: 'Step 5: Visualiser', exact: true }).click();
       const latticeChoice = page.getByRole('button', { name: /Visualiser: Lattice Drive/ });

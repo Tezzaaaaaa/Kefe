@@ -465,8 +465,6 @@ html .kefe-editor .kefe-preview-dock .kefe-toolbar-actions { flex: 0 1 auto; min
 .kefe-preview-dock[data-kft] .kefe-floating-toolbar:not(.is-floating) .kft-bar { order: 1; flex: 1 1 0; min-width: 0; }
 .kefe-preview-dock[data-kft] .kefe-floating-toolbar:not(.is-floating) .kft-main { width: 100%; justify-content: space-between; }
 .kefe-preview-dock[data-kft] .kft-ghost { order: 1; margin-left: auto; }
-.kefe-preview-dock[data-kft] .kefe-floating-toolbar:not(.is-floating) .kft-grip { display: none; }
-.kefe-preview-dock[data-kft="narrow"] .kefe-floating-toolbar:not(.is-floating) .kft-grip { display: none; }
 .kefe-preview-dock[data-kft] .kefe-floating-toolbar:not(.is-floating) .kft-cell--ratio { min-width: 32px; width: 32px; padding: 0; }
 .kefe-preview-dock[data-kft] .kefe-floating-toolbar:not(.is-floating) .kft-cell--ratio > span { display: none; }
 html .kefe-editor .kefe-preview-dock #previewFullscreen { width: 32px; min-width: 32px; height: 32px; flex-basis: 32px; }

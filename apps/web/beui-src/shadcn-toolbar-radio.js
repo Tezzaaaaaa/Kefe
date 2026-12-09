@@ -8,7 +8,8 @@ const h = React.createElement;
 const mounted = new WeakSet();
 
 function mount(source) {
-  if (mounted.has(source) || !source.parentNode) return;
+  if (mounted.has(source) || !source.parentNode || source.hasAttribute('data-shadcn-backing')
+    || source.classList.contains('kft-shad-seg')) return;
   const buttons = [...source.querySelectorAll(':scope > button')];
   if (!buttons.length) return;
   mounted.add(source);

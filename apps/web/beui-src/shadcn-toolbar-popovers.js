@@ -59,11 +59,13 @@ function adopt(pop, trigger) {
         onOpenChange(next) {
           if (next) return;
           /* The toolbar's own capture-phase pointer handler usually closes the
-             panel first. If Radix dismisses while the panel is still mounted
-             (e.g. Escape from the trigger), close it through the toolbar so its
-             internal state and aria-expanded stay correct. */
-          if (pop.isConnected) trigger.click();
-          else unmount(pop);
+             panel first. If Radix dismisses while the panel is still mounted,
+             close it through the toolbar so its internal state and aria-expanded
+             stay correct, then restore focus to the panel trigger. */
+          if (pop.isConnected) {
+            trigger.click();
+            trigger.focus({ preventScroll: true });
+          } else unmount(pop);
         },
       },
       h(PopoverAnchor, { virtualRef: anchorRef }),
@@ -79,6 +81,14 @@ function adopt(pop, trigger) {
           onOpenAutoFocus: event => event.preventDefault(),
           onCloseAutoFocus: event => event.preventDefault(),
           onFocusOutside: event => event.preventDefault(),
+          onEscapeKeyDown(event) {
+            /* Toolbar Selects and Popovers use separate React roots, so Radix
+               cannot share its dismissable-layer stack. Keep Escape in an open
+               Select from also dismissing the containing toolbar panel. */
+            if (document.querySelector('.kft-select-content[data-state="open"]')) {
+              event.preventDefault();
+            }
+          },
         },
         h('div', { ref: attach, style: { display: 'contents' } })
       )

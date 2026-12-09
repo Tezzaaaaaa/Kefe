@@ -135,7 +135,8 @@ const server = http.createServer((req, res) => {
       const effectMenu = lyricPanel.getByRole('combobox', { name: /^Lyric effect:/ });
       await effectMenu.click();
       const effects = page.getByRole('listbox').getByRole('option');
-      assert.equal(await effects.count(), 2);
+      assert.equal(await effects.count(), await page.locator('#lyricEffectOptions > [data-effect]').count(),
+        'effect Select mirrors the current effect gallery');
       const secondEffect = (await effects.nth(1).innerText()).trim();
       await effects.nth(1).click();
       assert.equal(await lyricPanel.isVisible(), true, 'effect menu keeps its panel open');
