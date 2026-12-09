@@ -236,11 +236,7 @@
       ctx.strokeStyle = ink;
       ctx.lineWidth = Math.max(1.4, h * .0024);
       ctx.strokeRect(photoX, photoY, photoW, photoH);
-      setMonoFont(ctx, h * .0115, 400);
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      ctx.fillStyle = paperInkA(paper, .72);
-      ctx.fillText('PHOTO — THE SCENE, UNCHANGED', photoX, photoY + photoH + h * .0135);
+      /* Caption is painted after the columns so its slip covers the column rules. */
       copyX = photoX + photoW + w * .028;
     }
     /* Two columns of faux article copy beside (or instead of) the photo. */
@@ -252,6 +248,27 @@
     const colW = (copyW - colGap) / 2;
     drawTextColumn(ctx, copyX, bandY + h * .044, colW, bandBottom, paper, 17.3);
     drawTextColumn(ctx, copyX + colW + colGap, bandY + h * .044, colW, bandBottom, paper, 41.9);
+    if (broadsheet) {
+      /* Caption on its own pasted slip, drawn last so it stays legible over the column rules. */
+      const photoH2 = (bandBottom - bandY) * .78;
+      const photoY2 = bandY + h * .016;
+      const caption = 'PHOTO — THE SCENE, UNCHANGED';
+      setMonoFont(ctx, h * .0115, 400);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      const captionW = ctx.measureText(caption).width;
+      const captionY = photoY2 + photoH2 + h * .0135;
+      ctx.globalAlpha = .94;
+      ctx.fillStyle = theme.mid;
+      ctx.fillRect(margin - h * .004, captionY - h * .0112, captionW + h * .008, h * .0224);
+      ctx.strokeStyle = ink;
+      ctx.globalAlpha = .55;
+      ctx.lineWidth = Math.max(.6, h * .001);
+      ctx.strokeRect(margin - h * .004, captionY - h * .0112, captionW + h * .008, h * .0224);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = paperInkA(paper, .78);
+      ctx.fillText(caption, margin, captionY);
+    }
 
     /* Deterministic print grain, generated once per cached backdrop. */
     const grain = clamp(settings.texture / 100);
