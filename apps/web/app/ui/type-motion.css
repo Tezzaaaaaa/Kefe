@@ -47,3 +47,7 @@ html:root .kefe-editor .kefe-work > .kefe-preview > .kefe-floating-toolbar.is-pr
   margin: -1px 0 0;
   max-width: 100%;
 }
+/* The effects panel pairs disclosure children in two columns on phones; these groups hold full-width sliders, so keep one column. */
+.kefe-panel[data-panel-view="effects"] #kefeTypeMotion .kefe-tm-group{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.kefe-panel[data-panel-view="effects"] #kefeTypeMotion .kefe-tm-group>*{grid-column:1/-1;min-width:0}
+.kefe-panel[data-panel-view="effects"] #kefeTypeMotion .kefe-tm-group>summary{margin-bottom:0}

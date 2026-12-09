@@ -88,10 +88,10 @@
     }
     function resize() {
       if (!canvas || !stage) return false;
-      const r = stage.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const ex = window.kefeExportSize, r = ex ? { width: ex.w, height: ex.h } : stage.getBoundingClientRect(), dpr = ex ? 1 : Math.min(window.devicePixelRatio || 1, 2);
       if (r.width < 2 || r.height < 2) return false;
       let w = Math.max(2, Math.round(r.width * dpr)), h = Math.max(2, Math.round(r.height * dpr));
-      const cap = def.maxSide || 1920, big = Math.max(w, h);
+      const cap = window.kefeExportSize ? Math.max(def.maxSide || 1920, 3840) : (def.maxSide || 1920), big = Math.max(w, h);
       if (big > cap) { const k = cap / big; w = Math.max(2, Math.round(w * k)); h = Math.max(2, Math.round(h * k)); }
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
       if (gl && !gl.isContextLost()) gl.viewport(0, 0, canvas.width, canvas.height);

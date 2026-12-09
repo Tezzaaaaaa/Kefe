@@ -64,6 +64,16 @@ export default defineConfig(({ mode }) => {
         },
       },
     ],
+    // Prebundle every direct runtime dependency before serving source pages. Vite's
+    // late discovery can otherwise invalidate in-flight React module requests when
+    // navigating between the landing page and the editor (504 outdated optimize dep).
+    optimizeDeps: {
+      noDiscovery: true,
+      include: [
+        ...Object.keys(JSON.parse(readFileSync(resolve(here, "package.json"), "utf8")).dependencies),
+        "react-dom/client", "react/jsx-runtime", "react/jsx-dev-runtime",
+      ],
+    },
     server: {
       host: "0.0.0.0",
       allowedHosts: true,

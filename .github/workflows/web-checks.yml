@@ -32,7 +32,7 @@ jobs:
         if: ${{ !inputs.publish_mode }}
         env:
           KEFE_TEST_BROWSERS: chromium,webkit
-        run: pnpm test:browser
+        run: bash .github/scripts/run-with-diagnostics.sh pnpm test:browser
       - name: Focused editor browser regressions
         if: ${{ inputs.publish_mode }}
         env:

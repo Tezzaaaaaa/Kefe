@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 
 const webRoot = new URL('../', import.meta.url);
 const read = path => readFileSync(new URL(path, webRoot), 'utf8');
@@ -12,7 +12,11 @@ const retired = [
   ['vogue-noir', 'VogueNoir.woff2', 'VogueNoir'],
 ];
 const typography = read('app/ui/typography.js');
-const runtimeCss = read('assets/style-BttUzzxY.css');
+const runtimeCss = readdirSync(new URL('assets/', webRoot))
+  .filter(filename => /^style-.*\.css$/.test(filename))
+  .map(filename => read(`assets/${filename}`))
+  .join('\n');
+assert.ok(runtimeCss, 'current generated shell stylesheet is present');
 for (const [directory, filename, family] of retired) {
   assert.equal(existsSync(new URL(`fonts/${directory}/${filename}`, webRoot)), false, `${family} source asset was removed`);
   assert.equal(existsSync(new URL(`assets/${filename}`, webRoot)), false, `${family} compiled asset was removed`);

@@ -85,8 +85,8 @@
     gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.clearColor(0,0,0,0);
   }
   function resize(){
-    if(!canvas||!stage)return false;const r=stage.getBoundingClientRect();if(r.width<2||r.height<2)return false;
-    const d=Math.min(window.devicePixelRatio||1,2),w=Math.max(2,Math.round(r.width*d)),h=Math.max(2,Math.round(r.height*d));
+    if(!canvas||!stage)return false;const ex=window.kefeExportSize,r=ex?{width:ex.w,height:ex.h}:stage.getBoundingClientRect();if(r.width<2||r.height<2)return false;
+    const d=ex?1:Math.min(window.devicePixelRatio||1,2),w=Math.max(2,Math.round(r.width*d)),h=Math.max(2,Math.round(r.height*d));
     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
     if(gl&&!gl.isContextLost())gl.viewport(0,0,canvas.width,canvas.height);return true;
   }
