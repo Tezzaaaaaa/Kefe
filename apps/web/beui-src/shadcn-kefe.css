@@ -1863,3 +1863,19 @@ html:root .kefe-alert .shad-btn.kefe-alert-close { min-width: 28px; min-height: 
 .shad-toolbar-help strong { color: var(--shad-foreground); }
 .shad-toolbar-pref-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 .shad-toolbar-reset { justify-self: start; }
+
+
+/* Lyrics preferences and the in-settings explanation panel. */
+.shad-lyrics-settings { display: grid; gap: 13px; margin-top: 18px; padding: 16px; border: 1px solid var(--shad-border); border-radius: 12px; background: var(--shad-card); }
+.shad-lyrics-settings-heading h3 { margin: 0; font-size: 14px; font-weight: 650; }
+.shad-lyrics-settings-heading p { margin: 5px 0 0; color: var(--shad-muted-foreground); font-size: 12px; line-height: 1.5; }
+.shad-lyrics-control { display: grid; gap: 8px; min-width: 0; }
+.shad-lyrics-control .shad-setting-copy { min-width: 0; }
+.shad-lyrics-range { padding-top: 2px; }
+.shad-lyrics-guide { display: grid; gap: 8px; padding: 12px; border-radius: 9px; background: var(--shad-muted); }
+.shad-lyrics-guide h4 { margin: 0; color: var(--shad-foreground); font-size: 12px; font-weight: 650; }
+.shad-lyrics-guide p { margin: 0; color: var(--shad-muted-foreground); font-size: 11.5px; line-height: 1.55; }
+.shad-lyrics-guide strong { color: var(--shad-foreground); font-weight: 600; }
+@media (max-width: 560px) {
+  .shad-lyrics-settings { padding: 13px; }
+}
