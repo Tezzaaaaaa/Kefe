@@ -344,7 +344,7 @@
   const flash = node => { node.classList.add('is-flash'); setTimeout(() => node.classList.remove('is-flash'), 450); };
 
   /* ───────── Structure ───────── */
-  // The toolbar launcher is docked immediately after the volume control in the timeline.
+  // The launcher is docked over the preview during visual editing.
   const root = h('div', 'kefe-floating-toolbar', { id: 'kefeFloatingToolbar' });
   root.addEventListener('pointerdown', e => e.stopPropagation());
   root.addEventListener('click', e => e.stopPropagation());
@@ -353,7 +353,7 @@
   const launch = h('button', 'kft-launch', { type: 'button', 'aria-expanded': 'false', 'aria-controls': 'kftStrip' });
   launch.innerHTML = icon('toolbar');
   bindTip(launch, 'Editor toolbar');
-  // Placeholder left in the bar while the toolbar is dragged elsewhere: one click docks it again.
+  // Legacy timeline placeholder; the preview-overlay layout keeps it hidden.
   const ghost = h('button', 'kft-ghost', { type: 'button' });
   ghost.innerHTML = icon('dock'); ghost.hidden = true;
   bindTip(ghost, 'Dock toolbar here');
@@ -365,8 +365,8 @@
 
   const grip = h('button', 'kft-grip', { type: 'button' });
   grip.innerHTML = icon('grip');
-  bindTip(grip, 'Drag to reposition · double-click to re-dock');
-  grip.setAttribute('aria-label', 'Move toolbar. Drag, or use arrow keys to nudge. Double-click to re-dock.');
+  bindTip(grip, 'Drag to move · arrow keys to nudge · Home to dock');
+  grip.setAttribute('aria-label', 'Move toolbar. Drag or use arrow keys to nudge. Press Home or double-click to re-dock.');
 
   const group = (title, ...children) => {
     const g = h('div', 'kft-group');
@@ -654,12 +654,12 @@
     emit('lock', on);
   });
   lockPos.setAttribute('aria-pressed', 'false');
-  const resetPos = chip('dock', 'Dock toolbar in preview bar', () => { closePanel(false); redock(); });
+  const resetPos = chip('dock', 'Dock toolbar to preview', () => { closePanel(false); redock(); });
   const actionsPanel = makePanel(actionsBtn, 'Actions', 244);
   actionsPanel.append(resetChip, lockChip, clearChip, makeRule(), lockPos, resetPos, makeRule(), checkRow('Compact density', compactToggle), hint);
 
   main.append(
-    cluster('Layer', grip, moveBtn),
+    cluster('Toolbar and layer', grip, moveBtn),
     cluster('History', undoBtn, redoBtn),
     cluster('Lyrics', lyricStyleBtn),
     cluster('Canvas', ratioBtn),
@@ -706,11 +706,12 @@
   window.addEventListener('load', () => { sync(); queueMount(); });
 
   /* ───────── Docking, expanding, dragging ─────────
-     Default home: inside the timeline, immediately after the volume control. The launcher is always there;
-     it expands into the strip. Dragging the grip floats the toolbar; double-click the grip, the dock placeholder
-     or "Dock toolbar" puts it back. Position is deliberately not persisted: a refresh always re-docks. */
+     Default home: the bottom edge of the preview. The launcher expands into the strip; dragging its grip
+     floats it over the workspace. Double-click the grip or use Actions > Dock toolbar to put it back.
+     Position is deliberately not persisted: a refresh always re-docks. */
   const OPEN_KEY = 'kefe.toolbar.open.v3';
   const editingRoot = document.querySelector('.kefe-editing');
+  const editorRoot = document.querySelector('.kefe-editor') || document.body;
   /* The overlay belongs to the visual editing steps: Lyrics, Effects, Background and
      Visualiser. It retires for Media and Export, where there is no canvas work to nudge.
      The six-step flow writes <html data-kefe-step="…">, which is the stable signal on
@@ -772,15 +773,26 @@
     requestAnimationFrame(() => window.dispatchEvent(new Event('kefe-preview-fit')));
     if (focusLauncher) launch.focus({ preventScroll: true });
   }
-  // The toolbar overlays the preview itself; it never occupies a row in the editor layout.
+  // Dock on the preview by default. When moved, lift the same toolbar out of the
+  // clipped canvas and into the editor shell so it can float over the whole workspace.
   function mountRoot() {
     if (getComputedStyle(stage).position === 'static') stage.style.position = 'relative';
+    ghost.hidden = true;
+    if (ghost.isConnected) ghost.remove();
+
+    if (floating) {
+      root.classList.remove('is-preview-overlay', 'is-fullscreen');
+      root.classList.add('is-floating');
+      const host = inFullscreen() ? stage : editorRoot;
+      if (root.parentNode !== host) host.appendChild(root);
+      placeFloating();
+      return;
+    }
+
     root.classList.remove('is-floating', 'is-fullscreen');
     root.classList.add('is-preview-overlay');
     root.style.left = ''; root.style.top = '';
     if (root.parentNode !== stage) stage.appendChild(root);
-    ghost.hidden = true;
-    if (ghost.isConnected) ghost.remove();
   }
   function redock() {
     floating = false;
@@ -806,7 +818,7 @@
     dragging = { id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top, moved: false, from: r };
     grip.setPointerCapture?.(e.pointerId);
   });
-  grip.addEventListener('pointermove', e => {
+  const moveDrag = e => {
     if (!dragging || e.pointerId !== dragging.id) return;
     if (!dragging.moved) {
       if (Math.hypot(e.clientX - dragging.dx - dragging.from.left, e.clientY - dragging.dy - dragging.from.top) < 4) return;
@@ -817,14 +829,18 @@
     }
     pos = clampPos(e.clientX - dragging.dx, e.clientY - dragging.dy);
     root.style.left = pos.x + 'px'; root.style.top = pos.y + 'px';
-  });
+  };
   const stopDrag = e => {
     if (!dragging || (e && e.pointerId !== dragging.id)) return;
     const moved = dragging.moved;
     dragging = null; root.classList.remove('is-dragging');
     if (moved) { emit('position', pos); requestAnimationFrame(() => window.dispatchEvent(new Event('kefe-preview-fit'))); }
   };
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => grip.addEventListener(t, stopDrag));
+  // Listen at the window so dragging continues if moving the toolbar into the editor shell
+  // causes the browser to release pointer capture on its original handle.
+  window.addEventListener('pointermove', moveDrag, true);
+  window.addEventListener('pointerup', stopDrag, true);
+  window.addEventListener('pointercancel', stopDrag, true);
   grip.addEventListener('keydown', e => {
     if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home'].includes(e.key) || lockPos.getAttribute('aria-pressed') === 'true' || inFullscreen()) return;
     e.preventDefault();

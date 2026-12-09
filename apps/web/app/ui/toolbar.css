@@ -86,7 +86,6 @@
 }
 .kefe-floating-toolbar.is-preview-overlay.is-open { max-width: calc(100% - 16px); }
 .kefe-floating-toolbar.is-preview-overlay .kft-bar { max-width: 100%; }
-.kefe-floating-toolbar.is-preview-overlay .kft-grip { display: none; }
 .kefe-floating-toolbar:not(.is-open) .kft-bar { display: none; }
 .kft-backing { display: none !important; }
 .kefe-floating-toolbar.is-dragging { cursor: grabbing; }
