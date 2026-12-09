@@ -25,6 +25,8 @@
   };
   const ACCENTS = { signal: '#cf4b32', gold: '#e0b13e' };
   const clamp = (value, min = 0, max = 1) => Math.max(min, Math.min(max, Number(value) || 0));
+  /* easeOutExpo: near-instant attack, long settle — the pack's entrance curve. */
+  const easeOutExpo = value => { const p = clamp(value); return p >= 1 ? 1 : 1 - Math.pow(2, -10 * p); };
   const validColor = value => /^#[0-9a-f]{6}$/i.test(String(value || ''));
   const normaliseSettings = value => {
     const next = { ...DEFAULTS, ...(value && typeof value === 'object' ? value : {}) };
@@ -171,7 +173,7 @@
     const total = Array.isArray(lines) ? lines.length : lineIndex + 1;
     const lineAlpha = clamp(item.alpha == null ? 1 : item.alpha);
     const lineStart = Number(line.time) || 0;
-    const punch = U.smoother((t - lineStart) / .34);
+    const punch = easeOutExpo((t - lineStart) / .34);
 
     const safe = U.safeArea?.(w, h) || { left: w * .05, top: h * .05, width: w * .9, height: h * .9, right: w * .95, bottom: h * .95 };
     const unit = Math.min(w, h);
@@ -216,13 +218,46 @@
     const footerY = ruleY + ruleH / 2 + gapRuleFooter + microSize / 2;
 
     const enterOffset = (1 - punch) * unit * .012;
+    const drawOn = easeOutExpo((t - lineStart - .12) / .55);
     ctx.save();
     ctx.translate(0, enterOffset);
 
-    /* Accent tick above the kicker. */
-    ctx.globalAlpha = lineAlpha * .96;
-    ctx.fillStyle = accent;
-    ctx.fillRect(w / 2 - tickW / 2, tickY - tickH / 2, tickW, tickH);
+    /* Accent motif above the kicker — ring, bar or dots, rotated by line index.
+       Each one draws itself on over the first beat of the line. */
+    const motif = lineIndex % 3;
+    const motifP = easeOutExpo((t - lineStart - .05) / .5);
+    ctx.save();
+    if (motif === 0) {
+      ctx.globalAlpha = lineAlpha * .96;
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = Math.max(1.6, unit * .0034);
+      ctx.beginPath();
+      const radius = tickH * .92;
+      ctx.arc(w / 2, tickY, radius, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * motifP);
+      ctx.stroke();
+      ctx.globalAlpha = lineAlpha * .9;
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      ctx.arc(w / 2, tickY, radius * .22 * motifP, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (motif === 1) {
+      const grow = tickW * motifP;
+      ctx.globalAlpha = lineAlpha * .96;
+      ctx.fillStyle = accent;
+      ctx.fillRect(w / 2 - grow / 2, tickY - tickH / 2, grow, tickH);
+    } else {
+      for (let i = 0; i < 3; i++) {
+        const dp = clamp((motifP * 1.6 - i * .38) / 1);
+        if (dp <= .01) continue;
+        const dx = (i - 1) * tickW * .42;
+        ctx.globalAlpha = lineAlpha * .96 * dp;
+        ctx.fillStyle = i === 1 ? ink : accent;
+        ctx.beginPath();
+        ctx.arc(w / 2 + dx, tickY, Math.max(.6, tickH * .58 * (.35 + .65 * dp)), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
 
     /* Kicker: tracked microcaps with flanking hairlines, e.g. N° 02 / 12. */
     const kickerTrack = kickerSize * .38;
@@ -233,14 +268,15 @@
     const kickerWidth = ctx.measureText(kicker).width + kickerTrack * (kicker.length - 1);
     const hairGap = kickerSize * .9;
     const hairLen = Math.max(unit * .03, Math.min(blockW * .3, unit * .16));
+    const hairGrow = hairLen * drawOn;
     ctx.globalAlpha = lineAlpha * .62;
     ctx.strokeStyle = rgba(ink, 1);
     ctx.lineWidth = Math.max(.75, unit * .0013);
     ctx.beginPath();
-    ctx.moveTo(w / 2 - kickerWidth / 2 - hairGap - hairLen, kickerY);
+    ctx.moveTo(w / 2 - kickerWidth / 2 - hairGap - hairGrow, kickerY);
     ctx.lineTo(w / 2 - kickerWidth / 2 - hairGap, kickerY);
     ctx.moveTo(w / 2 + kickerWidth / 2 + hairGap, kickerY);
-    ctx.lineTo(w / 2 + kickerWidth / 2 + hairGap + hairLen, kickerY);
+    ctx.lineTo(w / 2 + kickerWidth / 2 + hairGap + hairGrow, kickerY);
     ctx.stroke();
     ctx.globalAlpha = lineAlpha * .78;
     ctx.fillStyle = rgba(ink, 1);
@@ -257,7 +293,8 @@
         const progress = U.wordProgress(word, t, .14);
         const active = t >= word.time && t < word.endTime;
         const done = t >= word.endTime;
-        const wordEnter = settings.reveal === 'line' ? punch : U.smoother((t - (word.time - .16)) / .24);
+        const wordEnter = settings.reveal === 'line' ? punch : easeOutExpo((t - (word.time - .16)) / .3);
+        const wipe = easeOutExpo((t - (word.time - .16)) / .34);
         const rise = (1 - wordEnter) * size * .2;
         const cx = x + wordWidth / 2;
         const cy = rowCenterY - rise;
@@ -267,6 +304,13 @@
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
         const revealAll = settings.reveal === 'line';
+        /* Clip-wipe: the word uncovers left-to-right behind a crisp rect mask. */
+        const wiping = !revealAll && wipe > 0 && wipe < .999;
+        if (wiping) {
+          ctx.beginPath();
+          ctx.rect(x - size * .04, rowCenterY - lineH * .82, (wordWidth + size * .08) * wipe + size * .02, lineH * 1.64);
+          ctx.clip();
+        }
         if (!revealAll && !active && !done) {
           /* Pending: hairline outline, never a filled block. */
           ctx.globalAlpha = alpha * .62;
@@ -296,16 +340,25 @@
           ctx.fillStyle = accent;
           ctx.fillRect(x, barY - barH / 2, wordWidth * progress.sweep, barH);
         }
+        /* Accent leading edge riding the wipe front. */
+        if (wiping) {
+          const frontX = x - size * .04 + (wordWidth + size * .08) * wipe + size * .01;
+          ctx.globalAlpha = lineAlpha * (1 - wipe) * .9;
+          ctx.fillStyle = accent;
+          ctx.fillRect(frontX - Math.max(.8, size * .011), rowCenterY - lineH * .52, Math.max(1.1, size * .014), lineH * 1.04);
+        }
         ctx.restore();
         x += wordWidth + layout.gap;
       });
     });
 
-    /* Hairline rule with a short accent leading edge — the pack's signature. */
+    /* Hairline rule with a short accent leading edge — the pack's signature,
+       drawn on left-to-right as the line lands. */
+    const ruleGrow = Math.max(0, blockW * drawOn);
     ctx.globalAlpha = lineAlpha * .8;
     ctx.fillStyle = rgba(ink, 1);
-    ctx.fillRect(blockLeft, ruleY - ruleH / 2, blockW, ruleH);
-    const accentW = blockW * .16;
+    ctx.fillRect(blockLeft, ruleY - ruleH / 2, ruleGrow, ruleH);
+    const accentW = Math.min(blockW * .16, ruleGrow);
     const accentH = Math.max(2.2, ruleH * 2.6);
     ctx.globalAlpha = lineAlpha * .95;
     ctx.fillStyle = accent;

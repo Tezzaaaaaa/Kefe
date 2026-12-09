@@ -37,7 +37,7 @@ const localStorage = {
 };
 const sandbox = { window, document, localStorage, console, Map, Math, Number, String, Array, Object, JSON, performance: { now: () => 1234 } };
 vm.createContext(sandbox);
-for (const file of ['app/effects/core.js', 'app/effects/lyric-filmgrain.js']) {
+for (const file of ['app/effects/core.js', 'app/effects/film-analog.js', 'app/effects/lyric-filmgrain.js']) {
   vm.runInContext(readFileSync(`${root}/${file}`, 'utf8'), sandbox, { filename: file });
 }
 const renderer = window.kefeEffects?.filmgrain;
@@ -75,6 +75,7 @@ assert.equal(passes[1].layer?.foregroundOnly, true, 'Second pass is foreground-o
 /* Shared overlay honours persisted settings and paints a deterministic treatment. */
 const overlayStorage = new Map([['kefe.filmgrain.overlay.v1', JSON.stringify({ on: true, intensity: 80, flicker: 70, scratches: 60, warmth: 25, vignette: 65 })]]);
 const overlayWindow = { addEventListener() {}, removeEventListener() {}, requestAnimationFrame() { return 1; } };
+assert.equal(typeof overlayWindow, 'object');
 const overlayDocument = {
   readyState: 'loading', addEventListener() {}, removeEventListener() {}, querySelector() { return null; }, createElement(tag) { return tag === 'canvas' ? canvas() : {}; }
 };
@@ -91,6 +92,7 @@ function overlayContext() {
 }
 const overlaySandbox = { window: overlayWindow, document: overlayDocument, localStorage: overlayLocalStorage, console, Map, Math, Number, String, Array, Object, JSON, performance: { now: () => 2000 } };
 vm.createContext(overlaySandbox);
+vm.runInContext(readFileSync(`${root}/app/effects/film-analog.js`, 'utf8'), overlaySandbox, { filename: 'film-analog.js' });
 vm.runInContext(readFileSync(`${root}/app/ui/film-grain.js`, 'utf8'), overlaySandbox, { filename: 'film-grain.js' });
 assert.equal(overlayWindow.kefeFilmGrain.isEnabled(), true, 'Persisted overlay state is honoured');
 const overlayCtx = overlayContext();

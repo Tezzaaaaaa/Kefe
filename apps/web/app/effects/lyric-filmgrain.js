@@ -5,8 +5,10 @@
 (() => {
   'use strict';
   const U = window.kefeEffectUtils;
+  const A = window.kefeFilmAnalog;
   const E = window.kefeEffects = window.kefeEffects || {};
   if (!U) { console.error('[filmgrain] effects/core.js is required'); return; }
+  if (!A) { console.error('[filmgrain] effects/film-analog.js is required'); return; }
 
   const SETTINGS_KEY = 'kefe.filmgrain.settings.v1';
   const DEFAULTS = {
@@ -17,7 +19,9 @@
     gate: 32,
     backdrop: 'projection',
     reveal: 'words',
-    casing: 'upper'
+    casing: 'upper',
+    leak: 45,
+    hierarchy: 'title'
   };
   const TINTS = {
     warm:   { top: '#181510', mid: '#0d0b09', low: '#050403', ink: '#f7ecd3', glow: '#ffd88a', edge: '#3a2918' },
@@ -36,6 +40,8 @@
     if (!['projection', 'frame', 'none'].includes(next.backdrop)) next.backdrop = DEFAULTS.backdrop;
     if (!['words', 'line'].includes(next.reveal)) next.reveal = DEFAULTS.reveal;
     if (!['original', 'upper', 'lower'].includes(next.casing)) next.casing = DEFAULTS.casing;
+    next.leak = clamp(next.leak, 0, 100);
+    if (!['title', 'subtitle'].includes(next.hierarchy)) next.hierarchy = DEFAULTS.hierarchy;
     return next;
   };
   const readSettings = () => {
@@ -44,10 +50,7 @@
   };
   window.kefeFilmgrainSettings = readSettings();
 
-  const hash = value => {
-    const n = Math.sin(value * 12.9898 + 78.233) * 43758.5453;
-    return n - Math.floor(n);
-  };
+  const hash = A.hash;
   function tintOf(settings) { return TINTS[settings.tint] || TINTS.warm; }
   function inkRgba(tint, alpha) {
     const hex = tint.ink;
@@ -158,6 +161,17 @@
           ctx.stroke();
         }
       }
+      /* Gate density: the emulsion runs denser toward the perforation bands than in
+         the middle of the gate, like an uncoated edge on aged film stock. */
+      const gateDensity = ctx.createLinearGradient(0, 0, 0, h);
+      gateDensity.addColorStop(0, 'rgba(0,0,0,.38)');
+      gateDensity.addColorStop(.09, 'rgba(0,0,0,.10)');
+      gateDensity.addColorStop(.2, 'rgba(0,0,0,0)');
+      gateDensity.addColorStop(.8, 'rgba(0,0,0,0)');
+      gateDensity.addColorStop(.91, 'rgba(0,0,0,.10)');
+      gateDensity.addColorStop(1, 'rgba(0,0,0,.38)');
+      ctx.fillStyle = gateDensity;
+      ctx.fillRect(0, 0, w, h);
     }
 
     /* Static grain embedded in the cached plate; animated grain is layered per frame. */
@@ -193,11 +207,9 @@
   }
   function paintAnimatedAnalog(ctx, w, h, time, settings, tint, includeWash) {
     const t = Number(time) || 0;
-    const frame = Math.floor(t * 24);
-    const seedBase = frame * 97.13 + (settings.tint.length * 13.7);
+    const seedBase = A.frameSeed(t, settings.tint.length * 13.7).seedBase;
     const intensity = settings.grain / 100;
     const scratches = settings.scratches / 100;
-    const unit = Math.min(w, h);
 
     if (includeWash) {
       /* Edge heating and faint lamp breathing. */
@@ -212,60 +224,14 @@
       ctx.fillStyle = right; ctx.fillRect(w * .915, 0, w * .085, h);
     }
 
-    /* Quantised luminance flicker. */
-    const flicker = settings.flicker / 100;
-    const pulse = hash(seedBase + 1.7);
-    const dip = Math.pow(pulse, 2.28) * flicker;
-    if (dip > .018) {
-      ctx.fillStyle = `rgba(0,0,0,${(dip * .24).toFixed(4)})`;
-      ctx.fillRect(0, 0, w, h);
-    }
-    if (hash(seedBase + 8.31) > .945) {
-      ctx.fillStyle = `rgba(255,246,220,${(.025 + flicker * .065).toFixed(4)})`;
-      ctx.fillRect(0, 0, w, h);
-    }
+    A.paintFlicker(ctx, w, h, seedBase, settings.flicker / 100);
+    A.paintScratches(ctx, w, h, seedBase, scratches);
+    A.paintDust(ctx, w, h, seedBase, scratches, tint.ink);
 
-    /* Vertical gate scratches and dust ride the 24 fps grid. */
-    const scratchCount = Math.round(scratches * 6);
-    for (let i = 0; i < scratchCount; i++) {
-      const x = hash(seedBase + i * 17.73 + 3.1) * w;
-      const local = .18 + hash(seedBase + i * 9.11 + 5.4) * .82;
-      const alpha = (.018 + hash(seedBase + i * 5.27 + 7.8) * .09) * scratches * local;
-      ctx.strokeStyle = hash(seedBase + i * 13.7) > .33
-        ? `rgba(236,233,218,${alpha.toFixed(4)})`
-        : `rgba(0,0,0,${(alpha * 1.65).toFixed(4)})`;
-      ctx.lineWidth = Math.max(.45, (hash(seedBase + i * 3.31 + 11.2) > .86 ? 1.8 : .8) * (unit / 720));
-      ctx.beginPath();
-      ctx.moveTo(x + Math.sin(i + seedBase) * unit * .002, -h * .02);
-      ctx.lineTo(x + Math.sin(i * 2.3 + seedBase) * unit * .006, h * 1.02);
-      ctx.stroke();
-    }
-    const dustCount = Math.round(3 + scratches * 21);
-    for (let i = 0; i < dustCount; i++) {
-      const dx = hash(seedBase + i * 4.73 + 21) * w;
-      const dy = hash(seedBase + i * 7.19 + 23) * h;
-      const radius = (.35 + hash(seedBase + i * 11.3 + 29) * 1.6) * (unit / 720);
-      const dark = hash(seedBase + i * 15.7 + 31) > .42;
-      ctx.fillStyle = dark
-        ? `rgba(0,0,0,${(.10 + scratches * .32) * (.35 + hash(seedBase + i + 2) * .65)})`
-        : inkRgba(tint, (.16 + scratches * .34) * (.35 + hash(seedBase + i + 4) * .65));
-      ctx.beginPath();
-      ctx.ellipse(dx, dy, radius * (1.2 + hash(seedBase + i + 6) * 2.6), radius, hash(seedBase + i + 8) * Math.PI, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    /* Extra moving grain, deliberately brighter than the cached plate. */
-    const grainCount = Math.round(260 + intensity * 1050);
-    for (let i = 0; i < grainCount; i++) {
-      const gx = hash(seedBase + i * 1.918 + 71) * w;
-      const gy = hash(seedBase + i * 3.113 + 73) * h;
-      const light = hash(seedBase + i * 4.271 + 79) > .49;
-      const alpha = (.025 + hash(seedBase + i * 5.719 + 83) * .13) * (.25 + intensity * .75);
-      ctx.fillStyle = light ? inkRgba(tint, alpha) : `rgba(0,0,0,${(alpha * 1.3).toFixed(4)})`;
-      ctx.fillRect(gx, gy, hash(seedBase + i + 91) > .82 ? 2 : 1, hash(seedBase + i + 93) > .82 ? 2 : 1);
-    }
+    A.paintGrain(ctx, w, h, seedBase, intensity, tint.ink);
+    if (settings.leak > 0) A.paintLightLeak(ctx, w, h, t, settings.leak / 100);
   }
-  function paintBackdrop(ctx, w, h, time, settings) {
+  function paintBackdrop(ctx, w, h, time, settings, lines) {
     if (settings.backdrop === 'none') return;
     const t = Number(time) || 0;
     const tint = tintOf(settings);
@@ -280,6 +246,21 @@
     ctx.drawImage(backdrop(w, h, settings), -w / 2, -h / 2, w, h);
     ctx.restore();
     paintAnimatedAnalog(ctx, w, h, t, settings, tint, true);
+    /* Splice flash: a two-frame warm exposure hit at each cut. Gated by the flicker
+       control so the look can stay clean when splice artifacts are unwanted. */
+    const flicker = settings.flicker / 100;
+    if (flicker > .05) {
+      const active = U.activeLine(lines, t);
+      const cut = Number(active?.line?.time);
+      const dt = Number.isFinite(cut) ? t - cut : Infinity;
+      if (dt >= 0 && dt < .11) {
+        const flash = Math.pow(1 - dt / .11, 2.6) * .32 * (.35 + .65 * flicker);
+        ctx.save();
+        ctx.fillStyle = `rgba(255,244,222,${flash.toFixed(4)})`;
+        ctx.fillRect(0, 0, w, h);
+        ctx.restore();
+      }
+    }
   }
 
   /* ------------------------------------------------------------------- text */
@@ -304,10 +285,11 @@
     const lineStart = Number(line.time) || 0;
     const punch = U.smoother((t - lineStart) / .22);
 
+    const subtitle = settings.hierarchy === 'subtitle';
     const safe = U.safeArea?.(w, h) || { left: w * .05, top: h * .05, width: w * .9, height: h * .9 };
-    const base = Math.max(26, (Number(style?.fontSize) || Math.min(w, h) * .115) * 1.08);
+    const base = Math.max(22, (Number(style?.fontSize) || Math.min(w, h) * .115) * (subtitle ? .72 : 1.08));
     const maxWidth = safe.width * .86;
-    const maxHeight = safe.height * .5;
+    const maxHeight = safe.height * (subtitle ? .34 : .5);
     const set = (target, size) => setDisplayFont(target, size, style);
     const layout = U.fitWordRows(ctx, words, {
       setFont: set, size: base, minSize: 18, maxWidth, maxHeight,
@@ -315,7 +297,7 @@
     });
     setDisplayFont(ctx, layout.size, style);
     const blockH = layout.rows.length * layout.lineH;
-    const centerY = h * .475;
+    const centerY = subtitle ? h * .78 : h * .475;
     const top = centerY - blockH / 2 + layout.lineH / 2;
     const weaveX = (hash(frame * .77 + lineIndex * 2.1) - .5) * gate * Math.min(w, h) * .011;
     const weaveY = (hash(frame * 1.31 + lineIndex * 3.7 + 5) - .5) * gate * Math.min(w, h) * .008;
@@ -327,7 +309,8 @@
     ctx.scale(.965 + .035 * punch, .965 + .035 * punch);
     ctx.translate(-w / 2, -centerY);
 
-    /* Small intertitle kicker with flanking hairlines. */
+    if (!subtitle) {
+    /* Small intertitle kicker with flanking hairlines (title-card layout only). */
     const kickerSize = Math.max(8, Math.min(w, h) * .0165);
     const kicker = 'A KEFE PICTURE';
     setMonoFont(ctx, kickerSize, 700);
@@ -341,6 +324,7 @@
     U.fillTrackedText(ctx, kicker, w / 2, kickerY, tracking);
     ctx.fillRect(w / 2 - kickerW / 2 - w * .035, kickerY - Math.max(.5, kickerSize * .06), w * .021, Math.max(.8, kickerSize * .12));
     ctx.fillRect(w / 2 + kickerW / 2 + w * .014, kickerY - Math.max(.5, kickerSize * .06), w * .021, Math.max(.8, kickerSize * .12));
+    }
     /* Restore the display face for measurement and word painting. */
     setDisplayFont(ctx, layout.size, style);
 
@@ -403,20 +387,22 @@
       });
     });
 
-    /* Closing title-card double rule with a small reel marker. */
-    const ruleY = top + (layout.rows.length - 1) * layout.lineH + layout.lineH * .61;
-    const blockW = Math.min(safe.width * .72, Math.max(1, ...layout.rows.map(row => row.width)) + layout.size * .2);
-    const blockLeft = w / 2 - blockW / 2;
-    ctx.globalAlpha = lineAlpha * .48;
-    ctx.fillStyle = inkRgba(tint, 1);
-    ctx.fillRect(blockLeft, ruleY, blockW, Math.max(1.2, h * .0024));
-    ctx.fillRect(blockLeft, ruleY + h * .0067, blockW, Math.max(.6, h * .0011));
-    setMonoFont(ctx, Math.max(7, layout.size * .095), 400);
-    ctx.globalAlpha = lineAlpha * .48;
-    ctx.textAlign = 'left';
-    ctx.fillText('KEFE REEL', blockLeft, ruleY + h * .0175);
-    ctx.textAlign = 'right';
-    ctx.fillText(`INTERTITLE ${String(lineIndex + 1).padStart(2, '0')}`, blockLeft + blockW, ruleY + h * .0175);
+    if (!subtitle) {
+      /* Closing title-card double rule with a small reel marker. */
+      const ruleY = top + (layout.rows.length - 1) * layout.lineH + layout.lineH * .61;
+      const blockW = Math.min(safe.width * .72, Math.max(1, ...layout.rows.map(row => row.width)) + layout.size * .2);
+      const blockLeft = w / 2 - blockW / 2;
+      ctx.globalAlpha = lineAlpha * .48;
+      ctx.fillStyle = inkRgba(tint, 1);
+      ctx.fillRect(blockLeft, ruleY, blockW, Math.max(1.2, h * .0024));
+      ctx.fillRect(blockLeft, ruleY + h * .0067, blockW, Math.max(.6, h * .0011));
+      setMonoFont(ctx, Math.max(7, layout.size * .095), 400);
+      ctx.globalAlpha = lineAlpha * .48;
+      ctx.textAlign = 'left';
+      ctx.fillText('KEFE REEL', blockLeft, ruleY + h * .0175);
+      ctx.textAlign = 'right';
+      ctx.fillText(`INTERTITLE ${String(lineIndex + 1).padStart(2, '0')}`, blockLeft + blockW, ruleY + h * .0175);
+    }
 
     ctx.restore();
   }
@@ -425,7 +411,7 @@
     if (!Array.isArray(lines) || !lines.length || !ctx) return;
     const settings = window.kefeFilmgrainSettings || DEFAULTS;
     const t = Number(time) || 0;
-    if (!layer?.foregroundOnly) paintBackdrop(ctx, w, h, t, settings);
+    if (!layer?.foregroundOnly) paintBackdrop(ctx, w, h, t, settings, lines);
     if (!layer?.backgroundOnly) paintWords(ctx, w, h, style, lines, t, settings);
   }
   /* The style layer keeps the opaque projection plate out of foreground glow/outline passes. */
@@ -485,6 +471,8 @@
     addRange('gate', 'Gate weave', 0, 100, 1, '%');
     addSelect('backdrop', 'Backdrop', [['projection', 'Projection plate'], ['frame', '16mm frame'], ['none', 'None']], true);
     addSelect('reveal', 'Reveal', [['words', 'Word by word'], ['line', 'Whole line']], true);
+    addSelect('hierarchy', 'Layout', [['title', 'Title card'], ['subtitle', 'Subtitle']], true);
+    addRange('leak', 'Light leaks', 0, 100, 1, '%');
     (gallery.closest('.kefe-lyric-effect-carousel') || gallery).insertAdjacentElement('afterend', host);
     const sync = () => { host.hidden = document.querySelector('.kefe-lyric-effect-option.active')?.dataset.effect !== 'filmgrain'; };
     window.addEventListener('kefe-effect-change', sync); sync();

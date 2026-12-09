@@ -4,6 +4,7 @@
 (function () {
   'use strict';
 
+  var A = window.kefeFilmAnalog;
   var KEY = 'kefe.filmgrain.overlay.v1';
   var DEFAULTS = {
     on: false,
@@ -11,16 +12,14 @@
     flicker: 35,
     scratches: 45,
     warmth: 32,
-    vignette: 48
+    vignette: 48,
+    leak: 40
   };
-  var clamp = function (value, min, max) {
+  var clamp = A ? A.clamp : function (value, min, max) {
     min = min == null ? 0 : min; max = max == null ? 1 : max;
     return Math.max(min, Math.min(max, Number(value) || 0));
   };
-  var hash = function (value) {
-    var n = Math.sin(value * 12.9898 + 78.233) * 43758.5453;
-    return n - Math.floor(n);
-  };
+  var hash = A ? A.hash : function (value) { var n = Math.sin(value * 12.9898 + 78.233) * 43758.5453; return n - Math.floor(n); };
   function normalise(value) {
     var next = Object.assign({}, DEFAULTS, value && typeof value === 'object' ? value : {});
     next.on = next.on === true;
@@ -29,6 +28,7 @@
     next.scratches = clamp(next.scratches, 0, 100);
     next.warmth = clamp(next.warmth, 0, 100);
     next.vignette = clamp(next.vignette, 0, 100);
+    next.leak = clamp(next.leak, 0, 100);
     return next;
   }
   function readSettings() {
@@ -46,14 +46,13 @@
   function paint(ctx, w, h, time) {
     if (!ctx || !w || !h || !settings.on) return false;
     var t = Number(time) || 0;
-    var frame = Math.floor(t * 24);
-    var seedBase = frame * 97.13;
+    var seedBase = A ? A.frameSeed(t, 0).seedBase : Math.floor(t * 24) * 97.13;
     var intensity = settings.intensity / 100;
     var flicker = settings.flicker / 100;
     var scratches = settings.scratches / 100;
     var warmth = settings.warmth / 100;
-    var vignette = settings.vignette / 100;
     var unit = Math.min(w, h);
+    var vignette = settings.vignette / 100;
 
     ctx.save();
 
@@ -68,76 +67,18 @@
     }
 
     /* Frame-to-frame luminance flicker, quantised to 24 fps like motion film. */
-    if (flicker > .01) {
-      var pulse = hash(seedBase + 1.7);
-      var dip = Math.pow(pulse, 2.35) * flicker;
-      if (dip > .025) {
-        ctx.fillStyle = 'rgba(0,0,0,' + (dip * .22).toFixed(4) + ')';
-        ctx.fillRect(0, 0, w, h);
-      }
-      if (hash(seedBase + 8.31) > .955) {
-        ctx.fillStyle = 'rgba(255,246,220,' + (.025 + flicker * .075).toFixed(4) + ')';
-        ctx.fillRect(0, 0, w, h);
-      }
-    }
+    if (A) A.paintFlicker(ctx, w, h, seedBase, flicker);
 
-    /* Dust, hair and vertical scratches ride the same 24 fps frame grid. */
-    var scratchCount = Math.round(scratches * 7);
-    for (var i = 0; i < scratchCount; i++) {
-      var x = hash(seedBase + i * 17.73 + 3.1) * w;
-      var local = .18 + hash(seedBase + i * 9.11 + 5.4) * .82;
-      var alpha = (.018 + hash(seedBase + i * 5.27 + 7.8) * .085) * scratches * local;
-      var width = Math.max(.45, (hash(seedBase + i * 3.31 + 11.2) > .86 ? 1.8 : .8) * (unit / 720));
-      ctx.strokeStyle = hash(seedBase + i * 13.7) > .34
-        ? 'rgba(235,232,214,' + alpha.toFixed(4) + ')'
-        : 'rgba(0,0,0,' + (alpha * 1.7).toFixed(4) + ')';
-      ctx.lineWidth = width;
-      ctx.beginPath();
-      ctx.moveTo(x + Math.sin(i + seedBase) * unit * .002, -h * .02);
-      ctx.lineTo(x + Math.sin(i * 2.3 + seedBase) * unit * .006, h * 1.02);
-      ctx.stroke();
-    }
-
-    var dustCount = Math.round(4 + scratches * 26);
-    for (var d = 0; d < dustCount; d++) {
-      var dx = hash(seedBase + d * 4.73 + 21) * w;
-      var dy = hash(seedBase + d * 7.19 + 23) * h;
-      var radius = (.35 + hash(seedBase + d * 11.3 + 29) * 1.75) * (unit / 720);
-      var dark = hash(seedBase + d * 15.7 + 31) > .42;
-      ctx.fillStyle = dark
-        ? 'rgba(3,2,1,' + ((.12 + scratches * .35) * (.35 + hash(seedBase + d + 2) * .65)).toFixed(4) + ')'
-        : 'rgba(255,248,226,' + ((.18 + scratches * .42) * (.35 + hash(seedBase + d + 4) * .65)).toFixed(4) + ')';
-      ctx.beginPath();
-      ctx.ellipse(dx, dy, radius * (1.2 + hash(seedBase + d + 6) * 2.5), radius, hash(seedBase + d + 8) * Math.PI, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    /* A rare curled hair crossing the frame; sparse enough to stay film, not dirt. */
-    if (scratches > .28 && hash(seedBase + 44.2) > .91) {
-      var hx = hash(seedBase + 51.7) * w;
-      var hy = hash(seedBase + 57.3) * h;
-      ctx.strokeStyle = 'rgba(12,9,6,' + (.18 + scratches * .18).toFixed(4) + ')';
-      ctx.lineWidth = Math.max(.7, unit * .0011);
-      ctx.beginPath();
-      ctx.moveTo(hx - unit * .045, hy + unit * .012);
-      ctx.quadraticCurveTo(hx, hy - unit * .028, hx + unit * .055, hy + unit * .006);
-      ctx.stroke();
+    /* Dust, hair and vertical scratches ride the same 24 fps grid. */
+    if (A) {
+      A.paintScratches(ctx, w, h, seedBase, scratches);
+      A.paintDust(ctx, w, h, seedBase, scratches, '#fff8e0');
     }
 
     /* Animated silver/black grain. Dots are plotted directly so the overlay is
        deterministic offline and does not depend on pattern APIs. */
-    var grainCount = Math.round(420 + intensity * 1750);
-    for (var g = 0; g < grainCount; g++) {
-      var gx = hash(seedBase + g * 1.918 + 71) * w;
-      var gy = hash(seedBase + g * 3.113 + 73) * h;
-      var light = hash(seedBase + g * 4.271 + 79) > .48;
-      var alpha = (.028 + hash(seedBase + g * 5.719 + 83) * .16) * (.25 + intensity * .75);
-      ctx.fillStyle = light
-        ? 'rgba(255,248,232,' + alpha.toFixed(4) + ')'
-        : 'rgba(0,0,0,' + (alpha * 1.25).toFixed(4) + ')';
-      var size = hash(seedBase + g * 6.331 + 89) > .82 ? 2 : 1;
-      ctx.fillRect(gx, gy, size, size);
-    }
+    if (A) A.paintGrain(ctx, w, h, seedBase, intensity, '#fff8e8');
+    if (A && settings.leak > 0) A.paintLightLeak(ctx, w, h, t, settings.leak / 100);
 
     /* Edge falloff: hot corners, dark gate, heavy outer vignette. */
     if (vignette > .01) {
@@ -245,7 +186,8 @@
       reg(slider('Flicker', function () { return settings.flicker; }, function (v) { settings.flicker = v; }, 0, 100, '%')),
       reg(slider('Scratches / dust', function () { return settings.scratches; }, function (v) { settings.scratches = v; }, 0, 100, '%')),
       reg(slider('Warmth', function () { return settings.warmth; }, function (v) { settings.warmth = v; }, 0, 100, '%')),
-      reg(slider('Vignette', function () { return settings.vignette; }, function (v) { settings.vignette = v; }, 0, 100, '%'))
+      reg(slider('Vignette', function () { return settings.vignette; }, function (v) { settings.vignette = v; }, 0, 100, '%')),
+      reg(slider('Light leaks', function () { return settings.leak; }, function (v) { settings.leak = v; }, 0, 100, '%'))
     );
     var note = el('p', 'kefe-meta kefe-film-grain-note', 'Layers over the visualiser, lyrics and title card. Exported video receives the same treatment.');
     body.appendChild(note);
