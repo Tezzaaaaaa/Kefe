@@ -43,6 +43,16 @@ const server = http.createServer((req, res) => {
         return toolbar?.classList.contains('is-screen-editing') && toolbar.classList.contains('is-open') && getComputedStyle(toolbar).display !== 'none';
       });
       const toolbar = page.locator('#kefeFloatingToolbar');
+      assert.equal(await toolbar.evaluate(node => node.classList.contains('is-preview-docked')), true, 'toolbar starts docked below the preview');
+      const dockGeometry = await toolbar.evaluate(node => {
+        const preview = node.parentElement;
+        const stage = preview?.querySelector('.kefe-stage');
+        const toolbarBox = node.getBoundingClientRect();
+        const stageBox = stage?.getBoundingClientRect();
+        return { parentIsPreview: preview?.classList.contains('kefe-preview') === true, gap: stageBox ? toolbarBox.top - stageBox.bottom : Infinity };
+      });
+      assert.equal(dockGeometry.parentIsPreview, true, 'docked toolbar is mounted as a preview sibling');
+      assert.ok(dockGeometry.gap >= -2 && dockGeometry.gap <= 4, 'toolbar touches the lower edge of the preview');
       assert.equal(await toolbar.locator('.kft-cluster > button[data-slot="button"]').count(), 8);
       assert.equal(await page.evaluate(() => window.__toolbarButtons.every(button => button.isConnected && button.parentElement.matches('.kft-cluster'))), true, 'toolbar button nodes and direct-child structure are retained');
       const launch = toolbar.getByRole('button', { name: 'Editor toolbar', exact: true });

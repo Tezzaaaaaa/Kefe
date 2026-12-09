@@ -60,6 +60,25 @@ function SettingsDialog({ api, host }) {
   const [container, setContainer] = React.useState(null);
   const [, rerender] = React.useReducer(n => n + 1, 0);
   const previousFocus = React.useRef(null);
+  const [toolbarPrefs, setToolbarPrefs] = React.useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("kefe.toolbar.preferences") || "{}");
+      return { allowDrag: saved.allowDrag !== false, showLabels: saved.showLabels !== false };
+    } catch (_) { return { allowDrag: true, showLabels: true }; }
+  });
+  const updateToolbarPref = (key, value) => {
+    setToolbarPrefs(current => {
+      const next = { ...current, [key]: value };
+      try { localStorage.setItem("kefe.toolbar.preferences", JSON.stringify(next)); } catch (_) {}
+      window.kefeToolbarPreferences = next;
+      window.dispatchEvent(new CustomEvent("kefe-toolbar-preferences-change", { detail: next }));
+      return next;
+    });
+  };
+  React.useEffect(() => {
+    window.kefeToolbarPreferences = toolbarPrefs;
+    window.dispatchEvent(new CustomEvent('kefe-toolbar-preferences-change', { detail: toolbarPrefs }));
+  }, [toolbarPrefs]);
   const groups = api.schema().map((group, index) => {
     const title = group.title || group.group || group.label || `Group ${index + 1}`;
     return { id: group.id || slugify(title), title, items: group.items || [] };
@@ -105,6 +124,23 @@ function SettingsDialog({ api, host }) {
             h("span", { className: "shad-accordion-title-wrap" }, icon(GROUP_ICONS[group.id] || "sliders", "shad-accordion-icon"), group.title)),
           h(AccordionContent, { id: `kefe-settings-${group.id}-content`, "aria-labelledby": `kefe-settings-${group.id}-trigger` },
             group.items.map(item => h(SettingsRow, { key: item.key, item, api, container })))))),
+      h("section", { className: "shad-toolbar-settings", "aria-labelledby": "shad-toolbar-settings-title" },
+        h("div", { className: "shad-toolbar-settings-heading" },
+          h("div", null,
+            h("h3", { id: "shad-toolbar-settings-title" }, "Toolbar"),
+            h("p", null, "The toolbar docks to the lower edge of the preview. Use these controls to customise how it behaves."))),
+        h("div", { className: "shad-toolbar-help" },
+          h("p", null, h("strong", null, "Move it: "), "Drag the dotted grip at the left of the toolbar. On touchscreens, press and drag the grip."),
+          h("p", null, h("strong", null, "Dock it again: "), "Double-click the grip, or focus it and press Home."),
+          h("p", null, h("strong", null, "Fine positioning: "), "Focus the grip and use the arrow keys. Hold Shift to move in larger steps."),
+          h("p", null, h("strong", null, "If it will not move: "), "Turn on Allow toolbar dragging here and unlock Toolbar position from the toolbar's More actions menu.")),
+        h("div", { className: "shad-toolbar-pref-row" },
+          h("div", null, h("div", { className: "shad-setting-label" }, "Allow toolbar dragging"), h("div", { className: "shad-setting-hint" }, "Turn off to keep the toolbar fixed below the preview.")),
+          h(Switch, { checked: toolbarPrefs.allowDrag, "aria-label": "Allow toolbar dragging", onCheckedChange: value => updateToolbarPref("allowDrag", value) })),
+        h("div", { className: "shad-toolbar-pref-row" },
+          h("div", null, h("div", { className: "shad-setting-label" }, "Show toolbar labels"), h("div", { className: "shad-setting-hint" }, "Show or hide the small group and control labels.")),
+          h(Switch, { checked: toolbarPrefs.showLabels, "aria-label": "Show toolbar labels", onCheckedChange: value => updateToolbarPref("showLabels", value) })),
+        h(Button, { type: "button", variant: "outline", className: "shad-toolbar-reset", onClick: () => window.dispatchEvent(new Event("kefe-toolbar-redock")) }, "Reset toolbar position")),
       h("div", { className: "shad-settings-actions", style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", paddingTop: "12px" } },
         h("a", { className: "shad-btn shad-btn--ghost", href: "https://github.com/Tezzaaaaaa/Kefe", target: "_blank", rel: "noopener noreferrer", "aria-label": "KEFE on GitHub" },
           icon("github", "shad-settings-github-icon"), "GitHub"),

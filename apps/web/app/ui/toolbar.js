@@ -809,6 +809,7 @@
   }
   launch.addEventListener('click', () => setOpen(!isOpen));
   ghost.addEventListener('click', redock);
+  window.addEventListener('kefe-toolbar-redock', redock);
   // Escape: close an open panel first; with nothing open, collapse the strip back to the launcher.
   root.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
@@ -818,7 +819,7 @@
   });
 
   grip.addEventListener('pointerdown', e => {
-    if (lockPos.getAttribute('aria-pressed') === 'true' || inFullscreen() || (e.button !== 0 && e.pointerType === 'mouse')) return;
+    if (window.kefeToolbarPreferences?.allowDrag === false || lockPos.getAttribute('aria-pressed') === 'true' || inFullscreen() || (e.button !== 0 && e.pointerType === 'mouse')) return;
     e.preventDefault();
     closePopover(false); tip.hidden = true;
     const r = root.getBoundingClientRect();
@@ -849,7 +850,7 @@
   window.addEventListener('pointerup', stopDrag, true);
   window.addEventListener('pointercancel', stopDrag, true);
   grip.addEventListener('keydown', e => {
-    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home'].includes(e.key) || lockPos.getAttribute('aria-pressed') === 'true' || inFullscreen()) return;
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home'].includes(e.key) || window.kefeToolbarPreferences?.allowDrag === false || lockPos.getAttribute('aria-pressed') === 'true' || inFullscreen()) return;
     e.preventDefault();
     if (e.key === 'Home') { redock(); grip.focus({ preventScroll: true }); return; }
     const step = e.shiftKey ? 24 : 6;
@@ -861,6 +862,11 @@
 
   let mountQueued = 0;
   const queueMount = () => { if (mountQueued) return; mountQueued = requestAnimationFrame(() => { mountQueued = 0; mountRoot(); }); };
+  window.addEventListener('kefe-toolbar-preferences-change', event => {
+    const prefs = event.detail || window.kefeToolbarPreferences || {};
+    grip.disabled = prefs.allowDrag === false;
+    root.classList.toggle('kft-hide-labels', prefs.showLabels === false);
+  });
   window.addEventListener('resize', () => { if (floating) placeFloating(); queueMount(); });
   document.addEventListener('fullscreenchange', queueMount);
   new MutationObserver(queueMount).observe(stage, { attributes: true, attributeFilter: ['class'] });
