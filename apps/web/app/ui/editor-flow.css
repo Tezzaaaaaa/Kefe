@@ -161,6 +161,11 @@ html:root .kefe-editor .kefe-stage > #kefeFloatingToolbar.is-preview-overlay {
   bottom: calc(var(--lk-timeline-h, 44px) + 18px) !important;
   transition: opacity .2s ease, transform .24s cubic-bezier(.2, .8, .2, 1);
 }
+/* A stale published stylesheet still hides this control on preview-docked
+   toolbars; keep the reposition handle visible at every supported width. */
+html:root .kefe-editor .kefe-stage > #kefeFloatingToolbar.is-preview-overlay .kft-grip {
+  display: inline-flex !important;
+}
 /* The strip narrows on phones instead of overflowing the frame: the ratio label and the
    ratio popover are the first things to go, the tools stay. */
 @media (max-width: 560px) {
