@@ -82,7 +82,7 @@ for (const file of ['app/effects/core.js', 'app/effects/lyric-matchcut.js']) {
 assert.equal(window2.kefeMatchcutSettings.paper, 'sepia', 'Persisted paper tint is honoured');
 assert.equal(window2.kefeMatchcutSettings.highlight, '#ff8ad4', 'Persisted marker colour is honoured');
 assert.equal(window2.kefeMatchcutSettings.backdrop, 'columns', 'Persisted backdrop is honoured');
-assert.equal(window2.kefeMatchcutSettings.casing, 'upper', 'Letter case falls back to the editorial default');
+assert.equal(window2.kefeMatchcutSettings.casing, 'original', 'Letter case falls back to the editorial default (running sentence as written)');
 const ctx2 = context();
 assert.doesNotThrow(() => window2.kefeEffects.matchcut(ctx2, 1920, 1080, style, lines, 1.6, null, {}), 'Match Cut paints with persisted settings');
 
