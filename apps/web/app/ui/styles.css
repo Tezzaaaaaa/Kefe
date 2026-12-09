@@ -11634,6 +11634,47 @@ html, body {
   .kefe-filmgrain-control-wide { grid-column: auto; }
 }
 
+/* Clean Minimal lyric effect controls */
+.kefe-cleanminimal-controls {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r2);
+  background: var(--surface-hi);
+  box-shadow: var(--inner);
+}
+.kefe-cleanminimal-controls[hidden] { display: none; }
+.kefe-cleanminimal-controls-title {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: var(--font-xs);
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.kefe-cleanminimal-control { display: grid; gap: 6px; min-width: 0; }
+.kefe-cleanminimal-control-wide { grid-column: 1 / -1; }
+.kefe-cleanminimal-control > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--muted);
+  font-size: var(--font-xs);
+  font-weight: 650;
+}
+.kefe-cleanminimal-control output { font-variant-numeric: tabular-nums; }
+.kefe-cleanminimal-control .kefe-select { min-height: 38px; }
+.kefe-cleanminimal-control input[type="range"] { width: 100%; margin: 0; accent-color: #cf4b32; }
+@media (max-width: 700px) {
+  .kefe-cleanminimal-controls { grid-template-columns: 1fr; }
+  .kefe-cleanminimal-control-wide { grid-column: auto; }
+}
+
 /* Shared film-grain overlay canvas and panel group */
 .kefe-film-grain-overlay {
   position: absolute;
