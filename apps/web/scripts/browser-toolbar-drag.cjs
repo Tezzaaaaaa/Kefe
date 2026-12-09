@@ -36,7 +36,7 @@ const server = http.createServer((req, res) => {
       });
       assert.equal(dock.docked, true, 'toolbar starts docked');
       assert.equal(dock.parent, true, 'toolbar is mounted below the preview stage');
-      assert.ok(dock.gap >= -2 && dock.gap <= 4, 'toolbar touches the preview lower edge');
+      assert.ok(dock.gap >= -2 && dock.gap <= 4, `toolbar touches the preview lower edge (measured gap: ${dock.gap}px)`);
 
       const box = await grip.boundingBox();
       assert.ok(box, 'drag grip is visible');
