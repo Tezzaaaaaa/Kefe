@@ -30,6 +30,9 @@ html:root .kefe-editor .kefe-work > .kefe-preview {
   grid-template-rows: minmax(0, 1fr) auto;
   row-gap: 0;
 }
+html:root .kefe-editor .kefe-work > .kefe-preview > .kefe-stage:not(.kefe-pseudo-fullscreen):not(:fullscreen) {
+  align-self: end;
+}
 html:root .kefe-editor .kefe-work > .kefe-preview > .kefe-floating-toolbar.is-preview-docked {
   position: relative;
   grid-row: 2;
