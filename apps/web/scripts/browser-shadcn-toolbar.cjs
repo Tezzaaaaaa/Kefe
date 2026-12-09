@@ -115,7 +115,7 @@ const server = http.createServer((req, res) => {
       assert.equal(await grip.evaluate(n => document.activeElement === n), true, 'floating preserves keyboard focus');
       await page.keyboard.press('Home');
       assert.equal(await toolbar.evaluate(n => n.classList.contains('is-floating')), false, 'Home re-docks toolbar');
-      assert.equal(await toolbar.evaluate(n => n.classList.contains('is-preview-overlay')), true, 'Home restores the toolbar to the preview');
+      assert.equal(await toolbar.evaluate(n => n.classList.contains('is-preview-docked') && n.parentElement.matches('.kefe-preview')), true, 'Home restores the toolbar below the preview');
       assert.equal(await grip.evaluate(n => document.activeElement === n), true, 'docking preserves keyboard focus');
       const beforeDrag = await toolbar.boundingBox();
       const gripBox = await grip.boundingBox();

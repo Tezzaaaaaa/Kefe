@@ -781,7 +781,7 @@
     if (ghost.isConnected) ghost.remove();
 
     if (floating) {
-      root.classList.remove('is-preview-overlay', 'is-fullscreen');
+      root.classList.remove('is-preview-overlay', 'is-preview-docked', 'is-fullscreen');
       root.classList.add('is-floating');
       const host = inFullscreen() ? stage : editorRoot;
       if (root.parentNode !== host) host.appendChild(root);
@@ -790,9 +790,16 @@
     }
 
     root.classList.remove('is-floating', 'is-fullscreen');
-    root.classList.add('is-preview-overlay');
     root.style.left = ''; root.style.top = '';
-    if (root.parentNode !== stage) stage.appendChild(root);
+    const preview = stage.closest('.kefe-preview');
+    const overlay = inFullscreen() || !preview;
+    root.classList.toggle('is-preview-overlay', overlay);
+    root.classList.toggle('is-preview-docked', !overlay);
+    const host = overlay ? stage : preview;
+    if (root.parentNode !== host) {
+      if (overlay) host.appendChild(root);
+      else host.insertBefore(root, stage.nextSibling);
+    }
   }
   function redock() {
     floating = false;

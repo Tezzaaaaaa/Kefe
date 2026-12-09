@@ -753,3 +753,26 @@ html .kefe-editor .kefe-timeline > #kefeFloatingToolbar > .kft-bar {
   html .kefe-editor .kefe-sidebar-bottom > .kefe-header-reset,
   html .kefe-editor .kefe-sidebar-bottom > .kefe-header-save { flex-basis: 30px; width: 30px; min-width: 30px; }
 }
+
+
+/* Dock the main toolbar directly beneath the preview canvas, touching its lower edge. */
+.kefe-editor .kefe-work > .kefe-preview {
+  grid-template-rows: minmax(0, 1fr) auto;
+  row-gap: 0;
+}
+.kefe-editor .kefe-work > .kefe-preview > .kefe-floating-toolbar.is-preview-docked {
+  position: relative;
+  grid-row: 2;
+  justify-self: center;
+  align-self: start;
+  left: auto;
+  right: auto;
+  top: auto;
+  bottom: auto;
+  transform: none;
+  z-index: 5;
+  margin: -1px 0 0;
+  max-width: 100%;
+}
+.kefe-floating-toolbar.is-preview-docked.is-open { max-width: 100%; }
+.kefe-floating-toolbar.is-preview-docked .kft-bar { max-width: 100%; }
