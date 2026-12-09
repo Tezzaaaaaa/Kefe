@@ -15,8 +15,13 @@ try {
   });
   const context = await browser.newContext(); // Do not block workers: verify the actual dev guard.
   await context.route('https://**/*', route => route.abort());
-  const page = await context.newPage(), errors = [];
+  const page = await context.newPage(), errors = [], failedRequests = [];
   page.on('pageerror', error => errors.push(error.message));
+  page.on('response', response => {
+    if (response.url().startsWith(`http://localhost:${vite.httpServer.address().port}/`) && response.status() >= 400) {
+      failedRequests.push(`${response.status()} ${response.url()}`);
+    }
+  });
   for (const route of ['/', '/editor.html']) {
     await page.goto(`http://localhost:${vite.httpServer.address().port}${route}`);
     assert.equal(await page.evaluate(() => window.KEFE_DEV), true);
@@ -64,7 +69,15 @@ try {
     } else {
       await page.waitForFunction(() => window.kefeProjectAutosave && document.documentElement.classList.contains('kefe-ready'));
       await page.evaluate(() => window.kefeProjectAutosave.ready);
-      await page.waitForSelector('#lyricsInput[data-shadcn-hydrated="true"]', { state: 'attached', timeout: 30000 });
+      try {
+        await page.waitForSelector('#lyricsInput[data-shadcn-hydrated="true"]', { state: 'attached', timeout: 30000 });
+      } catch (error) {
+        console.error('Development boot diagnostics:', JSON.stringify({
+          errors, failedRequests,
+          document: await page.evaluate(() => ({ readyState: document.readyState, input: document.getElementById('lyricsInput')?.outerHTML, url: location.href })),
+        }, null, 2));
+        throw error;
+      }
       assert.equal(await page.locator('#kefeAutoSync').count(), 1, 'classic auto-sync script executes without ESM helper errors');
       assert.equal(await page.locator('#lyricsInput[data-shadcn-hydrated="true"]').count(), 1, 'source React bridges mount');
       const editorVisualisers = ['lattice-drive', 'prismatic-orb', 'chrome-tiles', 'kaleido-tunnel', 'caustic-waves', 'cobalt-bloom'];
