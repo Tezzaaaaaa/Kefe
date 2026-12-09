@@ -779,3 +779,15 @@ html .kefe-editor .kefe-timeline > #kefeFloatingToolbar > .kft-bar {
 }
 .kefe-floating-toolbar.is-preview-docked.is-open { max-width: 100%; }
 .kefe-floating-toolbar.is-preview-docked .kft-bar { max-width: 100%; }
+
+
+/* Stable dock below preview; dragging promotes the toolbar to a viewport-fixed layer. */
+.kefe-editor .kefe-work > .kefe-preview { grid-template-rows: minmax(0, 1fr) auto; row-gap: 0; }
+.kefe-editor .kefe-work > .kefe-preview > .kefe-floating-toolbar.is-preview-docked {
+  position: relative; grid-row: 2; justify-self: center; align-self: start;
+  left: auto; right: auto; top: auto; bottom: auto; transform: none;
+  z-index: 5; margin: -1px 0 0; max-width: 100%;
+}
+.kefe-floating-toolbar.is-preview-docked .kft-bar { max-width: 100%; }
+.kefe-floating-toolbar.kft-hide-labels .kft-label,
+.kefe-floating-toolbar.kft-hide-labels .kft-field-label { display: none !important; }
