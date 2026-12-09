@@ -341,6 +341,8 @@
     U.fillTrackedText(ctx, kicker, w / 2, kickerY, tracking);
     ctx.fillRect(w / 2 - kickerW / 2 - w * .035, kickerY - Math.max(.5, kickerSize * .06), w * .021, Math.max(.8, kickerSize * .12));
     ctx.fillRect(w / 2 + kickerW / 2 + w * .014, kickerY - Math.max(.5, kickerSize * .06), w * .021, Math.max(.8, kickerSize * .12));
+    /* Restore the display face for measurement and word painting. */
+    setDisplayFont(ctx, layout.size, style);
 
     /* Words: warm emulsion type; upcoming words ghosted, sung words burn in. */
     layout.rows.forEach((row, rowIndex) => {

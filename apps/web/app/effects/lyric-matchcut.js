@@ -397,6 +397,10 @@
     const ruleHalf = Math.max(w * .055, w * .028);
     ctx.fillRect(w / 2 - kickerW / 2 - ruleHalf - w * .012, kickerY - Math.max(.6, kickerSize * .07), ruleHalf, Math.max(1.1, kickerSize * .15));
     ctx.fillRect(w / 2 + kickerW / 2 + w * .012, kickerY - Math.max(.6, kickerSize * .07), ruleHalf, Math.max(1.1, kickerSize * .15));
+    /* Restore the display face and left alignment for measurement and word painting. */
+    setDisplayFont(ctx, layout.size, style);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
 
     /* Headline words: inked as sung, ghosted while waiting, marker sweep on the active word. */
     layout.rows.forEach((row, rowIndex) => {

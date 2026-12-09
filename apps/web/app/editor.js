@@ -608,7 +608,11 @@
     if(W<2||H<2)return;
     ctx.clearRect(0,0,W,H);
     // Keep all rendered lyrics and title-card text inside the safe margin (toolbar "Safe-area inset", default 5%).
-    const safeInset=currentSafeInset()/100;
+    // Effects that paint an opaque full-bleed backdrop (kefeSplitBackground, e.g. Chains, Match Cut, Film Grain) are exempt:
+    // they bleed the artwork to the canvas edge and lay their text out inside the safe area themselves (U.safeArea), so a hard clip
+    // would only amputate the backdrop and slice the page into a floating inset on black.
+    const fullBleed=!!state.effect&&window.kefeEffects?.[state.effect]?.kefeSplitBackground===true;
+    const safeInset=fullBleed?0:currentSafeInset()/100;
     const safeX=Math.round(W*safeInset),safeY=Math.round(H*safeInset);
     ctx.save();
     ctx.beginPath();
