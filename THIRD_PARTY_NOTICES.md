@@ -24,11 +24,14 @@ The applicable licence text is stored beside each bundled font file under `apps/
 | Monoton | `monoton/` | `OFL.txt` | SIL Open Font License 1.1 |
 | Big Shoulders Stencil Display | `big-shoulders-stencil/` | `OFL.txt` | SIL Open Font License 1.1 |
 | Frijole | `frijole/` | `OFL.txt` | SIL Open Font License 1.1 |
+| UnifrakturMaguntia | `unifrakturmaguntia/` | `OFL.txt` | SIL Open Font License 1.1 |
 | Special Elite | `special-elite/` | `LICENSE.txt` | Apache License 2.0 |
 
 The OFL and Apache licence files were copied from the corresponding family directories in the official Google Fonts repository. Each licence file retains its upstream copyright and licence text.
 
 Official source index: https://github.com/google/fonts
+
+UnifrakturMaguntia ships unmodified under its upstream filename (`UnifrakturMaguntia-Book.ttf`). The KEFE stylesheet labels its `@font-face` family "Kefe Blackletter" purely as a CSS handle; this does not rename or modify the font, and the upstream Reserved Font Name notice in `unifrakturmaguntia/OFL.txt` is retained unchanged.
 
 ## KEFE original merged fonts
 

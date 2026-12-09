@@ -7063,6 +7063,13 @@ html:has(body.kefe-standalone-lyrics){box-sizing:border-box;padding-top:env(safe
 
 /* Local KEFE font faces — registered here with the shared design stylesheet. */
 @font-face {
+  font-family: "Kefe Blackletter";
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url("../../fonts/unifrakturmaguntia/UnifrakturMaguntia-Book.ttf") format("truetype");
+}
+@font-face {
   font-family: "Open Sans";
   font-weight: 300;
   font-style: normal;

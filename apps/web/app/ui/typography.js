@@ -12,7 +12,8 @@
     ui:                  'Open Sans',
     apple:               'SF Pro Display',
     chains:              'Anton',
-    matchcut:            'VogueNoir',
+    matchcut:            'Anton', // heavy grotesque caps headline (matches the reference display face)
+    blackletter:         'Kefe Blackletter', // masthead blackletter (OFL UnifrakturMaguntia)
     filmgrain:           'AuraSerif',
     cleanminimal:        'Anton',
     brat:                'Archivo Narrow',
@@ -111,6 +112,8 @@
     { family: 'BlockParty', weight: 400, style: 'normal', file: 'fonts/block-party/BlockParty.woff2' },
     { family: 'Kefe Tracklist Cursive', weight: 400, style: 'normal', file: 'fonts/kefe-tracklist-cursive/KefeTracklistCursive-Regular.woff2' },
     { family: 'VogueNoir', weight: 400, style: 'normal', file: 'fonts/vogue-noir/VogueNoir.woff2' },
+    // Kefe Blackletter — matchcut masthead (UnifrakturMaguntia, OFL)
+    { family: 'Kefe Blackletter', weight: 400, style: 'normal', file: 'fonts/unifrakturmaguntia/UnifrakturMaguntia-Book.ttf' },
     { family: 'BubblegumDisplay', weight: 400, style: 'normal', file: 'fonts/bubblegum-display/BubblegumDisplay.woff2' },
     // Bricolage Grotesque
     { family: 'Bricolage Grotesque', weight: 200, style: 'normal', file: 'fonts/bricolage-grotesque/BricolageGrotesque-VariableFont_opsz-wdth-wght.woff2' },
@@ -153,7 +156,7 @@
   const effects = {
     apple:      { family: families.apple,       weight: 700, min: 42, max: 150, lineHeight: 1.08, tracking: -.020, align: 'center', case: 'none',  opticalScale: 1.00 },
     chains:     { family: families.chains,      weight: 900, min: 42, max: 260, lineHeight: .98, tracking: -.020, align: 'center', case: 'none',  opticalScale: 1.00 },
-    matchcut:   { family: families.matchcut,    weight: 400, min: 32, max: 210, lineHeight: .95, tracking: 0,      align: 'center', case: 'none',  opticalScale: 1.00 },
+    matchcut:   { family: families.matchcut,    weight: 400, min: 32, max: 230, lineHeight: .98, tracking: -.015, align: 'center', case: 'upper', opticalScale: 1.00 },
     filmgrain:  { family: families.filmgrain,   weight: 400, min: 30, max: 210, lineHeight: .96, tracking: .045,   align: 'center', case: 'upper', opticalScale: 1.00 },
     cleanminimal: { family: families.cleanminimal, weight: 400, min: 30, max: 210, lineHeight: 1.0, tracking: 0,    align: 'center', case: 'upper', opticalScale: 1.00 },
     textswap:   { family: families.ui,          weight: 750, min: 30, max: 180, lineHeight: 1.06, tracking: -.015, align: 'center', case: 'none', opticalScale: 1.00 },

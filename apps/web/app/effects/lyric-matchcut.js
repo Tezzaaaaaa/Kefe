@@ -1,7 +1,11 @@
 /* KEFE Match Cut — cinematic editorial lyric typography.
-   Didone display ink on a procedurally-drawn broadsheet page: masthead, faux columns,
-   halftone press photo, marker-highlighted words and a hand-drawn match-cut circle.
-   Deterministic for offline export; uses no downloaded assets. */
+   A real-photographed-newspaper scene, drawn procedurally: a dark blurred room with warm
+   bokeh, a tilted aged broadsheet in soft light, blackletter nameplate with a signal-red
+   word, reversed-out nav bar, a halftone press photograph of a leaning sitter, faux copy
+   columns, and heavy grotesque caps for the lyric line. Words ink themselves in as they
+   are sung under a yellow highlighter sweep; a navy hand-drawn match-cut circle scribbles
+   itself around the active word. Depth of field is composited from cached plates, so
+   offline export is deterministic and byte-identical. */
 (() => {
   'use strict';
   const U = window.kefeEffectUtils;
@@ -20,7 +24,7 @@
     casing: 'upper'
   };
   const PAPERS = {
-    newsprint: { top: '#eeeadd', mid: '#e2ded0', low: '#c7c2b1', ink: '#1e1a16', stain: '#8a7a52' },
+    newsprint: { top: '#f2ecdd', mid: '#e7dfcd', low: '#c6bda6', ink: '#211d17', stain: '#8a7a52' },
     sepia:     { top: '#f0e5c6', mid: '#e3d3ac', low: '#c0ab82', ink: '#261b10', stain: '#77562c' },
     slate:     { top: '#e7ebef', mid: '#d2d8df', low: '#a6b0bb', ink: '#151c26', stain: '#45566e' }
   };
@@ -62,15 +66,22 @@
   }
   function setDisplayFont(ctx, size, style) {
     const contract = window.KEFE_TYPE?.effects?.matchcut || {};
-    const family = style?.kefeMotionFont || contract.family || 'VogueNoir';
-    ctx.font = `400 ${Math.max(12, Number(size) || 48)}px "${family}", Georgia, "Times New Roman", serif`;
+    const family = style?.kefeMotionFont || contract.family || 'Anton';
+    ctx.font = `400 ${Math.max(12, Number(size) || 48)}px "${family}", "Archivo Narrow", Arial, sans-serif`;
+  }
+  function setBlackletterFont(ctx, size) {
+    ctx.font = `400 ${Math.max(10, Number(size) || 46)}px "Kefe Blackletter", Georgia, serif`;
+  }
+  function setSerifFont(ctx, size, weight) {
+    ctx.font = `${weight || 700} ${Math.max(7, Number(size) || 11)}px Georgia, "Times New Roman", serif`;
   }
   function setMonoFont(ctx, size, weight) {
     ctx.font = `${weight || 700} ${Math.max(7, Number(size) || 11)}px "Courier Prime", "Courier New", monospace`;
   }
   function activeColor(style, settings) {
     const custom = window.kefeStyle?.state?.(style?.effect || 'matchcut')?.textColor;
-    return validColor(custom) ? custom.toLowerCase() : paperInk(settings.paper);
+    if (validColor(custom)) return custom.toLowerCase();
+    return settings.backdrop === 'none' ? '#f2efe6' : paperInk(settings.paper);
   }
   function applyCasing(text, casing) {
     if (casing === 'upper') return String(text || '').toUpperCase();
@@ -79,23 +90,14 @@
   }
 
   /* ---------------------------------------------------------------- backdrop */
+  /* The reference frames a real newspaper lying on a dark desk, photographed
+     with a soft lens: dark blurred room, warm bokeh, tilted page, centre in
+     focus, edges melting into falloff. We draw that scene procedurally. */
   const backdropCache = new Map();
-  function ridge(ctx, x, baseY, w, h, seed, fill) {
-    ctx.beginPath();
-    ctx.moveTo(x, baseY + h);
-    ctx.lineTo(x, baseY - h * (.25 + hash(seed) * .3));
-    const peaks = 6;
-    for (let i = 1; i <= peaks; i++) {
-      const px = x + (i / peaks) * w;
-      const py = baseY - (.18 + hash(seed + i * 3.71) * .82) * h;
-      ctx.lineTo(px, py);
-      if (i < peaks) ctx.lineTo(x + ((i + .5) / peaks) * w, baseY - (.12 + hash(seed + i * 7.3) * .4) * h);
-    }
-    ctx.lineTo(x + w, baseY + h);
-    ctx.closePath();
-    ctx.fillStyle = fill;
-    ctx.fill();
-  }
+  const plateCache = new Map();
+  const roomCache = new Map();
+  const sharpCache = new Map();
+
   function drawTextColumn(ctx, x, y, w, maxY, paper, seedBase) {
     let seed = seedBase, lineY = y, sinceParaBreak = 0, paraBreak = 5 + Math.floor(hash(seedBase + 999) * 4);
     const lineH = Math.max(3.2, (maxY - y) / 17);
@@ -112,7 +114,95 @@
       }
     }
   }
-  function makeBackdrop(w, h, settings) {
+
+  /* Halftone press photograph: a leaning sitter in profile — the human subject. */
+  function drawPressPhoto(ctx, x, y, w, h, paper, theme, seedBase) {
+    const s = (k) => hash(seedBase + k * 1.71);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+    /* Mid-grey backdrop, slightly darker at the edges. */
+    const bg = ctx.createLinearGradient(0, y, 0, y + h);
+    bg.addColorStop(0, '#767267');
+    bg.addColorStop(.52, '#55524a');
+    bg.addColorStop(1, '#35332c');
+    ctx.fillStyle = bg;
+    ctx.fillRect(x, y, w, h);
+    /* Soft window key from upper right. */
+    const key = ctx.createRadialGradient(x + w * .8, y + h * .18, 0, x + w * .8, y + h * .18, h * .78);
+    key.addColorStop(0, 'rgba(240,234,214,.52)');
+    key.addColorStop(.55, 'rgba(240,234,214,.14)');
+    key.addColorStop(1, 'rgba(240,234,214,0)');
+    ctx.fillStyle = key;
+    ctx.fillRect(x, y, w, h);
+    /* Silhouette: ink-dark, leaning forward, head pitched down. */
+    ctx.fillStyle = '#201d17';
+    const fx = x + w * .52, shoulderY = y + h * .545, floorY = y + h * 1.02;
+    ctx.beginPath();
+    ctx.moveTo(fx - w * .37, floorY);
+    ctx.quadraticCurveTo(fx - w * .335, y + h * .62, fx - w * .155, shoulderY);
+    ctx.quadraticCurveTo(fx - w * .02, y + h * .5, fx + w * .135, shoulderY + h * .012);
+    ctx.quadraticCurveTo(fx + w * .315, y + h * .625, fx + w * .315, floorY);
+    ctx.closePath();
+    ctx.fill();
+    /* Neck and collar. */
+    ctx.beginPath();
+    ctx.moveTo(fx - w * .055, y + h * .415);
+    ctx.lineTo(fx + w * .075, y + h * .415);
+    ctx.lineTo(fx + w * .09, y + h * .545);
+    ctx.lineTo(fx - w * .075, y + h * .545);
+    ctx.closePath();
+    ctx.fill();
+    /* Head pitched forward: ellipse rotated ~24° with a hint of a nose. */
+    ctx.save();
+    ctx.translate(fx + w * .005, y + h * .335);
+    ctx.rotate(.42);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, w * .093, h * .118, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(w * .075, h * .035);
+    ctx.lineTo(w * .122, h * .078);
+    ctx.lineTo(w * .072, h * .088);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+    /* Coat collar highlight — a single pale edge where the key light catches the shoulder. */
+    ctx.strokeStyle = 'rgba(238,232,212,.34)';
+    ctx.lineWidth = Math.max(1, h * .012);
+    ctx.beginPath();
+    ctx.moveTo(fx - w * .155, shoulderY + h * .008);
+    ctx.quadraticCurveTo(fx - w * .02, y + h * .5, fx + w * .14, shoulderY + h * .02);
+    ctx.stroke();
+    /* Halftone dot screen, coarser than the paper grain. */
+    const step = Math.max(3.4, w / 17);
+    for (let yy = y + step * .5; yy < y + h; yy += step) {
+      for (let xx = x + step * .5; xx < x + w; xx += step) {
+        ctx.beginPath();
+        ctx.fillStyle = `rgba(20,18,14,${(.16 + s(xx + yy) * .2).toFixed(4)})`;
+        ctx.arc(xx, yy, Math.max(.5, step * .21 * (.55 + hash(xx * .13 + yy * .29) * .8)), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    /* Faint plate scratches. */
+    ctx.strokeStyle = 'rgba(240,236,220,.13)';
+    for (let i = 0; i < 4; i++) {
+      ctx.lineWidth = Math.max(.5, h * .0016);
+      ctx.beginPath();
+      const sy = y + h * (.12 + s(i + 8) * .7);
+      ctx.moveTo(x + s(i + 3) * w * .3, sy);
+      ctx.lineTo(x + w * (.55 + s(i + 5) * .4), sy + (s(i + 7) - .5) * h * .05);
+      ctx.stroke();
+    }
+    ctx.restore();
+    ctx.strokeStyle = theme.ink;
+    ctx.lineWidth = Math.max(1.6, h * .0055);
+    ctx.strokeRect(x, y, w, h);
+  }
+
+  /* The sharp plate: blackletter nameplate, edition row, nav bar, copy columns, print grain. */
+  function makePlate(w, h, settings) {
     const paper = settings.paper;
     const theme = PAPERS[paper] || PAPERS.newsprint;
     const canvas = document.createElement('canvas');
@@ -121,156 +211,122 @@
     const ctx = canvas.getContext('2d');
     if (!ctx) return canvas;
     const unit = Math.min(w, h);
+    const ink = theme.ink;
     const margin = Math.round(w * .055);
 
-    /* Aged paper base with broad tonal mottling. */
+    /* Aged paper with broad tonal mottling and laid rules. */
     const base = ctx.createLinearGradient(0, 0, 0, h);
     base.addColorStop(0, theme.top);
     base.addColorStop(.46, theme.mid);
     base.addColorStop(1, theme.low);
     ctx.fillStyle = base;
     ctx.fillRect(0, 0, w, h);
-    for (let i = 0; i < 11; i++) {
-      const x = hash(i + 3) * w, y = hash(i + 23) * h, r = unit * (.16 + hash(i + 41) * .38);
+    for (let i = 0; i < 12; i++) {
+      const x = hash(i + 3) * w, y = hash(i + 23) * h, r = unit * (.17 + hash(i + 41) * .4);
       const blotch = ctx.createRadialGradient(x, y, 0, x, y, r);
-      blotch.addColorStop(0, paperInkA(paper, .028 + hash(i + 9) * .045));
+      blotch.addColorStop(0, paperInkA(paper, .03 + hash(i + 9) * .05));
       blotch.addColorStop(1, paperInkA(paper, 0));
       ctx.fillStyle = blotch;
       ctx.fillRect(x - r, y - r, r * 2, r * 2);
     }
-    /* Faint laid-paper horizontal rules. */
-    ctx.fillStyle = paperInkA(paper, .022);
+    ctx.fillStyle = paperInkA(paper, .02);
     const laid = Math.max(5, Math.round(h * .0082));
-    for (let y = laid; y < h; y += laid) ctx.fillRect(0, y, w, 1);
+    for (let yy = laid; yy < h; yy += laid) ctx.fillRect(0, yy, w, 1);
 
-    /* Broadsheet trim border (double hairline frame). */
-    ctx.strokeStyle = paperInkA(paper, .5);
-    ctx.lineWidth = Math.max(1.2, h * .0021);
-    ctx.strokeRect(margin * .32, h * .016, w - margin * .64, h * .968);
-    ctx.strokeStyle = paperInkA(paper, .38);
-    ctx.lineWidth = Math.max(.6, h * .0011);
-    ctx.strokeRect(margin * .32 + 4, h * .016 + 4, w - margin * .64 - 8, h * .968 - 8);
-
-    /* Vertical fold crease down the page centre. */
-    const crease = ctx.createLinearGradient(w * .5 - w * .014, 0, w * .5 + w * .014, 0);
+    /* Vertical fold down the page centre. */
+    const crease = ctx.createLinearGradient(w * .5 - w * .013, 0, w * .5 + w * .013, 0);
     crease.addColorStop(0, 'rgba(0,0,0,0)');
-    crease.addColorStop(.5, 'rgba(0,0,0,.10)');
-    crease.addColorStop(.52, 'rgba(255,255,255,.10)');
+    crease.addColorStop(.5, 'rgba(0,0,0,.11)');
+    crease.addColorStop(.52, 'rgba(255,255,255,.12)');
     crease.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = crease;
-    ctx.fillRect(w * .5 - w * .014, 0, w * .028, h);
+    ctx.fillRect(w * .5 - w * .013, 0, w * .026, h);
 
-    /* Nameplate block: thick/thin double rules, Didone nameplate, micro edition row. */
-    const ink = theme.ink;
+    /* Nameplate: thick/thin double rules, blackletter masthead with a signal-red word. */
     ctx.fillStyle = ink;
-    ctx.fillRect(margin, h * .040, w - margin * 2, Math.max(2.4, h * .0046));
-    ctx.fillRect(margin, h * .0512, w - margin * 2, Math.max(.8, h * .0016));
-    setDisplayFont(ctx, h * .0705);
-    ctx.textAlign = 'center';
+    ctx.fillRect(margin, h * .034, w - margin * 2, Math.max(2.6, h * .005));
+    ctx.fillRect(margin, h * .0455, w - margin * 2, Math.max(.9, h * .0016));
+    const mastheadY = h * .0865;
+    const plateBlack = 'THE KEFE', plateRed = 'GAZETTE';
+    let plateSize = h * .062;
+    setBlackletterFont(ctx, plateSize);
+    while (plateSize > h * .028 && ctx.measureText(plateBlack + ' ' + plateRed).width > w * .78) {
+      plateSize -= 2; setBlackletterFont(ctx, plateSize);
+    }
+    const total = ctx.measureText(plateBlack + ' ').width + ctx.measureText(plateRed).width;
+    let cursorX = w / 2 - total / 2;
+    ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    let plateSize = h * .0705;
-    const plate = 'THE KEFE GAZETTE';
-    while (plateSize > h * .03 && ctx.measureText(plate).width > w * .66) { plateSize -= 2; setDisplayFont(ctx, plateSize); }
+    ctx.globalAlpha = .96;
     ctx.fillStyle = ink;
-    ctx.fillText(plate, w / 2, h * .0865);
-    setMonoFont(ctx, h * .0135, 700);
+    ctx.fillText(plateBlack + ' ', cursorX, mastheadY);
+    cursorX += ctx.measureText(plateBlack + ' ').width;
+    ctx.fillStyle = '#a63a28';
+    ctx.fillText(plateRed, cursorX, mastheadY);
+    ctx.globalAlpha = 1;
+
+    /* Edition row in small serif caps between hairlines. */
+    setSerifFont(ctx, h * .0128, 700);
     ctx.fillStyle = paperInkA(paper, .82);
-    const microY = h * .1175;
+    const microY = h * .1225;
     ctx.textAlign = 'left';   ctx.fillText('VOL. MCMLII — No. 47', margin + 2, microY);
     ctx.textAlign = 'center'; ctx.fillText('LATE CITY EDITION', w / 2, microY);
     ctx.textAlign = 'right';  ctx.fillText('PRICE: ONE LINE', w - margin - 2, microY);
     ctx.fillStyle = ink;
-    ctx.fillRect(margin, h * .1305, w - margin * 2, Math.max(1.4, h * .0028));
+    ctx.fillRect(margin, h * .134, w - margin * 2, Math.max(1.4, h * .0024));
 
-    /* Bottom band: separator rule, press photo (broadsheet) or full-width columns, article copy. */
-    const bandY = h * .700;
+    /* Navigation bar: black band, reversed-out tracked microcaps. */
+    const navY = h * .1418, navH = h * .0265;
+    ctx.fillStyle = ink;
+    ctx.fillRect(margin, navY, w - margin * 2, navH);
+    setSerifFont(ctx, navH * .52, 700);
+    ctx.fillStyle = theme.top;
+    ctx.textAlign = 'center';
+    const navTrack = navH * .24;
+    U.fillTrackedText(ctx, 'NEWS   ·   LYRICS   ·   BUSINESS   ·   SPORT   ·   WEATHER   ·   TRAVEL', w / 2, navY + navH * .545, navTrack);
+
+    /* Bottom band: separator rule, press photo with caption slip, two copy columns. */
+    const bandY = h * .712;
     const bandBottom = h * .905;
     ctx.fillStyle = ink;
     ctx.fillRect(margin, bandY, w - margin * 2, Math.max(1.6, h * .003));
     const broadsheet = settings.backdrop === 'broadsheet';
     let copyX = margin;
     if (broadsheet) {
-      const photoW = w * .295, photoH = (bandBottom - bandY) * .78;
-      const photoX = margin, photoY = bandY + h * .016;
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(photoX, photoY, photoW, photoH);
-      ctx.clip();
-      const sky = ctx.createLinearGradient(0, photoY, 0, photoY + photoH);
-      sky.addColorStop(0, paperInkA(paper, .78));
-      sky.addColorStop(.52, paperInkA(paper, .38));
-      sky.addColorStop(.74, paperInkA(paper, .10));
-      sky.addColorStop(1, paperInkA(paper, .55));
-      ctx.fillStyle = sky;
-      ctx.fillRect(photoX, photoY, photoW, photoH);
-      /* Low sun disc on the ridgeline. */
-      ctx.beginPath();
-      ctx.arc(photoX + photoW * .66, photoY + photoH * .46, photoH * .13, 0, Math.PI * 2);
-      ctx.fillStyle = theme.top;
-      ctx.globalAlpha = .92;
-      ctx.fill();
-      ctx.globalAlpha = 1;
-      ridge(ctx, photoX, photoY + photoH * .66, photoW, photoH * .34, 5.1, paperInkA(paper, .72));
-      ridge(ctx, photoX, photoY + photoH * .80, photoW, photoH * .34, 9.7, paperInkA(paper, .9));
-      /* Birds */
-      ctx.strokeStyle = paperInkA(paper, .8);
-      ctx.lineWidth = Math.max(.8, h * .0014);
-      for (let i = 0; i < 3; i++) {
-        const bx = photoX + photoW * (.18 + hash(i + 31) * .3), by = photoY + photoH * (.2 + hash(i + 47) * .16), s = h * .004 * (1 + hash(i + 61));
-        ctx.beginPath();
-        ctx.moveTo(bx - s, by); ctx.quadraticCurveTo(bx, by - s * .9, bx, by);
-        ctx.quadraticCurveTo(bx, by - s * .9, bx + s, by);
-        ctx.stroke();
-      }
-      /* Halftone dot screen over the photo. */
-      const step = Math.max(3, photoW / 26);
-      ctx.fillStyle = paperInkA(paper, .16);
-      for (let yy = photoY + step * .5; yy < photoY + photoH; yy += step) {
-        for (let xx = photoX + step * .5; xx < photoX + photoW; xx += step) {
-          ctx.beginPath();
-          ctx.arc(xx, yy, Math.max(.4, step * .16 * (.5 + hash(xx * .13 + yy * .29) * .8)), 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-      ctx.restore();
-      ctx.strokeStyle = ink;
-      ctx.lineWidth = Math.max(1.4, h * .0024);
-      ctx.strokeRect(photoX, photoY, photoW, photoH);
-      /* Caption is painted after the columns so its slip covers the column rules. */
+      const photoW = w * .292, photoH = (bandBottom - bandY) * .72;
+      const photoX = margin, photoY = bandY + h * .020;
+      drawPressPhoto(ctx, photoX, photoY, photoW, photoH, paper, theme, 5.1);
       copyX = photoX + photoW + w * .028;
-    }
-    /* Two columns of faux article copy beside (or instead of) the photo. */
-    const copyW = (w - margin) - copyX;
-    ctx.fillStyle = paperInkA(paper, .68);
-    const subH = Math.max(2, h * .011);
-    ctx.fillRect(copyX, bandY + h * .016, copyW * .44, subH);
-    const colGap = w * .014;
-    const colW = (copyW - colGap) / 2;
-    drawTextColumn(ctx, copyX, bandY + h * .044, colW, bandBottom, paper, 17.3);
-    drawTextColumn(ctx, copyX + colW + colGap, bandY + h * .044, colW, bandBottom, paper, 41.9);
-    if (broadsheet) {
-      /* Caption on its own pasted slip, drawn last so it stays legible over the column rules. */
-      const photoH2 = (bandBottom - bandY) * .78;
-      const photoY2 = bandY + h * .016;
+      /* Caption slip overlapping the photo's lower edge. */
       const caption = 'PHOTO — THE SCENE, UNCHANGED';
-      setMonoFont(ctx, h * .0115, 400);
+      setSerifFont(ctx, h * .0112, 700);
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       const captionW = ctx.measureText(caption).width;
-      const captionY = photoY2 + photoH2 + h * .0135;
-      ctx.globalAlpha = .94;
-      ctx.fillStyle = theme.mid;
-      ctx.fillRect(margin - h * .004, captionY - h * .0112, captionW + h * .008, h * .0224);
+      const captionY = photoY + photoH + h * .0135;
+      ctx.globalAlpha = .96;
+      ctx.fillStyle = theme.top;
+      ctx.fillRect(margin - h * .004, captionY - h * .0112, captionW + h * .009, h * .0224);
       ctx.strokeStyle = ink;
-      ctx.globalAlpha = .55;
-      ctx.lineWidth = Math.max(.6, h * .001);
-      ctx.strokeRect(margin - h * .004, captionY - h * .0112, captionW + h * .008, h * .0224);
+      ctx.globalAlpha = .6;
+      ctx.lineWidth = Math.max(.7, h * .0011);
+      ctx.strokeRect(margin - h * .004, captionY - h * .0112, captionW + h * .009, h * .0224);
       ctx.globalAlpha = 1;
-      ctx.fillStyle = paperInkA(paper, .78);
+      ctx.fillStyle = paperInkA(paper, .85);
       ctx.fillText(caption, margin, captionY);
     }
+    /* Column header bar + faux article copy. */
+    const copyW = (w - margin) - copyX;
+    ctx.fillStyle = paperInkA(paper, .72);
+    const subH = Math.max(2, h * .011);
+    ctx.fillRect(copyX, bandY + h * .018, copyW * .52, subH);
+    ctx.fillRect(copyX, bandY + h * .036, copyW * .34, subH * .62);
+    const colGap = w * .014;
+    const colW = (copyW - colGap) / 2;
+    drawTextColumn(ctx, copyX, bandY + h * .056, colW, bandBottom, paper, 17.3);
+    drawTextColumn(ctx, copyX + colW + colGap, bandY + h * .056, colW, bandBottom, paper, 41.9);
 
-    /* Deterministic print grain, generated once per cached backdrop. */
+    /* Deterministic print grain. */
     const grain = clamp(settings.texture / 100);
     const dots = Math.round(650 + grain * 1650);
     for (let i = 0; i < dots; i++) {
@@ -282,42 +338,173 @@
       ctx.fillRect(hash(i + 3) * w, hash(i + 13) * h, size, size);
     }
 
-    /* Heavy corner vignette doubles as the reference's falloff/depth-of-field cue. */
-    const vignette = ctx.createRadialGradient(w / 2, h * .42, unit * .22, w / 2, h * .46, Math.max(w, h) * .66);
-    vignette.addColorStop(0, 'rgba(24,19,13,0)');
-    vignette.addColorStop(.66, 'rgba(24,19,13,.16)');
-    vignette.addColorStop(1, 'rgba(24,19,13,.48)');
+    /* Gentle plate-edge darkening. */
+    const vignette = ctx.createRadialGradient(w / 2, h * .42, unit * .24, w / 2, h * .46, Math.max(w, h) * .68);
+    vignette.addColorStop(0, 'rgba(20,17,12,0)');
+    vignette.addColorStop(.75, 'rgba(20,17,12,.14)');
+    vignette.addColorStop(1, 'rgba(20,17,12,.34)');
+    ctx.fillStyle = vignette;
+    ctx.fillRect(0, 0, w, h);
+    return canvas;
+  }
+  function plate(w, h, settings) {
+    const key = `${w}x${h}|${settings.paper}|${settings.backdrop}|${settings.texture}`;
+    let canvas = plateCache.get(key);
+    if (!canvas) {
+      canvas = makePlate(w, h, settings);
+      plateCache.set(key, canvas);
+      if (plateCache.size > 6) plateCache.delete(plateCache.keys().next().value);
+    }
+    return canvas;
+  }
+
+  /* The blurred room behind the page. */
+  function makeRoom(w, h) {
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.ceil(w));
+    canvas.height = Math.max(1, Math.ceil(h));
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return canvas;
+    const unit = Math.min(w, h);
+    const base = ctx.createLinearGradient(0, 0, 0, h);
+    base.addColorStop(0, '#1c1815');
+    base.addColorStop(.45, '#131010');
+    base.addColorStop(1, '#060505');
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, w, h);
+    /* Warm bokeh discs, deep out of focus. */
+    const bokeh = [
+      { x: .84, y: .12, r: .115, c: '214,183,110', a: .105 },
+      { x: .68, y: .2, r: .05, c: '214,183,110', a: .12 },
+      { x: .13, y: .23, r: .08, c: '196,150,120', a: .075 },
+      { x: .08, y: .72, r: .12, c: '150,158,186', a: .06 },
+      { x: .9, y: .66, r: .07, c: '214,183,110', a: .08 },
+      { x: .3, y: .08, r: .045, c: '230,220,190', a: .06 }
+    ];
+    for (const b of bokeh) {
+      const r = unit * b.r * 1.6;
+      const g = ctx.createRadialGradient(w * b.x, h * b.y, 0, w * b.x, h * b.y, r);
+      g.addColorStop(0, `rgba(${b.c},${b.a})`);
+      g.addColorStop(.72, `rgba(${b.c},${(b.a * .45).toFixed(4)})`);
+      g.addColorStop(1, `rgba(${b.c},0)`);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(w * b.x, h * b.y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    /* Faint desk sheen lower left. */
+    const sheen = ctx.createLinearGradient(0, h, w * .4, h * .55);
+    sheen.addColorStop(0, 'rgba(120,100,84,.09)');
+    sheen.addColorStop(1, 'rgba(120,100,84,0)');
+    ctx.fillStyle = sheen;
+    ctx.fillRect(0, 0, w, h);
+    return canvas;
+  }
+  function room(w, h) {
+    const key = `${w}x${h}`;
+    let canvas = roomCache.get(key);
+    if (!canvas) {
+      canvas = makeRoom(w, h);
+      roomCache.set(key, canvas);
+      if (roomCache.size > 4) roomCache.delete(roomCache.keys().next().value);
+    }
+    return canvas;
+  }
+
+  /* Sharp plate with a feathered falloff so the DOF seam never reads as an edge. */
+  function sharpCenter(w, h, settings) {
+    const key = `${w}x${h}|${settings.paper}|${settings.backdrop}|${settings.texture}`;
+    let canvas = sharpCache.get(key);
+    if (canvas) return canvas;
+    const source = plate(w, h, settings);
+    canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.ceil(w));
+    canvas.height = Math.max(1, Math.ceil(h));
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return canvas;
+    ctx.drawImage(source, 0, 0, w, h);
+    ctx.globalCompositeOperation = 'destination-in';
+    ctx.save();
+    ctx.translate(w / 2, h * .47);
+    ctx.scale(1.22, 1);
+    const mask = ctx.createRadialGradient(0, 0, Math.min(w, h) * .19, 0, 0, Math.min(w, h) * .52);
+    mask.addColorStop(0, 'rgba(0,0,0,1)');
+    mask.addColorStop(.55, 'rgba(0,0,0,.94)');
+    mask.addColorStop(.8, 'rgba(0,0,0,.38)');
+    mask.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = mask;
+    ctx.fillRect(-w, -h, w * 2, h * 2);
+    ctx.restore();
+    ctx.globalCompositeOperation = 'source-over';
+    sharpCache.set(key, canvas);
+    if (sharpCache.size > 6) sharpCache.delete(sharpCache.keys().next().value);
+    return canvas;
+  }
+
+  function makeBackdrop(w, h, settings) {
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.ceil(w));
+    canvas.height = Math.max(1, Math.ceil(h));
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return canvas;
+    const unit = Math.min(w, h);
+    const portrait = h > w * 1.08;
+    const pageScale = portrait ? 1.0 : 1.04;
+
+    /* Room, then the tilted newspaper lying in it. */
+    ctx.drawImage(room(w, h), 0, 0, w, h);
+    ctx.save();
+    ctx.translate(w / 2, h * .5);
+    ctx.rotate(-.042);
+    ctx.transform(1, 0, -.052, 1, 0, 0);
+    ctx.scale(pageScale, pageScale);
+    /* Soft cast shadow under the sheet. */
+    ctx.shadowColor = 'rgba(0,0,0,.72)';
+    ctx.shadowBlur = unit * .06;
+    ctx.shadowOffsetY = unit * .016;
+    ctx.drawImage(plate(w, h, settings), -w / 2, -h / 2, w, h);
+    ctx.shadowColor = 'transparent';
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+    /* Out-of-focus surround (drawn over the shadowed pass). */
+    ctx.save();
+    try { ctx.filter = 'blur(4.2px)'; } catch (_) { /* older engines: hard edge */ }
+    ctx.drawImage(plate(w, h, settings), -w / 2, -h / 2, w, h);
+    ctx.restore();
+    /* In-focus centre with a feathered DOF blend. */
+    ctx.drawImage(sharpCenter(w, h, settings), -w / 2, -h / 2, w, h);
+    ctx.restore();
+
+    /* Warm grade and a photographer's vignette. */
+    ctx.fillStyle = 'rgba(64,44,26,.07)';
+    ctx.fillRect(0, 0, w, h);
+    const vignette = ctx.createRadialGradient(w / 2, h * .44, unit * .3, w / 2, h * .5, Math.max(w, h) * .72);
+    vignette.addColorStop(0, 'rgba(10,8,6,0)');
+    vignette.addColorStop(.62, 'rgba(10,8,6,.22)');
+    vignette.addColorStop(1, 'rgba(8,6,5,.62)');
     ctx.fillStyle = vignette;
     ctx.fillRect(0, 0, w, h);
     return canvas;
   }
   function backdrop(w, h, settings) {
-    const key = `${w}x${h}|${settings.paper}|${settings.backdrop}|${settings.texture}`;
+    const key = `${w}x${h}|${settings.paper}|${settings.backdrop}|${settings.texture}|scene`;
     let canvas = backdropCache.get(key);
     if (!canvas) {
       canvas = makeBackdrop(w, h, settings);
       backdropCache.set(key, canvas);
-      if (backdropCache.size > 7) backdropCache.delete(backdropCache.keys().next().value);
+      if (backdropCache.size > 6) backdropCache.delete(backdropCache.keys().next().value);
     }
     return canvas;
   }
   function paintBackdrop(ctx, w, h, time, settings) {
     if (settings.backdrop === 'none') return;
     const motion = settings.motion / 100;
-    const breathe = 1.022 + .004 * Math.sin(time * .45) * motion;
+    const breathe = 1.015 + .0035 * Math.sin(time * .45) * motion;
     ctx.save();
-    ctx.translate(w / 2 + Math.sin(time * .19) * w * .0035 * motion, h / 2 + Math.cos(time * .14) * h * .0035 * motion);
+    ctx.translate(w / 2 + Math.sin(time * .19) * w * .0032 * motion, h / 2 + Math.cos(time * .14) * h * .003 * motion);
     ctx.scale(breathe, breathe);
     ctx.drawImage(backdrop(w, h, settings), -w / 2, -h / 2, w, h);
     ctx.restore();
-
-    /* A soft reading light keeps the centre legible over the paper. */
-    const light = ctx.createRadialGradient(w * .5, h * .42, 0, w * .5, h * .42, Math.min(w, h) * .62);
-    light.addColorStop(0, 'rgba(255,253,242,.16)');
-    light.addColorStop(.55, 'rgba(255,253,242,.05)');
-    light.addColorStop(1, 'rgba(255,253,242,0)');
-    ctx.fillStyle = light;
-    ctx.fillRect(0, 0, w, h);
 
     /* Sparse dust motes drifting through the light. */
     const count = Math.round(10 + settings.texture * .12);
@@ -326,7 +513,7 @@
       const x = (hash(i + 5) * w + time * speed * (.3 + motion * .5)) % w;
       const y = (hash(i + 27) * h - time * speed * .22 + h * 2) % h;
       const flicker = .3 + .7 * Math.abs(Math.sin(time * (.6 + hash(i + 41) * 1.6) + i));
-      ctx.fillStyle = `rgba(60,52,40,${(.05 + hash(i + 73) * .09) * flicker})`;
+      ctx.fillStyle = `rgba(214,199,166,${(.05 + hash(i + 73) * .09) * flicker})`;
       ctx.beginPath(); ctx.arc(x, y, .6 + hash(i + 61) * 1.5, 0, Math.PI * 2); ctx.fill();
     }
   }
@@ -402,10 +589,10 @@
     /* Kicker line with flanking rules, like a section eyebrow. */
     const kickerSize = Math.max(9, Math.min(w, h) * .0175);
     const kicker = 'SPECIAL LYRIC REPORT';
-    setMonoFont(ctx, kickerSize, 700);
+    setSerifFont(ctx, kickerSize, 700);
     const tracking = kickerSize * .38;
     const kickerW = ctx.measureText(kicker).width + tracking * (kicker.length - 1);
-    const kickerY = h * .166;
+    const kickerY = h * .196;
     ctx.globalAlpha = lineAlpha * punch * .92;
     ctx.fillStyle = ink;
     ctx.textAlign = 'center';
@@ -430,7 +617,7 @@
         const lineEnter = U.smoother((t - lineStart) / .2);
         const wordEnter = settings.reveal === 'line' ? lineEnter : U.smoother((t - (word.time - .1)) / .17);
         const seed = lineIndex * 131.7 + rowIndex * 17.3 + wordIndex * 7.9;
-        const alpha = lineAlpha * (.16 + .84 * wordEnter) * (done ? .97 : 1);
+        const alpha = lineAlpha * (.17 + .83 * wordEnter) * (done ? .97 : 1);
         const cx = x + wordWidth / 2, cy = top + rowIndex * layout.lineH;
 
         /* Marker highlight sweeps in behind the active word and lingers faintly after. */
@@ -460,7 +647,7 @@
         ctx.rotate((hash(seed + 3) - .5) * .011);
         ctx.translate(-cx, -cy);
         /* One warm misregistered plate keeps the letterpress feel. */
-        ctx.globalAlpha = alpha * .2;
+        ctx.globalAlpha = alpha * .15;
         ctx.fillStyle = '#a8432c';
         ctx.fillText(word.text, x + layout.size * .008, cy + layout.size * .007);
         ctx.globalAlpha = alpha;
@@ -481,7 +668,7 @@
             ctx.lineCap = 'round';
             ctx.lineJoin = 'round';
             ctx.globalAlpha = lineAlpha * .94;
-            ctx.lineWidth = Math.max(1.5, layout.size * .023);
+            ctx.lineWidth = Math.max(2, layout.size * .031);
             ctx.beginPath();
             ellipseLoop(ctx, cx, cyE, rx, ry, seed * 1.7, -Math.PI / 2, -Math.PI / 2 + arc * ep, wobble);
             ctx.stroke();
@@ -503,7 +690,7 @@
     ctx.fillStyle = ink;
     ctx.fillRect(blockLeft, ruleY, blockW, Math.max(1.8, h * .0036));
     ctx.fillRect(blockLeft, ruleY + h * .0082, blockW, Math.max(.8, h * .0014));
-    setMonoFont(ctx, Math.max(8, layout.size * .112), 700);
+    setSerifFont(ctx, Math.max(8, layout.size * .112), 700);
     ctx.globalAlpha = lineAlpha * .8;
     ctx.textAlign = 'left';
     ctx.fillText('KEFE PRESS · LYRIC DIVISION', blockLeft, ruleY + h * .0235);

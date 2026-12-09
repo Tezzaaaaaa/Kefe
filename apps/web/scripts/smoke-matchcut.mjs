@@ -24,7 +24,7 @@ function context() {
 function canvas() { return { width: 0, height: 0, getContext: context }; }
 const storage = new Map();
 const window = {
-  KEFE_TYPE: { effects: { matchcut: { family: 'VogueNoir', weight: 400, min: 32, max: 210, lineHeight: .95 } } },
+  KEFE_TYPE: { effects: { matchcut: { family: 'Anton', weight: 400, min: 32, max: 230, lineHeight: .98 } } },
   addEventListener() {}, removeEventListener() {}
 };
 const document = {
@@ -43,7 +43,7 @@ for (const file of ['app/effects/core.js', 'app/effects/lyric-matchcut.js']) {
 const renderer = window.kefeEffects?.matchcut;
 assert.equal(typeof renderer, 'function', 'Match Cut renderer is registered');
 assert.equal(renderer.kefeSplitBackground, true, 'Match Cut declares a separate background layer');
-const style = { effect: 'matchcut', fontSize: 150, textColor: '', kefeMotionFont: 'VogueNoir' };
+const style = { effect: 'matchcut', fontSize: 150, textColor: '', kefeMotionFont: 'Anton' };
 const lines = [{
   text: 'the match cut holds', time: 1, endTime: 2.6,
   words: [
@@ -63,7 +63,7 @@ assert.doesNotThrow(() => renderer(ctx, 1920, 1080, style, lines, 1.6), 'Match C
 /* Settings persisted before load are normalised and picked up at module evaluation time. */
 const persisted = new Map([['kefe.matchcut.settings.v1', JSON.stringify({ paper: 'sepia', highlight: '#ff8ad4', pen: '#d6258f', backdrop: 'columns' })]]);
 const window2 = {
-  KEFE_TYPE: { effects: { matchcut: { family: 'VogueNoir', weight: 400, min: 32, max: 210, lineHeight: .95 } } },
+  KEFE_TYPE: { effects: { matchcut: { family: 'Anton', weight: 400, min: 32, max: 230, lineHeight: .98 } } },
   addEventListener() {}, removeEventListener() {}
 };
 const document2 = {

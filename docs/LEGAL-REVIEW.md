@@ -56,7 +56,7 @@ When accounts and billing arrive (`apps/api`, `packages/db`, Stripe packages in 
 
 - `LICENSE` is MIT for KEFE-authored code. Fine.
 - `THIRD_PARTY_NOTICES.md` is current: the stale Three.js entry was removed, and Transformers.js (Apache-2.0) plus its Hugging Face speech model are documented as optional Auto-sync downloads. No gif.js or `am-lyrics` code remains.
-- `THIRD_PARTY_NOTICES.md` lists 17 bundled Google fonts with OFL/Apache licence files. Checked: every one of the 17 has its licence file in its font directory. Good.
+- `THIRD_PARTY_NOTICES.md` lists 18 bundled Google fonts with OFL/Apache licence files. Checked: every one of the 18 has its licence file in its font directory. Good.
 - The six "KEFE original merged fonts" (AuraSerif, BlockParty, Boulder, BubblegumDisplay, Kefe Tracklist Cursive, VogueNoir) are the real gap. Their `LICENSE.txt` files and `fonts/CUSTOM-FONTS-LICENSE.md` do not name the two source fonts each was built from, and none contains a Reserved Font Name statement. Under the OFL, a modified font must keep the original copyright notices, stay under the OFL, and not use a Reserved Font Name. Fix: record the two source fonts, their licences and copyright lines for each merged font, check Reserved Font Names, and rename or drop any that cannot be shipped. This needs your original build notes; I can't derive them from the font files with certainty.
 - iOS app: Apple developer terms, App Store review (hosted-web-wrapper apps can be rejected under guideline 4.2), and Live Activity usage need review before distribution.
 - PWA (PR #55): no new licensing impact; icons are derived from the KEFE logo.
