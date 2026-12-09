@@ -34,6 +34,7 @@ try {
   assert.ok(toolbarSettings, "toolbar guidance and preferences are inside Settings");
   assert.match(toolbarSettings.textContent, /Drag the dotted grip/);
   assert.match(toolbarSettings.textContent, /Double-click the grip/);
+  assert.match(toolbarSettings.textContent, /unlock Toolbar position/);
   const allowDrag = toolbarSettings.querySelector('[role="switch"][aria-label="Allow toolbar dragging"]');
   const showLabels = toolbarSettings.querySelector('[role="switch"][aria-label="Show toolbar labels"]');
   assert.ok(allowDrag && showLabels, "toolbar drag and label preferences are available");
