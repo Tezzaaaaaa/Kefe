@@ -639,7 +639,7 @@
           const lc=lyricLayer.getContext('2d');
           if(lc){
             lc.setTransform(1,0,0,1,0,0);lc.clearRect(0,0,W,H);
-            if(styler)styler.post(lc,W,H,paintEffect,state.effect);else paintEffect(lc);
+            if(styler)styler.post(lc,W,H,paintEffect,state.effect,{time:effT,lines:shown});else paintEffect(lc);
             if(state.effect==='apple'){
               // Soft-fade lyrics out at the top/bottom safe edges so a line dissolves instead of being sliced flat.
               // The effect already fades lines under the pinned title header itself, so nothing else masks the layer.
@@ -2691,6 +2691,7 @@
   /* Public surface for the lyric studio (timing editor, downloads) and the style layer. */
   window.kefeLyrics={
     lines:()=>state.lines,
+    time:()=>state.time,
     set(lines,source,rawText){
       const model=window.kefeLyricModel;
       const dur=Number(audio.duration);

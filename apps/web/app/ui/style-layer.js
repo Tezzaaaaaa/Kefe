@@ -74,12 +74,17 @@
     g.globalCompositeOperation = 'source-over';
   }
 
-  function post(ctx, w, h, paint, effectId) {
+  var layerC = null;
+  /* frame = { time, lines } (optional). The type/motion layer (type-motion.js) uses it to time per-line animation;
+     callers that omit it still get shadow and box styling, just no motion. */
+  function post(ctx, w, h, paint, effectId, frame) {
     var previousEffect = renderingEffect;
     var id = effectId || activeEffect;
     var state = stateFor(id);
+    var ext = window.kefeTypeMotion;
+    var extOn = !!(ext && ext.isActive && ext.isActive(id));
     renderingEffect = id;
-    if (!active(state)) {
+    if (!active(state) && !extOn) {
       try { paint(ctx); } finally { renderingEffect = previousEffect; }
       return;
     }
@@ -99,31 +104,47 @@
       paint(a, splitBackground ? { foregroundOnly: true } : undefined);
       var dx = w * state.offsetX / 100, dy = h * state.offsetY / 100;
       var u = Math.min(w, h) / 720;
-      ctx.save();
-      try {
-        ctx.translate(dx, dy);
-        if (state.glow.on) {
-          layerB = sized(layerB || document.createElement('canvas'), w, h);
-          silhouette(layerB, layerA, state.glow.color, w, h);
-          var blur = Math.max(1, state.glow.blur * u);
-          var passes = state.glow.strength > 66 ? 3 : state.glow.strength > 33 ? 2 : 1;
-          ctx.save();
-          try { ctx.filter = 'blur(' + blur + 'px)'; } catch (e) { /* filter unsupported: harder edge */ }
-          ctx.globalAlpha = Math.min(1, state.glow.strength / 70);
-          for (var i = 0; i < passes; i++) ctx.drawImage(layerB, 0, 0);
-          ctx.restore();
-        }
-        if (state.outline.on && state.outline.width > 0) {
-          layerB = sized(layerB || document.createElement('canvas'), w, h);
-          silhouette(layerB, layerA, state.outline.color, w, h);
-          var r = Math.max(1, state.outline.width * u), steps = Math.max(12, Math.min(32, Math.round(r * 2.5)));
-          for (var k = 0; k < steps; k++) {
-            var ang = k / steps * Math.PI * 2;
-            ctx.drawImage(layerB, Math.cos(ang) * r, Math.sin(ang) * r);
+      var bounds = extOn ? ext.measure(layerA, w, h) : null;
+      /* Everything that belongs to the lyric foreground (box, shadow, glow, outline, text) is composed onto
+         one target so motion can move, rotate, scale and fade it as a single piece. */
+      var compose = function (target) {
+        target.save();
+        try {
+          target.translate(dx, dy);
+          if (extOn) ext.under(target, layerA, w, h, id, bounds);
+          if (state.glow.on) {
+            layerB = sized(layerB || document.createElement('canvas'), w, h);
+            silhouette(layerB, layerA, state.glow.color, w, h);
+            var blur = Math.max(1, state.glow.blur * u);
+            var passes = state.glow.strength > 66 ? 3 : state.glow.strength > 33 ? 2 : 1;
+            target.save();
+            try { target.filter = 'blur(' + blur + 'px)'; } catch (e) { /* filter unsupported: harder edge */ }
+            target.globalAlpha = Math.min(1, state.glow.strength / 70);
+            for (var i = 0; i < passes; i++) target.drawImage(layerB, 0, 0);
+            target.restore();
           }
-        }
-        ctx.drawImage(layerA, 0, 0);
-      } finally { ctx.restore(); }
+          if (state.outline.on && state.outline.width > 0) {
+            layerB = sized(layerB || document.createElement('canvas'), w, h);
+            silhouette(layerB, layerA, state.outline.color, w, h);
+            var r = Math.max(1, state.outline.width * u), steps = Math.max(12, Math.min(32, Math.round(r * 2.5)));
+            for (var k = 0; k < steps; k++) {
+              var ang = k / steps * Math.PI * 2;
+              target.drawImage(layerB, Math.cos(ang) * r, Math.sin(ang) * r);
+            }
+          }
+          target.drawImage(layerA, 0, 0);
+        } finally { target.restore(); }
+      };
+      if (extOn) {
+        layerC = sized(layerC || document.createElement('canvas'), w, h);
+        var c = layerC.getContext('2d');
+        c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.filter = 'none';
+        c.clearRect(0, 0, w, h);
+        compose(c);
+        ext.present(ctx, layerC, w, h, frame, id, bounds, { dx: dx, dy: dy });
+      } else {
+        compose(ctx);
+      }
     } finally { renderingEffect = previousEffect; }
   }
 

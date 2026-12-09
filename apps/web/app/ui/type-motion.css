@@ -1,0 +1,24 @@
+/* Type & Motion controls (app/ui/type-motion.js). Uses the shared shadcn tokens so it follows light/dark. */
+#kefeTypeMotion .kefe-tm-group > summary{cursor:pointer}
+#kefeTypeMotion .kefe-tm-chips{display:flex;flex-wrap:wrap;gap:6px}
+#kefeTypeMotion .kefe-tm-chip{min-height:28px;padding:0 10px;border-radius:999px;font-size:12px;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--shad-border,rgba(127,127,127,.35));background:var(--shad-card,transparent);color:var(--shad-foreground,inherit);cursor:pointer}
+#kefeTypeMotion .kefe-tm-chip:hover{background:var(--shad-accent,rgba(127,127,127,.14))}
+#kefeTypeMotion .kefe-tm-chip:focus-visible,#kefeTypeMotion .kefe-tm-pivot-dot:focus-visible{outline:2px solid var(--shad-ring,#ef3f38);outline-offset:2px}
+#kefeTypeMotion .kefe-tm-chip-x{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;line-height:1;font-size:13px;opacity:.65}
+#kefeTypeMotion .kefe-tm-chip-x:hover{opacity:1;background:rgba(127,127,127,.25)}
+#kefeTypeMotion .kefe-tm-save{display:flex;gap:6px;margin-top:10px}
+#kefeTypeMotion .kefe-tm-name{flex:1;min-width:0;min-height:30px;padding:0 10px;border-radius:var(--shad-radius-md,8px);border:1px solid var(--shad-input,rgba(127,127,127,.4));background:transparent;color:inherit;font:inherit;font-size:12px}
+#kefeTypeMotion .kefe-tm-note{margin:8px 0 0;font-size:11px;line-height:1.4;color:var(--shad-muted-foreground,rgba(127,127,127,.9))}
+#kefeTypeMotion .kefe-tm-native{width:100%;min-height:30px;padding:0 8px;border-radius:var(--shad-radius-md,8px);border:1px solid var(--shad-input,rgba(127,127,127,.4));background:var(--shad-background,transparent);color:inherit;font:inherit;font-size:12px}
+#kefeTypeMotion .kefe-tm-presets{display:grid;gap:8px}
+#kefeTypeMotion .kefe-tm-presets>.kefe-style-mini{justify-self:start}
+#kefeTypeMotion .kefe-tm-step{display:grid;gap:10px;padding:10px;border:1px solid var(--shad-border,rgba(127,127,127,.3));border-radius:var(--shad-radius-md,10px);background:var(--shad-card,transparent)}
+#kefeTypeMotion .kefe-tm-step-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#kefeTypeMotion .kefe-tm-step-actions{display:inline-flex;gap:6px}
+#kefeTypeMotion .kefe-tm-step-actions .kefe-style-mini:disabled{opacity:.4;cursor:not-allowed}
+#kefeTypeMotion .kefe-tm-steps{display:grid;gap:10px}
+#kefeTypeMotion .kefe-tm-curve{display:grid;gap:8px}
+#kefeTypeMotion .kefe-tm-curve[hidden]{display:none}
+#kefeTypeMotion .kefe-tm-pivot{display:grid;grid-template-columns:repeat(3,22px);grid-auto-rows:22px;gap:6px;padding:6px;border:1px solid var(--shad-border,rgba(127,127,127,.3));border-radius:8px;width:max-content}
+#kefeTypeMotion .kefe-tm-pivot-dot{width:22px;height:22px;border-radius:50%;border:1px solid var(--shad-border-strong,rgba(127,127,127,.5));background:transparent;padding:0;cursor:pointer}
+#kefeTypeMotion .kefe-tm-pivot-dot.is-on{background:var(--shad-primary,#ef3f38);border-color:var(--shad-primary,#ef3f38)}
