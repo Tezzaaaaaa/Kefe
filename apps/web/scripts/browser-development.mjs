@@ -16,8 +16,6 @@ try {
   const context = await browser.newContext(); // Do not block workers: verify the actual dev guard.
   await context.route('https://**/*', route => route.abort());
   const page = await context.newPage(), errors = [];
-  await page.route('**/assets/button-*.js', route => route.abort());
-  await page.route('**/assets/toggle-group-*.js', route => route.abort());
   page.on('pageerror', error => errors.push(error.message));
   for (const route of ['/', '/editor.html']) {
     await page.goto(`http://localhost:${vite.httpServer.address().port}${route}`);
