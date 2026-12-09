@@ -5,6 +5,8 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
+    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "1.0"
     IPHONEOS_DEPLOYMENT_TARGET: "17.0"
     TARGETED_DEVICE_FAMILY: "1"
 targets:
@@ -18,6 +20,11 @@ targets:
       - KefeLyricsAttributes.swift
     info:
       path: Info.plist
+      properties:
+        CFBundleDisplayName: KEFE
+        UILaunchScreen: {}
+        UIBackgroundModes: [audio]
+        NSSupportsLiveActivities: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.kefe.app
@@ -35,6 +42,10 @@ targets:
       - KefeLyricsAttributes.swift
     info:
       path: WidgetInfo.plist
+      properties:
+        CFBundleDisplayName: KEFE Lyrics
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.kefe.app.lock-screen

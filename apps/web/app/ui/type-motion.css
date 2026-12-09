@@ -22,3 +22,28 @@
 #kefeTypeMotion .kefe-tm-pivot{display:grid;grid-template-columns:repeat(3,22px);grid-auto-rows:22px;gap:6px;padding:6px;border:1px solid var(--shad-border,rgba(127,127,127,.3));border-radius:8px;width:max-content}
 #kefeTypeMotion .kefe-tm-pivot-dot{width:22px;height:22px;border-radius:50%;border:1px solid var(--shad-border-strong,rgba(127,127,127,.5));background:transparent;padding:0;cursor:pointer}
 #kefeTypeMotion .kefe-tm-pivot-dot.is-on{background:var(--shad-primary,#ef3f38);border-color:var(--shad-primary,#ef3f38)}
+
+
+/* Final authority: dock the toolbar as the second grid row, flush with the preview canvas. */
+html:root .kefe-editor .kefe-work > .kefe-preview {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  row-gap: 0;
+}
+html:root .kefe-editor .kefe-work > .kefe-preview > .kefe-stage:not(.kefe-pseudo-fullscreen):not(:fullscreen) {
+  align-self: end;
+}
+html:root .kefe-editor .kefe-work > .kefe-preview > .kefe-floating-toolbar.is-preview-docked {
+  position: relative;
+  grid-row: 2;
+  justify-self: center;
+  align-self: start;
+  left: auto;
+  right: auto;
+  top: auto;
+  bottom: auto;
+  transform: none;
+  z-index: 5;
+  margin: -1px 0 0;
+  max-width: 100%;
+}

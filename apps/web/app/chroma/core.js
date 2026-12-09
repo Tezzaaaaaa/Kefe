@@ -292,7 +292,7 @@
       colour *= 1.0 + uEnergy;
 
       if (uGlow > 0.001) {
-        vec2 texel = 2.0 / uPlateSize;
+        vec2 texel = vec2(2.0 / uPlateSize);
         vec3 soft = texture2D(uSource, clamp(sourceUV + vec2(texel.x, 0.0), 0.0, 1.0)).rgb;
         soft += texture2D(uSource, clamp(sourceUV - vec2(texel.x, 0.0), 0.0, 1.0)).rgb;
         soft += texture2D(uSource, clamp(sourceUV + vec2(0.0, texel.y), 0.0, 1.0)).rgb;

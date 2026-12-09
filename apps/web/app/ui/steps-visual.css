@@ -163,3 +163,33 @@ html:root .kefe-editor .kefe-step-hint {
 html:root .kefe-editor .kefe-step-next[hidden] { display: none !important; }
 
 html:root .kefe-editor #kefe-settings-panel .kefe-step-progress > button.kefe-step-dot { background: none !important; border: 0 !important; box-shadow: none !important; }
+
+
+/* Mobile: keep the step number, title and supporting line on one compact row. */
+@media (max-width: 760px), (pointer: coarse) and (max-height: 520px) {
+  html:root .kefe-editor .kefe-step-line { min-width: 0; }
+  html:root .kefe-editor .kefe-step-text {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  html:root .kefe-editor .kefe-step-count {
+    flex: 0 0 auto;
+    font-size: 9px;
+    white-space: nowrap;
+  }
+  html:root .kefe-editor .kefe-step-title {
+    flex: 0 0 auto;
+    font-size: 12px;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  html:root .kefe-editor .kefe-step-hint {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 9px;
+    line-height: 1.2;
+  }
+}
