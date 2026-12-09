@@ -217,6 +217,15 @@
     function setActive(value) {
       active = !!value; if (shown()) begin(); else stop(); syncUI();
     }
+    function setFit(value, save = true) {
+      cfg.fit = value === 'cover' ? 'cover' : 'contain';
+      fit.value = cfg.fit;
+      if (save) persist();
+      if (shown() && data && frameIndex >= 0) {
+        const image = cache.get(Math.floor(frameIndex / data.perSheet));
+        if (image) paint(image, frameIndex);
+      }
+    }
     power.addEventListener('click', event => { event.stopPropagation(); setEnabled(!enabled); });
     tab.addEventListener('click', () => {
       form.querySelectorAll('.kefe-vis-view').forEach(v => { v.hidden = v !== view; });
@@ -233,7 +242,7 @@
     });
     document.addEventListener('visibilitychange', () => { last = null; });
     return {
-      id: scene.id, canvas: () => canvas, setEnabled, setActive, prepareFrame,
+      id: scene.id, canvas: () => canvas, setEnabled, setActive, setFit, prepareFrame,
       resetAudio: () => { energy = [0, 0, 0]; last = null; },
       isReady: () => shown() && drawn && !error,
       getState: () => ({ enabled: shown(), active, power: enabled, ready: drawn && !error, frameIndex, cachedSheets: cache.size, energy: energy.slice(), settings: { ...cfg }, error: error?.message || null })
