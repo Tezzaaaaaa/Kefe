@@ -18,6 +18,11 @@ targets:
       - KefeLyricsAttributes.swift
     info:
       path: Info.plist
+      properties:
+        CFBundleDisplayName: KEFE
+        UILaunchScreen: {}
+        UIBackgroundModes: [audio]
+        NSSupportsLiveActivities: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.kefe.app
@@ -35,6 +40,10 @@ targets:
       - KefeLyricsAttributes.swift
     info:
       path: WidgetInfo.plist
+      properties:
+        CFBundleDisplayName: KEFE Lyrics
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.kefe.app.lock-screen
