@@ -59,6 +59,15 @@ assert.doesNotThrow(() => renderer(ctx, 1920, 1080, style, lines, 1.7, null, { f
 assert.ok(calls.fillText > beforeText, 'Chains paints timed lyric words');
 assert.doesNotThrow(() => renderer(ctx, 1920, 1080, style, lines, 1.7), 'Chains also supports the normal single-pass effect API');
 
+/* New premium keys: smart-zoom punch + seeded flickers must paint without throwing in both zoom modes. */
+window.kefeChainsSettings.zoom = 'off';
+assert.doesNotThrow(() => renderer(ctx, 1920, 1080, style, lines, 1.05, null, { foregroundOnly: true }), 'Chains paints with smart zoom disabled');
+window.kefeChainsSettings.zoom = 'phrase';
+for (const probe of [1.0, 1.02, 1.05, 1.09, 1.2, 1.7]) {
+  assert.doesNotThrow(() => renderer(ctx, 1920, 1080, style, lines, probe, null, {}), `Chains paints during the phrase punch window (t=${probe})`);
+}
+assert.equal(window.kefeChainsSettings.zoom, 'phrase', 'Smart zoom setting persists on the window handle');
+
 vm.runInContext(readFileSync(`${root}/app/ui/style-layer.js`, 'utf8'), sandbox, { filename: 'style-layer.js' });
 window.kefeStyle.applyState({ glow: { on: true, color: '#ffffff', blur: 12, strength: 60 } }, 'chains');
 const output = context(), passes = [];

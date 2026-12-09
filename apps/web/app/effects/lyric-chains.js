@@ -14,7 +14,8 @@
     backdrop: 'chains',
     reveal: 'words',
     casing: 'original',
-    texture: 52
+    texture: 52,
+    zoom: 'phrase'
   };
   const clamp = (value, min = 0, max = 1) => Math.max(min, Math.min(max, Number(value) || 0));
   const validColor = value => /^#[0-9a-f]{6}$/i.test(String(value || ''));
@@ -27,6 +28,7 @@
     if (!['chains', 'wire', 'none'].includes(next.backdrop)) next.backdrop = DEFAULTS.backdrop;
     if (!['words', 'line'].includes(next.reveal)) next.reveal = DEFAULTS.reveal;
     if (!['original', 'upper', 'lower'].includes(next.casing)) next.casing = DEFAULTS.casing;
+    if (!['phrase', 'off'].includes(next.zoom)) next.zoom = DEFAULTS.zoom;
     return next;
   };
   const readSettings = () => {
@@ -116,7 +118,7 @@
       drawLink(ctx, p.x, p.y, Math.atan2(p.dy, p.dx), size, color, i % 2 === 1);
     }
   }
-  function drawWire(ctx, points, color, width) {
+  function drawWire(ctx, points, color, width, seed) {
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -137,13 +139,19 @@
     const [a, , c] = points;
     const length = Math.hypot(c[0] - a[0], c[1] - a[1]);
     const barbs = Math.max(4, Math.round(length / (width * 15)));
+    const tick = Number.isFinite(Number(seed)) ? Math.floor(seed) : 0;
     for (let i = 1; i < barbs; i++) {
       const p = quadraticPoint(points, i / barbs);
       const angle = Math.atan2(p.dy, p.dx);
       for (const side of [-1, 1]) {
-        const barbAngle = angle + side * .72;
-        const bx = p.x + Math.cos(barbAngle) * width * 7;
-        const by = p.y + Math.sin(barbAngle) * width * 7;
+        /* Barb jitter: each barb wobbles ±40% in length and ±.22 rad in angle per tick,
+           seeded so offline renders are perfectly reproducible. */
+        const jLen = 1 + (hash(tick * 7.3 + i * 13.7 + side * 3.1) - .5) * .8;
+        const jAng = (hash(tick * 5.1 + i * 9.3 + side * 7.9) - .5) * .44;
+        const barbAngle = angle + side * .72 + jAng;
+        const barbLen = width * 7 * jLen;
+        const bx = p.x + Math.cos(barbAngle) * barbLen;
+        const by = p.y + Math.sin(barbAngle) * barbLen;
         ctx.strokeStyle = '#92999a';
         ctx.lineWidth = Math.max(1, width * .72);
         ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(bx, by); ctx.stroke();
@@ -197,9 +205,6 @@
         drawChainCurve(ctx, [[w * .5, h * 1.07], [w * .82, h * .85], [w * 1.12, h * .97]], link, color);
         drawChainCurve(ctx, [[w * 1.04, h * .08], [w * .91, h * .42], [w * 1.06, h * .78]], link * .78, color);
       }
-      const wire = Math.max(1.2, unit * .0031);
-      drawWire(ctx, [[-w * .05, h * .17], [w * .26, h * .045], [w * .61, h * .19]], color, wire);
-      drawWire(ctx, [[w * .42, h * .86], [w * .72, h * .99], [w * 1.06, h * .81]], color, wire * .9);
     }
 
     /* Fine deterministic grain; generated once per cached backdrop, not once per frame. */
@@ -229,6 +234,7 @@
     }
     return canvas;
   }
+  const unitOf = (w, h) => Math.min(w, h);
   function paintBackdrop(ctx, w, h, time, settings, color) {
     if (settings.backdrop === 'none') return;
     const motion = settings.motion / 100;
@@ -236,6 +242,10 @@
     ctx.translate(w / 2 + Math.sin(time * .17) * w * .004 * motion, h / 2 + Math.cos(time * .13) * h * .004 * motion);
     ctx.scale(1.035, 1.035);
     ctx.drawImage(backdrop(w, h, settings, color), -w / 2, -h / 2, w, h);
+    const wire = Math.max(1.2, unitOf(w, h) * .0031);
+    const tick = Math.floor(time * 18); /* film-gate flicker cadence, deterministic */
+    drawWire(ctx, [[-w * .05, h * .17], [w * .26, h * .045], [w * .61, h * .19]], color, wire, tick);
+    drawWire(ctx, [[w * .42, h * .86], [w * .72, h * .99], [w * 1.06, h * .81]], color, wire * .9, tick + 31);
     ctx.restore();
 
     const haze = ctx.createRadialGradient(w * .5, h * .52, 0, w * .5, h * .52, Math.min(w, h) * .58);
@@ -289,10 +299,24 @@
     const lineEnter = U.smoother((time - (Number(line.time) || 0)) / .26);
     const lineAlpha = clamp(item.alpha == null ? 1 : item.alpha);
 
+    const zoomOn = settings.zoom === 'phrase';
+    /* Smart Zoom: the phrase punches in ~12% and settles with a cubic ease-out-back
+       overshoot, plus a seeded two-frame shake while the line is landing. */
+    const c1 = 1.70158, c3 = c1 + 1;
+    const backOut = p => { const q = clamp(p) - 1; return 1 + c3 * q * q * q + c1 * q * q; };
+    const punch = zoomOn ? .12 * (1 - backOut(lineEnter)) : 0;
+    const punchScale = 1 + punch;
+    const sinceEnter = Math.max(0, time - (Number(line.time) || 0));
+    const shakeAmp = zoomOn && motion > .05 ? Math.max(0, 1 - sinceEnter / .16) * layout.size * .028 * motion : 0;
+    const shakeTick = Math.floor(time * 24);
+    const shakeX = shakeAmp ? (hash(shakeTick * 7.3 + 11.1) - .5) * 2 * shakeAmp : 0;
+    const shakeY = shakeAmp ? (hash(shakeTick * 5.1 + 47.7) - .5) * 2 * shakeAmp : 0;
+
     ctx.save();
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.translate(w / 2, centerY);
+    ctx.translate(w / 2 + shakeX, centerY + shakeY);
+    ctx.scale(punchScale, punchScale);
     ctx.transform(1, 0, -.17, 1, 0, 0);
     ctx.scale(widthFit, 1);
     ctx.translate(-w / 2, -centerY);
@@ -315,29 +339,45 @@
         const scale = 1 + motion * (.115 * pulse + .018 * beat) - (entrance < .2 ? (1 - entrance) * .055 : 0);
         const lift = -motion * layout.size * (.025 * pulse + .006 * beat);
         const cx = x + wordWidth / 2, cy = top + rowIndex * layout.lineH;
+        /* Per-word italic shear and rotation, seeded by word position: each word
+           sits at its own angle, like hand-set gritty letterpress type. */
+        const wSeed = (Number(line.time) || 0) * 3.1 + wordIndex * 13.7 + rowIndex * 7.9 + hash(wordIndex * 1.618) * 2.4;
+        const wordShear = (hash(wSeed) - .5) * .075 * (.35 + motion * .65);
+        const wordRot = (hash(wSeed + 91.7) - .5) * .055 * (.35 + motion * .65);
+        /* Idle neon buzz: 24fps-seeded brightness wobble with occasional dropouts. */
+        const buzzTick = Math.floor(time * 24);
+        const buzz = hash(buzzTick * 7.3 + wordIndex * 1.71 + rowIndex * 3.7 + (Number(line.time) || 0));
+        const dropout = buzz > .94 ? .45 : 1;
+        const buzzAmp = (.86 + buzz * .14) * dropout;
         ctx.save();
         ctx.translate(cx, cy + lift);
+        ctx.transform(1, 0, wordShear, 1, 0, 0);
+        ctx.rotate(wordRot);
         ctx.scale(scale, scale);
         ctx.translate(-cx, -cy);
-        ctx.globalAlpha = alpha;
+        ctx.globalAlpha = alpha * buzzAmp;
 
-        if (active && motion > .08) {
-          const split = layout.size * .012 * motion * (1 + pulse);
+        /* Persistent faint chromatic fringe on every word; the active word beats harder. */
+        const splitBase = layout.size * (.0035 + .004 * motion);
+        const splitBeat = active && motion > .08 ? layout.size * .012 * motion * (1 + pulse) : 0;
+        const split = splitBase + splitBeat;
+        const fringeAlpha = alpha * (.055 + .05 * motion + (active ? (.12 + pulse * .22) * motion : 0));
+        if (fringeAlpha > .004) {
           ctx.globalCompositeOperation = 'screen';
-          ctx.globalAlpha = alpha * (.12 + pulse * .22) * motion;
+          ctx.globalAlpha = fringeAlpha * buzzAmp;
           ctx.fillStyle = '#ff2d95';
           ctx.fillText(word.text, x - split, cy);
           ctx.fillStyle = '#22e6ff';
           ctx.fillText(word.text, x + split, cy);
           ctx.globalCompositeOperation = 'source-over';
-          ctx.globalAlpha = alpha;
+          ctx.globalAlpha = alpha * buzzAmp;
         }
 
         if (glow > .01) {
           ctx.save();
           ctx.shadowColor = rgba(color, .95);
           ctx.shadowBlur = layout.size * (.12 + glow * .34);
-          ctx.globalAlpha = alpha * (.34 + glow * .34);
+          ctx.globalAlpha = alpha * (.34 + glow * .34) * buzzAmp;
           ctx.fillStyle = color;
           ctx.fillText(word.text, x, cy);
           ctx.restore();
@@ -351,7 +391,7 @@
         ctx.fillStyle = fill;
         ctx.fillText(word.text, x, cy);
         ctx.lineWidth = Math.max(.8, layout.size * .007);
-        ctx.strokeStyle = `rgba(255,255,255,${.12 + pulse * .16})`;
+        ctx.strokeStyle = `rgba(255,255,255,${(.12 + pulse * .16) * buzzAmp})`;
         ctx.strokeText(word.text, x, cy);
 
         if (active && motion > .32) {
@@ -359,7 +399,7 @@
           ctx.beginPath();
           ctx.rect(x - layout.size * .04, cy - layout.size * .08, wordWidth + layout.size * .08, layout.size * .055);
           ctx.clip();
-          ctx.globalAlpha = alpha * .34 * motion;
+          ctx.globalAlpha = alpha * .34 * motion * buzzAmp;
           ctx.fillStyle = '#ffffff';
           ctx.fillText(word.text, x + Math.sin(time * 83 + wordIndex * 2.1) * layout.size * .012, cy);
           ctx.restore();
@@ -377,7 +417,22 @@
     const color = activeColor(style, settings);
     const t = Number(time) || 0;
     if (!layer?.foregroundOnly) paintBackdrop(ctx, w, h, t, settings, color);
-    if (!layer?.backgroundOnly) paintWords(ctx, w, h, style, lines, t, settings, color);
+    if (!layer?.backgroundOnly) {
+      paintWords(ctx, w, h, style, lines, t, settings, color);
+      /* Optional entry flash: a two-frame white hit as the phrase lands. */
+      if (settings.zoom === 'phrase' && settings.motion > 5) {
+        const line = U.activeLine(lines, t)?.line;
+        const lineStart = Number(line?.time) || 0;
+        const dt = t - lineStart;
+        if (dt >= 0 && dt < .15) {
+          const flash = Math.pow(1 - dt / .15, 2.2) * .3 * (settings.motion / 100);
+          ctx.save();
+          ctx.fillStyle = `rgba(255,255,255,${flash.toFixed(4)})`;
+          ctx.fillRect(0, 0, w, h);
+          ctx.restore();
+        }
+      }
+    }
   }
   /* The style layer can keep the opaque artwork behind its outline/glow/placement pass. */
   chains.kefeSplitBackground = true;
@@ -436,6 +491,7 @@
     addRange('texture', 'Grain / embers', 0, 100, 1, '%');
     addSelect('backdrop', 'Backdrop', [['chains', 'Chains + wire'], ['wire', 'Wire only'], ['none', 'None']], true);
     addSelect('reveal', 'Reveal', [['words', 'Word by word'], ['line', 'Whole line']], true);
+    addSelect('zoom', 'Camera zoom', [['phrase', 'Phrase punch'], ['off', 'Off']], true);
     (gallery.closest('.kefe-lyric-effect-carousel') || gallery).insertAdjacentElement('afterend', host);
     const sync = () => { host.hidden = document.querySelector('.kefe-lyric-effect-option.active')?.dataset.effect !== 'chains'; };
     window.addEventListener('kefe-effect-change', sync); sync();
