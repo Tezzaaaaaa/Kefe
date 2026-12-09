@@ -63,20 +63,21 @@ for (const asset of ["app/chroma/spectrum-bloom.gif", "app/chroma/chromatic-orb.
     const html = readFileSync(pagePath, "utf8");
     const refs = [...html.matchAll(/(?:src|href)\s*=\s*["']([^"']+)["']/gi)].map((m) => m[1]);
     for (const ref of refs) checkLocalRef(pagePath, "index.html", ref, repoRoot);
-    /* The landing visualiser panel plays the three reference animations; each panel needs
-       its animated WebP and poster so the preview is never a blank stage. */
-    for (const scene of ["kaleido-tunnel", "caustic-waves", "cobalt-bloom"]) {
-      if (!html.includes(`data-visualiser-panel="${scene}"`)) failures.push(`Landing page is missing its ${scene} visualiser panel.`);
-      for (const ext of ["webp", "jpg"]) {
-        const asset = `apps/web/app/landing/${scene}${ext === "jpg" ? "-poster" : ""}.${ext}`;
-        if (!existsSync(resolve(repoRoot, asset))) failures.push(`Landing page is missing its visualiser asset: ${asset}`);
+    /* The root page publishes one carousel of official renderers: two production,
+       five reference-motion, and eight animated loops. Keep the totals and full-card
+       media contract aligned with the live visualiser inventory. */
+    const categories = [...html.matchAll(/\{ id: '[^']+', category: '(live|reference|gif)'/g)].map(match => match[1]);
+    for (const [category, count] of [["live", 2], ["reference", 5], ["gif", 8]]) {
+      if (categories.filter(value => value === category).length !== count) {
+        failures.push(`Landing visualiser carousel needs ${count} ${category} cards.`);
       }
     }
-    if (!/role="tablist"[^>]*aria-label="Choose a visualiser"/.test(html)) failures.push("Landing visualiser panel needs its tab list.");
-    /* The lyric deck is the landing's live treatment preview now; one card per
-       renderer the editor actually ships. */
-    for (const effect of ["apple", "dotmatrix"]) {
-      if (!html.includes(`data-deck-card="${effect}"`)) failures.push(`Landing page is missing its ${effect} lyric treatment card.`);
+    if (categories.length !== 15 || !html.includes("All official visualisers (15)")) {
+      failures.push("Landing visualiser carousel must contain all 15 official visualisers.");
+    }
+    if (!html.includes("Animated loop visualisers (8)")) failures.push("Landing page must identify its eight animated loop visualisers.");
+    if (!/#vis-carousel-stage \.vis-carousel-poster[\s\S]*?object-fit:\s*cover/.test(html)) {
+      failures.push("Landing visualiser cards must fill their shells with cover-fit media.");
     }
   }
 }

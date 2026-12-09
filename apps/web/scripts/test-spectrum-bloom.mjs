@@ -111,15 +111,17 @@ assert.match(shader, /clamp\(sourceUV, 0\.0, 1\.0\)/, "overhanging texels clamp 
 
 /* ── The page and standalone build reference the same runtime files ────────── */
 const page = read("index.html");
+const standaloneBuilder = read("scripts/build-chroma-standalone.mjs");
 for (const file of [
   "app/chroma/core.js",
   "app/chroma/renderer.js",
   "app/chroma/audio.js",
   "app/chroma/app.js",
-  "beui-src/spectrum-bloom-studio.js",
 ]) {
   assert.ok(page.includes(file), `index.html loads ${file}`);
+  assert.ok(standaloneBuilder.includes(`read(\"${file}\")`), `the standalone builder embeds ${file}`);
 }
+assert.ok(standaloneBuilder.includes("beui-src/spectrum-bloom-studio.js"), "the standalone builder bundles the React studio source");
 assert.ok(core.SCENES.some(scene => scene.source.endsWith("spectrum-bloom.gif")), "the bloom reference is registered");
 assert.ok(core.SCENES.some(scene => scene.source.endsWith("chromatic-orb.gif")), "the orb is the second registered scene");
 const studio = read("beui-src/spectrum-bloom-studio.js");
