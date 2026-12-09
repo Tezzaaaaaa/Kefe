@@ -1,0 +1,445 @@
+/* KEFE Chains — gritty neon lyric punches over procedural chain and barbed-wire art.
+   The renderer is deterministic for offline export and intentionally uses no downloaded assets. */
+(() => {
+  'use strict';
+  const U = window.kefeEffectUtils;
+  const E = window.kefeEffects = window.kefeEffects || {};
+  if (!U) { console.error('[chains] effects/core.js is required'); return; }
+
+  const SETTINGS_KEY = 'kefe.chains.settings.v1';
+  const DEFAULTS = {
+    color: '#78ff2a',
+    glow: 72,
+    motion: 58,
+    backdrop: 'chains',
+    reveal: 'words',
+    casing: 'original',
+    texture: 52
+  };
+  const clamp = (value, min = 0, max = 1) => Math.max(min, Math.min(max, Number(value) || 0));
+  const validColor = value => /^#[0-9a-f]{6}$/i.test(String(value || ''));
+  const normaliseSettings = value => {
+    const next = { ...DEFAULTS, ...(value && typeof value === 'object' ? value : {}) };
+    next.color = validColor(next.color) ? next.color.toLowerCase() : DEFAULTS.color;
+    next.glow = clamp(next.glow, 0, 100);
+    next.motion = clamp(next.motion, 0, 100);
+    next.texture = clamp(next.texture, 0, 100);
+    if (!['chains', 'wire', 'none'].includes(next.backdrop)) next.backdrop = DEFAULTS.backdrop;
+    if (!['words', 'line'].includes(next.reveal)) next.reveal = DEFAULTS.reveal;
+    if (!['original', 'upper', 'lower'].includes(next.casing)) next.casing = DEFAULTS.casing;
+    return next;
+  };
+  const readSettings = () => {
+    try { return normaliseSettings(JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null')); }
+    catch (_) { return { ...DEFAULTS }; }
+  };
+  window.kefeChainsSettings = readSettings();
+
+  function rgb(hex) {
+    const value = validColor(hex) ? hex : DEFAULTS.color;
+    return { r: parseInt(value.slice(1, 3), 16), g: parseInt(value.slice(3, 5), 16), b: parseInt(value.slice(5, 7), 16) };
+  }
+  function rgba(hex, alpha) {
+    const c = rgb(hex);
+    return `rgba(${c.r},${c.g},${c.b},${clamp(alpha).toFixed(4)})`;
+  }
+  function mix(hex, target, amount) {
+    const a = rgb(hex), b = rgb(target), t = clamp(amount);
+    const channel = (x, y) => Math.round(x + (y - x) * t).toString(16).padStart(2, '0');
+    return `#${channel(a.r, b.r)}${channel(a.g, b.g)}${channel(a.b, b.b)}`;
+  }
+  function hash(value) {
+    const n = Math.sin(value * 12.9898 + 78.233) * 43758.5453;
+    return n - Math.floor(n);
+  }
+  function setFont(ctx, size, style) {
+    const contract = window.KEFE_TYPE?.effects?.chains || {};
+    const family = style?.kefeMotionFont || contract.family || 'Anton';
+    ctx.font = `900 ${Math.max(12, Number(size) || 48)}px "${family}", "Arial Narrow", Impact, sans-serif`;
+  }
+  function activeColor(style, settings) {
+    const custom = window.kefeStyle?.state?.(style?.effect || 'chains')?.textColor;
+    return validColor(custom) ? custom.toLowerCase() : settings.color;
+  }
+  function applyCasing(text, casing) {
+    if (casing === 'upper') return String(text || '').toUpperCase();
+    if (casing === 'lower') return String(text || '').toLowerCase();
+    return String(text || '');
+  }
+
+  /* ---------------------------------------------------------------- backdrop */
+  const backdropCache = new Map();
+  function drawLink(ctx, x, y, angle, size, color, alternate) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    if (alternate) ctx.scale(1, .72);
+    const metal = ctx.createLinearGradient(0, -size * .34, 0, size * .34);
+    metal.addColorStop(0, '#050607');
+    metal.addColorStop(.24, '#697077');
+    metal.addColorStop(.48, '#c1c7c9');
+    metal.addColorStop(.62, '#3b4145');
+    metal.addColorStop(1, '#08090a');
+    ctx.lineWidth = Math.max(2, size * .145);
+    ctx.strokeStyle = metal;
+    ctx.shadowColor = 'rgba(0,0,0,.9)';
+    ctx.shadowBlur = size * .22;
+    ctx.shadowOffsetY = size * .08;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, size * .56, size * .31, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.shadowColor = rgba(color, .24);
+    ctx.shadowBlur = size * .18;
+    ctx.shadowOffsetY = 0;
+    ctx.lineWidth = Math.max(.7, size * .026);
+    ctx.strokeStyle = 'rgba(235,242,240,.42)';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, size * .51, size * .265, 0, Math.PI * 1.08, Math.PI * 1.72);
+    ctx.stroke();
+    ctx.restore();
+  }
+  function quadraticPoint(points, t) {
+    const [a, b, c] = points, u = 1 - t;
+    return {
+      x: u * u * a[0] + 2 * u * t * b[0] + t * t * c[0],
+      y: u * u * a[1] + 2 * u * t * b[1] + t * t * c[1],
+      dx: 2 * u * (b[0] - a[0]) + 2 * t * (c[0] - b[0]),
+      dy: 2 * u * (b[1] - a[1]) + 2 * t * (c[1] - b[1])
+    };
+  }
+  function drawChainCurve(ctx, points, size, color) {
+    const [a, , c] = points;
+    const length = Math.hypot(c[0] - a[0], c[1] - a[1]) * 1.12;
+    const count = Math.max(3, Math.round(length / (size * .82)));
+    for (let i = 0; i < count; i++) {
+      const p = quadraticPoint(points, (i + .5) / count);
+      drawLink(ctx, p.x, p.y, Math.atan2(p.dy, p.dx), size, color, i % 2 === 1);
+    }
+  }
+  function drawWire(ctx, points, color, width) {
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#08090a';
+    ctx.lineWidth = width * 3.2;
+    ctx.beginPath();
+    ctx.moveTo(points[0][0], points[0][1]);
+    for (let i = 1; i < points.length - 1; i++) {
+      const p = quadraticPoint(points.slice(i - 1, i + 2), .5);
+      ctx.lineTo(p.x, p.y);
+    }
+    const last = points[points.length - 1];
+    ctx.lineTo(last[0], last[1]);
+    ctx.stroke();
+    ctx.strokeStyle = '#72797b';
+    ctx.lineWidth = width;
+    ctx.stroke();
+    const [a, , c] = points;
+    const length = Math.hypot(c[0] - a[0], c[1] - a[1]);
+    const barbs = Math.max(4, Math.round(length / (width * 15)));
+    for (let i = 1; i < barbs; i++) {
+      const p = quadraticPoint(points, i / barbs);
+      const angle = Math.atan2(p.dy, p.dx);
+      for (const side of [-1, 1]) {
+        const barbAngle = angle + side * .72;
+        const bx = p.x + Math.cos(barbAngle) * width * 7;
+        const by = p.y + Math.sin(barbAngle) * width * 7;
+        ctx.strokeStyle = '#92999a';
+        ctx.lineWidth = Math.max(1, width * .72);
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(bx, by); ctx.stroke();
+        ctx.fillStyle = '#b5bbbb';
+        ctx.beginPath();
+        ctx.moveTo(bx + Math.cos(barbAngle) * width * 2.4, by + Math.sin(barbAngle) * width * 2.4);
+        ctx.lineTo(bx + Math.cos(barbAngle + 2.2) * width * 2, by + Math.sin(barbAngle + 2.2) * width * 2);
+        ctx.lineTo(bx + Math.cos(barbAngle - 2.2) * width * 2, by + Math.sin(barbAngle - 2.2) * width * 2);
+        ctx.closePath(); ctx.fill();
+      }
+    }
+    ctx.shadowColor = rgba(color, .22);
+    ctx.shadowBlur = width * 5;
+    ctx.strokeStyle = rgba(color, .28);
+    ctx.lineWidth = Math.max(.6, width * .35);
+    ctx.stroke();
+    ctx.restore();
+  }
+  function makeBackdrop(w, h, settings, color) {
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.ceil(w));
+    canvas.height = Math.max(1, Math.ceil(h));
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return canvas;
+    const unit = Math.min(w, h);
+    ctx.fillStyle = '#040506';
+    ctx.fillRect(0, 0, w, h);
+    const ambient = ctx.createRadialGradient(w * .5, h * .46, 0, w * .5, h * .5, Math.max(w, h) * .7);
+    ambient.addColorStop(0, '#181c1d');
+    ambient.addColorStop(.42, '#0b0e0f');
+    ambient.addColorStop(1, '#030405');
+    ctx.fillStyle = ambient;
+    ctx.fillRect(0, 0, w, h);
+
+    /* Low smoke clouds keep the black from feeling flat without competing with the words. */
+    for (let i = 0; i < 8; i++) {
+      const x = hash(i + 4) * w, y = hash(i + 19) * h, r = unit * (.18 + hash(i + 31) * .3);
+      const smoke = ctx.createRadialGradient(x, y, 0, x, y, r);
+      smoke.addColorStop(0, `rgba(120,130,128,${.018 + hash(i + 2) * .025})`);
+      smoke.addColorStop(1, 'rgba(80,90,88,0)');
+      ctx.fillStyle = smoke;
+      ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+
+    if (settings.backdrop !== 'none') {
+      const link = unit * .064;
+      if (settings.backdrop === 'chains') {
+        drawChainCurve(ctx, [[-w * .12, h * .01], [w * .18, h * .2], [w * .54, h * .115]], link, color);
+        drawChainCurve(ctx, [[w * .52, -h * .06], [w * .82, h * .13], [w * 1.12, h * .015]], link * .92, color);
+        drawChainCurve(ctx, [[-w * .12, h * .99], [w * .18, h * .79], [w * .57, h * .91]], link * 1.08, color);
+        drawChainCurve(ctx, [[w * .5, h * 1.07], [w * .82, h * .85], [w * 1.12, h * .97]], link, color);
+        drawChainCurve(ctx, [[w * 1.04, h * .08], [w * .91, h * .42], [w * 1.06, h * .78]], link * .78, color);
+      }
+      const wire = Math.max(1.2, unit * .0031);
+      drawWire(ctx, [[-w * .05, h * .17], [w * .26, h * .045], [w * .61, h * .19]], color, wire);
+      drawWire(ctx, [[w * .42, h * .86], [w * .72, h * .99], [w * 1.06, h * .81]], color, wire * .9);
+    }
+
+    /* Fine deterministic grain; generated once per cached backdrop, not once per frame. */
+    const grain = clamp(settings.texture / 100);
+    const dots = Math.round(500 + grain * 1700);
+    for (let i = 0; i < dots; i++) {
+      const light = hash(i * 3 + 11) > .52;
+      ctx.fillStyle = light ? `rgba(255,255,255,${.012 + hash(i + 7) * .045 * grain})` : `rgba(0,0,0,${.04 + hash(i + 9) * .12 * grain})`;
+      const size = .5 + hash(i + 21) * 1.5;
+      ctx.fillRect(hash(i + 3) * w, hash(i + 13) * h, size, size);
+    }
+    const vignette = ctx.createRadialGradient(w / 2, h / 2, unit * .2, w / 2, h / 2, Math.max(w, h) * .68);
+    vignette.addColorStop(0, 'rgba(0,0,0,0)');
+    vignette.addColorStop(.72, 'rgba(0,0,0,.18)');
+    vignette.addColorStop(1, 'rgba(0,0,0,.72)');
+    ctx.fillStyle = vignette;
+    ctx.fillRect(0, 0, w, h);
+    return canvas;
+  }
+  function backdrop(w, h, settings, color) {
+    const key = `${w}x${h}|${settings.backdrop}|${settings.texture}|${color}`;
+    let canvas = backdropCache.get(key);
+    if (!canvas) {
+      canvas = makeBackdrop(w, h, settings, color);
+      backdropCache.set(key, canvas);
+      if (backdropCache.size > 7) backdropCache.delete(backdropCache.keys().next().value);
+    }
+    return canvas;
+  }
+  function paintBackdrop(ctx, w, h, time, settings, color) {
+    if (settings.backdrop === 'none') return;
+    const motion = settings.motion / 100;
+    ctx.save();
+    ctx.translate(w / 2 + Math.sin(time * .17) * w * .004 * motion, h / 2 + Math.cos(time * .13) * h * .004 * motion);
+    ctx.scale(1.035, 1.035);
+    ctx.drawImage(backdrop(w, h, settings, color), -w / 2, -h / 2, w, h);
+    ctx.restore();
+
+    const haze = ctx.createRadialGradient(w * .5, h * .52, 0, w * .5, h * .52, Math.min(w, h) * .58);
+    haze.addColorStop(0, rgba(color, .055 + settings.glow / 100 * .045));
+    haze.addColorStop(.55, rgba(color, .018));
+    haze.addColorStop(1, rgba(color, 0));
+    ctx.fillStyle = haze;
+    ctx.fillRect(0, 0, w, h);
+
+    /* Floating embers/dust add the small signs of life seen in the reference. */
+    const count = Math.round(24 + settings.texture * .38);
+    for (let i = 0; i < count; i++) {
+      const speed = 5 + hash(i + 81) * 16;
+      const x = (hash(i + 5) * w + time * speed * (.2 + motion * .5)) % w;
+      const y = (hash(i + 27) * h - time * speed * (.35 + motion * .65) + h * 2) % h;
+      const flicker = .25 + .75 * Math.abs(Math.sin(time * (1.2 + hash(i + 41) * 2.8) + i));
+      const radius = .45 + hash(i + 61) * 1.35;
+      ctx.fillStyle = rgba(i % 5 === 0 ? mix(color, '#ffffff', .35) : color, (.08 + hash(i + 73) * .28) * flicker * motion);
+      ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  /* ------------------------------------------------------------------- text */
+  function paintWords(ctx, w, h, style, lines, time, settings, color) {
+    const stack = U.lineStack(lines, time, .24, .2);
+    const item = stack.find(entry => entry.role === 'cur') || stack[stack.length - 1];
+    if (!item?.line) return;
+    const line = item.line;
+    let words = U.wordsFor(line, item.next);
+    if (!words.length) return;
+    words = words.map(word => ({ ...word, text: applyCasing(word.text, settings.casing) })).filter(word => word.text);
+    if (!words.length) return;
+
+    const safe = U.safeArea?.(w, h) || { left: w * .05, top: h * .05, width: w * .9, height: h * .9 };
+    const base = Math.max(30, (Number(style?.fontSize) || Math.min(w, h) * .13) * 1.52);
+    const maxWidth = safe.width * .84;
+    const maxHeight = safe.height * .58;
+    const set = (target, size) => setFont(target, size, style);
+    const layout = U.fitWordRows(ctx, words, {
+      setFont: set, size: base, minSize: 22, maxWidth, maxHeight,
+      gapEm: .22, lineHeight: .98, maxLines: 4, headroom: 1.16
+    });
+    setFont(ctx, layout.size, style);
+    const widest = Math.max(1, ...layout.rows.map(row => row.width));
+    const widthFit = Math.min(1, maxWidth / widest);
+    const blockH = layout.rows.length * layout.lineH;
+    const centerY = h * .515;
+    const top = centerY - blockH / 2 + layout.lineH / 2;
+    const motion = settings.motion / 100;
+    const glow = settings.glow / 100;
+    const lineEnter = U.smoother((time - (Number(line.time) || 0)) / .26);
+    const lineAlpha = clamp(item.alpha == null ? 1 : item.alpha);
+
+    ctx.save();
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.translate(w / 2, centerY);
+    ctx.transform(1, 0, -.17, 1, 0, 0);
+    ctx.scale(widthFit, 1);
+    ctx.translate(-w / 2, -centerY);
+
+    layout.rows.forEach((row, rowIndex) => {
+      let x = w / 2 - row.width / 2;
+      row.words.forEach((word, wordIndex) => {
+        const wordWidth = ctx.measureText(word.text).width;
+        const progress = U.wordProgress(word, time, .13);
+        const active = time >= word.time && time < word.endTime;
+        const entrance = settings.reveal === 'line'
+          ? lineEnter
+          : U.smoother((time - (word.time - .13)) / .2);
+        let alpha = lineAlpha * (settings.reveal === 'line' ? lineEnter : .13 + .87 * entrance);
+        if (settings.reveal === 'words' && time >= word.endTime) alpha *= .94;
+        if (alpha <= .005) { x += wordWidth + layout.gap; return; }
+
+        const pulse = active ? Math.sin(Math.PI * clamp(progress.raw)) : 0;
+        const beat = Math.sin(time * 5.2 + wordIndex * .73 + rowIndex * .31);
+        const scale = 1 + motion * (.115 * pulse + .018 * beat) - (entrance < .2 ? (1 - entrance) * .055 : 0);
+        const lift = -motion * layout.size * (.025 * pulse + .006 * beat);
+        const cx = x + wordWidth / 2, cy = top + rowIndex * layout.lineH;
+        ctx.save();
+        ctx.translate(cx, cy + lift);
+        ctx.scale(scale, scale);
+        ctx.translate(-cx, -cy);
+        ctx.globalAlpha = alpha;
+
+        if (active && motion > .08) {
+          const split = layout.size * .012 * motion * (1 + pulse);
+          ctx.globalCompositeOperation = 'screen';
+          ctx.globalAlpha = alpha * (.12 + pulse * .22) * motion;
+          ctx.fillStyle = '#ff2d95';
+          ctx.fillText(word.text, x - split, cy);
+          ctx.fillStyle = '#22e6ff';
+          ctx.fillText(word.text, x + split, cy);
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = alpha;
+        }
+
+        if (glow > .01) {
+          ctx.save();
+          ctx.shadowColor = rgba(color, .95);
+          ctx.shadowBlur = layout.size * (.12 + glow * .34);
+          ctx.globalAlpha = alpha * (.34 + glow * .34);
+          ctx.fillStyle = color;
+          ctx.fillText(word.text, x, cy);
+          ctx.restore();
+        }
+
+        const fill = ctx.createLinearGradient(0, cy - layout.size * .46, 0, cy + layout.size * .46);
+        fill.addColorStop(0, mix(color, '#ffffff', .58));
+        fill.addColorStop(.2, mix(color, '#ffffff', .12));
+        fill.addColorStop(.62, color);
+        fill.addColorStop(1, mix(color, '#000000', .24));
+        ctx.fillStyle = fill;
+        ctx.fillText(word.text, x, cy);
+        ctx.lineWidth = Math.max(.8, layout.size * .007);
+        ctx.strokeStyle = `rgba(255,255,255,${.12 + pulse * .16})`;
+        ctx.strokeText(word.text, x, cy);
+
+        if (active && motion > .32) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(x - layout.size * .04, cy - layout.size * .08, wordWidth + layout.size * .08, layout.size * .055);
+          ctx.clip();
+          ctx.globalAlpha = alpha * .34 * motion;
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(word.text, x + Math.sin(time * 83 + wordIndex * 2.1) * layout.size * .012, cy);
+          ctx.restore();
+        }
+        ctx.restore();
+        x += wordWidth + layout.gap;
+      });
+    });
+    ctx.restore();
+  }
+
+  function chains(ctx, w, h, style, lines, time, _artwork, layer) {
+    if (!Array.isArray(lines) || !lines.length || !ctx) return;
+    const settings = window.kefeChainsSettings || DEFAULTS;
+    const color = activeColor(style, settings);
+    const t = Number(time) || 0;
+    if (!layer?.foregroundOnly) paintBackdrop(ctx, w, h, t, settings, color);
+    if (!layer?.backgroundOnly) paintWords(ctx, w, h, style, lines, t, settings, color);
+  }
+  /* The style layer can keep the opaque artwork behind its outline/glow/placement pass. */
+  chains.kefeSplitBackground = true;
+  E.chains = chains;
+
+  /* ------------------------------------------------------------------ UI */
+  function mountControls() {
+    const gallery = document.getElementById('lyricEffectOptions');
+    if (!gallery || document.getElementById('kefeChainsControls')) return;
+    const host = document.createElement('div');
+    host.className = 'kefe-chains-controls';
+    host.id = 'kefeChainsControls';
+    const title = document.createElement('div');
+    title.className = 'kefe-chains-controls-title';
+    title.textContent = 'Chains look';
+    host.appendChild(title);
+    const addSelect = (key, label, options, wide = false) => {
+      const wrap = document.createElement('label');
+      wrap.className = 'kefe-chains-control' + (wide ? ' kefe-chains-control-wide' : '');
+      const name = document.createElement('span'); name.textContent = label;
+      const select = document.createElement('select'); select.className = 'kefe-select'; select.dataset.setting = key;
+      select.setAttribute('aria-label', label);
+      options.forEach(([value, text]) => { const option = document.createElement('option'); option.value = value; option.textContent = text; select.appendChild(option); });
+      select.value = String(window.kefeChainsSettings[key]);
+      select.addEventListener('change', () => {
+        window.kefeChainsSettings[key] = select.value;
+        try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(window.kefeChainsSettings)); } catch (_) {}
+        window.kefeLyrics?.redraw?.();
+      });
+      wrap.append(name, select); host.appendChild(wrap);
+    };
+    const addRange = (key, label, min, max, step, suffix) => {
+      const wrap = document.createElement('label');
+      wrap.className = 'kefe-chains-control';
+      const head = document.createElement('span');
+      const name = document.createElement('b'); name.textContent = label;
+      const output = document.createElement('output'); output.textContent = window.kefeChainsSettings[key] + suffix;
+      head.append(name, output);
+      const input = document.createElement('input'); input.type = 'range'; input.min = min; input.max = max; input.step = step; input.value = window.kefeChainsSettings[key];
+      input.setAttribute('aria-label', label);
+      input.addEventListener('input', () => {
+        const value = Number(input.value);
+        window.kefeChainsSettings[key] = value; output.textContent = value + suffix;
+        try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(window.kefeChainsSettings)); } catch (_) {}
+        window.kefeLyrics?.redraw?.();
+      });
+      wrap.append(head, input); host.appendChild(wrap);
+    };
+    addSelect('color', 'Neon colour', [
+      ['#78ff2a', 'Toxic green'], ['#ff6a00', 'Hot orange'], ['#32a7ff', 'Ice blue'],
+      ['#ff2d55', 'Blood red'], ['#c77dff', 'Ultraviolet'], ['#f4f4f4', 'White']
+    ]);
+    addSelect('casing', 'Letter case', [['original', 'Original'], ['upper', 'UPPERCASE'], ['lower', 'lowercase']]);
+    addRange('glow', 'Glow', 0, 100, 1, '%');
+    addRange('motion', 'Punch / motion', 0, 100, 1, '%');
+    addRange('texture', 'Grain / embers', 0, 100, 1, '%');
+    addSelect('backdrop', 'Backdrop', [['chains', 'Chains + wire'], ['wire', 'Wire only'], ['none', 'None']], true);
+    addSelect('reveal', 'Reveal', [['words', 'Word by word'], ['line', 'Whole line']], true);
+    (gallery.closest('.kefe-lyric-effect-carousel') || gallery).insertAdjacentElement('afterend', host);
+    const sync = () => { host.hidden = document.querySelector('.kefe-lyric-effect-option.active')?.dataset.effect !== 'chains'; };
+    window.addEventListener('kefe-effect-change', sync); sync();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountControls, { once: true });
+  else mountControls();
+})();

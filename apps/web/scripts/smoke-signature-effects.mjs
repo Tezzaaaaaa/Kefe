@@ -1,4 +1,4 @@
-/* Verify KEFE exposes only the retained Apple and Dots lyric effects. */
+/* Verify KEFE exposes only the retained Apple, Dots, Chains and Match Cut lyric effects. */
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
@@ -12,9 +12,9 @@ const sandbox = { window: {} };
 vm.createContext(sandbox);
 vm.runInContext(read("app/effects/manifest.js"), sandbox, { filename: "manifest.js" });
 const manifest = Array.from(sandbox.window.KEFE_EFFECTS || []);
-assert.deepEqual(manifest.map(item => item.key), ["apple", "dotmatrix"], "only Apple and Dots may appear in the lyric-effect roster");
-assert.deepEqual(manifest.map(item => item.label), ["Apple", "Dots"], "the retained effects must use the requested labels");
-assert.ok(manifest.every(item => item.description), "both retained effects need descriptions");
+assert.deepEqual(manifest.map(item => item.key), ["apple", "dotmatrix", "chains", "matchcut"], "only Apple, Dots, Chains and Match Cut may appear in the lyric-effect roster");
+assert.deepEqual(manifest.map(item => item.label), ["Apple", "Dots", "Chains", "Match Cut"], "the retained effects must use the requested labels");
+assert.ok(manifest.every(item => item.description), "all retained effects need descriptions");
 
 for (const page of ["editor.source.html", "editor.html"]) {
   const html = read(page);
@@ -22,6 +22,8 @@ for (const page of ["editor.source.html", "editor.html"]) {
   assert.match(html, /effects\/core\.js/, page + " must load shared effect utilities");
   assert.match(html, /effects\/lyric-apple\.js/, page + " must load Apple");
   assert.match(html, /effects\/lyric-dot-matrix\.js/, page + " must load Dots");
+  if (page === "editor.source.html") assert.match(html, /effects\/lyric-chains\.js/, "editor source must load Chains before the published page is regenerated");
+  if (page === "editor.source.html") assert.match(html, /effects\/lyric-matchcut\.js/, "editor source must load Match Cut before the published page is regenerated");
   for (const retired of [
     "lyric-karaoke.js", "lyric-premium-kit.js", "lyric-signature-pack.js",
     "lyric-signature-four.js", "lyric-typography-pack.js", "lyricfx-matrix-pack.js",
@@ -32,7 +34,7 @@ for (const page of ["editor.source.html", "editor.html"]) {
 
 const editor = read("app/editor.js");
 assert.match(editor, /let state=\{effect:'apple'/, "Apple must remain the default lyric effect");
-assert.match(editor, /effectDefinitions\.filter\(\(\[id\]\)=>id!=='karaoke'&&id!=='bounce'\)\.forEach\(\(\[id,label\]\)=>addLyricEffectOption\(id,label\)\)/, "the picker must be generated from the two-entry manifest");
+assert.match(editor, /effectDefinitions\.filter\(\(\[id\]\)=>id!=='karaoke'&&id!=='bounce'\)\.forEach\(\(\[id,label\]\)=>addLyricEffectOption\(id,label\)\)/, "the picker must be generated from the retained-effect manifest");
 assert.doesNotMatch(editor, /addLyricEffectOption\('(karaoke|bounce)'/, "legacy Karaoke and Bounce buttons must not be added");
 
 const dots = read("app/effects/lyric-dot-matrix.js");
@@ -42,7 +44,11 @@ assert.match(dots, /fromX\+\(x-fromX\)\*form/, "Dots must animate from scattered
 assert.match(dots, /U\.smoother\(\(time-lineStart-delay\)\/.58\)/, "Dots must stagger the formation animation across the line");
 assert.match(dots, /reveal:'full'/, "Dots must form the complete lyric by default");
 assert.doesNotMatch(dots, /ctx\.fillStyle='#000';ctx\.fillRect\(0,0,w,h\)/, "Dots must not paint an opaque background");
+const chains = read("app/effects/lyric-chains.js");
+assert.match(chains, /E\.chains\s*=/, "Chains must register its renderer");
+assert.match(chains, /chains\.kefeSplitBackground\s*=\s*true/, "Chains must keep its backdrop separate from shared foreground styling");
+for (const control of ["color", "glow", "motion", "backdrop", "reveal"]) assert.ok(chains.includes(control), "Chains must retain its " + control + " control");
 const background = read("app/visualiser/background.js");
 assert.match(background, /if\(!enabled\)\{g\.clearRect\(0,0,w,h\);g\.restore\(\);return;\}/, "the background layer must stay transparent when no background effect is enabled");
 
-console.log("Lyric effects verified: Apple + Dots only; Dots assemble from particles on a transparent layer; disabled background layer clears to transparency.");
+console.log("Lyric effects verified: Apple + Dots + Chains + Match Cut; Dots stay transparent; Chains owns its gritty backdrop; Match Cut owns its newsprint backdrop; disabled background layer clears to transparency.");

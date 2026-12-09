@@ -11,6 +11,8 @@
   const families = {
     ui:                  'Open Sans',
     apple:               'SF Pro Display',
+    chains:              'Anton',
+    matchcut:            'VogueNoir',
     brat:                'Archivo Narrow',
     eternal:             'Homemade Apple',
     tracklist:           'Kefe Tracklist Cursive',
@@ -148,6 +150,8 @@
 
   const effects = {
     apple:      { family: families.apple,       weight: 700, min: 42, max: 150, lineHeight: 1.08, tracking: -.020, align: 'center', case: 'none',  opticalScale: 1.00 },
+    chains:     { family: families.chains,      weight: 900, min: 42, max: 260, lineHeight: .98, tracking: -.020, align: 'center', case: 'none',  opticalScale: 1.00 },
+    matchcut:   { family: families.matchcut,    weight: 400, min: 32, max: 210, lineHeight: .95, tracking: 0,      align: 'center', case: 'none',  opticalScale: 1.00 },
     textswap:   { family: families.ui,          weight: 750, min: 30, max: 180, lineHeight: 1.06, tracking: -.015, align: 'center', case: 'none', opticalScale: 1.00 },
     lyricpull:  { family: families.ui,          weight: 800, min: 32, max: 190, lineHeight: 1.12, tracking: -.02, align: 'center', case: 'none', opticalScale: 1.00 },
     sigfrost:   { family: families.ui,           weight: 650, min: 34, max: 150, lineHeight: .94, tracking: -.055, align: 'center', case: 'none', opticalScale: 1.00 },

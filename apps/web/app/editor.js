@@ -625,9 +625,10 @@
           // Display mode / case come from the lyric studio; colours, size, outline, glow and placement from the style layer.
           const shown=studio?studio.shape(state.lines,state.effect):state.lines;
           const style=styler?styler.style(currentStyle()):currentStyle();
-          const paintEffect=g=>{
-            fn(g,W,H,style,shown,effT,titleArtImage);
+          const paintEffect=(g,layer)=>{
+            fn(g,W,H,style,shown,effT,titleArtImage,layer);
           };
+          paintEffect.kefeSplitBackground=fn.kefeSplitBackground===true;
           // Apple lyrics scroll beneath the pinned title-card header; other effects use the full canvas.
           if(!lyricLayer)lyricLayer=document.createElement('canvas');
           if(lyricLayer.width!==W||lyricLayer.height!==H){lyricLayer.width=W;lyricLayer.height=H;}
@@ -849,7 +850,9 @@
     const style=styler?.style?styler.style(base):base;
     const lines=[effectPreviewLine(EFFECT_PREVIEW_PHRASE)];
     try{
-      if(styler?.post)styler.post(ctx,W,H,target=>fn(target,W,H,style,lines,time,null),id);
+      const paintEffect=(target,layer)=>fn(target,W,H,style,lines,time,null,layer);
+      paintEffect.kefeSplitBackground=fn.kefeSplitBackground===true;
+      if(styler?.post)styler.post(ctx,W,H,paintEffect,id);
       else fn(ctx,W,H,style,lines,time,null);
       return true;
     }catch(error){

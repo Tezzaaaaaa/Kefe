@@ -71,7 +71,9 @@ The preview combines the lyric/title-card canvas with a dedicated visualiser can
 
 ### Lyric effects
 
-The editor includes 53 lyric effects: Karaoke, Bounce Karaoke, Apple, and 50 Signature LyricFX effects grouped as Kinetic Dynamics, Glow Shaders, Cyber Networks, Rare Gem Treatments, Liquid & Organic, and Dimensional Depth.
+The editor includes four core lyric effects: **Apple**, **Dots**, **Chains**, and **Match Cut**. Chains recreates the gritty neon lyric-video treatment with oversized italic display type, word-by-word punch animations, procedural chain and barbed-wire artwork, grain, embers, and controls for colour, glow, motion, casing, reveal style and backdrop.
+
+Match Cut recreates the cinematic editorial broadsheet look: a procedurally drawn newspaper page (Didone nameplate, faux columns and a halftone press photo), words that ink themselves in as they are sung, a yellow marker sweep behind the active word, and a hand-drawn “match-cut” circle scribbled over it. Controls cover paper tint, marker colour, circle pen colour, match-cut punch, print grain, reveal style, casing and backdrop.
 
 Effects provide different animation and typography treatments. Available controls depend on the selected effect. Use the shared style controls for colours, text size, placement, outline and glow, with font overrides where available.
 
