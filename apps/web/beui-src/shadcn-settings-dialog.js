@@ -60,6 +60,10 @@ function SettingsDialog({ api, host }) {
   const [container, setContainer] = React.useState(null);
   const [, rerender] = React.useReducer(n => n + 1, 0);
   const previousFocus = React.useRef(null);
+  React.useEffect(() => {
+    window.kefeToolbarPreferences = toolbarPrefs;
+    window.dispatchEvent(new CustomEvent('kefe-toolbar-preferences-change', { detail: toolbarPrefs }));
+  }, [toolbarPrefs]);
   const [toolbarPrefs, setToolbarPrefs] = React.useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem("kefe.toolbar.preferences") || "{}");
