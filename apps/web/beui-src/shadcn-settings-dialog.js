@@ -60,10 +60,6 @@ function SettingsDialog({ api, host }) {
   const [container, setContainer] = React.useState(null);
   const [, rerender] = React.useReducer(n => n + 1, 0);
   const previousFocus = React.useRef(null);
-  React.useEffect(() => {
-    window.kefeToolbarPreferences = toolbarPrefs;
-    window.dispatchEvent(new CustomEvent('kefe-toolbar-preferences-change', { detail: toolbarPrefs }));
-  }, [toolbarPrefs]);
   const [toolbarPrefs, setToolbarPrefs] = React.useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem("kefe.toolbar.preferences") || "{}");
@@ -79,6 +75,10 @@ function SettingsDialog({ api, host }) {
       return next;
     });
   };
+  React.useEffect(() => {
+    window.kefeToolbarPreferences = toolbarPrefs;
+    window.dispatchEvent(new CustomEvent('kefe-toolbar-preferences-change', { detail: toolbarPrefs }));
+  }, [toolbarPrefs]);
   const groups = api.schema().map((group, index) => {
     const title = group.title || group.group || group.label || `Group ${index + 1}`;
     return { id: group.id || slugify(title), title, items: group.items || [] };
