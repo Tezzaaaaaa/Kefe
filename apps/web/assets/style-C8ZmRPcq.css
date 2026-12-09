@@ -21,3 +21,5 @@
 .shad-toolbar-help strong{color:var(--shad-foreground)}
 .shad-toolbar-pref-row{display:flex;align-items:center;justify-content:space-between;gap:14px}
 .shad-toolbar-reset{justify-self:start}
+
+.kefe-floating-toolbar.is-preview-docked .kft-grip{display:inline-flex;align-items:center;justify-content:center}
