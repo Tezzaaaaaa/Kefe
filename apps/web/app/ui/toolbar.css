@@ -794,3 +794,5 @@ html .kefe-editor .kefe-timeline > #kefeFloatingToolbar > .kft-bar {
 
 
 .kefe-floating-toolbar.is-preview-docked .kft-grip { display: inline-flex; align-items: center; justify-content: center; }
+
+.kefe-floating-toolbar.is-preview-docked .kft-grip { touch-action: none; user-select: none; -webkit-user-select: none; }
