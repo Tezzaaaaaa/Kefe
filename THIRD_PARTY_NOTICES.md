@@ -33,24 +33,15 @@ Official source index: https://github.com/google/fonts
 
 UnifrakturMaguntia ships unmodified under its upstream filename (`UnifrakturMaguntia-Book.ttf`). The KEFE stylesheet labels its `@font-face` family "Kefe Blackletter" purely as a CSS handle; this does not rename or modify the font, and the upstream Reserved Font Name notice in `unifrakturmaguntia/OFL.txt` is retained unchanged.
 
-## KEFE original merged fonts
+## Font provenance hold
 
-The following are identified in the KEFE typography registry with an asterisk (`*`) as KEFE original merged-font creations:
-
-- AuraSerif *
-- BlockParty *
-- Kefe Tracklist Cursive *
-- VogueNoir *
-- BubblegumDisplay *
-- Boulder *
-
-See [the KEFE custom-font notice](fonts/CUSTOM-FONTS-LICENSE.md) for the scope of the attribution and permissions. These fonts were made by merging or modifying other font designs. The applicable source-font licences still govern the merged font files; this notice does not override upstream terms. Keep the source-font identities and required notices with the project.
+Six previously bundled merged fonts (AuraSerif, BlockParty, Kefe Tracklist Cursive, VogueNoir, BubblegumDisplay, and Boulder) have been removed from the application and release bundle because their source-font identities and licence conditions could not be verified. The app now uses licensed bundled fonts or system fallbacks in those roles. Do not reintroduce these font files until the source licences, copyright notices, and any Reserved Font Names have been verified and recorded.
 
 ## Runtime third-party software
 
 The production editor bundles React, React DOM and Radix UI for its migrated components. It does not bundle an animation runtime or WebGL library. Some optional features use network services:
 
-- **Transformers.js 2.17.2** (`@xenova/transformers`, Apache-2.0), loaded from jsDelivr only when you press **Auto-sync** in the lyric timing editor. The speech-recognition model (`Xenova/whisper-*`) is downloaded from Hugging Face on first use. Audio decoding and inference run locally in the browser; the audio is not uploaded. Model files retain the licence published on their Hugging Face model card.
+- **Transformers.js 2.17.2** (`@xenova/transformers`, Apache-2.0), loaded from a versioned jsDelivr URL only when you press **Auto-sync** in the lyric timing editor. The speech-recognition model (`Xenova/whisper-*`) and optional Charsiu ONNX model are downloaded from Hugging Face on first use. Audio decoding and inference run locally in the browser; the audio is not uploaded. Model files retain the licence published on their Hugging Face model cards. **Model snapshots are not yet pinned to immutable repository commits**; verify and pin those revisions before claiming reproducible model assets in a public release.
 - The **iTunes Search API**, **LRCLIB**, and optional **AudD** proxy are network services, not bundled software; see the privacy notice for what each request sends.
 
 Build tooling and other workspace dependencies retain their own licences; see the package manifests and `pnpm-lock.yaml`.

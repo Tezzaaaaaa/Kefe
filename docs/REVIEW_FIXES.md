@@ -45,3 +45,30 @@ asset and runtime checks pass. The former monolithic layout baseline asserted
 retired UI structures; current behavioral coverage resides in the dedicated
 component/export/review scripts plus the semantic baseline, rather than the old
 pixel-coordinate inventory.
+
+## Follow-up review fixes (2026-12-09)
+
+- The privacy notice now discloses project autosave in local storage and IndexedDB,
+  including lyrics/timing and user-uploaded media, and explains Reset/browser-data
+  deletion.
+- The six merged fonts with unclear source licences were removed from source and
+  shipped assets; licensed/system fallbacks replace them. Their provenance must be
+  verified before any reintroduction.
+- Catalogue lookup is limited to three query forms across two storefronts and
+  aborts superseded requests. Lyric-model and auto-sync edge cases now have direct
+  regression coverage.
+- API CORS is off by default and accepts only exact `CORS_ORIGINS` entries; an
+  integration test exercises allowed, denied and originless requests.
+- CI installs Chromium and WebKit, runs both browser engines, and includes a short
+  real export-or-clear-fallback regression. This Linux WebKit check is not physical
+  iOS Safari validation.
+
+**Open release check:** JS/CDN library URLs are versioned, but Transformers speech
+models and the Charsiu ONNX model still resolve from mutable model-hub defaults.
+The immutable Hugging Face commit revisions have not been verified; do not claim
+reproducible model assets until they are pinned and reviewed. This environment
+could not reach Hugging Face to resolve trustworthy commit IDs.
+
+Validation for this follow-up: `pnpm check` and a fresh `pnpm typecheck && pnpm test`
+passed. The WebKit/Chromium Playwright suite was not run locally because its browser
+binaries are not installed in this sandbox.

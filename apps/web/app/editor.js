@@ -75,7 +75,6 @@
   const fontOptions=document.getElementById('kefeFontOptions');
   const baseFonts=[
     ...Object.values(window.KEFE_TYPE?.families||{}),
-    'Kefe Tracklist Cursive',
     'Arial','Arial Narrow','Helvetica','Helvetica Neue','Verdana','Tahoma',
     'Trebuchet MS','Georgia','Times New Roman','Garamond','Palatino Linotype',
     'Impact','Courier New',
@@ -142,6 +141,7 @@
   video.preload='metadata'; video.muted=true; video.playsInline=true; video.style.display='none'; document.body.appendChild(video);
   window.kefeGetProjectVideo=()=>video;
   let mediaObjectUrl=''; let embeddedArtworkObjectUrl=''; let activeUploadToken=0;
+  let activeCatalogueController=null;
   let previewAspectRatio='16:9';
   let titleArtImage=null,titleCardShownFor='';
   let titleArtworkRequest=0,titleArtworkTimer=null;
@@ -1481,25 +1481,33 @@
     if(available===1&&!title&&(durationDifference===null||durationDifference>5))return false;
     return true;
   }
-  async function fetchItunesMatches(meta,duration){
+  async function fetchItunesMatches(meta,duration,signal){
     const title=String(meta.title||'').trim(),artist=String(meta.artist||'').trim(),album=String(meta.album||'').trim();
+    // Keep catalogue lookup bounded: a combined query, a title/artist query,
+    // and an artist/album query cover the useful evidence without a 14-request burst.
     const queries=[
-      title,artist,album,
+      [title,artist,album].filter(Boolean).join(' '),
       [title,artist].filter(Boolean).join(' '),
-      [title,album].filter(Boolean).join(' '),
-      [artist,album].filter(Boolean).join(' '),
-      [title,artist,album].filter(Boolean).join(' ')
-    ].map(query=>query.trim()).filter((query,index,all)=>query&&all.indexOf(query)===index);
+      [artist,album].filter(Boolean).join(' ')
+    ].map(query=>query.trim()).filter((query,index,all)=>query&&all.indexOf(query)===index).slice(0,3);
     if(!queries.length)return [];
     const countries=['AU','US'];
     const requests=queries.flatMap(query=>countries.map(async country=>{
       const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+      const abortFromLookup=()=>controller.abort();
+      if(signal){
+        if(signal.aborted)controller.abort();
+        else signal.addEventListener('abort',abortFromLookup,{once:true});
+      }
       try{
         const response=await fetch('https://itunes.apple.com/search?term='+encodeURIComponent(query)+'&entity=song&limit=200&country='+country,{signal:controller.signal,headers:{Accept:'application/json'}});
         if(!response.ok)throw new Error('iTunes search failed: '+response.status);
         const payload=await response.json();
         return Array.isArray(payload.results)?payload.results:[];
-      }finally{clearTimeout(timer);}
+      }finally{
+        clearTimeout(timer);
+        if(signal)signal.removeEventListener('abort',abortFromLookup);
+      }
     }));
     const settled=await Promise.allSettled(requests);
     let results=[],lastError=null;
@@ -1719,9 +1727,19 @@
       if(!recognized)setLyricsStatus('Identifying track…');
       const duration=Number(audio.duration)||0;
       let matches=[],catalogueSearchFailed=false;
-      try{matches=await fetchItunesMatches(meta,duration);}
-      catch(error){catalogueSearchFailed=true;console.warn('[KEFE iTunes identification]',error);}
-      if(mediaObjectUrl!==uploadId)return;
+      activeCatalogueController?.abort();
+      const catalogueController=new AbortController();
+      activeCatalogueController=catalogueController;
+      try{matches=await fetchItunesMatches(meta,duration,catalogueController.signal);}
+      catch(error){
+        if(error?.name!=='AbortError'){
+          catalogueSearchFailed=true;
+          console.warn('[KEFE iTunes identification]',error);
+        }
+      }finally{
+        if(activeCatalogueController===catalogueController)activeCatalogueController=null;
+      }
+      if(mediaObjectUrl!==uploadId||catalogueController.signal.aborted)return;
       const confidentMatches=matches.filter(item=>isConfidentMatch(item,meta,duration));
       const uniqueConfident=new Map();
       confidentMatches.forEach(item=>{
@@ -1874,6 +1892,8 @@
   mediaInput.addEventListener('change',e=>{
     const file=e.target.files?.[0];if(!file)return;
     if(/\.(lrc|ttml|xml|txt)$/i.test(file.name)||file.type==='text/plain'){handleLrcFile(file);e.target.value='';return;}
+    activeCatalogueController?.abort();
+    activeCatalogueController=null;
     if(mediaObjectUrl)URL.revokeObjectURL(mediaObjectUrl);
     if(embeddedArtworkObjectUrl){URL.revokeObjectURL(embeddedArtworkObjectUrl);embeddedArtworkObjectUrl='';}
     delete songAlbum.dataset.embeddedArtUrl;

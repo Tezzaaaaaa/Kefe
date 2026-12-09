@@ -117,13 +117,18 @@ Playwright is pinned in `apps/web/package.json` and the lockfile. Browser instal
 needs access to Playwright's download hosts; Linux system-library installation may
 need administrator privileges. `CHROMIUM_EXECUTABLE_PATH` can select an installed
 compatible Chromium. `KEFE_TEST_BROWSERS=chromium` runs only the Chromium engine
-portion locally; **CI always includes real WebKit**. An iPhone user agent in the
-export test checks download UI only, not Safari codec support.
+portion locally; **CI always includes real WebKit**. `browser-export-capability.cjs`
+runs a short actual audio/video encode in each configured browser when WebCodecs are
+available, or checks that unsupported engines receive a clear export message. Linux
+WebKit is not iOS Safari; physical iPhone testing remains required for device-specific
+encoder, download and background-playback behaviour.
 
 The source suite discovers `smoke-*.mjs` (except the post-build check),
 `test-shadcn-*.mjs` and `test-review-*.mjs`. It covers structured lyric autosave and
 legacy restoration, background file changes, timestamp boundaries, scoped cache
-cleanup and export cancellation/cleanup. Export is a single pass: the offline renderer
+cleanup, lyric editing/alignment, catalogue cancellation and export cancellation/cleanup.
+The API package's test builds the server and verifies exact-origin CORS behavior against
+its running health endpoint. Export is a single pass: the offline renderer
 writes the file, and the editor delivers it without re-opening the finished video to
 re-check its duration, audio or background motion. The browser suite
 runs the targeted component checks, a semantic editor baseline and cross-engine
@@ -181,7 +186,16 @@ The key remains `kefe.project.autosave.v1` for migration compatibility. Snapshot
 line ends and millisecond timing; form values are retained for the editing view.
 Versions 1/2 still restore their legacy controls. Media lives in IndexedDB; browse,
 drop, replace and remove all dispatch the canonical file input's change event.
-LRC remains an interchange format, not a lossless project storage format.
+LRC remains an interchange format, not a lossless project storage format. This
+means saved project controls, lyrics/timing and uploaded media persist on-device;
+the privacy notice discloses this and points users to Reset or browser-data clearing.
+
+### API CORS policy
+
+The API disables cross-origin browser access by default. Set `CORS_ORIGINS` to a
+comma-separated list of exact origins (scheme, host and port) only when a browser
+client hosted on those origins needs access. Wildcard origins and credentials are
+not enabled. Keep the list limited to trusted deployments as routes are added.
 
 ### Workflows
 

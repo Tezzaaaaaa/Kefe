@@ -2228,12 +2228,12 @@
      ink, texture, tilt and shadow, then the pile whips away and the word settles
      into the clean line. The style order is different for every word. */
   const PRESS_STYLES = [
-    { family: 'VogueNoir', weight: 400, bg: '#f3eee4', ink: '#121212', rule: '#121212', fit: .84, tag: 'N° 12' },
+    { family: 'Georgia', weight: 400, bg: '#f3eee4', ink: '#121212', rule: '#121212', fit: .84, tag: 'N° 12' },
     { family: 'Anton', weight: 400, bg: '#ffd400', ink: '#111111', upper: true, fit: .9, tag: 'EXCLUSIVE' },
-    { family: 'AuraSerif', weight: 400, bg: '#e6e0cf', ink: '#1c1b18', halftone: true, fit: .86, tag: 'LATE EDITION' },
+    { family: 'Georgia', weight: 400, bg: '#e6e0cf', ink: '#1c1b18', halftone: true, fit: .86, tag: 'LATE EDITION' },
     { family: 'Courier Prime', weight: 700, bg: '#08100c', ink: '#79ffa0', upper: true, scan: true, fit: .86, tag: 'v2.0' },
     { family: 'Inter Tight', weight: 900, bg: ['#ff3d8b', '#ff8a3d'], ink: '#ffffff', fit: .9, shadow: '#7a0f3a', tag: 'ISSUE 07' },
-    { family: 'BlockParty', weight: 400, bg: '#fbfaf6', ink: '#0a0a0a', torn: true, tape: true, fit: .86, tag: 'ZINE' },
+    { family: 'Anton', weight: 400, bg: '#fbfaf6', ink: '#0a0a0a', torn: true, tape: true, fit: .86, tag: 'ZINE' },
     { family: 'Homemade Apple', weight: 400, bg: '#f7d6c7', ink: '#7a2e1d', lower: true, fit: .8, tag: 'Spring' },
     { family: 'Archivo Narrow', weight: 900, bg: '#0b2c73', ink: '#ffffff', upper: true, stripes: true, fit: .92, tag: 'MATCHDAY' },
   ];

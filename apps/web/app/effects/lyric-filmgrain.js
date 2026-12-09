@@ -64,7 +64,7 @@
   }
   function setDisplayFont(ctx, size, style) {
     const contract = window.KEFE_TYPE?.effects?.filmgrain || {};
-    const family = style?.kefeMotionFont || contract.family || 'AuraSerif';
+    const family = style?.kefeMotionFont || contract.family || 'Georgia';
     ctx.font = `${contract.weight || 400} ${Math.max(12, Number(size) || 48)}px "${family}", Georgia, "Times New Roman", serif`;
   }
   function setMonoFont(ctx, size, weight) {

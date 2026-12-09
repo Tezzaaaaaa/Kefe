@@ -48,7 +48,7 @@ KEFE runs in the browser. Data leaves the device only through these requests, wh
 - GitHub Pages hosting (visitor IP, logged by GitHub)
 - AudD song recognition, only when the operator sets `KEFE_AUDIO_RECOGNITION_*` and a user uploads an audio file up to 10 MB. This uploads the user's audio file to a third party. Do not enable it without a consent prompt, and prefer a server-side proxy so the API token is not in the page.
 
-Local storage holds editor settings only. No analytics, cookies or accounts today. The Apple lyric effect is now rendered entirely by KEFE canvas code; the `am-lyrics` CDN component, gif.js and Google Fonts were removed in the 2026-11-01 cleanup, so no third-party code loads on startup.
+The editor autosaves project controls and structured lyrics in local storage and uploaded media files in IndexedDB so the workspace can be restored on the same device. The privacy notice now discloses these categories and the Reset/browser-data deletion paths. No analytics, cookies or accounts today. The Apple lyric effect is rendered by KEFE canvas code; optional Auto-sync downloads its documented third-party code and model files only when requested.
 
 When accounts and billing arrive (`apps/api`, `packages/db`, Stripe packages in the workspace config) these become required: privacy policy update, Australian Privacy Act and APPs if turnover or data handling triggers it (the small-business exemption has limits), GDPR/UK GDPR and CCPA for overseas users, a data-deletion path, a payments processor agreement, refund policy under Australian Consumer Law, and GST/ABN details on invoices.
 
@@ -56,8 +56,7 @@ When accounts and billing arrive (`apps/api`, `packages/db`, Stripe packages in 
 
 - `LICENSE` is MIT for KEFE-authored code. Fine.
 - `THIRD_PARTY_NOTICES.md` is current: the stale Three.js entry was removed, and Transformers.js (Apache-2.0) plus its Hugging Face speech model are documented as optional Auto-sync downloads. No gif.js or `am-lyrics` code remains.
-- `THIRD_PARTY_NOTICES.md` lists 18 bundled Google fonts with OFL/Apache licence files. Checked: every one of the 18 has its licence file in its font directory. Good.
-- The six "KEFE original merged fonts" (AuraSerif, BlockParty, Boulder, BubblegumDisplay, Kefe Tracklist Cursive, VogueNoir) are the real gap. Their `LICENSE.txt` files and `fonts/CUSTOM-FONTS-LICENSE.md` do not name the two source fonts each was built from, and none contains a Reserved Font Name statement. Under the OFL, a modified font must keep the original copyright notices, stay under the OFL, and not use a Reserved Font Name. Fix: record the two source fonts, their licences and copyright lines for each merged font, check Reserved Font Names, and rename or drop any that cannot be shipped. This needs your original build notes; I can't derive them from the font files with certainty.
+- `THIRD_PARTY_NOTICES.md` lists bundled Google Fonts with OFL/Apache licence files. The six merged fonts whose source identities were not verified (AuraSerif, BlockParty, Boulder, BubblegumDisplay, Kefe Tracklist Cursive, VogueNoir) have been removed from the app and release bundle. The UI now falls back to licensed bundled fonts or system fonts. They must not be reintroduced until source licences, notices, and Reserved Font Name requirements are verified from the original build records.
 - iOS app: Apple developer terms, App Store review (hosted-web-wrapper apps can be rejected under guideline 4.2), and Live Activity usage need review before distribution.
 - PWA (PR #55): no new licensing impact; icons are derived from the KEFE logo.
 

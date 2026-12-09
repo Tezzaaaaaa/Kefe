@@ -1,9 +1,0 @@
-BOULDER — KEFE ORIGINAL MERGED FONT NOTICE
-
-Boulder is identified as a KEFE original merged-font creation.
-
-This font was created by combining or modifying existing font designs. This notice identifies KEFE's original merged-font contribution; it does not claim ownership of the underlying source fonts or override their licences.
-
-Use, embedding, modification, and redistribution of the merged font remain subject to the applicable source-font licences, including any attribution, reserved-name, and derivative-font licensing requirements. The source-font licence notices must be retained and followed.
-
-The font is provided "AS IS", without warranty of any kind, to the maximum extent permitted by law.
