@@ -62,6 +62,21 @@ function SettingsRow({ item, api, container }) {
 const LYRIC_DEFAULTS = { mode: "line", chunk: 3, caseMode: "asis", alignment: "justify" };
 function LyricsSettings() {
   const [value, setValue] = React.useState(() => window.kefeLyricStudio?.settings?.() || LYRIC_DEFAULTS);
+  const [lyricsEnabled, setLyricsEnabled] = React.useState(() => document.getElementById("lyricsEnabledToggle")?.getAttribute("aria-checked") !== "false");
+  React.useEffect(() => {
+    const native = document.getElementById("lyricsEnabledToggle");
+    if (!native) return;
+    const sync = () => setLyricsEnabled(native.getAttribute("aria-checked") !== "false");
+    native.addEventListener("click", sync);
+    const observer = typeof MutationObserver !== "undefined" ? new MutationObserver(sync) : null;
+    observer?.observe(native, { attributes: true, attributeFilter: ["aria-checked"] });
+    return () => { native.removeEventListener("click", sync); observer?.disconnect(); };
+  }, []);
+  const updateLyricsEnabled = next => {
+    const native = document.getElementById("lyricsEnabledToggle");
+    if (native && (native.getAttribute("aria-checked") !== "false") !== next) native.click();
+    setLyricsEnabled(next);
+  };
   React.useEffect(() => {
     const sync = () => setValue(window.kefeLyricStudio?.settings?.() || LYRIC_DEFAULTS);
     window.addEventListener("kefe-lyric-studio-changed", sync);
@@ -77,6 +92,8 @@ function LyricsSettings() {
       h(SelectTrigger, { "aria-label": label }, h(SelectValue)),
       h(SelectContent, null, options.map(option => h(SelectItem, { key: option[0], value: option[0] }, option[1])))));
   return h(React.Fragment, null,
+    h(Field, { label: "Show lyrics", hint: "Include lyric text in the preview and exported video." },
+      h(Switch, { checked: lyricsEnabled, "aria-label": "Show lyrics", onCheckedChange: updateLyricsEnabled })),
     select("Lyric display", value.mode, [["line","Line"],["word","Word"],["chunk","Chunk"]], "mode"),
     value.mode === "chunk" && h(Field, { label: "Words per chunk" },
       h("div", { className: "shad-setting-control-stack" },
@@ -290,6 +307,8 @@ function SettingsDialog({ api, host }) {
   const resetAll = () => {
     api.reset();
     window.kefeLyricStudio?.applySettings?.(LYRIC_DEFAULTS);
+    const lyricsToggle = document.getElementById("lyricsEnabledToggle");
+    if (lyricsToggle && lyricsToggle.getAttribute("aria-checked") === "false") lyricsToggle.click();
     const styleApi = window.kefeStyle;
     if (styleApi?.applyState) {
       const ids = (Array.isArray(window.KEFE_EFFECTS) ? window.KEFE_EFFECTS.map(effect => effect.key) : ["apple"]);
