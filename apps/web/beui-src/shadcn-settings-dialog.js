@@ -249,12 +249,36 @@ function BackgroundSettings() {
 }
 
 function InterfaceSettings() {
+  const [safeInset, setSafeInset] = React.useState(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem("kefe.toolbar.preferences.v1") || "{}");
+      return Number.isFinite(saved.safeInset) ? Math.max(2, Math.min(20, saved.safeInset)) : 5;
+    } catch (_) { return 5; }
+  });
   const [toolbarPrefs, setToolbarPrefs] = React.useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem("kefe.toolbar.preferences") || "{}");
       return { allowDrag: saved.allowDrag !== false, showLabels: saved.showLabels !== false };
     } catch (_) { return { allowDrag: true, showLabels: true }; }
   });
+  const updateSafeInset = value => {
+    const next = Math.max(2, Math.min(20, Number(value) || 5));
+    setSafeInset(next);
+    try {
+      const saved = JSON.parse(localStorage.getItem("kefe.toolbar.preferences.v1") || "{}");
+      localStorage.setItem("kefe.toolbar.preferences.v1", JSON.stringify({ ...saved, safeInset: next }));
+    } catch (_) {}
+    window.dispatchEvent(new CustomEvent("kefe-toolbar-change", { detail: { action: "safe-inset", value: next } }));
+  };
+  React.useEffect(() => {
+    const sync = event => {
+      if (event.detail?.action === "safe-inset" && Number.isFinite(Number(event.detail.value))) {
+        setSafeInset(Math.max(2, Math.min(20, Number(event.detail.value))));
+      }
+    };
+    window.addEventListener("kefe-toolbar-change", sync);
+    return () => window.removeEventListener("kefe-toolbar-change", sync);
+  }, []);
   const update = (key, value) => {
     setToolbarPrefs(current => {
       const next = { ...current, [key]: value };
@@ -279,6 +303,10 @@ function InterfaceSettings() {
     return () => window.removeEventListener("kefe-toolbar-preferences-change", sync);
   }, [toolbarPrefs]);
   return h(React.Fragment, null,
+    h(Field, { label: "Preview safe-area inset", hint: "Keep lyric text away from the edges of the video." },
+      h("div", { className: "shad-setting-control-stack" },
+        h("output", { className: "shad-setting-value" }, String(safeInset) + "%"),
+        h(Slider, { min: 2, max: 20, step: 1, value: safeInset, label: "Safe-area inset", onValueChange: ([next]) => updateSafeInset(next) }))),
     h(Field, { label: "Allow toolbar dragging", hint: "Turn off to keep the preview toolbar fixed in place." },
       h(Switch, { checked: toolbarPrefs.allowDrag, "aria-label": "Allow toolbar dragging", onCheckedChange: value => update("allowDrag", value) })),
     h(Field, { label: "Show toolbar labels", hint: "Show or hide the small labels on toolbar controls." },
@@ -329,6 +357,11 @@ function SettingsDialog({ api, host }) {
     } catch (_) {}
     window.kefeToolbarPreferences = { allowDrag: true, showLabels: true };
     window.dispatchEvent(new CustomEvent("kefe-toolbar-preferences-change", { detail: window.kefeToolbarPreferences }));
+    try {
+      const saved = JSON.parse(localStorage.getItem("kefe.toolbar.preferences.v1") || "{}");
+      localStorage.setItem("kefe.toolbar.preferences.v1", JSON.stringify({ ...saved, safeInset: 5 }));
+    } catch (_) {}
+    window.dispatchEvent(new CustomEvent("kefe-toolbar-change", { detail: { action: "safe-inset", value: 5 } }));
     window.dispatchEvent(new Event("kefe-toolbar-redock"));
     rerender();
   };
