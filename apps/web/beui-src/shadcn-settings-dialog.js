@@ -248,8 +248,18 @@ function InterfaceSettings() {
     });
   };
   React.useEffect(() => {
+    const sync = event => {
+      const next = event.detail;
+      if (!next || typeof next !== "object") return;
+      setToolbarPrefs(current =>
+        current.allowDrag === (next.allowDrag !== false) && current.showLabels === (next.showLabels !== false)
+          ? current
+          : { allowDrag: next.allowDrag !== false, showLabels: next.showLabels !== false });
+    };
+    window.addEventListener("kefe-toolbar-preferences-change", sync);
     window.kefeToolbarPreferences = toolbarPrefs;
     window.dispatchEvent(new CustomEvent("kefe-toolbar-preferences-change", { detail: toolbarPrefs }));
+    return () => window.removeEventListener("kefe-toolbar-preferences-change", sync);
   }, [toolbarPrefs]);
   return h(React.Fragment, null,
     h(Field, { label: "Allow toolbar dragging", hint: "Turn off to keep the preview toolbar fixed in place." },
@@ -283,8 +293,10 @@ function SettingsDialog({ api, host }) {
     const styleApi = window.kefeStyle;
     if (styleApi?.applyState) {
       const ids = (Array.isArray(window.KEFE_EFFECTS) ? window.KEFE_EFFECTS.map(effect => effect.key) : ["apple"]);
-      ids.forEach(id => styleApi.applyState(STYLE_DEFAULTS, id));
-      window.dispatchEvent(new CustomEvent("kefe-style-settings-change", { detail: { effect: "apple", style: STYLE_DEFAULTS } }));
+      ids.forEach(id => {
+        const next = styleApi.applyState(STYLE_DEFAULTS, id);
+        window.dispatchEvent(new CustomEvent("kefe-style-settings-change", { detail: { effect: id, style: next } }));
+      });
     }
     try { localStorage.removeItem("kefe.effect-fonts.v1"); } catch (_) {}
     const font = document.getElementById("fontOverride");
