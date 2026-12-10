@@ -5,16 +5,13 @@
 
   // key, label, hint, type, default, options
   const SCHEMA = [
-    { group: 'Title card', items: [
-      { key: 'titleCard', label: 'Show title card', hint: 'Show the album artwork and track details at the beginning of every lyric effect. Apple Lyrics keeps its own animated title card. Included in exports.', type: 'toggle', def: true }
+    { group: 'Playback', items: [
+      { key: 'titleCard', label: 'Show title card', hint: 'Show track artwork and details at the start of the video.', type: 'toggle', def: true }
     ]},
-    { group: 'Engine', items: [
-      { key: 'fftPower', label: 'FFT size', hint: 'Audio analysis detail for audio-reactive visuals. Larger is more precise but heavier.', type: 'range', def: 11, min: 9, max: 12, step: 1, fmt: v => String(Math.pow(2, v)) }
+    { group: 'Performance', items: [
+      { key: 'fftPower', label: 'Audio analysis detail', hint: 'Higher values add detail to audio-reactive visuals but use more processing power.', type: 'range', def: 11, min: 9, max: 12, step: 1, fmt: v => String(Math.pow(2, v)) }
     ]},
-    { group: 'Defaults', items: [
-      { key: 'aspect', label: 'Aspect ratio', hint: 'Used for the preview and exports.', type: 'select', def: '16:9', options: [['16:9', '16:9'], ['9:16', '9:16'], ['1:1', '1:1']] },
-      { key: 'exportResolution', label: 'Export resolution', type: 'select', def: '1080', options: [['720', '720p'], ['1080', '1080p'], ['1440', '1440p (2K)'], ['2160', '2160p (4K)']] }
-    ]},
+
   ];
 
   const defaults = {};
