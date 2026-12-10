@@ -642,6 +642,13 @@
   [safeAreaToggle, compactToggle].forEach(input => input.addEventListener('change', syncPreferences));
   previewBg.addEventListener('input', () => { previewBg.dataset.changed = 'true'; syncPreferences(); });
   syncPreferences();
+  window.addEventListener('kefe-toolbar-change', event => {
+    if (event.detail?.action !== 'safe-inset' || event.detail?.source === 'editor-toolbar') return;
+    const value = Number(event.detail.value);
+    if (!Number.isFinite(value)) return;
+    safeInset = clamp(value, 2, 20);
+    syncPreferences();
+  });
 
   const resetChip = chip('reset', 'Reset selected layer', () => { layerReset?.click(); requestAnimationFrame(syncLayer); });
   const lockChip = chip('lock', 'Lock as effect default', () => layerDefault?.click());
