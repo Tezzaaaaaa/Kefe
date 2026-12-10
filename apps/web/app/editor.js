@@ -2711,15 +2711,21 @@
 
   function applySettingsDefaults(){
     const S=window.kefeSettings;if(!S)return;
-    const res=document.getElementById('exportResolution');if(res)res.value=String(S.get('exportResolution'));
+    const res=document.getElementById('exportResolution');if(res&&res.value!==String(S.get('exportResolution'))){res.value=String(S.get('exportResolution'));res.dispatchEvent(new Event('change'));}
     const asp=document.getElementById('kefeAspect');
     if(asp&&asp.value!==S.get('aspect')){asp.value=S.get('aspect');asp.dispatchEvent(new Event('change'));}
     const format=document.getElementById('exportFormat');
     if(format&&format.value!==S.get('exportFormat')){format.value=S.get('exportFormat');format.dispatchEvent(new Event('change'));}
   }
-  if(window.kefeSettings)window.kefeSettings.onChange(key=>{
-    if(key==='exportResolution'||key==='aspect'||key==='exportFormat')applySettingsDefaults();else draw();
-  });
+  if(window.kefeSettings){
+    window.kefeSettings.onChange(key=>{
+      if(key==='exportResolution'||key==='aspect'||key==='exportFormat')applySettingsDefaults();else draw();
+    });
+    [['kefeAspect','aspect'],['exportResolution','exportResolution'],['exportFormat','exportFormat']].forEach(([id,key])=>{
+      const control=document.getElementById(id);
+      control?.addEventListener('change',()=>window.kefeSettings.set(key,control.value));
+    });
+  }
   /* Public surface for the lyric studio (timing editor, downloads) and the style layer. */
   window.kefeLyrics={
     lines:()=>state.lines,
