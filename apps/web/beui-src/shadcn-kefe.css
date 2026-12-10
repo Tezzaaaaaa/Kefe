@@ -687,6 +687,39 @@ html[data-theme="day"] {
   border: 1px solid var(--shad-border);
 }
 
+.shad-setting-row--custom {
+  align-items: flex-start;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--shad-border);
+}
+.shad-setting-row--custom:last-child { border-bottom: 0; }
+.shad-setting-row--custom > .shad-setting-copy { flex: 1 1 auto; }
+.shad-setting-control-stack {
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+  width: min(100%, 230px);
+  min-width: 150px;
+}
+.shad-setting-control-stack [data-slot="slider"] { width: 100%; }
+.shad-setting-inline-control { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.shad-setting-color {
+  width: 42px;
+  height: 32px;
+  padding: 2px;
+  border: 1px solid var(--shad-border-strong);
+  border-radius: var(--shad-radius-sm);
+  background: var(--shad-card);
+  cursor: pointer;
+}
+.shad-setting-row--custom > [data-slot="select-trigger"] { width: min(220px, 48%); }
+@media (max-width: 560px) {
+  .shad-setting-row--custom { align-items: stretch; flex-direction: column; gap: 8px; }
+  .shad-setting-control-stack { width: 100%; min-width: 0; justify-items: stretch; }
+  .shad-setting-row--custom > [data-slot="select-trigger"] { width: 100%; }
+  .shad-setting-inline-control { justify-content: flex-start; }
+}
+
 /* Auto-Sync Modal upgraded to shadcn Dialog */
 #lsAutoSyncModal .ls-as-card[data-slot="dialog-content"] {
   border-radius: var(--shad-radius-xl);
