@@ -54,7 +54,7 @@ function SettingsRow({ item, api, container }) {
     control = h(Select, { value: String(value ?? ""), onValueChange: next => api.set(item.key, next) },
       h(SelectTrigger, { "aria-label": item.label }, h(SelectValue)),
       h(SelectContent, { container }, normalizeOptions(item.options).map(option =>
-        h(SelectItem, { key: option.value, value: option.value, disabled: option.disabled }, option.label)));
+        h(SelectItem, { key: option.value, value: option.value, disabled: option.disabled }, option.label))));
   }
   return h("div", { className: "shad-setting-row shad-setting-row--" + item.type }, h(SettingCopy, { label: item.label, hint: item.hint }), control);
 }
@@ -142,7 +142,7 @@ function AppearanceSettings() {
     h(Field, { label: "Effect style" },
       h(Select, { value: effects.some(item => item.value === effect) ? effect : (effects[0]?.value || "apple"), onValueChange: next => setEffect(next) },
         h(SelectTrigger, { "aria-label": "Effect style" }, h(SelectValue)),
-        h(SelectContent, null, effects.map(item => h(SelectItem, { key: item.value, value: item.value }, item.label)))),
+        h(SelectContent, null, effects.map(item => h(SelectItem, { key: item.value, value: item.value }, item.label))))),
     h(Field, { label: "Font" },
       h(Select, { value: fontOptions.some(item => item.value === font) ? font : "", onValueChange: next => {
         const native = document.getElementById("fontOverride");
@@ -150,7 +150,7 @@ function AppearanceSettings() {
         setFont(next);
       }},
         h(SelectTrigger, { "aria-label": "Lyric font" }, h(SelectValue)),
-        h(SelectContent, null, fontOptions.map(item => h(SelectItem, { key: item.value || "default", value: item.value }, item.label)))),
+        h(SelectContent, null, fontOptions.map(item => h(SelectItem, { key: item.value || "default", value: item.value }, item.label))))),
     colorField("Text colour", "textColor", style.textColor, true),
     colorField("Accent colour", "accentColor", style.accentColor, true),
     colorField("Inactive word colour", "inactiveColor", style.inactiveColor, true),
