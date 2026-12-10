@@ -1393,7 +1393,6 @@
 
             <div role="tablist" aria-label="Foreground lyric style" class="segmented-pills" id="stage-lyric-tabs">
               <button type="button" role="tab" aria-selected="true" data-lyric="apple" class="seg-pill active">Apple</button>
-              <button type="button" role="tab" aria-selected="false" data-lyric="dotmatrix" class="seg-pill">Dots</button>
             </div>
           </div>
         </div>
@@ -1501,7 +1500,6 @@
             <div class="spotlight-media">
               <img data-asset="causticWaves" alt="Genuine Caustic Waves visualiser reference frame" />
               <div aria-hidden="true" style="position:absolute;inset:0;background:linear-gradient(to top, rgba(8,8,10,0.85), rgba(8,8,10,0.35), rgba(8,8,10,0.45));"></div>
-              <canvas data-lyric-preview="dotmatrix" aria-label="Dot Matrix production lyric renderer preview" style="position:absolute;inset:0;width:100%;height:100%;z-index:2;"></canvas>
             </div>
             <div class="treatment-body">
               <p class="card-meta" style="font-size:0.75rem;margin-bottom:0.5rem;">Caustic Waves · Genuine reference visualiser</p>
@@ -1519,7 +1517,7 @@
             <div class="treatment-body">
               <p class="card-meta" style="font-size:0.75rem;margin-bottom:0.5rem;">Prismatic Orb · Original reference visualiser</p>
               <h3 class="card-title" style="font-size:1.25rem;margin-bottom:0.5rem;">Authentic artwork, not a placeholder</h3>
-              <p class="card-desc">This frame comes from KEFE’s real Prismatic Orb reference loop. Pair it with the production Apple or Dots lyric renderer in the studio.</p>
+              <p class="card-desc">This frame comes from KEFE’s real Prismatic Orb reference loop. Pair it with the production Apple lyric renderer in the studio.</p>
             </div>
           </article>
         </div>
@@ -2662,7 +2660,6 @@ pnpm --filter @kefe/web dev</code></pre>
         { meta: 'Chrome Tiles · Dots', title: 'Acoustic sessions & prayer', desc: 'Layer the genuine Dot Matrix renderer over KEFE’s source-backed Chrome Tiles reference motion.', image: ASSETS.chromeTiles, effect: 'dotmatrix' },
         { meta: 'Kaleido Tunnel · Apple', title: 'Reels, TikTok & Shorts', desc: 'Reframe the same production Apple lyric renderer for a vertical chorus preview.', image: ASSETS.kaleidoTunnel, effect: 'apple', frame: 'vertical' },
         { meta: 'Cobalt Bloom · Apple', title: 'Square teasers & album drops', desc: 'Use the real Apple renderer over an original Cobalt Bloom reference frame.', image: ASSETS.cobaltBloom, effect: 'apple', frame: 'square' },
-        { meta: 'Caustic Waves · Dots', title: 'Ambient releases & poetry films', desc: 'Pair KEFE’s production Dot Matrix renderer with an authentic Caustic Waves frame.', image: ASSETS.causticWaves, effect: 'dotmatrix' }
       ];
       const track = document.getElementById('usage-marquee-track');
       const doubled = [...CARDS, ...CARDS];
