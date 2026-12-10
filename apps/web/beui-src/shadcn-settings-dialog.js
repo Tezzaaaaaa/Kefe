@@ -281,6 +281,8 @@ function SettingsDialog({ api, host }) {
       ids.forEach(id => styleApi.applyState(STYLE_DEFAULTS, id));
       window.dispatchEvent(new CustomEvent("kefe-style-settings-change", { detail: { effect: "apple", style: STYLE_DEFAULTS } }));
     }
+    const font = document.getElementById("fontOverride");
+    if (font) { font.value = ""; font.dispatchEvent(new Event("change", { bubbles: true })); }
     const background = document.getElementById("visualiserBackground");
     if (background) { background.value = "off"; background.dispatchEvent(new Event("change", { bubbles: true })); }
     const darkness = document.getElementById("backgroundTransparency");
