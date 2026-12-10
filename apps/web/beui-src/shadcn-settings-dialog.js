@@ -137,17 +137,18 @@ function AppearanceSettings() {
   const toggleField = (label, group) => h(Field, { label },
     h(Switch, { checked: !!style[group].on, "aria-label": label, onCheckedChange: next => updateNested(group, "on", next) }));
   const fontSelect = document.getElementById("fontOverride");
-  const fontOptions = fontSelect ? Array.from(fontSelect.options).map(option => ({ value: option.value, label: option.textContent })) : [{ value: "", label: "Effect default" }];
+  const fontOptions = fontSelect ? Array.from(fontSelect.options).map(option => ({ value: option.value || "__effect_default__", label: option.textContent })) : [{ value: "__effect_default__", label: "Effect default" }];
   return h(React.Fragment, null,
     h(Field, { label: "Effect style" },
       h(Select, { value: effects.some(item => item.value === effect) ? effect : (effects[0]?.value || "apple"), onValueChange: next => setEffect(next) },
         h(SelectTrigger, { "aria-label": "Effect style" }, h(SelectValue)),
         h(SelectContent, null, effects.map(item => h(SelectItem, { key: item.value, value: item.value }, item.label))))),
     h(Field, { label: "Font" },
-      h(Select, { value: fontOptions.some(item => item.value === font) ? font : "", onValueChange: next => {
+      h(Select, { value: fontOptions.find(item => item.value === (font || "__effect_default__"))?.value || "__effect_default__", onValueChange: next => {
         const native = document.getElementById("fontOverride");
-        if (native) { native.value = next; native.dispatchEvent(new Event("change", { bubbles: true })); }
-        setFont(next);
+        const actual = next === "__effect_default__" ? "" : next;
+        if (native) { native.value = actual; native.dispatchEvent(new Event("change", { bubbles: true })); }
+        setFont(actual);
       }},
         h(SelectTrigger, { "aria-label": "Lyric font" }, h(SelectValue)),
         h(SelectContent, null, fontOptions.map(item => h(SelectItem, { key: item.value || "default", value: item.value }, item.label))))),
