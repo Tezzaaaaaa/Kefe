@@ -3,7 +3,7 @@ import { JSDOM } from "jsdom";
 import { createServer } from "vite";
 
 const dom = new JSDOM('<!doctype html><html><body><button data-top-panel="settings">Settings</button><button id="lyricsEnabledToggle" role="switch" aria-checked="true" aria-label="Lyrics on/off" type="button"></button><select id="fontOverride"><option value="">Effect default</option><option value="Inter">Inter</option></select><select id="visualiserBackground"><option value="off">Off</option><option value="apple">Apple Motion Art</option><option value="gradient">Album Palette Gradient</option><option value="video" disabled>Uploaded video</option></select><input id="backgroundTransparency" type="range" min="0" max="100" value="0"></body></html>', { url: "http://localhost/", pretendToBeVisual: true });
-for (const key of ["window", "document", "HTMLElement", "HTMLInputElement", "HTMLSelectElement", "Element", "Node", "NodeFilter", "DocumentFragment", "MutationObserver", "Event", "KeyboardEvent", "MouseEvent", "CustomEvent", "getComputedStyle", "navigator"]) {
+for (const key of ["window", "document", "HTMLElement", "HTMLInputElement", "HTMLSelectElement", "Element", "Node", "NodeFilter", "DocumentFragment", "MutationObserver", "Event", "KeyboardEvent", "MouseEvent", "CustomEvent", "getComputedStyle", "navigator", "localStorage"]) {
   Object.defineProperty(globalThis, key, { configurable: true, value: dom.window[key] });
 }
 globalThis.requestAnimationFrame = dom.window.requestAnimationFrame.bind(dom.window);
