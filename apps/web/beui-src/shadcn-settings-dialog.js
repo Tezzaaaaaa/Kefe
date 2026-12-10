@@ -10,7 +10,7 @@ import { Slider } from "../components/ui/slider.js";
 import { Switch } from "../components/ui/switch.js";
 
 const h = React.createElement;
-const GROUP_ICONS = { "title-card": "disc", lyrics: "list-music", engine: "gauge", defaults: "sliders", playback: "play", visuals: "sparkles", export: "download" };
+const GROUP_ICONS = { playback: "disc", performance: "gauge" };
 const slugify = value => String(value || "group").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 function icon(name, className) {
   return h("span", { className, "aria-hidden": true, dangerouslySetInnerHTML: { __html: renderKefeIcon(name, "", 15, 1.9) } });
