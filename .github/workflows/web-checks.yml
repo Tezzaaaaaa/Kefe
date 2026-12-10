@@ -27,7 +27,11 @@ jobs:
       - name: Typecheck, source regressions, production build and asset checks
         run: pnpm check
       - name: Install Chromium and WebKit for browser regressions
+        if: ${{ !inputs.publish_mode }}
         run: pnpm --filter @kefe/web exec playwright install --with-deps chromium webkit
+      - name: Install Chromium for the focused layout check
+        if: ${{ inputs.publish_mode }}
+        run: pnpm --filter @kefe/web exec playwright install --with-deps chromium
       - name: Full browser regression suite
         if: ${{ !inputs.publish_mode }}
         env:
@@ -39,8 +43,6 @@ jobs:
           KEFE_TEST_BROWSERS: chromium
         run: |
           cd apps/web
-          node scripts/browser-shadcn-export.cjs
-          node scripts/browser-toolbar-drag.cjs
           node scripts/browser-shadcn-layout.cjs
       - name: Record verified source revision
         run: git rev-parse HEAD > apps/web/dist-beui/BUILT_SOURCE_SHA
