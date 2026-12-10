@@ -154,12 +154,17 @@ const server = http.createServer((req, res) => {
       await opener.click(); await dialog.waitFor({ state: "visible" });
       await accordion.filter({ hasText: "Lyrics" }).click();
       await dialog.getByRole("combobox", { name: "Lyric display" }).waitFor({ state: "visible" });
+      const showLyrics = dialog.getByRole("switch", { name: "Show lyrics" });
+      await showLyrics.click();
+      assert.equal(await page.locator("#lyricsEnabledToggle").getAttribute("aria-checked"), "false");
       await accordion.filter({ hasText: "Lyric appearance" }).click();
       await dialog.getByRole("combobox", { name: "Effect style" }).waitFor({ state: "visible" });
       await accordion.filter({ hasText: "Background" }).click();
       await dialog.getByRole("combobox", { name: "Background source" }).waitFor({ state: "visible" });
       await accordion.filter({ hasText: "Interface & toolbar" }).click();
       await dialog.getByRole("switch", { name: "Allow toolbar dragging" }).waitFor({ state: "visible" });
+      await dialog.getByRole("button", { name: "Reset all settings" }).click();
+      await page.waitForFunction(() => document.getElementById("lyricsEnabledToggle")?.getAttribute("aria-checked") === "true");
       await dialog.getByRole("button", { name: "Close settings" }).click();
       await dialog.waitFor({ state: "hidden" });
       assert.deepEqual(errors, [], `page errors at ${viewport.width}px`);
