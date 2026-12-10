@@ -55,83 +55,6 @@ function SettingsRow({ item, api, container }) {
   return h("div", { className: `shad-setting-row shad-setting-row--${item.type}${item.type === "range" ? " shad-setting-row--slider" : ""}` }, control);
 }
 
-function LyricsSettings({ container }) {
-  const readStudio = () => window.kefeLyricStudio?.settings?.() || { mode: "line", chunk: 3, caseMode: "asis", alignment: "justify" };
-  const [prefs, setPrefs] = React.useState(readStudio);
-  const readEnabled = () => document.getElementById("lyricsEnabledToggle")?.getAttribute("aria-checked") !== "false";
-  const [enabled, setEnabled] = React.useState(readEnabled);
-  React.useEffect(() => {
-    const sync = () => setPrefs(readStudio());
-    const onToggle = () => setEnabled(readEnabled());
-    window.addEventListener("kefe-lyric-studio-changed", sync);
-    const nativeToggle = document.getElementById("lyricsEnabledToggle");
-    nativeToggle?.addEventListener("click", onToggle);
-    return () => {
-      window.removeEventListener("kefe-lyric-studio-changed", sync);
-      nativeToggle?.removeEventListener("click", onToggle);
-    };
-  }, []);
-  const update = patch => {
-    const next = window.kefeLyricStudio?.applySettings?.({ ...prefs, ...patch });
-    setPrefs(next || { ...prefs, ...patch });
-  };
-  const modeOptions = [
-    { value: "line", label: "Line — one complete line" },
-    { value: "word", label: "Word — one word at a time" },
-    { value: "chunk", label: "Chunk — short word groups" }
-  ];
-  const caseOptions = [
-    { value: "asis", label: "As written" },
-    { value: "upper", label: "UPPERCASE" },
-    { value: "lower", label: "lowercase" },
-    { value: "title", label: "Title Case" },
-    { value: "sentence", label: "Sentence case" }
-  ];
-  const alignmentOptions = [
-    { value: "left", label: "Left" }, { value: "center", label: "Centre" },
-    { value: "right", label: "Right" }, { value: "justify", label: "Justify" }
-  ];
-  const select = (label, hint, value, options, onChange) => h("div", { className: "shad-lyrics-control" },
-    h("div", { className: "shad-setting-copy" },
-      h("div", { className: "shad-setting-label" }, label),
-      h("div", { className: "shad-setting-hint" }, hint)),
-    h("div", { className: "shad-select-wrap" },
-      h(Select, { value, onValueChange: onChange },
-        h(SelectTrigger, { "aria-label": label }, h(SelectValue)),
-        h(SelectContent, { container }, options.map(option =>
-          h(SelectItem, { key: option.value, value: option.value }, option.label))))));
-  return h("section", { className: "shad-lyrics-settings", "aria-labelledby": "shad-lyrics-settings-title" },
-    h("div", { className: "shad-lyrics-settings-heading" },
-      h("div", null,
-        h("h3", { id: "shad-lyrics-settings-title" }, "Lyrics"),
-        h("p", null, "Choose how KEFE prepares, times, displays and exports your lyrics."))),
-    h("div", { className: "shad-toolbar-pref-row" },
-      h("div", null,
-        h("div", { className: "shad-setting-label" }, "Show lyrics"),
-        h("div", { className: "shad-setting-hint" }, "Turn the lyric layer on or off in the preview and export.")),
-      h(Switch, { checked: enabled, "aria-label": "Show lyrics", onCheckedChange: value => {
-        const control = document.getElementById("lyricsEnabledToggle");
-        if (control && readEnabled() !== value) control.click();
-        setEnabled(readEnabled());
-      } })),
-    select("Display mode", "Line shows a full line; Word reveals one word; Chunk reveals short phrases. Apple Lyrics always keeps its own line-by-line timing.", prefs.mode, modeOptions, value => update({ mode: value })),
-    prefs.mode === "chunk" && h("div", { className: "shad-lyrics-control shad-lyrics-range" },
-      h("div", { className: "shad-setting-slider-top" },
-        h("div", { className: "shad-setting-copy" },
-          h("div", { className: "shad-setting-label" }, "Words per chunk"),
-          h("div", { className: "shad-setting-hint" }, "Set how many words appear together.")),
-        h("output", { className: "shad-setting-value" }, String(prefs.chunk))),
-      h(Slider, { min: 2, max: 8, step: 1, value: prefs.chunk, label: "Words per chunk", onValueChange: ([value]) => update({ chunk: value }) })),
-    select("Text case", "Change letter casing without editing the original lyric text.", prefs.caseMode, caseOptions, value => update({ caseMode: value })),
-    select("Lyrics text alignment", "Controls alignment in the editable lyrics text area.", prefs.alignment, alignmentOptions, value => update({ alignment: value })),
-    h("div", { className: "shad-lyrics-guide" },
-      h("h4", null, "How KEFE handles lyrics"),
-      h("p", null, h("strong", null, "Find lyrics. "), "KEFE searches LRCLIB for synchronised lyrics using the track title and artist, with album and duration when available. Only results containing timed lyrics are accepted."),
-      h("p", null, h("strong", null, "Bring your own. "), "Upload timed LRC or TTML/XML files, or paste lyrics into the editor. LRC timestamps and enhanced word timestamps are retained when present."),
-      h("p", null, h("strong", null, "Timing. "), "Untimed pasted lines receive estimated timing. Auto-sync analyses the song and matches recognised words to your lyrics; you can correct line and word timings in the Timing editor before export."),
-      h("p", null, h("strong", null, "Display and export. "), "KEFE uses the same lyric data for the preview and export. Line, Word, Chunk and text-case preferences shape supported effects; Apple Lyrics stays line-by-line. Timings can be exported as LRC, SRT or timed JSON.")));
-}
-
 function SettingsDialog({ api, host }) {
   const [open, setOpen] = React.useState(false);
   const [container, setContainer] = React.useState(null);
@@ -192,7 +115,7 @@ function SettingsDialog({ api, host }) {
     h("div", { className: "shad-dialog-header" },
       h("div", { className: "shad-dialog-header-text" },
         h(DialogTitle, null, "Settings"),
-        h(DialogDescription, null, "Configure playback timing, visual engine limits, title card, and default export preferences.")),
+        h(DialogDescription, null, "A few global preferences for your workspace.")),
       h(DialogClose, { className: "shad-icon-btn shad-dialog-close", "aria-label": "Close settings" }, icon("close"))),
     h("div", { className: "shad-dialog-body" },
       h(Accordion, { type: "single", collapsible: true, defaultValue: groups.find(g => g.id === "lyrics")?.id || groups[0]?.id },
@@ -201,17 +124,11 @@ function SettingsDialog({ api, host }) {
             h("span", { className: "shad-accordion-title-wrap" }, icon(GROUP_ICONS[group.id] || "sliders", "shad-accordion-icon"), group.title)),
           h(AccordionContent, { id: `kefe-settings-${group.id}-content`, "aria-labelledby": `kefe-settings-${group.id}-trigger` },
             group.items.map(item => h(SettingsRow, { key: item.key, item, api, container })))))),
-      h(LyricsSettings, { container }),
       h("section", { className: "shad-toolbar-settings", "aria-labelledby": "shad-toolbar-settings-title" },
         h("div", { className: "shad-toolbar-settings-heading" },
           h("div", null,
             h("h3", { id: "shad-toolbar-settings-title" }, "Toolbar"),
-            h("p", null, "The toolbar docks to the lower edge of the preview. Use these controls to customise how it behaves."))),
-        h("div", { className: "shad-toolbar-help" },
-          h("p", null, h("strong", null, "Move it: "), "Drag the dotted grip at the left of the toolbar. On touchscreens, press and drag the grip."),
-          h("p", null, h("strong", null, "Dock it again: "), "Double-click the grip, or focus it and press Home."),
-          h("p", null, h("strong", null, "Fine positioning: "), "Focus the grip and use the arrow keys. Hold Shift to move in larger steps."),
-          h("p", null, h("strong", null, "If it will not move: "), "Turn on Allow toolbar dragging here and unlock Toolbar position from the toolbar's More actions menu.")),
+            h("p", null, "Choose how the preview toolbar behaves."))),
         h("div", { className: "shad-toolbar-pref-row" },
           h("div", null, h("div", { className: "shad-setting-label" }, "Allow toolbar dragging"), h("div", { className: "shad-setting-hint" }, "Turn off to keep the toolbar fixed below the preview.")),
           h(Switch, { checked: toolbarPrefs.allowDrag, "aria-label": "Allow toolbar dragging", onCheckedChange: value => updateToolbarPref("allowDrag", value) })),
