@@ -193,3 +193,50 @@ html:root .kefe-editor #kefe-settings-panel .kefe-step-progress > button.kefe-st
     line-height: 1.2;
   }
 }
+
+
+/* Mobile editor heading: keep the step count, current title and hint on one line.
+   This override is intentionally last so the visual stepper styles cannot stack them again. */
+@media (max-width: 760px), (pointer: coarse) and (max-height: 520px) {
+  html:root .kefe-editor #kefe-settings-panel > .kefe-step-header .kefe-step-line {
+    display: flex !important;
+    align-items: baseline !important;
+    justify-content: flex-start !important;
+    gap: 7px !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+  html:root .kefe-editor #kefe-settings-panel > .kefe-step-header .kefe-step-text {
+    display: flex !important;
+    flex: 1 1 auto !important;
+    flex-direction: row !important;
+    align-items: baseline !important;
+    gap: 7px !important;
+    min-width: 0 !important;
+    width: 100% !important;
+    white-space: nowrap !important;
+  }
+  html:root .kefe-editor #kefe-settings-panel > .kefe-step-header .kefe-step-count {
+    flex: 0 0 auto !important;
+    font-size: 9px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+  }
+  html:root .kefe-editor #kefe-settings-panel > .kefe-step-header .kefe-step-title {
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
+    font-size: 13px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+  }
+  html:root .kefe-editor #kefe-settings-panel > .kefe-step-header .kefe-step-hint {
+    display: block !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    font-size: 9px !important;
+    line-height: 1.2 !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+}
