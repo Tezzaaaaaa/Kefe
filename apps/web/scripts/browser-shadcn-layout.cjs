@@ -53,6 +53,20 @@ const server = http.createServer((req, res) => {
         await page.locator(`.kefe-step-dot[data-step="${step}"]`).click();
         await page.waitForFunction(value => document.documentElement.dataset.kefeStep === value, ['media','lyrics','style','background','visualiser','export'][step]);
         assert.ok(await page.locator('.kefe-step-nav').isVisible(), `step navigation remains visible at step ${step + 1}`);
+        if (viewport.width <= 760) {
+          const heading = await page.evaluate(() => {
+            const selectors = ['.kefe-step-count', '.kefe-step-title', '.kefe-step-hint'];
+            const nodes = selectors.map(selector => document.querySelector(selector));
+            return nodes.map(node => {
+              const rect = node.getBoundingClientRect();
+              return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right, width: rect.width, display: getComputedStyle(node).display };
+            });
+          });
+          assert.ok(heading.every(item => item.width > 0 && item.display !== 'none'), `all three heading fields remain visible at step ${step + 1}`);
+          const centers = heading.map(item => (item.top + item.bottom) / 2);
+          assert.ok(Math.max(...centers) - Math.min(...centers) <= 4, `step count, title and hint share one horizontal line at step ${step + 1}: ${JSON.stringify(heading)}`);
+          assert.ok(heading[1].left >= heading[0].right && heading[2].left >= heading[1].right, `heading fields remain in count-title-hint order at step ${step + 1}`);
+        }
         const width = await page.evaluate(() => document.documentElement.scrollWidth);
         assert.ok(width <= viewport.width + 1, `no horizontal overflow in step ${step + 1} at ${viewport.width}px`);
       }
