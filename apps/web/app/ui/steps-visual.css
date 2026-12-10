@@ -240,3 +240,44 @@ html:root .kefe-editor #kefe-settings-panel .kefe-step-progress > button.kefe-st
     white-space: nowrap !important;
   }
 }
+
+/* Final mobile layout contract: the count, title and hint are three grid columns.
+   Grid prevents any inherited flex rule from stacking the heading on narrow screens. */
+@media (max-width: 760px) {
+  html:root .kefe-editor #kefe-settings-panel > .kefe-step-header > .kefe-step-line {
+    display: grid !important;
+    grid-template-columns: max-content max-content minmax(0, 1fr) !important;
+    align-items: baseline !important;
+    column-gap: 7px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  html:root .kefe-editor #kefe-settings-panel > .kefe-step-header > .kefe-step-line > .kefe-step-text {
+    display: contents !important;
+  }
+  html:root .kefe-editor #kefe-settings-panel > .kefe-step-header .kefe-step-count,
+  html:root .kefe-editor #kefe-settings-panel > .kefe-step-header .kefe-step-title,
+  html:root .kefe-editor #kefe-settings-panel > .kefe-step-header .kefe-step-hint {
+    min-width: 0 !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+  }
+  html:root .kefe-editor #kefe-settings-panel > .kefe-step-header .kefe-step-count {
+    grid-column: 1 !important;
+    font-size: 9px !important;
+  }
+  html:root .kefe-editor #kefe-settings-panel > .kefe-step-header .kefe-step-title {
+    grid-column: 2 !important;
+    overflow: hidden !important;
+    font-size: 12px !important;
+    text-overflow: ellipsis !important;
+  }
+  html:root .kefe-editor #kefe-settings-panel > .kefe-step-header .kefe-step-hint {
+    grid-column: 3 !important;
+    display: block !important;
+    overflow: hidden !important;
+    font-size: 9px !important;
+    line-height: 1.2 !important;
+    text-overflow: ellipsis !important;
+  }
+}
