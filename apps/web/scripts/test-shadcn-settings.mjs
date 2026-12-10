@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
 import { createServer } from "vite";
 
-const dom = new JSDOM('<!doctype html><html><body><button data-top-panel="settings">Settings</button><select id="fontOverride"><option value="">Effect default</option><option value="Inter">Inter</option></select><select id="visualiserBackground"><option value="off">Off</option><option value="apple">Apple Motion Art</option><option value="gradient">Album Palette Gradient</option><option value="video" disabled>Uploaded video</option></select><input id="backgroundTransparency" type="range" min="0" max="100" value="0"></body></html>', { url: "http://localhost/", pretendToBeVisual: true });
+const dom = new JSDOM('<!doctype html><html><body><button data-top-panel="settings">Settings</button><button id="lyricsEnabledToggle" role="switch" aria-checked="true" aria-label="Lyrics on/off" type="button"></button><select id="fontOverride"><option value="">Effect default</option><option value="Inter">Inter</option></select><select id="visualiserBackground"><option value="off">Off</option><option value="apple">Apple Motion Art</option><option value="gradient">Album Palette Gradient</option><option value="video" disabled>Uploaded video</option></select><input id="backgroundTransparency" type="range" min="0" max="100" value="0"></body></html>', { url: "http://localhost/", pretendToBeVisual: true });
 for (const key of ["window", "document", "HTMLElement", "HTMLInputElement", "HTMLSelectElement", "Element", "Node", "NodeFilter", "DocumentFragment", "MutationObserver", "Event", "KeyboardEvent", "MouseEvent", "CustomEvent", "getComputedStyle", "navigator"]) {
   Object.defineProperty(globalThis, key, { configurable: true, value: dom.window[key] });
 }
@@ -11,6 +11,10 @@ globalThis.cancelAnimationFrame = dom.window.cancelAnimationFrame.bind(dom.windo
 globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
 dom.window.HTMLElement.prototype.scrollIntoView = function () {};
 dom.window.KEFE_EFFECTS = [{ key: "apple", label: "Apple Lyrics" }, { key: "chains", label: "Chains" }];
+dom.window.document.getElementById("lyricsEnabledToggle").addEventListener("click", event => {
+  const node = event.currentTarget;
+  node.setAttribute("aria-checked", node.getAttribute("aria-checked") !== "true" ? "true" : "false");
+});
 let lyricState = { mode: "line", chunk: 3, caseMode: "asis", alignment: "justify" };
 dom.window.kefeLyricStudio = {
   settings: () => ({ ...lyricState }),
@@ -47,6 +51,10 @@ try {
 
   dialog.querySelector("#kefe-settings-lyrics-trigger").click(); await tick();
   assert.ok(dialog.querySelector('[aria-label="Lyric display"]'));
+  const showLyrics = dialog.querySelector('[role="switch"][aria-label="Show lyrics"]');
+  assert.ok(showLyrics);
+  showLyrics.click(); await tick();
+  assert.equal(document.getElementById("lyricsEnabledToggle").getAttribute("aria-checked"), "false");
   assert.ok(dialog.querySelector('[aria-label="Text case"]'));
   assert.ok(dialog.querySelector('[aria-label="Fetched lyrics alignment"]'));
 
@@ -91,6 +99,7 @@ try {
   assert.deepEqual(lyricState, { mode: "line", chunk: 3, caseMode: "asis", alignment: "justify" });
   assert.equal(document.getElementById("backgroundTransparency").value, "0");
   assert.equal(window.kefeToolbarPreferences.allowDrag, true);
+  assert.equal(document.getElementById("lyricsEnabledToggle").getAttribute("aria-checked"), "true");
 
   dialog.querySelector('button[aria-label="Close settings"]').click(); await tick();
   assert.equal(document.querySelector('[role="dialog"]'), null);
