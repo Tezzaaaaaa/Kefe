@@ -594,6 +594,7 @@
     ctx.restore();
   }
   let lyricsEnabled=true;
+  try{if(localStorage.getItem("kefe.lyrics.enabled")==="false")lyricsEnabled=false;}catch(_){}
   /* Safe-area inset (%) shared with the floating toolbar slider; clamps to the same 2-20 range. */
   let safeInsetPct=5;
   try{const sp=JSON.parse(localStorage.getItem('kefe.toolbar.preferences.v1')||'null');if(sp&&Number.isFinite(sp.safeInset))safeInsetPct=Math.max(2,Math.min(20,sp.safeInset));}catch(_){}
@@ -958,7 +959,7 @@
   }
   const lyricsEnabledToggle=document.getElementById('lyricsEnabledToggle');
   function syncLyricsEnabledToggle(){if(!lyricsEnabledToggle)return;lyricsEnabledToggle.classList.toggle('is-on',lyricsEnabled);lyricsEnabledToggle.setAttribute('aria-checked',String(lyricsEnabled));const state=lyricsEnabledToggle.querySelector('.kefe-switch-state');if(state)state.textContent=lyricsEnabled?'On':'Off';lyricsEnabledToggle.title=lyricsEnabled?'Turn lyrics off':'Turn lyrics on';}
-  lyricsEnabledToggle?.addEventListener('click',()=>{lyricsEnabled=!lyricsEnabled;syncLyricsEnabledToggle();draw();});
+  lyricsEnabledToggle?.addEventListener('click',()=>{lyricsEnabled=!lyricsEnabled;try{localStorage.setItem('kefe.lyrics.enabled',String(lyricsEnabled));}catch(_){}syncLyricsEnabledToggle();draw();});
   syncLyricsEnabledToggle();
 
 
