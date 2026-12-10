@@ -94,13 +94,15 @@ const STYLE_DEFAULTS = {
 function AppearanceSettings() {
   const effects = (Array.isArray(window.KEFE_EFFECTS) ? window.KEFE_EFFECTS : [{ key: "apple", label: "Apple Lyrics" }])
     .map(effect => ({ value: String(effect.key), label: String(effect.label || effect.key) }));
-  const [effect, setEffect] = React.useState(() => window.kefeStyle?.renderingEffect || "apple");
+  const activeEffectFromEditor = () => document.querySelector("#lyricEffectOptions .kefe-lyric-effect-option.active")?.dataset.effect || "apple";
+  const [activeEffect, setActiveEffect] = React.useState(activeEffectFromEditor);
+  const [effect, setEffect] = React.useState(activeEffectFromEditor);
   const [style, setStyle] = React.useState(() => window.kefeStyle?.state?.(effect) || STYLE_DEFAULTS);
   const [font, setFont] = React.useState(() => document.getElementById("fontOverride")?.value || "");
   React.useEffect(() => {
     const onEffect = event => {
       const id = event.detail?.effect;
-      if (id) setEffect(String(id));
+      if (id) { setActiveEffect(String(id)); setEffect(String(id)); }
     };
     const onStyle = event => {
       if (event.detail?.effect === effect && event.detail?.style) setStyle(event.detail.style);
@@ -143,15 +145,18 @@ function AppearanceSettings() {
       h(Select, { value: effects.some(item => item.value === effect) ? effect : (effects[0]?.value || "apple"), onValueChange: next => setEffect(next) },
         h(SelectTrigger, { "aria-label": "Effect style" }, h(SelectValue)),
         h(SelectContent, null, effects.map(item => h(SelectItem, { key: item.value, value: item.value }, item.label))))),
-    h(Field, { label: "Font" },
-      h(Select, { value: fontOptions.find(item => item.value === (font || "__effect_default__"))?.value || "__effect_default__", onValueChange: next => {
-        const native = document.getElementById("fontOverride");
-        const actual = next === "__effect_default__" ? "" : next;
-        if (native) { native.value = actual; native.dispatchEvent(new Event("change", { bubbles: true })); }
-        setFont(actual);
-      }},
-        h(SelectTrigger, { "aria-label": "Lyric font" }, h(SelectValue)),
-        h(SelectContent, null, fontOptions.map(item => h(SelectItem, { key: item.value || "default", value: item.value }, item.label))))),
+    effect === activeEffect
+      ? h(Field, { label: "Font" },
+          h(Select, { value: fontOptions.find(item => item.value === (font || "__effect_default__"))?.value || "__effect_default__", onValueChange: next => {
+            const native = document.getElementById("fontOverride");
+            const actual = next === "__effect_default__" ? "" : next;
+            if (native) { native.value = actual; native.dispatchEvent(new Event("change", { bubbles: true })); }
+            setFont(actual);
+          }},
+            h(SelectTrigger, { "aria-label": "Lyric font" }, h(SelectValue)),
+            h(SelectContent, null, fontOptions.map(item => h(SelectItem, { key: item.value || "default", value: item.value }, item.label)))))
+      : h(Field, { label: "Font", hint: "Select this lyric effect in the editor to change its font." },
+          h("span", { className: "shad-setting-hint" }, "Font controls apply to the currently selected lyric effect.")),
     colorField("Text colour", "textColor", style.textColor, true),
     colorField("Accent colour", "accentColor", style.accentColor, true),
     colorField("Inactive word colour", "inactiveColor", style.inactiveColor, true),
@@ -281,6 +286,7 @@ function SettingsDialog({ api, host }) {
       ids.forEach(id => styleApi.applyState(STYLE_DEFAULTS, id));
       window.dispatchEvent(new CustomEvent("kefe-style-settings-change", { detail: { effect: "apple", style: STYLE_DEFAULTS } }));
     }
+    try { localStorage.removeItem("kefe.effect-fonts.v1"); } catch (_) {}
     const font = document.getElementById("fontOverride");
     if (font) { font.value = ""; font.dispatchEvent(new Event("change", { bubbles: true })); }
     const background = document.getElementById("visualiserBackground");
