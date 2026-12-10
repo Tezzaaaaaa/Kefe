@@ -47,14 +47,14 @@ try {
   assert.equal(dialog.querySelectorAll('[data-slot="accordion-trigger"]').length, 2);
   assert.equal(dialog.querySelectorAll('button[aria-controls$="-content"]').length, 2);
   const toggle = dialog.querySelector('[role="switch"]');
-  assert.ok(toggle, "initial title card group has a Radix switch");
+  assert.ok(toggle, "playback group has a Radix switch");
   assert.equal(window.kefeSettings.get("titleCard"), true);
   toggle.click(); await tick();
   assert.equal(window.kefeSettings.get("titleCard"), false);
   assert.equal(toggle.getAttribute("aria-checked"), "false");
   dialog.querySelector('#kefe-settings-performance-trigger').click(); await tick();
   const slider = dialog.querySelector('[role="slider"][aria-label="Audio analysis detail"]');
-  assert.ok(slider, "engine group retains the audio-analysis detail control");
+  assert.ok(slider, "performance group retains the audio-analysis detail control");
   assert.equal(dialog.querySelector('[role="slider"][aria-label="FPS target"]'), null, "export frame rate is not exposed as a setting");
   slider.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true })); await tick();
   assert.equal(window.kefeSettings.get("fftPower"), 12);
@@ -77,7 +77,7 @@ try {
   assert.equal(document.querySelector('[role="dialog"]'), null, "Escape closes the modal");
   await waitForFocus(opener);
   assert.equal(document.activeElement, opener, "Escape returns focus to its opener");
-  console.log("PASS: settings dialog, accordion, slider, switch, select, reset, Escape and focus restoration");
+  console.log("PASS: settings dialog, accordion, slider, switch, reset, Escape and focus restoration");
 } finally {
   await server.close();
   dom.window.close();
