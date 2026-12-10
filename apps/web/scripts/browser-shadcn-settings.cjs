@@ -163,10 +163,14 @@ const server = http.createServer((req, res) => {
       await accordion.filter({ hasText: "Background" }).click();
       await dialog.getByRole("combobox", { name: "Background source" }).waitFor({ state: "visible" });
       await accordion.filter({ hasText: "Interface & toolbar" }).click();
+      const safeInset = dialog.getByRole("slider", { name: "Safe-area inset" });
+      await safeInset.focus(); await safeInset.press("ArrowRight");
+      assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("kefe.toolbar.preferences.v1")).safeInset), 6);
       await dialog.getByRole("switch", { name: "Allow toolbar dragging" }).waitFor({ state: "visible" });
       await dialog.getByRole("button", { name: "Reset all settings" }).click();
       await page.waitForFunction(() => document.getElementById("lyricsEnabledToggle")?.getAttribute("aria-checked") === "true");
       assert.equal(await page.evaluate(() => localStorage.getItem("kefe.lyrics.enabled")), "true");
+      assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("kefe.toolbar.preferences.v1")).safeInset), 5);
       await dialog.getByRole("button", { name: "Close settings" }).click();
       await dialog.waitFor({ state: "hidden" });
       assert.deepEqual(errors, [], `page errors at ${viewport.width}px`);
