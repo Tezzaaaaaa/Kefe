@@ -151,6 +151,7 @@ const server = http.createServer((req, res) => {
         await power.evaluate(node => node.click());
         assert.equal(await backing.getAttribute('aria-checked'), before);
       }
+      await opener.click(); await dialog.waitFor({ state: "visible" });
       await accordion.filter({ hasText: "Lyrics" }).click();
       await dialog.getByRole("combobox", { name: "Lyric display" }).waitFor({ state: "visible" });
       await accordion.filter({ hasText: "Lyric appearance" }).click();
@@ -159,6 +160,8 @@ const server = http.createServer((req, res) => {
       await dialog.getByRole("combobox", { name: "Background source" }).waitFor({ state: "visible" });
       await accordion.filter({ hasText: "Interface & toolbar" }).click();
       await dialog.getByRole("switch", { name: "Allow toolbar dragging" }).waitFor({ state: "visible" });
+      await dialog.getByRole("button", { name: "Close settings" }).click();
+      await dialog.waitFor({ state: "hidden" });
       assert.deepEqual(errors, [], `page errors at ${viewport.width}px`);
       const savedBackground = await bgBacking.getAttribute('aria-checked');
       await page.evaluate(() => window.kefeProjectAutosave.saveNow());
