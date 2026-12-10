@@ -83,6 +83,10 @@ try {
   assert.ok(dialog.querySelector('[aria-label="Export format"]'));
 
   dialog.querySelector("#kefe-settings-interface-trigger").click(); await tick();
+  const safeInset = dialog.querySelector('[role="slider"][aria-label="Safe-area inset"]');
+  assert.ok(safeInset);
+  safeInset.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true })); await tick();
+  assert.equal(JSON.parse(localStorage.getItem("kefe.toolbar.preferences.v1")).safeInset, 6);
   const allowDrag = dialog.querySelector('[role="switch"][aria-label="Allow toolbar dragging"]');
   const showLabels = dialog.querySelector('[role="switch"][aria-label="Show toolbar labels"]');
   assert.ok(allowDrag && showLabels);
@@ -99,6 +103,7 @@ try {
   assert.deepEqual(lyricState, { mode: "line", chunk: 3, caseMode: "asis", alignment: "justify" });
   assert.equal(document.getElementById("backgroundTransparency").value, "0");
   assert.equal(window.kefeToolbarPreferences.allowDrag, true);
+  assert.equal(JSON.parse(localStorage.getItem("kefe.toolbar.preferences.v1")).safeInset, 5);
   assert.equal(document.getElementById("lyricsEnabledToggle").getAttribute("aria-checked"), "true");
 
   dialog.querySelector('button[aria-label="Close settings"]').click(); await tick();
