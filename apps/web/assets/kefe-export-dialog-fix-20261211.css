@@ -1,0 +1,6 @@
+/* Immediate deployed override for the export dialog; mirrored in shadcn-kefe.css. */
+.shad-export-dialog-host { isolation: isolate; }
+.shad-export-dialog-host [data-slot="dialog-overlay"] { z-index: 0 !important; background: rgba(0,0,0,.72) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.shad-export-dialog-host [data-slot="dialog-content"] { position: relative !important; z-index: 1 !important; filter: none !important; opacity: 1 !important; }
+.shad-export-dialog-host .shad-export-content { box-sizing: border-box; max-height: calc(100dvh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+@media (max-width: 520px) { .shad-export-dialog-host { padding: max(12px, env(safe-area-inset-top, 0px)) 12px max(12px, env(safe-area-inset-bottom, 0px)); } .shad-export-dialog-host .shad-export-content { width: 100%; max-width: 100%; padding: 20px 16px; } .shad-export-dialog-host .shad-export-details { gap: 12px 10px; } .shad-export-dialog-host .shad-export-download, .shad-export-dialog-host #kefeExportClose { min-height: 44px; } }
