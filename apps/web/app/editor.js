@@ -2713,9 +2713,11 @@
     const res=document.getElementById('exportResolution');if(res)res.value=String(S.get('exportResolution'));
     const asp=document.getElementById('kefeAspect');
     if(asp&&asp.value!==S.get('aspect')){asp.value=S.get('aspect');asp.dispatchEvent(new Event('change'));}
+    const format=document.getElementById('exportFormat');
+    if(format&&format.value!==S.get('exportFormat')){format.value=S.get('exportFormat');format.dispatchEvent(new Event('change'));}
   }
   if(window.kefeSettings)window.kefeSettings.onChange(key=>{
-    if(key==='exportResolution'||key==='aspect')applySettingsDefaults();else draw();
+    if(key==='exportResolution'||key==='aspect'||key==='exportFormat')applySettingsDefaults();else draw();
   });
   /* Public surface for the lyric studio (timing editor, downloads) and the style layer. */
   window.kefeLyrics={
