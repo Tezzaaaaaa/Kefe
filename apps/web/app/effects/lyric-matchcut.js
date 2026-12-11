@@ -625,11 +625,13 @@
 
     /* ---------- 1) printed grotesque headline (static inside the line) ---------- */
     const headlineAll = applyCasing(words.map(word => word.text).join(' '), 'upper');
-    const headlineText = headlineAll.length > 26 ? headlineAll.slice(0, 26).replace(/\s+\S*$/, '') : headlineAll;
+    /* Excerpt whole words only: one long word is shrunk, never chopped. */
+    const excerpt = headlineAll.length > 26 ? headlineAll.slice(0, 27).replace(/\s+\S*$/, '') : headlineAll;
+    const headlineText = excerpt.length > 26 ? headlineAll.split(' ')[0] : excerpt;
     const maxHeadW = w * .9;
     let headlineSize = Math.min(h * .128, w * .115);
     setHeadlineFont(ctx, headlineSize, style);
-    while (headlineSize > h * .045 && ctx.measureText(headlineText).width > maxHeadW) {
+    while (headlineSize > 10 && ctx.measureText(headlineText).width > maxHeadW) {
       headlineSize -= 2; setHeadlineFont(ctx, headlineSize, style);
     }
     const headY = h * .262;

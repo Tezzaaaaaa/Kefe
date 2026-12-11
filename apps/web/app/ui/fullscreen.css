@@ -1,0 +1,27 @@
+/* KEFE — preview fullscreen. Loaded last. The id inside :is() out-ranks every layout rule on the
+   stage (including the mobile !important ones), so fullscreen always fills the screen. */
+:is(#kefe-fullscreen-rank, .kefe-stage):is(.kefe-pseudo-fullscreen, :fullscreen) {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483000 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  width: 100dvw !important;
+  height: 100dvh !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  aspect-ratio: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  transform: none !important;
+  background: #000 !important;
+}
+:is(#kefe-fullscreen-rank, .kefe-stage):is(.kefe-pseudo-fullscreen, :fullscreen) #previewFullscreen {
+  top: max(12px, env(safe-area-inset-top)) !important;
+  right: max(12px, env(safe-area-inset-right)) !important;
+  z-index: 2147483001 !important;
+}

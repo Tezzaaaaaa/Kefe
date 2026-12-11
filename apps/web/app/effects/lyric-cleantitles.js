@@ -295,7 +295,8 @@
         const done = t >= word.endTime;
         const wordEnter = settings.reveal === 'line' ? punch : easeOutExpo((t - (word.time - .16)) / .3);
         const wipe = easeOutExpo((t - (word.time - .16)) / .34);
-        const rise = (1 - wordEnter) * size * .2;
+        /* Only a word that is arriving moves; waiting words hold their row so they never collide with the one above. */
+        const rise = wordEnter > .001 ? (1 - wordEnter) * size * .2 : 0;
         const cx = x + wordWidth / 2;
         const cy = rowCenterY - rise;
         const alpha = lineAlpha * (.24 + .76 * wordEnter);

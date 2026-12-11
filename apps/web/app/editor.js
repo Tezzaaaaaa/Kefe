@@ -251,7 +251,7 @@
     updateMediaTrack();updateTitleCard();
     if(!songAlbum.dataset.artUrl)scheduleTitleArtworkLookup();
     clearManualNotice();
-    if(songTitle.value.trim()&&songArtist.value.trim())return loadAutomaticLyrics();
+    if(songTitle.value.trim()&&!state.lines.length)return loadAutomaticLyrics();
   };
   function renderSongSuggestions(results,opts={}){
     const panel=document.getElementById('kefeSuggestions');
@@ -609,9 +609,8 @@
     if(W<2||H<2)return;
     ctx.clearRect(0,0,W,H);
     // Keep all rendered lyrics and title-card text inside the safe margin (toolbar "Safe-area inset", default 5%).
-    // Effects that paint an opaque full-bleed backdrop (kefeSplitBackground, e.g. Chains, Match Cut, Film Grain) are exempt:
-    // they bleed the artwork to the canvas edge and lay their text out inside the safe area themselves (U.safeArea), so a hard clip
-    // would only amputate the backdrop and slice the page into a floating inset on black.
+    // Effects with an opaque full-bleed backdrop (kefeSplitBackground) are not clipped, so their artwork reaches the edges.
+    // Lettering from every effect is then fitted inside the margin by safe-fit.js, so it is moved/scaled rather than sliced.
     const fullBleed=!!state.effect&&window.kefeEffects?.[state.effect]?.kefeSplitBackground===true;
     const safeInset=fullBleed?0:currentSafeInset()/100;
     const safeX=Math.round(W*safeInset),safeY=Math.round(H*safeInset);
@@ -630,17 +629,36 @@
           // Display mode / case come from the lyric studio; colours, size, outline, glow and placement from the style layer.
           const shown=studio?studio.shape(state.lines,state.effect):state.lines;
           const style=styler?styler.style(currentStyle()):currentStyle();
-          const paintEffect=(g,layer)=>{
-            fn(g,W,H,style,shown,effT,titleArtImage,layer);
+          const split=fn.kefeSplitBackground===true;
+          const lyricsAt=at=>(g,layer)=>{
+            if(split){if(!layer?.backgroundOnly)fn(g,W,H,style,shown,at,titleArtImage,{foregroundOnly:true});}
+            else fn(g,W,H,style,shown,at,titleArtImage,layer);
           };
-          paintEffect.kefeSplitBackground=fn.kefeSplitBackground===true;
+          const paintInto=(g,at)=>{
+            if(styler)styler.post(g,W,H,lyricsAt(at),state.effect,{time:at,lines:shown});else lyricsAt(at)(g);
+          };
+          let fit=null;
+          const active=window.kefeSafeFit&&window.kefeEffectUtils.activeLine(shown,effT);
+          if(active){
+            const start=active.line.time,span=Math.max(.2,active.line.endTime-start);
+            fit=window.kefeSafeFit.fit({
+              key:JSON.stringify([state.effect,W,H,currentSafeInset(),active.index,active.line.text,start,span,style,styler?.state(state.effect),state.effect==='apple'?appleLayout:null]),
+              render:paintInto,times:[start+Math.min(.8,span*.5),start+span*.85],
+              width:W,height:H,inset:currentSafeInset()/100,horizontalOnly:state.effect==='apple'
+            });
+          }
+          if(split)fn(ctx,W,H,style,shown,effT,titleArtImage,{backgroundOnly:true});
           // Apple lyrics scroll beneath the pinned title-card header; other effects use the full canvas.
           if(!lyricLayer)lyricLayer=document.createElement('canvas');
-          if(lyricLayer.width!==W||lyricLayer.height!==H){lyricLayer.width=W;lyricLayer.height=H;}
+          // A line that needs fitting is painted with spare margin, so nothing is lost before it is brought back inside.
+          const padX=fit?Math.round(W*window.kefeSafeFit.PAD):0,padY=fit?Math.round(H*window.kefeSafeFit.PAD):0;
+          const LW=W+padX*2,LH=H+padY*2;
+          if(lyricLayer.width!==LW||lyricLayer.height!==LH){lyricLayer.width=LW;lyricLayer.height=LH;}
           const lc=lyricLayer.getContext('2d');
           if(lc){
-            lc.setTransform(1,0,0,1,0,0);lc.clearRect(0,0,W,H);
-            if(styler)styler.post(lc,W,H,paintEffect,state.effect,{time:effT,lines:shown});else paintEffect(lc);
+            lc.setTransform(1,0,0,1,0,0);lc.clearRect(0,0,LW,LH);
+            lc.setTransform(1,0,0,1,padX,padY);
+            paintInto(lc,effT);
             if(state.effect==='apple'){
               // Soft-fade lyrics out at the top/bottom safe edges so a line dissolves instead of being sliced flat.
               // The effect already fades lines under the pinned title header itself, so nothing else masks the layer.
@@ -649,9 +667,10 @@
               const g=lc.createLinearGradient(0,safeY,0,H-safeY);
               const f=Math.min(.45,fade/Math.max(1,H-safeY*2));
               g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(f,'rgba(0,0,0,1)');g.addColorStop(1-f,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');
-              lc.fillStyle=g;lc.fillRect(0,0,W,H);lc.restore();
+              lc.fillStyle=g;lc.fillRect(-padX,-padY,LW,LH);lc.restore();
             }
-            ctx.drawImage(lyricLayer,0,0);
+            if(fit)ctx.drawImage(lyricLayer,fit.x-padX*fit.k,fit.y-padY*fit.k,LW*fit.k,LH*fit.k);
+            else ctx.drawImage(lyricLayer,0,0);
           }
           window.kefeResilience?.clearPanelError('effects','effect-render-err');
         }catch(err){
@@ -1165,7 +1184,6 @@
   async function togglePreviewFullscreen(){
     if(!previewStage)return;
     const pseudo=previewStage.classList.contains('kefe-pseudo-fullscreen');
-    const mobile=window.matchMedia('(max-width: 700px), (pointer: coarse)').matches;
     const setPseudo=active=>{
       previewStage.classList.toggle('kefe-pseudo-fullscreen',active);
       syncFullscreenTimeline(active||document.fullscreenElement===previewStage);
@@ -1187,9 +1205,8 @@
       try{await document.exitFullscreen();}catch(error){console.warn('[KEFE fullscreen exit]',error);}
       return;
     }
-    // iOS Safari does not consistently support fullscreen on arbitrary elements.
-    // Use the viewport-fixed preview on touch devices instead of invoking a partial native fullscreen.
-    if(mobile||typeof previewStage.requestFullscreen!=='function'){
+    // iPhone Safari has no element fullscreen: fill the viewport ourselves there.
+    if(typeof previewStage.requestFullscreen!=='function'||document.fullscreenEnabled===false){
       if(document.fullscreenElement){try{await document.exitFullscreen();}catch(error){console.warn('[KEFE fullscreen exit]',error);}}
       setPseudo(true);
       return;
@@ -1197,6 +1214,8 @@
     try{
       if(document.fullscreenElement)await document.exitFullscreen();
       await previewStage.requestFullscreen();
+      // Phones: turn a widescreen preview sideways where the browser allows it.
+      if(previewAspectRatio==='16:9'&&window.matchMedia('(pointer: coarse)').matches)screen.orientation?.lock?.('landscape').catch(()=>{});
     }catch(error){
       console.warn('[KEFE fullscreen]',error);
       setPseudo(true);
@@ -1260,175 +1279,12 @@
     draw();
     updatePlayButton();
   });
-  function decodeText(bytes){
-    try{return new TextDecoder('utf-8').decode(bytes).replace(/\0/g,'').trim();}catch(_){return '';}
-  }
-  function decodeLatin(bytes){
-    let out='';for(let i=0;i<bytes.length;i++)if(bytes[i])out+=String.fromCharCode(bytes[i]);return out.trim();
-  }
-  function readId3Text(bytes){
-    if(bytes.length<4)return '';
-    const encoding=bytes[0],data=bytes.slice(1);
-    if(encoding===1&&data.length>=2){
-      try{return new TextDecoder('utf-16').decode(data).replace(/\0/g,'').trim();}catch(_){}
-    }
-    if(encoding===2){
-      try{return new TextDecoder('utf-16be').decode(data).replace(/\0/g,'').trim();}catch(_){}
-    }
-    return encoding===3?decodeText(data):decodeLatin(data);
-  }
-  function readMp4String(bytes){
-    const clean=value=>String(value||'').replace(/[\0\x01-\x08\x0B\x0C\x0E-\x1F]/g,' ').replace(/^data[^\x20]*\s*/i,'').trim();
-    const decoders=[
-      ()=>new TextDecoder('utf-8',{fatal:false}).decode(bytes),
-      ()=>new TextDecoder('utf-16le',{fatal:false}).decode(bytes),
-      ()=>new TextDecoder('utf-16be',{fatal:false}).decode(bytes)
-    ];
-    for(const decode of decoders){
-      try{
-        const value=clean(decode());
-        if(value&&value.length<500&&!/^[^\p{L}\p{N}]{3,}/u.test(value))return value;
-      }catch(_){}
-    }
-    return '';
-  }
-  function readMp4AtomValue(bytes,atomName){
-    const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
-    const decoder=new TextDecoder('utf-8',{fatal:false});
-    const findAtom=(start,end)=>{
-      let offset=start;
-      while(offset+8<=end){
-        let size=view.getUint32(offset);
-        const type=decoder.decode(bytes.slice(offset+4,offset+8));
-        let header=8;
-        if(size===1){
-          if(offset+16>end)return '';
-          const high=view.getUint32(offset+8),low=view.getUint32(offset+12);
-          size=high*4294967296+low;header=16;
-        }else if(size===0){
-          size=end-offset;
-        }
-        if(size<header||offset+size>end)return '';
-        const payloadStart=offset+header,payloadEnd=offset+size;
-        if(type===atomName){
-          const payload=bytes.slice(payloadStart,payloadEnd);
-          const dataIndex=decoder.decode(payload).indexOf('data');
-          if(dataIndex>=0){
-            const marker=Math.min(payload.length-8,Math.max(0,dataIndex-4));
-            const text=readMp4String(payload.slice(marker));
-            if(text)return text;
-          }
-          return readMp4String(payload.slice(0,Math.min(payload.length,512)));
-        }
-        const container=['moov','udta','meta','ilst','----'].includes(type);
-        if(container){
-          const childStart=type==='meta'?payloadStart+4:payloadStart;
-          const value=findAtom(childStart,payloadEnd);
-          if(value)return value;
-        }
-        offset+=size;
-      }
-      return '';
-    };
-    return findAtom(0,bytes.byteLength);
-  }
-  async function readEmbeddedMetadata(file){
-    /* MP4/M4A metadata atoms can be stored near the end of the file. Read complete
-       small files; cap the buffer for large uploads to avoid duplicating huge media. */
-    const metadataReadLimit=32*1024*1024;
-    const head=await file.slice(0,Math.min(file.size,metadataReadLimit)).arrayBuffer();
-    const bytes=new Uint8Array(head),out={};
-    if(bytes[0]===0x49&&bytes[1]===0x44&&bytes[2]===0x33){
-      const version=bytes[3]||3;
-      let offset=10;
-      const size=((bytes[6]&127)<<21)|((bytes[7]&127)<<14)|((bytes[8]&127)<<7)|(bytes[9]&127);
-      const limit=Math.min(bytes.length,10+size);
-      while(offset+10<=limit){
-        const id=decodeLatin(bytes.slice(offset,offset+4));
-        if(!/^[A-Z0-9]{4}$/.test(id))break;
-        let frameSize=version>=4?((bytes[offset+4]&127)<<21)|((bytes[offset+5]&127)<<14)|((bytes[offset+6]&127)<<7)|(bytes[offset+7]&127):((bytes[offset+4]<<24)|(bytes[offset+5]<<16)|(bytes[offset+6]<<8)|bytes[offset+7]);
-        if(!frameSize||offset+10+frameSize>limit)break;
-        if(id==='APIC'&&!out.artworkBlob){
-          const frame=bytes.slice(offset+10,offset+10+frameSize);
-          try{
-            let p=1;while(p<frame.length&&frame[p]!==0)p++;
-            const mime=decodeLatin(frame.slice(1,p)).toLowerCase()||'image/jpeg';p+=2;
-            const encoding=frame[0];
-            if(encoding===1||encoding===2){while(p+1<frame.length&&!(frame[p]===0&&frame[p+1]===0))p+=2;p+=2;}
-            else{while(p<frame.length&&frame[p]!==0)p++;p++;}
-            if(p<frame.length){const imageBytes=frame.slice(p);if(imageBytes.length>8){const type=mime==='image/png'||imageBytes[0]===0x89&&imageBytes[1]===0x50?'image/png':mime==='image/webp'?'image/webp':'image/jpeg';out.artworkBlob=new Blob([imageBytes],{type});}}
-          }catch(error){console.warn('[KEFE embedded artwork]',error);}
-        }
-        const value=readId3Text(bytes.slice(offset+10,offset+10+frameSize));
-        if(value){
-          if(id==='TIT2')out.title=value;
-          if(id==='TPE1')out.artist=value;
-          if(id==='TALB')out.album=value;
-          if(id==='TYER'||id==='TDRC')out.year=value.slice(0,4);
-        }
-        offset+=10+frameSize;
-      }
-    }
-    const atom=(source,name)=>{
-      const marker=name==='title'?'©nam':name==='artist'?'©ART':name==='album'?'©alb':name==='year'?'©day':'';
-      return marker?readMp4AtomValue(source,marker):'';
-    };
-    let tailBytes=null;
-    if(file.size>bytes.length){
-      const tail=await file.slice(Math.max(metadataReadLimit,file.size-metadataReadLimit),file.size).arrayBuffer();
-      tailBytes=new Uint8Array(tail);
-    }
-    const tailAtom=name=>{
-      if(!tailBytes)return '';
-      const type='moov';
-      for(let i=4;i+4<=tailBytes.length;i++){
-        if(tailBytes[i]!==type.charCodeAt(0)||tailBytes[i+1]!==type.charCodeAt(1)||tailBytes[i+2]!==type.charCodeAt(2)||tailBytes[i+3]!==type.charCodeAt(3))continue;
-        const start=i-4;
-        let size=(tailBytes[start]*16777216)+(tailBytes[start+1]<<16)+(tailBytes[start+2]<<8)+tailBytes[start+3],header=8;
-        if(size===1){
-          if(start+16>tailBytes.length)continue;
-          const high=(tailBytes[start+8]*16777216)+(tailBytes[start+9]<<16)+(tailBytes[start+10]<<8)+tailBytes[start+11];
-          const low=(tailBytes[start+12]*16777216)+(tailBytes[start+13]<<16)+(tailBytes[start+14]<<8)+tailBytes[start+15];
-          size=high*4294967296+low;header=16;
-        }
-        if(size<header||start+size>tailBytes.length)continue;
-        const moov=tailBytes.slice(start,start+size);
-        const value=atom(moov,name);
-        if(value)return value;
-      }
-      return '';
-    };
-    const extractMp4Artwork=source=>{
-      if(!source)return null;
-      const textAt=(index,value)=>index>=0&&index+value.length<=source.length&&value.split('').every((ch,n)=>source[index+n]===ch.charCodeAt(0));
-      for(let i=0;i+4<=source.length;i++){
-        if(!textAt(i,'covr'))continue;
-        const searchEnd=Math.min(source.length,i+1024*1024);
-        for(let j=i+4;j+4<=searchEnd;j++){
-          if(!textAt(j,'data')||j<4)continue;
-          const start=j-4,size=(source[start]*16777216)+(source[start+1]<<16)+(source[start+2]<<8)+source[start+3];
-          const imageStart=j+12,imageEnd=start+size;
-          if(size<16||imageEnd>source.length||imageStart>=imageEnd)continue;
-          const imageBytes=source.slice(imageStart,imageEnd);
-          if(imageBytes.length<8)continue;
-          const type=imageBytes[0]===0x89&&imageBytes[1]===0x50&&imageBytes[2]===0x4e&&imageBytes[3]===0x47?'image/png':imageBytes[0]===0x52&&imageBytes[1]===0x49&&imageBytes[2]===0x46&&imageBytes[3]===0x46?'image/webp':'image/jpeg';
-          return new Blob([imageBytes],{type});
-        }
-      }
-      return null;
-    };
-    if(!out.artworkBlob)out.artworkBlob=extractMp4Artwork(bytes)||extractMp4Artwork(tailBytes);
-    if(!out.title)out.title=atom(bytes,'title')||tailAtom('title');
-    if(!out.artist)out.artist=atom(bytes,'artist')||tailAtom('artist');
-    if(!out.album)out.album=atom(bytes,'album')||tailAtom('album');
-    if(!out.year)out.year=(atom(bytes,'year')||tailAtom('year')).slice(0,4);
-    return out;
-  }
   function normalizeSearchText(value){
-    return String(value||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim();
+    return window.kefeLyricSearch.normalize(value);
   }
   function filenameMetadata(file){
-    const raw=String(file.name||'').replace(/\.[^.]+$/,'').replace(/^[\s\d._)\-]+/,'').replace(/[._]+/g,' ').trim();
+    /* Strip a leading track number only when it looks like one ("01 ", "3. ", "12 - "), never "7 Rings". */
+    const raw=String(file.name||'').replace(/\.[^.]+$/,'').replace(/_+/g,' ').replace(/^\s*(?:\d{1,3}\s*[.)\-]\s+|0\d\s+)/,'').trim();
     const parts=raw.split(/\s+[-–—]\s+/).map(v=>v.trim()).filter(Boolean);
     const generic=/^(?:audio|video|track|recording|unknown|untitled|download|media|file)(?:\s*\d+)?$/i;
     if(!raw||generic.test(raw))return {};
@@ -1473,7 +1329,8 @@
     const artistMatches=!!artist&&(candidateArtist===artist||candidateArtist.includes(artist)||artist.includes(candidateArtist));
     const albumMatches=!!album&&!!candidateAlbum&&(candidateAlbum===album||candidateAlbum.includes(album)||album.includes(candidateAlbum));
     const available=[title,artist,album].filter(Boolean).length;
-    if(!available||(title&&!titleMatches)||(artist&&!artistMatches)||(album&&!albumMatches))return false;
+    /* The same recording ships on singles, albums and compilations, so album only decides when title or artist is missing. */
+    if(!available||(title&&!titleMatches)||(artist&&!artistMatches)||(album&&!(title&&artist)&&!albumMatches))return false;
     const versionPattern=/\b(remix|rework|bootleg|mashup|nightcore|slowed|sped up|speed up|reverb|karaoke|cover|instrumental|live)\b/;
     if(title&&versionPattern.test(candidateTitle)&&!versionPattern.test(title))return false;
     const durationDifference=duration&&item.trackTimeMillis?Math.abs(Number(item.trackTimeMillis)/1000-duration):null;
@@ -1552,73 +1409,51 @@
   async function loadAutomaticLyrics(){
     const title=songTitle.value.trim(),artist=songArtist.value.trim(),album=songAlbum.value.trim();
     const duration=Math.round(Number(audio.duration)||Number(songAlbum.dataset.trackDuration)||0);
-    const status=document.getElementById('kefeLyricsStatus');
     if(!title){showManualNotice('Enter the song title so lyrics can be searched. Adding the artist improves match accuracy.');return false;}
     const request=++lyricsRequest;
     if(activeLyricsController)activeLyricsController.abort();
-    let controller=new AbortController();
-    activeLyricsController=controller;
-    let timeout=null;
-    let acceptJson={signal:controller.signal,headers:{Accept:'application/json'}};
-    const freshRequest=()=>{
-      clearTimeout(timeout);
-      controller=new AbortController();
+    const stale=()=>Object.assign(new Error('superseded'),{name:'KefeStale'});
+    const fetchJson=async url=>{
+      if(request!==lyricsRequest)throw stale();
+      const controller=new AbortController();
       activeLyricsController=controller;
-      timeout=setTimeout(()=>controller.abort(),8000);
-      acceptJson={signal:controller.signal,headers:{Accept:'application/json'}};
+      const timeout=setTimeout(()=>controller.abort(),12000);
+      try{
+        const response=await fetch(url,{signal:controller.signal,headers:{Accept:'application/json'}});
+        if(request!==lyricsRequest)throw stale();
+        if(response.status===404)return null;
+        if(!response.ok)throw new Error('LRCLIB '+response.status);
+        return await response.json();
+      }catch(error){
+        if(request!==lyricsRequest)throw stale();
+        throw error;
+      }finally{
+        clearTimeout(timeout);
+        if(activeLyricsController===controller)activeLyricsController=null;
+      }
     };
-    const attempt=async(name,fn)=>{
-      if(request!==lyricsRequest)return true;
-      freshRequest();
-      try{return await fn();}
-      catch(error){console.warn('[KEFE lyrics] '+name+' failed:',error?.name||error);return false;}
-    };
-
-    const tryLines=lines=>{
-      if(request!==lyricsRequest)return true;
-      return setLyricsFromLines(lines,'Synchronised lyrics found in LRCLIB, a community lyrics database. Check that you have the right to use them.');
-    };
-
-    const tryLrclib=async()=>{
-      if(!artist)return false;
-      const response=await fetch('https://lrclib.net/api/get?'+new URLSearchParams({track_name:title,artist_name:artist,...(album?{album_name:album}:{}),...(duration?{duration:String(duration)}:{})}),acceptJson);
-      if(!response.ok)return false;
-      const payload=await response.json();
-      return tryLines(parseAppleLrc(String(payload?.syncedLyrics||'')));
-    };
-    const pickLrclib=async query=>{
-      const response=await fetch('https://lrclib.net/api/search?'+new URLSearchParams(query),acceptJson);
-      if(!response.ok)return false;
-      const wantArtist=normalizeSearchText(artist),wantTitle=coreTitle(title);
-      let list=(await response.json()).filter(item=>{
-        if(!item||!item.syncedLyrics)return false;
-        const a=normalizeSearchText(item.artistName),t=coreTitle(item.trackName);
-        const artistMatches=!wantArtist||(a&&(a.includes(wantArtist)||wantArtist.includes(a)));
-        return artistMatches&&t&&wantTitle&&(t===wantTitle||t.includes(wantTitle)||wantTitle.includes(t));
-      });
-      if(duration)list=list.filter(item=>Math.abs((item.duration||0)-duration)<=8);
-      if(!list.length)return false;
-      if(!wantArtist&&!duration&&list.length!==1)return false;
-      if(duration)list.sort((a,b)=>Math.abs((a.duration||0)-duration)-Math.abs((b.duration||0)-duration));
-      return tryLines(parseAppleLrc(String(list[0].syncedLyrics)));
-    };
-    const tryLrclibSearch=()=>pickLrclib({track_name:title,...(artist?{artist_name:artist}:{})});
-    const tryLrclibQuery=()=>pickLrclib({q:[title,artist].filter(Boolean).join(' ')});
-
     try{
-      if(status)status.textContent='Finding synchronised lyrics…';
-      if(artist&&await attempt('lrclib',tryLrclib))return true;
-      if(await attempt('lrclib-search',tryLrclibSearch))return true;
-      if(await attempt('lrclib-query',tryLrclibQuery))return true;
-      showLyricsMissing();
+      setLyricsStatus('Finding synchronised lyrics…');
+      const {result,unreachable}=await window.kefeLyricSearch.find({title,artist,album,duration},fetchJson);
+      if(request!==lyricsRequest)return false;
+      if(result?.kind==='synced'){
+        const source='Synchronised lyrics found in LRCLIB, a community lyrics database. '+(result.loose?'This is a different length from your file, so check the timing.':'Check that you have the right to use them.');
+        if(setLyricsFromLines(parseAppleLrc(String(result.item.syncedLyrics)),source))return true;
+      }
+      if(result?.item?.plainLyrics){
+        lyricsInput.value=String(result.item.plainLyrics).trim();
+        parseLyrics();
+        setLyricsStatus('Found the words but no timing for them. Use “Sync lyrics” to time them to your audio.');
+        return true;
+      }
+      if(unreachable)setLyricsStatus('Could not reach the lyrics database. Check your connection and press “Find lyrics”.');
+      else showLyricsMissing();
       return false;
     }catch(error){
-      if(request===lyricsRequest&&status)status.textContent=error?.name==='AbortError'?'Lyrics search timed out.':'Could not retrieve synchronised lyrics.';
+      if(error?.name==='KefeStale')return false;
       console.warn('[KEFE automatic lyrics]',error);
+      setLyricsStatus('Could not retrieve synchronised lyrics.');
       return false;
-    }finally{
-      clearTimeout(timeout);
-      if(activeLyricsController===controller)activeLyricsController=null;
     }
   }
   function showManualNotice(text){
@@ -1698,7 +1533,7 @@
       try{recognized=await recognizeUploadedAudio(file);}
       catch(error){console.warn('[KEFE audio recognition]',error);}
       if(mediaObjectUrl!==uploadId)return;
-      const embedded=await readEmbeddedMetadata(file);
+      const embedded=await window.kefeTrackMetadata.read(file);
       if(mediaObjectUrl!==uploadId)return;
       if(embeddedArtworkObjectUrl){URL.revokeObjectURL(embeddedArtworkObjectUrl);embeddedArtworkObjectUrl='';}
       delete songAlbum.dataset.embeddedArtUrl;
@@ -1725,7 +1560,9 @@
       if(songAlbum.dataset.embeddedArtUrl){songAlbum.dataset.artUrl=songAlbum.dataset.embeddedArtUrl;}
       updateMediaTrack();updateTitleCard();
       if(!songAlbum.dataset.artUrl)scheduleTitleArtworkLookup(meta);
-      if(!recognized)setLyricsStatus('Identifying track…');
+      /* Lyrics must not wait on catalogue confirmation: search as soon as the file tells us what it is. */
+      const lyricsLookup=meta.title&&!state.lines.length?loadAutomaticLyrics():null;
+      const identifyStatus=text=>{if(!lyricsLookup&&!state.lines.length)setLyricsStatus(text);};
       const duration=Number(audio.duration)||0;
       let matches=[],catalogueSearchFailed=false;
       activeCatalogueController?.abort();
@@ -1759,7 +1596,7 @@
         renderSongSuggestions(confidentTracks,{excludeCurrent:false,query:[meta.title,meta.artist,meta.album].filter(Boolean).join(' '),statusMessage:searchMessage});
         /* Catalogue results are suggestions only until the user confirms the uploaded audio's identity. */
         updateMediaTrack();updateTitleCard();showTitleCard();
-        setLyricsStatus(best
+        identifyStatus(best
           ?'Possible identification found. Confirm the matching song below to verify your uploaded audio.'
           :recognized
             ?'Audio recognition found track details, but no catalogue match could be confirmed.'
@@ -1770,6 +1607,13 @@
         promptManualDetails(catalogueSearchFailed);
         updateMediaTrack();updateTitleCard();showTitleCard();
         if(file.size>10*1024*1024&&!recognized)setLyricsStatus('Audio recognition was skipped because this file exceeds the provider’s 10 MB limit. Enter the track title and artist or choose a matching result.');
+      }
+      /* Tags that were incomplete or unusual: try once more with the catalogue's spelling. */
+      if(lyricsLookup&&!(await lyricsLookup)&&mediaObjectUrl===uploadId&&!state.lines.length&&best
+        &&!manuallyEditedTrackFields.size&&(normalizeSearchText(best.trackName)!==normalizeSearchText(meta.title)||normalizeSearchText(best.artistName)!==normalizeSearchText(meta.artist))){
+        songTitle.value=best.trackName;songArtist.value=best.artistName;
+        updateMediaTrack();updateTitleCard();
+        await loadAutomaticLyrics();
       }
     }catch(error){
       console.warn('[KEFE track identification]',error);
@@ -1835,8 +1679,8 @@
     }
     lyricsInput.parentNode.insertBefore(bar,lyricsInput);
     find.addEventListener('click',()=>{
-      if(!songTitle.value.trim()||!songArtist.value.trim()){
-        promptManualDetails([]);
+      if(!songTitle.value.trim()){
+        showManualNotice('Enter the song title (and artist, if you know it), then press “Find lyrics”.');
         return;
       }
       loadAutomaticLyrics();

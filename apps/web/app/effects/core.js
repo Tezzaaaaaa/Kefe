@@ -201,7 +201,8 @@
       const build=size=>{
         set(ctx,size);const gap=size*gapEm,rows=[];let row=[],rw=0,tooWide=false;
         /* Keep words intact: move a whole word to the next row when it cannot
-           fit on the current row. Never shrink or split the word to force a fit. */
+           fit on the current row. Never split a word: if one is wider than the box
+           on its own, the size comes down below until it fits. */
         for(const wd of words){
           const ww=ctx.measureText(wd.text).width;
           if(ww>maxW)tooWide=true;
@@ -213,8 +214,8 @@
         return {rows,gap,tooWide};
       };
       let size=Math.max(minSize,Number(o.size)||76),r=build(size);
-      while((r.rows.length>maxLines||r.rows.length*size*lh>maxH)&&size>minSize){
-        size=Math.max(minSize,size-Math.max(1,Math.round(size*.04)));r=build(size);
+      while(((r.rows.length>maxLines||r.rows.length*size*lh>maxH)&&size>minSize)||(r.tooWide&&size>10)){
+        size=Math.max(10,size-Math.max(1,Math.round(size*.04)));r=build(size);
       }
       set(ctx,size);
       return {size,gap:r.gap,rows:r.rows,lineH:size*lh};
@@ -242,7 +243,7 @@
       };
       let size=Math.max(minSize,Number(o.size)||76),res=wrap(size);
       const fits=r=>r.rows.length<=maxLines&&r.rows.length*size*lh<=maxH;
-      while(!fits(res)&&size>minSize){size=Math.max(minSize,size-Math.max(1,Math.round(size*.04)));res=wrap(size);}
+      while((!fits(res)&&size>minSize)||(res.tooWide&&size>10)){size=Math.max(10,size-Math.max(1,Math.round(size*.04)));res=wrap(size);}
       const rows=res.rows;
       set(ctx,size);
       const lineH=size*lh;

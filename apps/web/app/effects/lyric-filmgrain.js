@@ -341,7 +341,7 @@
         const jitterX = (hash(seed + frame * .19) - .5) * gate * layout.size * .024;
         const jitterY = (hash(seed + frame * .23 + 3) - .5) * gate * layout.size * .019;
         const exposure = active ? .22 + .78 * progress.sweep : (done ? 1 : 0);
-        const alpha = lineAlpha * (.13 + .87 * wordEnter) * (done ? .91 : .98);
+        const alpha = lineAlpha * (.34 + .66 * wordEnter) * (done ? .91 : .98);
         const cx = x + wordWidth / 2 + jitterX, cy = top + rowIndex * layout.lineH + jitterY;
 
         if (alpha <= .006) { x += wordWidth + layout.gap; return; }

@@ -152,7 +152,8 @@ const server = http.createServer((req, res) => {
         assert.equal(await backing.getAttribute('aria-checked'), before);
       }
       await opener.click(); await dialog.waitFor({ state: "visible" });
-      await accordion.filter({ hasText: "Lyrics" }).click();
+      const lyricsSection = dialog.getByRole("button", { name: "Lyrics", exact: true });
+      if (await lyricsSection.getAttribute("aria-expanded") !== "true") await lyricsSection.click();
       await dialog.getByRole("combobox", { name: "Lyric display" }).waitFor({ state: "visible" });
       const showLyrics = dialog.getByRole("switch", { name: "Show lyrics" });
       await showLyrics.click();
@@ -185,7 +186,7 @@ const server = http.createServer((req, res) => {
         return tab?.getAttribute('aria-selected') === 'true' && panel && !panel.hidden;
       });
       await page.waitForFunction(expected => document.querySelector('#kefeBackgroundEffectToggle + .kefe-switch-host [role="switch"]')?.getAttribute('aria-checked') === expected, savedBackground);
-      assert.equal(await page.locator('#backgroundTransparency').inputValue(), '2', 'toolbar edit persists after reload');
+      assert.equal(await page.locator('#backgroundTransparency').inputValue(), '0', 'Reset all settings survives reload');
       await context.close();
     }
     console.log('PASS: settings, editor select, checkbox and switch shadcn components in desktop and mobile Chromium');

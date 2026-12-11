@@ -18,38 +18,27 @@
   }
   function rowsFor(ctx,text,size,maxWidth,maxHeight,style) {
     const words=String(text||'').trim().split(/\s+/u).filter(Boolean),rows=[];
-    const splitWord=word=>{
-      const parts=[];let part='';
-      for(const glyph of Array.from(word)){
-        const candidate=part+glyph;
-        if(part&&ctx.measureText(candidate).width>maxWidth){parts.push(part);part=glyph;}
-        else part=candidate;
-      }
-      if(part)parts.push(part);
-      return parts;
-    };
     const build=()=>{
       rows.length=0;let row='';
       for(const word of words){
-        const pieces=ctx.measureText(word).width>maxWidth?splitWord(word):[word];
-        for(const piece of pieces){
-          const candidate=row?row+' '+piece:piece;
-          if(row&&ctx.measureText(candidate).width>maxWidth){rows.push(row);row=piece;}
-          else row=candidate;
-        }
+        const candidate=row?row+' '+word:word;
+        if(row&&ctx.measureText(candidate).width>maxWidth){rows.push(row);row=word;}
+        else row=candidate;
       }
       if(row)rows.push(row);
     };
     const lineHeight=size*((window.KEFE_TYPE?.effects?.dotmatrix||{}).lineHeight||1.02);
     build();
-    while(rows.length*lineHeight>maxHeight&&size>8){
+    /* Shrink until the block fits and the longest word fits on one row; words are never split. */
+    const wide=()=>words.some(word=>ctx.measureText(word).width>maxWidth);
+    while((rows.length*size*((window.KEFE_TYPE?.effects?.dotmatrix||{}).lineHeight||1.02)>maxHeight||wide())&&size>8){
       size=Math.max(8,size-1);font(ctx,size,style);build();
     }
     return {rows:[...rows],size};
   }
   function drawDots(ctx,w,h,item,time,settings,style) {
     const line=String(item.line.text||'').replace(/\s+/g,' ').trim();if(!line)return;
-    const c=window.KEFE_TYPE?.effects?.dotmatrix||{},base=Number(item.line.fontSize)||Number(window.kefeCurrentLyricFontSize)||Math.min(w,h)*.18;
+    const c=window.KEFE_TYPE?.effects?.dotmatrix||{},base=Number(item.line.fontSize)||(Number(style?.fontSize)?Number(style.fontSize)*1.38:Math.min(w,h)*.18);
     const safe=U.safeArea?.(w,h)||{left:w*.05,top:h*.05,width:w*.9,height:h*.9};
     const padding=Math.max(8,Math.min(w,h)*.012);
     const safeLeft=safe.left+padding,safeTop=safe.top+padding;
@@ -57,7 +46,8 @@
     const size=Math.min(base,Math.min(w,h)*.24),maxWidth=safeWidth;
     font(ctx,size,style);const layout=rowsFor(ctx,line,size,maxWidth,safeHeight,style);font(ctx,layout.size);
     const lineH=layout.size*(c.lineHeight||1.02),blockH=layout.rows.length*lineH,top=safeTop+(safeHeight-blockH)/2+lineH/2;
-    const spacing=Math.max(5,Math.min(30,Number(settings.density)||14)),radius=spacing*.38;
+    /* Grid spacing follows the type size once text has to shrink, so letters stay legible. */
+    const spacing=Math.max(3,Math.min(30,Number(settings.density)||14,layout.size/11)),radius=spacing*.38;
     const mask=document.createElement('canvas');mask.width=Math.max(1,Math.ceil(w));mask.height=Math.max(1,Math.ceil(h));
     const m=mask.getContext('2d');m.font=ctx.font;m.textAlign='center';m.textBaseline='middle';m.fillStyle='#fff';
     layout.rows.forEach((row,i)=>m.fillText(row,safeLeft+safeWidth/2,top+i*lineH));
@@ -65,7 +55,7 @@
     const words=U.wordsFor(item.line,item.next),progress=U.sungProgress(words,time);
     const motion=clamp(Number(settings.motion)/100),reveal=settings.reveal==='sung';
     const lineStart=Number(item.line.time)||0;
-    ctx.save();const baseAlpha=ctx.globalAlpha*clamp(item.alpha);ctx.globalAlpha=baseAlpha;ctx.fillStyle=c.color||'#fff';
+    ctx.save();const baseAlpha=ctx.globalAlpha*clamp(item.alpha);ctx.globalAlpha=baseAlpha;ctx.fillStyle=(style?.textColor&&!/^#f{3}(f{3})?$/i.test(style.textColor))?style.textColor:(c.color||'#fff');
     const cols=Math.ceil(w/spacing),rows=Math.ceil(h/spacing),beat=Math.sin(time*8.8)*.5+.5;
     for(let gy=0;gy<rows;gy++)for(let gx=0;gx<cols;gx++){
       const x=gx*spacing+spacing/2,y=gy*spacing+spacing/2;

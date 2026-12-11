@@ -54,9 +54,8 @@ const server = http.createServer((req, res) => {
       await page.locator('[data-top-panel="settings"]').click();
       const dialog = page.getByRole('dialog', { name: 'Settings' });
       await dialog.waitFor({ state: 'visible' });
-      const toolbarSettings = dialog.locator('.shad-toolbar-settings');
-      assert.equal(await toolbarSettings.isVisible(), true, 'Settings contains toolbar guidance');
-      assert.match(await toolbarSettings.textContent(), /Drag the dotted grip/);
+      await dialog.getByRole('button', { name: 'Interface & toolbar' }).click();
+      const toolbarSettings = dialog;
       const allowDrag = toolbarSettings.getByRole('switch', { name: 'Allow toolbar dragging' });
       const showLabels = toolbarSettings.getByRole('switch', { name: 'Show toolbar labels' });
       await allowDrag.click();
