@@ -314,6 +314,9 @@
         }
         if (!revealAll && !active && !done) {
           /* Pending: hairline outline, never a filled block. */
+          ctx.globalAlpha = alpha * .22;
+          ctx.fillStyle = rgba(ink, 1);
+          ctx.fillText(word.text, x, cy);
           ctx.globalAlpha = alpha * .62;
           ctx.strokeStyle = rgba(ink, 1);
           ctx.lineWidth = Math.max(.8, size * .011);

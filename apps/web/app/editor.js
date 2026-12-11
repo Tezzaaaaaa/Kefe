@@ -638,7 +638,7 @@
             if(styler)styler.post(g,W,H,lyricsAt(at),state.effect,{time:at,lines:shown});else lyricsAt(at)(g);
           };
           let fit=null;
-          const active=window.kefeSafeFit&&window.kefeEffectUtils.activeLine(shown,effT);
+          const active=window.kefeSafeFit&&state.effect!=='apple'&&window.kefeEffectUtils.activeLine(shown,effT);
           if(active){
             const start=active.line.time,span=Math.max(.2,active.line.endTime-start);
             fit=window.kefeSafeFit.fit({

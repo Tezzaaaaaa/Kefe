@@ -119,55 +119,72 @@
     }
   }
   function drawWire(ctx, points, color, width, seed) {
+    const tick = Number.isFinite(Number(seed)) ? Math.floor(seed) : 0;
+    const [a, , c] = points;
+    const length = Math.hypot(c[0] - a[0], c[1] - a[1]) * 1.1;
+    const steps = Math.max(24, Math.round(length / (width * 2.2)));
+    const twist = width * 5.2; /* wavelength of the strand twist */
+    const amp = width * 1.25;
+    const strand = sign => {
+      const path = [];
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps, p = quadraticPoint(points, t);
+        const n = Math.hypot(p.dx, p.dy) || 1;
+        const off = Math.sin(t * length / twist * Math.PI * 2) * amp * sign;
+        path.push([p.x - p.dy / n * off, p.y + p.dx / n * off]);
+      }
+      return path;
+    };
+    const trace = path => { ctx.beginPath(); path.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.stroke(); };
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    ctx.strokeStyle = '#08090a';
-    ctx.lineWidth = width * 3.2;
-    ctx.beginPath();
-    ctx.moveTo(points[0][0], points[0][1]);
-    for (let i = 1; i < points.length - 1; i++) {
-      const p = quadraticPoint(points.slice(i - 1, i + 2), .5);
-      ctx.lineTo(p.x, p.y);
-    }
-    const last = points[points.length - 1];
-    ctx.lineTo(last[0], last[1]);
-    ctx.stroke();
-    ctx.strokeStyle = '#72797b';
-    ctx.lineWidth = width;
-    ctx.stroke();
-    const [a, , c] = points;
-    const length = Math.hypot(c[0] - a[0], c[1] - a[1]);
-    const barbs = Math.max(4, Math.round(length / (width * 15)));
-    const tick = Number.isFinite(Number(seed)) ? Math.floor(seed) : 0;
+    const s1 = strand(1), s2 = strand(-1);
+    ctx.shadowColor = 'rgba(0,0,0,.85)';
+    ctx.shadowBlur = width * 3;
+    ctx.strokeStyle = '#050607';
+    ctx.lineWidth = width * 2.3;
+    trace(s1); trace(s2);
+    ctx.shadowBlur = 0;
+    ctx.lineWidth = width * 1.25;
+    ctx.strokeStyle = '#6d7578'; trace(s1);
+    ctx.strokeStyle = '#a9b0b2'; trace(s2);
+    ctx.lineWidth = Math.max(.6, width * .32);
+    ctx.strokeStyle = 'rgba(240,246,246,.55)'; trace(s1);
+    /* Four-point barbs: a short twisted knot with two crossed spikes, evenly spaced. */
+    const spacing = width * 17, barbs = Math.max(3, Math.round(length / spacing));
     for (let i = 1; i < barbs; i++) {
       const p = quadraticPoint(points, i / barbs);
-      const angle = Math.atan2(p.dy, p.dx);
-      for (const side of [-1, 1]) {
-        /* Barb jitter: each barb wobbles ±40% in length and ±.22 rad in angle per tick,
-           seeded so offline renders are perfectly reproducible. */
-        const jLen = 1 + (hash(tick * 7.3 + i * 13.7 + side * 3.1) - .5) * .8;
-        const jAng = (hash(tick * 5.1 + i * 9.3 + side * 7.9) - .5) * .44;
-        const barbAngle = angle + side * .72 + jAng;
-        const barbLen = width * 7 * jLen;
-        const bx = p.x + Math.cos(barbAngle) * barbLen;
-        const by = p.y + Math.sin(barbAngle) * barbLen;
-        ctx.strokeStyle = '#92999a';
-        ctx.lineWidth = Math.max(1, width * .72);
-        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(bx, by); ctx.stroke();
-        ctx.fillStyle = '#b5bbbb';
-        ctx.beginPath();
-        ctx.moveTo(bx + Math.cos(barbAngle) * width * 2.4, by + Math.sin(barbAngle) * width * 2.4);
-        ctx.lineTo(bx + Math.cos(barbAngle + 2.2) * width * 2, by + Math.sin(barbAngle + 2.2) * width * 2);
-        ctx.lineTo(bx + Math.cos(barbAngle - 2.2) * width * 2, by + Math.sin(barbAngle - 2.2) * width * 2);
-        ctx.closePath(); ctx.fill();
+      const ang = Math.atan2(p.dy, p.dx) + (hash(tick * .01 + i * 9.3) - .5) * .05;
+      const len = width * 7.4;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(ang);
+      ctx.fillStyle = '#0a0c0d';
+      ctx.beginPath(); ctx.ellipse(0, 0, width * 1.5, width * 1.9, 0, 0, Math.PI * 2); ctx.fill();
+      for (const dir of [1, -1]) {
+        const g = ctx.createLinearGradient(0, 0, dir * len * .9, dir * len);
+        g.addColorStop(0, '#8e9698'); g.addColorStop(1, '#e3e8e8');
+        ctx.fillStyle = g;
+        for (const skew of [-1, 1]) {
+          const tx = skew * len * .75, ty = dir * len;
+          ctx.beginPath();
+          ctx.moveTo(-width * .55 * skew, 0);
+          ctx.lineTo(width * .55 * skew, dir * width * .3);
+          ctx.lineTo(tx, ty);
+          ctx.closePath();
+          ctx.fill();
+        }
       }
+      ctx.fillStyle = '#7f8789';
+      ctx.beginPath(); ctx.ellipse(0, 0, width * 1.05, width * 1.4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
     }
     ctx.shadowColor = rgba(color, .22);
     ctx.shadowBlur = width * 5;
-    ctx.strokeStyle = rgba(color, .28);
-    ctx.lineWidth = Math.max(.6, width * .35);
-    ctx.stroke();
+    ctx.strokeStyle = rgba(color, .2);
+    ctx.lineWidth = Math.max(.6, width * .3);
+    trace(s2);
     ctx.restore();
   }
   function makeBackdrop(w, h, settings, color) {
@@ -244,6 +261,7 @@
     ctx.drawImage(backdrop(w, h, settings, color), -w / 2, -h / 2, w, h);
     const wire = Math.max(1.2, unitOf(w, h) * .0031);
     const tick = Math.floor(time * 18); /* film-gate flicker cadence, deterministic */
+    ctx.translate(-w / 2, -h / 2); /* wire coordinates are canvas-space, the backdrop image is centred */
     drawWire(ctx, [[-w * .05, h * .17], [w * .26, h * .045], [w * .61, h * .19]], color, wire, tick);
     drawWire(ctx, [[w * .42, h * .86], [w * .72, h * .99], [w * 1.06, h * .81]], color, wire * .9, tick + 31);
     ctx.restore();

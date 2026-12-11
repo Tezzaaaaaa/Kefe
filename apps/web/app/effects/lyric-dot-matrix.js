@@ -36,6 +36,7 @@
     }
     return {rows:[...rows],size};
   }
+  const maskCache=new Map();
   function drawDots(ctx,w,h,item,time,settings,style) {
     const line=String(item.line.text||'').replace(/\s+/g,' ').trim();if(!line)return;
     const c=window.KEFE_TYPE?.effects?.dotmatrix||{},base=Number(item.line.fontSize)||(Number(style?.fontSize)?Number(style.fontSize)*1.38:Math.min(w,h)*.18);
@@ -48,10 +49,16 @@
     const lineH=layout.size*(c.lineHeight||1.02),blockH=layout.rows.length*lineH,top=safeTop+(safeHeight-blockH)/2+lineH/2;
     /* Grid spacing follows the type size once text has to shrink, so letters stay legible. */
     const spacing=Math.max(3,Math.min(30,Number(settings.density)||14,layout.size/11)),radius=spacing*.38;
-    const mask=document.createElement('canvas');mask.width=Math.max(1,Math.ceil(w));mask.height=Math.max(1,Math.ceil(h));
-    const m=mask.getContext('2d');m.font=ctx.font;m.textAlign='center';m.textBaseline='middle';m.fillStyle='#fff';
-    layout.rows.forEach((row,i)=>m.fillText(row,safeLeft+safeWidth/2,top+i*lineH));
-    const data=m.getImageData(0,0,mask.width,mask.height).data;
+    const maskKey=[w,h,ctx.font,safeLeft,safeTop,safeWidth,safeHeight,layout.rows.join('|')].join('~');
+    let cached=maskCache.get(maskKey);
+    if(!cached){
+      const mask=document.createElement('canvas');mask.width=Math.max(1,Math.ceil(w));mask.height=Math.max(1,Math.ceil(h));
+      const m=mask.getContext('2d',{willReadFrequently:true});m.font=ctx.font;m.textAlign='center';m.textBaseline='middle';m.fillStyle='#fff';
+      layout.rows.forEach((row,i)=>m.fillText(row,safeLeft+safeWidth/2,top+i*lineH));
+      cached={width:mask.width,height:mask.height,data:m.getImageData(0,0,mask.width,mask.height).data};
+      maskCache.set(maskKey,cached);if(maskCache.size>8)maskCache.delete(maskCache.keys().next().value);
+    }
+    const mask=cached,data=cached.data;
     const words=U.wordsFor(item.line,item.next),progress=U.sungProgress(words,time);
     const motion=clamp(Number(settings.motion)/100),reveal=settings.reveal==='sung';
     const lineStart=Number(item.line.time)||0;
@@ -81,6 +88,7 @@
       const r=radius*(.58+.42*form)*pulse;
       const mixed=settings.shape==='mixed',square=settings.shape==='square'||(mixed&&((gx+gy)%2===0));
       ctx.globalAlpha=baseAlpha*active*(.2+.8*form)*(.82+.18*wave);
+      const lit=ctx.globalAlpha;ctx.globalAlpha=lit*.16;ctx.beginPath();ctx.arc(drawX,drawY,r*2.1,0,Math.PI*2);ctx.fill();ctx.globalAlpha=lit;
       if(square){ctx.fillRect(drawX-r,drawY-r,r*2,r*2);}
       else{ctx.beginPath();ctx.arc(drawX,drawY,r,0,Math.PI*2);ctx.fill();}
     }
@@ -90,6 +98,11 @@
     if(!Array.isArray(lines)||!lines.length)return;
     const settings=window.kefeDotMatrixSettings||defaults;
     ctx.save();
+    /* Unlit lamps: a faint full grid behind the lit dots is what sells a real LED board. */
+    const spacingOff=Math.max(3,Math.min(30,Number(settings.density)||14));
+    ctx.fillStyle='rgba(255,255,255,.07)';ctx.beginPath();
+    for(let y=spacingOff/2;y<h;y+=spacingOff)for(let x=spacingOff/2;x<w;x+=spacingOff){ctx.moveTo(x+spacingOff*.16,y);ctx.arc(x,y,spacingOff*.16,0,Math.PI*2);}
+    ctx.fill();
     U.lineStack(lines,Number(time)||0,.22,.2).forEach(item=>drawDots(ctx,w,h,item,Number(time)||0,settings,style));
     ctx.restore();
   };
