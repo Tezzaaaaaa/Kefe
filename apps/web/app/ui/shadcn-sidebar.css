@@ -27,7 +27,7 @@
 .shad-auth-success { margin: 0; color: #75d3a4; font-size: 13px; }
 
 @media (min-width: 1000px) and (min-height: 540px) {
-  html:root .kefe-editor {
+  html:root body .kefe-editor {
     display: grid !important;
     grid-template-columns: clamp(216px, 20vw, 272px) minmax(0, 1fr) 560px !important;
     grid-template-rows: minmax(0, 1fr) !important;
