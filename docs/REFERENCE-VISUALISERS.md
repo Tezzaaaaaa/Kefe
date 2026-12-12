@@ -1,6 +1,6 @@
 # GIF-based reference visualisers
 
-The Visualisers gallery includes **Prismatic Orb**, **Chrome Tiles**, **Kaleido Tunnel**, **Caustic Waves**, and **Cobalt Bloom**, alongside Chromatic Orb and Lattice Drive.
+The Visualisers gallery includes **Prismatic Orb**, **Chrome Tiles**, **Kaleido Tunnel**, **Caustic Waves**, and **Cobalt Bloom**, alongside Lattice Drive.
 
 These are **lossless playback-based visualisers**, not procedural shader approximations. They preserve the supplied GIFs' geometry, textures, colours, motion, baked-in marks, original resolution and 40 ms frame durations:
 

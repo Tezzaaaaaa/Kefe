@@ -9,13 +9,6 @@ import { Switch } from '../components/ui/switch.js';
 const h = React.createElement;
 
 const VISUALISER_PRESENTATION = {
-  chroma: {
-    name: "Chromatic Orb",
-    icon: "◉",
-    art: "chroma",
-    order: 0,
-    description: "The original folded rainbow ribbons, pulsing and twisting with sound.",
-  },
   'prismatic-orb': {
     name: 'Prismatic Orb', icon: '◉', art: 'reference', order: 2,
     poster: './app/visualiser/references/prismatic-orb-poster.webp',

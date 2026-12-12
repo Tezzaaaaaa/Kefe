@@ -1361,7 +1361,7 @@
         <div class="stage-shell tilt-card" id="stage-shell">
           <div class="stage-viewport">
             <div class="stage-backdrop" id="stage-backdrop">
-              <img id="stage-bg-img" data-asset="chromaticOrbGif" alt="Original Chromatic Orb reference animation" />
+              <img id="stage-bg-img" data-asset="prismaticOrb" alt="Prismatic Orb original reference animation" />
             </div>
             <div class="stage-vignette" id="stage-vignette" aria-hidden="true"></div>
             <canvas id="stage-lyric-canvas" aria-label="Combined audio-reactive visualiser and lyric preview"></canvas>
@@ -1380,11 +1380,11 @@
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
               </button>
               <div style="display:flex;align-items:center;gap:0.5rem;padding:0 0.25rem;">
-                <span id="stage-scene-label" style="font-weight:500;color:#f6f4f1;">Chromatic orb</span>
+                <span id="stage-scene-label" style="font-weight:500;color:#f6f4f1;">Prismatic Orb</span>
                 <span aria-hidden="true" style="color:#6f6d74;">·</span>
-                <span id="stage-scene-cat">Reactive shader</span>
+                <span id="stage-scene-cat">Original reference loop</span>
                 <span aria-hidden="true" style="color:#6f6d74;">·</span>
-                <span id="stage-scene-count" class="tabular-nums" style="color:#6f6d74;">01 / 06</span>
+                <span id="stage-scene-count" class="tabular-nums" style="color:#6f6d74;">01 / 05</span>
               </div>
               <button type="button" id="stage-next-btn" class="btn-icon-sm" aria-label="Next visualiser">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
@@ -1405,12 +1405,12 @@
         <div class="section-header" style="margin-bottom:2.25rem;">
           <p class="eyebrow-cobalt">Visualiser library</p>
           <h2 class="section-title">Official visualiser library.</h2>
-          <p class="section-desc">All fifteen are first-class visualisers: two production renderers, five reference-motion engines, and eight animated loop visualisers. Every card is filled edge-to-edge with its visual.</p>
+          <p class="section-desc">All fourteen are first-class visualisers: one production renderer, five reference-motion engines, and eight animated loop visualisers. Every card is filled edge-to-edge with its visual.</p>
         </div>
 
         <div role="tablist" aria-label="Filter visualiser library" class="filter-tabs" id="vis-filter-tabs">
-          <button type="button" role="tab" aria-selected="true" data-cat="all" class="filter-tab active">All official visualisers (15)</button>
-          <button type="button" role="tab" aria-selected="false" data-cat="live" class="filter-tab">Production renderers (2)</button>
+          <button type="button" role="tab" aria-selected="true" data-cat="all" class="filter-tab active">All official visualisers (14)</button>
+          <button type="button" role="tab" aria-selected="false" data-cat="live" class="filter-tab">Production renderers (1)</button>
           <button type="button" role="tab" aria-selected="false" data-cat="reference" class="filter-tab">Reference-motion engines (5)</button>
           <button type="button" role="tab" aria-selected="false" data-cat="gif" class="filter-tab">Animated loop visualisers (8)</button>
         </div>
@@ -1419,9 +1419,9 @@
           <div class="carousel-stage" id="vis-carousel-stage"></div>
 
           <div class="carousel-caption">
-            <p id="vis-slide-subtitle" class="card-meta" style="font-size:0.75rem;margin-bottom:0.375rem;">Original Chromatic Orb · animated source GIF</p>
-            <h3 id="vis-slide-title" style="font-size:1.5rem;font-weight:600;letter-spacing:-0.02em;color:#f6f4f1;margin-bottom:0.5rem;">Chromatic orb</h3>
-            <p id="vis-slide-desc" class="card-desc">The original Chromatic Orb source animation used by KEFE’s CHROMA renderer.</p>
+            <p id="vis-slide-subtitle" class="card-meta" style="font-size:0.75rem;margin-bottom:0.375rem;">KEFE WebGL2 production engine · real-time</p>
+            <h3 id="vis-slide-title" style="font-size:1.5rem;font-weight:600;letter-spacing:-0.02em;color:#f6f4f1;margin-bottom:0.5rem;">Lattice Drive</h3>
+            <p id="vis-slide-desc" class="card-desc">The production WebGL2 engine draws its instanced 3D crystal lattice live and reacts to connected audio.</p>
 
             <div class="carousel-nav">
               <button type="button" id="vis-prev-btn" class="carousel-arrow" aria-label="Previous visualiser">
@@ -1591,7 +1591,7 @@
             <div class="treatment-card tilt-card">
               <div class="workflow-visual" style="padding:0;display:grid;grid-template-columns:1fr 1fr;">
                 <div style="position:relative;height:100%;overflow:hidden;border-right:1px solid rgba(255,255,255,0.08);">
-                  <img data-asset="chromaticOrbGif" alt="" aria-hidden="true" style="width:100%;height:100%;object-fit:cover;opacity:0.8;" />
+                  <img data-asset="spectrumBloomGif" alt="" aria-hidden="true" style="width:100%;height:100%;object-fit:cover;opacity:0.8;" />
                   <div style="position:absolute;inset:0;background:linear-gradient(to top, rgba(8,8,10,0.8), transparent);"></div>
                   <span style="position:absolute;bottom:0.5rem;left:0.625rem;font-size:10px;font-family:var(--font-mono);color:rgba(246,244,241,0.9);">CHROMA</span>
                 </div>
@@ -1754,15 +1754,10 @@ pnpm --filter @kefe/web dev</code></pre>
   <script src="./apps/web/app/ui/resilience.js"></script>
   <script src="./apps/web/app/visualiser/lattice-drive.js"></script>
   <script src="./apps/web/app/visualiser/reference-motion.js"></script>
-  <script src="./apps/web/app/vendor/gifuct/gifuct.min.js"></script>
-  <script src="./apps/web/app/chroma/core.js"></script>
-  <script src="./apps/web/app/chroma/renderer.js"></script>
-  <script>window.SpectrumBloomCore.scene('orb').source = new URL('./apps/web/app/chroma/chromatic-orb.gif', document.baseURI).href;</script>
-  <script src="./apps/web/app/visualiser/chroma.js"></script>
 
   <script>
     const ASSETS = {
-      chromaticOrbGif: './apps/web/app/chroma/chromatic-orb.gif',
+      spectrumBloomGif: './apps/web/app/chroma/spectrum-bloom.gif',
       prismaticOrb: './apps/web/app/visualiser/references/prismatic-orb-poster.webp',
       chromeTiles: './apps/web/app/visualiser/references/chrome-tiles-poster.webp',
       kaleidoTunnel: './apps/web/app/visualiser/references/kaleido-tunnel-poster.webp',
@@ -2100,7 +2095,6 @@ pnpm --filter @kefe/web dev</code></pre>
     /* 4. Interactive Composition Stage */
     (function initCompositionStage() {
       const SLIDES = [
-        { id: 'chromatic-orb', label: 'Chromatic Orb', category: 'Original GIF · CHROMA', mood: 'music', mediaUrl: ASSETS.chromaticOrbGif },
         { id: 'prismatic-orb', label: 'Prismatic Orb', category: 'Original reference loop', mood: 'music', mediaUrl: ASSETS.prismaticOrb },
         { id: 'chrome-tiles', label: 'Chrome Tiles', category: 'Original reference loop', mood: 'music', mediaUrl: ASSETS.chromeTiles },
         { id: 'kaleido-tunnel', label: 'Kaleido Tunnel', category: 'Original reference loop', mood: 'music', mediaUrl: ASSETS.kaleidoTunnel },
@@ -2238,7 +2232,6 @@ pnpm --filter @kefe/web dev</code></pre>
     /* 5. Visualiser Library 3D Carousel */
     (function initVisualiserCarousel() {
       const ALL_SLIDES = [
-        { id: 'chroma', category: 'live', title: 'Chromatic Orb', subtitle: 'CHROMA production renderer · original GIF frames', description: 'The production CHROMA engine decodes and renders the original Chromatic Orb GIF, with its authentic folded-ribbon motion and real-time audio response.', mediaUrl: ASSETS.chromaticOrbGif },
         { id: 'lattice-drive', category: 'live', title: 'Lattice Drive', subtitle: 'KEFE WebGL2 production engine · real-time', description: 'The production WebGL2 engine draws its instanced 3D crystal lattice live and reacts to connected audio.', mediaUrl: null },
         { id: 'prismatic-orb', category: 'reference', title: 'Prismatic Orb', subtitle: 'Original reference animation · 25 fps', description: 'The lossless source-backed reference sequence plays through KEFE’s production frame renderer, with optional audio response.', mediaUrl: ASSETS.prismaticOrb },
         { id: 'chrome-tiles', category: 'reference', title: 'Chrome Tiles', subtitle: 'Original reference animation · 25 fps', description: 'The original Chrome Tiles reference frames play in order through KEFE’s production reference-motion renderer.', mediaUrl: ASSETS.chromeTiles },
@@ -2334,19 +2327,12 @@ pnpm --filter @kefe/web dev</code></pre>
 
         const engineMount = document.getElementById('landing-vis-engine-mount');
         const latticeApi = window.kefeLatticeDrive;
-        const chromaApi = window.kefeChroma;
         const referenceEngines = window.kefeReferenceMotion?.engines?.() || [];
         const currentEngineId = current.id;
 
         if (engineMount && engineMount.parentElement !== document.body) document.body.appendChild(engineMount);
         engineMount?.classList.remove('is-live-preview');
 
-        const chromaState = chromaApi?.getState?.();
-        const wantsChroma = currentEngineId === 'chroma';
-        if (chromaApi && chromaState) {
-          if (chromaState.active !== wantsChroma) chromaApi.setActive(wantsChroma);
-          if (chromaState.power !== wantsChroma) chromaApi.setEnabled(wantsChroma);
-        }
         const latticeState = latticeApi?.getState?.();
         const wantsLattice = currentEngineId === 'lattice-drive';
         if (latticeApi && latticeState) {
@@ -2461,7 +2447,7 @@ pnpm --filter @kefe/web dev</code></pre>
           category: 'Reactive particle-grid renderer',
           description: 'Words are built from the production particle grid itself: circles and squares gather into each line, drift through the transition, and pulse by renderer time.',
           tags: ['Gathering particles', 'Circle + square grid', 'Production renderer'],
-          backdrop: ASSETS.chromaticOrbGif
+          backdrop: ASSETS.cobaltBloom
         }
       };
       const TREATMENTS = (window.KEFE_EFFECTS || [])
@@ -2655,7 +2641,7 @@ pnpm --filter @kefe/web dev</code></pre>
     /* 7. Use-case cards use the actual lyric renderers when lyrics are shown. */
     (function initUseCases() {
       const CARDS = [
-        { meta: 'CHROMA · Apple', title: 'Official lyric videos', desc: 'Pair finished masters with the original Chromatic Orb animation and KEFE’s production Apple renderer.', image: ASSETS.chromaticOrbGif, effect: 'apple' },
+        { meta: 'CHROMA · Apple', title: 'Official lyric videos', desc: 'Pair finished masters with KEFE’s Spectrum Bloom visualiser and production Apple renderer.', image: ASSETS.spectrumBloomGif, effect: 'apple' },
         { meta: 'Kaleido Tunnel · Pure visualiser', title: 'Instrumental listening', desc: 'Leave lyrics off and let the original reference animation carry the frame.', image: ASSETS.kaleidoTunnel },
         { meta: 'Chrome Tiles · Dots', title: 'Acoustic sessions & prayer', desc: 'Layer the genuine Dot Matrix renderer over KEFE’s source-backed Chrome Tiles reference motion.', image: ASSETS.chromeTiles, effect: 'dotmatrix' },
         { meta: 'Kaleido Tunnel · Apple', title: 'Reels, TikTok & Shorts', desc: 'Reframe the same production Apple lyric renderer for a vertical chorus preview.', image: ASSETS.kaleidoTunnel, effect: 'apple', frame: 'vertical' },

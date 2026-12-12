@@ -8,14 +8,11 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
-  /* Two scenes, both authored GIFs decoded at runtime.
-     1) SPECTRUM BLOOM — the supplied 800 × 600 ribbon. Its arch is centred near
-        (398, 273) with a bright radius of roughly 300 px, so a 760 px square
-        plate covers the artwork with breathing room for bloom overrun while
-        every sampled texel stays inside the reference.
-     2) CHROMATIC ORB — the original 500 × 500 scene: a faceted rainbow sphere
-        on black, so its ground is the source's own black and its plate is a
-        centred square. */
+  /* The authored scene is decoded at runtime.
+     SPECTRUM BLOOM — the supplied 800 × 600 ribbon. Its arch is centred near
+     (398, 273) with a bright radius of roughly 300 px, so a 760 px square
+     plate covers the artwork with breathing room for bloom overrun while
+     every sampled texel stays inside the reference. */
   const SCENES = [
     {
       id: "bloom",
@@ -28,18 +25,6 @@
       ground: 0.1333,
       gain: 1,
       edgeFade: 0.085,
-    },
-    {
-      id: "orb",
-      title: "Chromatic orb",
-      source: "./app/chroma/chromatic-orb.gif",
-      width: 500,
-      height: 500,
-      centre: [250, 250],
-      plate: 460,
-      ground: 0,
-      gain: 1,
-      edgeFade: 0.0,
     },
   ];
   const SCENE_IDS = SCENES.map(scene => scene.id);

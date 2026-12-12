@@ -4,7 +4,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /* The published landing page is the hand-authored root index.html. Keep its
-   production renderers, official visualiser inventory, media assets, and card
+   production renderer, official visualiser inventory, media assets, and card
    fill behavior aligned with the shipped page. */
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const read = rel => readFileSync(resolve(repoRoot, rel), 'utf8');
@@ -38,11 +38,11 @@ check('landing scripts and local media assets exist', () => {
 
 check('official visualiser categories and counts match their cards', () => {
   const cards = [...html.matchAll(/\{ id: '[^']+', category: '(live|reference|gif)'/g)].map(match => match[1]);
-  assert.equal(cards.filter(category => category === 'live').length, 2, 'expected the two production renderers');
+  assert.equal(cards.filter(category => category === 'live').length, 1, 'expected the one production renderer');
   assert.equal(cards.filter(category => category === 'reference').length, 5, 'expected five reference-motion engines');
   assert.equal(cards.filter(category => category === 'gif').length, 8, 'expected eight animated loop visualisers');
-  assert.equal(cards.length, 15, 'official carousel inventory total');
-  assert.match(html, /All official visualisers \(15\)/);
+  assert.equal(cards.length, 14, 'official carousel inventory total');
+  assert.match(html, /All official visualisers \(14\)/);
   assert.match(html, /Animated loop visualisers \(8\)/);
   assert.match(html, /data-cat="gif"/);
 });
@@ -78,4 +78,4 @@ if (failures.length) {
   for (const failure of failures) console.error(`  - ${failure}`);
   process.exit(1);
 }
-console.log('PASS: landing page — 15 official visualisers, production lyric renderers, full-card media, and local asset wiring');
+console.log('PASS: landing page — 14 official visualisers, production lyric renderers, full-card media, and local asset wiring');

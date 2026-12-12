@@ -8,10 +8,9 @@ const scripts = [
     (/^smoke-.*\.mjs$/.test(name) && name !== 'smoke-build.mjs') || /^test-(?:shadcn-|review-).*\.mjs$/.test(name)
   ).sort(),
   /* SPECTRUM BLOOM: the pure core/shader contract, then the real home page
-     booting with both scenes, then the editor's orb wrapper. */
+     booting the bloom scene. */
   'test-spectrum-bloom.mjs',
   'test-spectrum-scenes.mjs',
-  'test-editor-chroma-orb.mjs',
   'test-haze-glow.mjs',
   'test-base-motion.mjs',
   'verify-visualiser-wiring.mjs',
