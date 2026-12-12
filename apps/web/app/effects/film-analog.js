@@ -148,11 +148,11 @@
     return tileCache;
   }
   /* mode: 'frame' lays light+dark grain over everything painted so far; 'atop' only grains existing pixels (text). */
-  function paintGrainTiles(ctx, w, h, seedBase, amount, mode) {
+  function paintGrainTiles(ctx, w, h, seedBase, amount, mode, stockScale) {
     var intensity = clamp(amount);
     var tiles = grainTiles();
     if (intensity <= .01 || !tiles.length) return false;
-    var scale = Math.max(1, Math.min(w, h) / 620);
+    var scale = Math.max(1, Math.min(w, h) / 620) * (stockScale || 1);
     var size = 256 * scale;
     var tile = tiles[Math.floor(hash(seedBase + 5.5) * tiles.length) % tiles.length];
     var ox = -hash(seedBase + 9.1) * size, oy = -hash(seedBase + 11.3) * size;

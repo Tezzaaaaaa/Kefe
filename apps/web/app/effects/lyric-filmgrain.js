@@ -21,8 +21,11 @@
     reveal: 'words',
     casing: 'upper',
     leak: 45,
-    hierarchy: 'title'
+    hierarchy: 'title',
+    stock: '16mm'
   };
+  /* Grain size by stock: 35mm fine, 16mm visibly coarser, 8mm bold and chaotic. */
+  const STOCK = { '35mm': { scale: .8 }, '16mm': { scale: 1.35 }, '8mm': { scale: 2.1 } };
   const TINTS = {
     warm:   { top: '#181510', mid: '#0d0b09', low: '#050403', ink: '#f7ecd3', glow: '#ffd88a', edge: '#3a2918' },
     amber:  { top: '#1e1208', mid: '#120a05', low: '#060302', ink: '#ffe0a6', glow: '#ffb85c', edge: '#43260e' },
@@ -35,6 +38,7 @@
     if (!TINTS[next.tint]) next.tint = DEFAULTS.tint;
     next.flicker = clamp(next.flicker, 0, 100);
     next.grain = clamp(next.grain, 0, 100);
+    if (!['35mm', '16mm', '8mm'].includes(next.stock)) next.stock = DEFAULTS.stock;
     next.scratches = clamp(next.scratches, 0, 100);
     next.gate = clamp(next.gate, 0, 100);
     if (!['projection', 'frame', 'none'].includes(next.backdrop)) next.backdrop = DEFAULTS.backdrop;
@@ -228,7 +232,7 @@
     A.paintScratches(ctx, w, h, seedBase, scratches);
     A.paintDust(ctx, w, h, seedBase, scratches, tint.ink);
 
-    A.paintGrainTiles(ctx, w, h, seedBase, intensity, 'frame');
+    A.paintGrainTiles(ctx, w, h, seedBase, intensity, 'frame', STOCK[settings.stock]?.scale);
     A.paintGrain(ctx, w, h, seedBase, intensity * .6, tint.ink);
     if (settings.leak > 0) A.paintLightLeak(ctx, w, h, t, settings.leak / 100);
   }
@@ -368,6 +372,17 @@
           ctx.shadowBlur = 0;
         }
 
+        /* Halation: bright type bleeds a thin red-orange ring into the emulsion around it. */
+        if (exposure > .05) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          ctx.shadowColor = `rgba(255,70,35,${(.55 * exposure).toFixed(3)})`;
+          ctx.shadowBlur = Math.max(3, Math.min(w, h) * .009);
+          ctx.globalAlpha = alpha * .55 * exposure;
+          ctx.fillStyle = 'rgba(255,90,50,1)';
+          ctx.fillText(word.text, x + jitterX, cy);
+          ctx.restore();
+        }
         /* Warm shadow plate, then the emulsion face. */
         ctx.globalAlpha = alpha * .48;
         ctx.fillStyle = '#000000';
@@ -411,7 +426,7 @@
 
     ctx.restore();
     /* Grain through the letters themselves, so the type is printed on the same emulsion as the frame. */
-    A.paintGrainTiles(ctx, w, h, A.frameSeed(t, 3.3).seedBase, settings.grain / 100, 'atop');
+    A.paintGrainTiles(ctx, w, h, A.frameSeed(t, 3.3).seedBase, settings.grain / 100, 'atop', STOCK[settings.stock]?.scale);
   }
 
   function filmgrain(ctx, w, h, style, lines, time, _artwork, layer) {
@@ -472,6 +487,7 @@
       ['warm', 'Warm stock'], ['amber', 'Amber stock'], ['silver', 'Silver stock']
     ]);
     addSelect('casing', 'Letter case', [['upper', 'UPPERCASE'], ['original', 'Original'], ['lower', 'lowercase']]);
+    addSelect('stock', 'Film stock', [['35mm', '35mm (fine)'], ['16mm', '16mm (coarse)'], ['8mm', '8mm (heavy)']]);
     addRange('flicker', 'Flicker', 0, 100, 1, '%');
     addRange('grain', 'Grain', 0, 100, 1, '%');
     addRange('scratches', 'Scratches / dust', 0, 100, 1, '%');

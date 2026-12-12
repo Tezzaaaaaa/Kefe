@@ -252,7 +252,7 @@
     return canvas;
   }
   const unitOf = (w, h) => Math.min(w, h);
-  function paintBackdrop(ctx, w, h, time, settings, color, hit = 0) {
+  function paintBackdrop(ctx, w, h, time, settings, color, hit = 0, frame = null) {
     if (settings.backdrop === 'none') return;
     const motion = settings.motion / 100;
     ctx.save();
@@ -267,6 +267,42 @@
     drawWire(ctx, [[-w * .05, h * .17], [w * .26, h * .045], [w * .61, h * .19]], color, wire, tick);
     drawWire(ctx, [[w * .42, h * .86], [w * .72, h * .99], [w * 1.06, h * .81]], color, wire * .9, tick + 31);
     ctx.restore();
+
+    /* Heavy smoke banks drifting across the dark. */
+    for (let i = 0; i < 3; i++) {
+      const sx = ((hash(i + 3) + time * (.008 + i * .004) * (.4 + motion)) % 1.4 - .2) * w;
+      const sy = h * (.3 + hash(i + 8) * .5), sr = Math.min(w, h) * (.5 + hash(i + 12) * .35);
+      const smoke = ctx.createRadialGradient(sx, sy, 0, sx, sy, sr);
+      smoke.addColorStop(0, 'rgba(150,160,158,.075)'); smoke.addColorStop(1, 'rgba(150,160,158,0)');
+      ctx.fillStyle = smoke; ctx.fillRect(sx - sr, sy - sr, sr * 2, sr * 2);
+    }
+    /* Wire strands frame the phrase top and bottom and snap tight on every hit. */
+    if (frame && settings.backdrop !== 'none') {
+      const span = Math.min(frame.safe.width, frame.width * 1.22 + frame.size * .6);
+      const x0 = w / 2 - span / 2, x1 = w / 2 + span / 2;
+      const gap = frame.size * .78;
+      const sag = frame.size * (.16 * (1 - hit * .85));
+      const jitter = (hash(Math.floor(time * 30) * 2.9) - .5) * frame.size * .05 * hit;
+      const ww = Math.max(1.6, frame.unit * .0046);
+      drawWire(ctx, [[x0, frame.cy - gap + jitter], [w / 2, frame.cy - gap - sag + jitter], [x1, frame.cy - gap + jitter]], color, ww, Math.floor(time * 18) + 7);
+      drawWire(ctx, [[x0, frame.cy + gap - jitter], [w / 2, frame.cy + gap + sag - jitter], [x1, frame.cy + gap - jitter]], color, ww, Math.floor(time * 18) + 19);
+      /* Sparks thrown off the wire on impact. */
+      if (hit > .02) {
+        const life = 1 - hit;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < 22; i++) {
+          const a = hash(frame.seed + i * 1.7) * Math.PI * 2, sp = .5 + hash(frame.seed + i * 3.1) * .9;
+          const baseX = x0 + hash(frame.seed + i * 5.3) * (x1 - x0), baseY = frame.cy + (i % 2 ? gap : -gap);
+          const d = frame.size * (.18 + life * 1.1) * sp;
+          const px = baseX + Math.cos(a) * d, py = baseY + Math.sin(a) * d + life * life * frame.size * .35;
+          ctx.strokeStyle = `rgba(255,${Math.round(210 - life * 110)},${Math.round(120 - life * 90)},${(hit * .95).toFixed(3)})`;
+          ctx.lineWidth = Math.max(1, frame.unit * .0035);
+          ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px - Math.cos(a) * frame.size * .09 * hit, py - Math.sin(a) * frame.size * .09 * hit); ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
 
     const haze = ctx.createRadialGradient(w * .5, h * .52, 0, w * .5, h * .52, Math.min(w, h) * .58);
     haze.addColorStop(0, rgba(color, .055 + settings.glow / 100 * .045));
@@ -459,23 +495,37 @@
     return { item, chunk, chunks, index, since, hit: hit * hit, alpha: clamp(item.alpha == null ? 1 : item.alpha) };
   }
   const easeOutExpo = p => p >= 1 ? 1 : 1 - Math.pow(2, -10 * p);
-  function paintSlam(ctx, w, h, style, time, settings, color, state) {
-    const { chunk, since, hit, alpha } = state;
+  function slamLayout(ctx, w, h, style, settings, state) {
     const safe = U.safeArea?.(w, h) || { left: w * .05, top: h * .05, width: w * .9, height: h * .9 };
     const unit = Math.min(w, h);
-    const motion = settings.motion / 100;
-    const glow = settings.glow / 100;
     const base = clamp((Number(style?.fontSize) || unit * .13) * 2.1, unit * .12, unit * .42);
     const maxW = safe.width * .84;
     let size = base;
+    ctx.save();
     setFont(ctx, size, style);
-    let width = ctx.measureText(chunk.text).width;
-    while (width > maxW && size > 18) { size *= .94; setFont(ctx, size, style); width = ctx.measureText(chunk.text).width; }
-    const cy = safe.top + safe.height * .5;
+    let width = ctx.measureText(state.chunk.text).width;
+    while (width > maxW && size > 18) { size *= .94; setFont(ctx, size, style); width = ctx.measureText(state.chunk.text).width; }
+    ctx.restore();
+    return { safe, unit, size, width, cy: safe.top + safe.height * .5 };
+  }
+  /* Smart Zoom: key words (long words, the last phrase of a line) hit hard; filler hits lighter. */
+  function emphasis(state) {
+    const key = state.index === state.chunks.length - 1 || state.chunk.words.some(word => word.text.replace(/[^\p{L}\p{N}]/gu, '').length >= 5);
+    return key ? 1 : .55;
+  }
+  function paintSlam(ctx, w, h, style, time, settings, color, state) {
+    const { chunk, since, hit, alpha } = state;
+    const lay = slamLayout(ctx, w, h, style, settings, state);
+    const { safe, unit } = lay;
+    let size = lay.size, width = lay.width;
+    const motion = settings.motion / 100;
+    const glow = settings.glow / 100;
+    setFont(ctx, size, style);
+    const cy = lay.cy;
     const dur = Math.max(.2, chunk.endTime - chunk.time);
     const zoomOn = settings.zoom === 'phrase';
     const p = clamp(since / .17);
-    const slam = zoomOn ? (1 - easeOutExpo(p)) * (.9 * (.4 + motion * .6)) : 0;
+    const slam = zoomOn ? (1 - easeOutExpo(p)) * (.9 * (.4 + motion * .6)) * emphasis(state) : 0;
     const hold = zoomOn ? .06 * clamp(since / dur) : 0; /* slow push between hits */
     const scale = 1 + slam + hold;
     const tick = Math.floor(time * 30);
@@ -531,7 +581,9 @@
     const color = activeColor(style, settings);
     const t = Number(time) || 0;
     const slam = settings.reveal === 'words' ? slamState(lines, t, settings) : null;
-    if (!layer?.foregroundOnly) paintBackdrop(ctx, w, h, t, settings, color, slam ? slam.hit : 0);
+    let frame = null;
+    if (slam && !layer?.foregroundOnly) { frame = slamLayout(ctx, w, h, style, settings, slam); frame.seed = slam.chunk.time * 13.7; }
+    if (!layer?.foregroundOnly) paintBackdrop(ctx, w, h, t, settings, color, slam ? slam.hit : 0, frame);
     if (!layer?.backgroundOnly && slam) { paintSlam(ctx, w, h, style, t, settings, color, slam); return; }
     if (!layer?.backgroundOnly) {
       paintWords(ctx, w, h, style, lines, t, settings, color);
