@@ -145,6 +145,12 @@ const server = http.createServer((req, res) => {
         const value = await card.getAttribute('data-visualiser');
         const backing = page.locator(`.shad-vis-backing-controls [data-visualiser="${value}"]`).locator('xpath=..').locator('.kefe-switch');
         const power = card.locator('[data-slot="switch"]');
+        // The gallery mirrors hidden backing options as hidden cards. Only
+        // visible cards can be interacted with in this responsive UI.
+        if (!(await backing.isVisible())) {
+          assert.equal(await power.isVisible(), false, `${value} hidden backing option is reflected by its gallery card`);
+          continue;
+        }
         // Some WebGL visualisers can be unavailable in headless CI. Their
         // native power control is deliberately disabled; verify the gallery
         // mirrors that state instead of bypassing disabled controls with DOM click().
