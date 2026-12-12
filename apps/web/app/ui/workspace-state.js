@@ -279,22 +279,6 @@
     });
   }
   function closeContext() { if (!contextPopover) return; contextPopover.remove(); contextPopover = null; contextButton?.setAttribute('aria-expanded', 'false'); }
-  function positionContext(pop) {
-    const rect = contextButton.getBoundingClientRect();
-    const toolbar = contextButton.closest('#kefeFloatingToolbar');
-    const toolbarWidth = toolbar?.querySelector('.kft-bar')?.getBoundingClientRect().width || toolbar?.getBoundingClientRect().width || 340;
-    const width = Math.min(window.innerWidth <= 640 ? toolbarWidth : 340, window.innerWidth - 16);
-    const belowTop = rect.bottom + 8, belowSpace = window.innerHeight - belowTop - 8, aboveSpace = rect.top - 16;
-    pop.style.width = width + 'px';
-    pop.style.left = Math.max(8, Math.min(window.innerWidth - width - 8, rect.left + rect.width / 2 - width / 2)) + 'px';
-    if (belowSpace >= 180 || belowSpace >= aboveSpace) {
-      pop.style.top = belowTop + 'px'; pop.style.bottom = 'auto';
-      pop.style.maxHeight = Math.max(120, Math.min(440, belowSpace)) + 'px';
-    } else {
-      pop.style.top = 'auto'; pop.style.bottom = Math.max(8, window.innerHeight - rect.top + 8) + 'px';
-      pop.style.maxHeight = Math.max(120, Math.min(440, aboveSpace)) + 'px';
-    }
-  }
   function renderContext() {
     if (!contextButton) return;
     const selected = config[context];
@@ -307,6 +291,7 @@
     if (window.kefeHydrateIcons) window.kefeHydrateIcons(contextButton);
     const title = contextTitle();
     contextButton.setAttribute('aria-label', 'Lyric effect and text style');
+    contextButton.setAttribute('aria-haspopup', 'dialog');
     contextButton.setAttribute('aria-description', title);
     contextButton.title = title;
     if (!contextPopover) return;
@@ -371,7 +356,7 @@
     contextPopover = document.createElement('div'); contextPopover.className = 'kft-popover kft-panel kft-context-popover';
     contextPopover.setAttribute('role', 'dialog');
     contextPopover.setAttribute('aria-label', context === 'lyric' ? 'Lyric effect and text style' : config[context].title);
-    document.body.appendChild(contextPopover); renderContext(); positionContext(contextPopover);
+    document.body.appendChild(contextPopover); renderContext();
     contextButton.setAttribute('aria-expanded', 'true');
   }
   function selectedFeatureName() {
