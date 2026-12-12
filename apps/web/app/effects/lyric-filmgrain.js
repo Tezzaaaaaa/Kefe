@@ -228,7 +228,8 @@
     A.paintScratches(ctx, w, h, seedBase, scratches);
     A.paintDust(ctx, w, h, seedBase, scratches, tint.ink);
 
-    A.paintGrain(ctx, w, h, seedBase, intensity, tint.ink);
+    A.paintGrainTiles(ctx, w, h, seedBase, intensity, 'frame');
+    A.paintGrain(ctx, w, h, seedBase, intensity * .6, tint.ink);
     if (settings.leak > 0) A.paintLightLeak(ctx, w, h, t, settings.leak / 100);
   }
   function paintBackdrop(ctx, w, h, time, settings, lines) {
@@ -245,6 +246,10 @@
     ctx.scale(1.026 + gate * .006 * Math.sin(t * .6), 1.026 + gate * .006 * Math.cos(t * .5));
     ctx.drawImage(backdrop(w, h, settings), -w / 2, -h / 2, w, h);
     ctx.restore();
+    /* Projector lamp hotspot: the centre of the gate burns brighter than the corners. */
+    const lamp = ctx.createRadialGradient(w / 2, h * .48, 0, w / 2, h * .48, Math.max(w, h) * .62);
+    lamp.addColorStop(0, 'rgba(255,214,150,.2)'); lamp.addColorStop(.55, 'rgba(255,190,120,.07)'); lamp.addColorStop(1, 'rgba(255,170,100,0)');
+    ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = lamp; ctx.fillRect(0, 0, w, h); ctx.restore();
     paintAnimatedAnalog(ctx, w, h, t, settings, tint, true);
     /* Splice flash: a two-frame warm exposure hit at each cut. Gated by the flicker
        control so the look can stay clean when splice artifacts are unwanted. */
@@ -405,6 +410,8 @@
     }
 
     ctx.restore();
+    /* Grain through the letters themselves, so the type is printed on the same emulsion as the frame. */
+    A.paintGrainTiles(ctx, w, h, A.frameSeed(t, 3.3).seedBase, settings.grain / 100, 'atop');
   }
 
   function filmgrain(ctx, w, h, style, lines, time, _artwork, layer) {

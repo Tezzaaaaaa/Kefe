@@ -214,7 +214,7 @@
     }
 
     if (settings.backdrop !== 'none') {
-      const link = unit * .064;
+      const link = unit * .094;
       if (settings.backdrop === 'chains') {
         drawChainCurve(ctx, [[-w * .12, h * .01], [w * .18, h * .2], [w * .54, h * .115]], link, color);
         drawChainCurve(ctx, [[w * .52, -h * .06], [w * .82, h * .13], [w * 1.12, h * .015]], link * .92, color);
@@ -252,14 +252,16 @@
     return canvas;
   }
   const unitOf = (w, h) => Math.min(w, h);
-  function paintBackdrop(ctx, w, h, time, settings, color) {
+  function paintBackdrop(ctx, w, h, time, settings, color, hit = 0) {
     if (settings.backdrop === 'none') return;
     const motion = settings.motion / 100;
     ctx.save();
-    ctx.translate(w / 2 + Math.sin(time * .17) * w * .004 * motion, h / 2 + Math.cos(time * .13) * h * .004 * motion);
-    ctx.scale(1.035, 1.035);
+    const hitTick = Math.floor(time * 30);
+    ctx.translate(w / 2 + Math.sin(time * .17) * w * .004 * motion + (hash(hitTick * 3.7) - .5) * w * .018 * hit * motion,
+                  h / 2 + Math.cos(time * .13) * h * .004 * motion + (hash(hitTick * 5.9) - .5) * h * .018 * hit * motion);
+    ctx.scale(1.035 + hit * .05 * motion, 1.035 + hit * .05 * motion);
     ctx.drawImage(backdrop(w, h, settings, color), -w / 2, -h / 2, w, h);
-    const wire = Math.max(1.2, unitOf(w, h) * .0031);
+    const wire = Math.max(1.6, unitOf(w, h) * .0046);
     const tick = Math.floor(time * 18); /* film-gate flicker cadence, deterministic */
     ctx.translate(-w / 2, -h / 2); /* wire coordinates are canvas-space, the backdrop image is centred */
     drawWire(ctx, [[-w * .05, h * .17], [w * .26, h * .045], [w * .61, h * .19]], color, wire, tick);
@@ -429,12 +431,108 @@
     ctx.restore();
   }
 
+  /* ------------------------------------------------------------ word slam */
+  /* Phrase chunks: one to two words, tiny words ride with the next so every slam carries weight. */
+  function chunksFor(words) {
+    const out = [];
+    for (let i = 0; i < words.length; i++) {
+      const chunk = [words[i]];
+      const small = words[i].text.replace(/[^\p{L}\p{N}]/gu, '').length <= 3;
+      if ((small || words[i].text.length <= 4) && words[i + 1]) { chunk.push(words[i + 1]); i++; }
+      out.push({ words: chunk, time: chunk[0].time, endTime: chunk[chunk.length - 1].endTime, text: chunk.map(word => word.text).join(' ') });
+    }
+    return out;
+  }
+  function slamState(lines, time, settings) {
+    const stack = U.lineStack(lines, time, .24, .2);
+    const item = stack.find(entry => entry.role === 'cur') || stack[stack.length - 1];
+    if (!item?.line) return null;
+    const words = U.wordsFor(item.line, item.next)
+      .map(word => ({ ...word, text: applyCasing(word.text, settings.casing) })).filter(word => word.text);
+    if (!words.length) return null;
+    const chunks = chunksFor(words);
+    let index = 0;
+    for (let i = 0; i < chunks.length; i++) if (time >= chunks[i].time - .02) index = i;
+    const chunk = chunks[index];
+    const since = Math.max(0, time - chunk.time);
+    const hit = Math.max(0, 1 - since / .32);
+    return { item, chunk, chunks, index, since, hit: hit * hit, alpha: clamp(item.alpha == null ? 1 : item.alpha) };
+  }
+  const easeOutExpo = p => p >= 1 ? 1 : 1 - Math.pow(2, -10 * p);
+  function paintSlam(ctx, w, h, style, time, settings, color, state) {
+    const { chunk, since, hit, alpha } = state;
+    const safe = U.safeArea?.(w, h) || { left: w * .05, top: h * .05, width: w * .9, height: h * .9 };
+    const unit = Math.min(w, h);
+    const motion = settings.motion / 100;
+    const glow = settings.glow / 100;
+    const base = clamp((Number(style?.fontSize) || unit * .13) * 2.1, unit * .12, unit * .42);
+    const maxW = safe.width * .84;
+    let size = base;
+    setFont(ctx, size, style);
+    let width = ctx.measureText(chunk.text).width;
+    while (width > maxW && size > 18) { size *= .94; setFont(ctx, size, style); width = ctx.measureText(chunk.text).width; }
+    const cy = safe.top + safe.height * .5;
+    const dur = Math.max(.2, chunk.endTime - chunk.time);
+    const zoomOn = settings.zoom === 'phrase';
+    const p = clamp(since / .17);
+    const slam = zoomOn ? (1 - easeOutExpo(p)) * (.9 * (.4 + motion * .6)) : 0;
+    const hold = zoomOn ? .06 * clamp(since / dur) : 0; /* slow push between hits */
+    const scale = 1 + slam + hold;
+    const tick = Math.floor(time * 30);
+    const amp = size * .045 * hit * motion;
+    const sx = (hash(tick * 7.3 + chunk.time) - .5) * 2 * amp, sy = (hash(tick * 5.1 + chunk.time * 2) - .5) * 2 * amp;
+    const tilt = (hash(chunk.time * 9.1) - .5) * .09 * (.4 + motion * .6);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    setFont(ctx, size, style);
+    ctx.translate(w / 2 + sx, cy + sy);
+    ctx.rotate(tilt);
+    ctx.transform(1, 0, -.17, 1, 0, 0);
+    ctx.scale(scale, scale);
+    const fringe = size * (.012 + .05 * hit * motion);
+    ctx.globalCompositeOperation = 'screen';
+    ctx.globalAlpha = alpha * (.25 + .55 * hit);
+    ctx.fillStyle = '#ff2d95'; ctx.fillText(chunk.text, -fringe, 0);
+    ctx.fillStyle = '#22e6ff'; ctx.fillText(chunk.text, fringe, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = alpha;
+    if (glow > .01) {
+      ctx.save();
+      ctx.shadowColor = rgba(color, .95);
+      ctx.shadowBlur = size * (.14 + glow * .4 + hit * .25);
+      ctx.fillStyle = rgba(color, .6 + .3 * hit);
+      ctx.fillText(chunk.text, 0, 0);
+      ctx.restore();
+    }
+    const fill = ctx.createLinearGradient(0, -size * .46, 0, size * .46);
+    fill.addColorStop(0, mix(color, '#ffffff', .62));
+    fill.addColorStop(.25, mix(color, '#ffffff', .16));
+    fill.addColorStop(.65, color);
+    fill.addColorStop(1, mix(color, '#000000', .3));
+    ctx.fillStyle = fill;
+    ctx.fillText(chunk.text, 0, 0);
+    ctx.lineWidth = Math.max(1, size * .012);
+    ctx.strokeStyle = `rgba(255,255,255,${(.2 + hit * .5).toFixed(3)})`;
+    ctx.strokeText(chunk.text, 0, 0);
+    ctx.restore();
+    if (hit > .02 && motion > .05) {
+      ctx.save();
+      ctx.fillStyle = `rgba(255,255,255,${(hit * hit * .22 * motion).toFixed(4)})`;
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+    }
+  }
+
   function chains(ctx, w, h, style, lines, time, _artwork, layer) {
     if (!Array.isArray(lines) || !lines.length || !ctx) return;
     const settings = window.kefeChainsSettings || DEFAULTS;
     const color = activeColor(style, settings);
     const t = Number(time) || 0;
-    if (!layer?.foregroundOnly) paintBackdrop(ctx, w, h, t, settings, color);
+    const slam = settings.reveal === 'words' ? slamState(lines, t, settings) : null;
+    if (!layer?.foregroundOnly) paintBackdrop(ctx, w, h, t, settings, color, slam ? slam.hit : 0);
+    if (!layer?.backgroundOnly && slam) { paintSlam(ctx, w, h, style, t, settings, color, slam); return; }
     if (!layer?.backgroundOnly) {
       paintWords(ctx, w, h, style, lines, t, settings, color);
       /* Optional entry flash: a two-frame white hit as the phrase lands. */

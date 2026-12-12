@@ -121,6 +121,54 @@
     return true;
   }
 
+  /* ------------------------------------------- filmic grain tiles ------------------------------------------ */
+  /* Real emulsion grain is clumped luminance noise, not single pixels. Pre-rendered noise tiles
+     (deterministic) are laid over the frame at a per-frame random offset, 24 times a second. */
+  var tileCache = null;
+  function grainTiles() {
+    if (tileCache) return tileCache;
+    tileCache = [];
+    if (typeof document === 'undefined') return tileCache;
+    for (var t = 0; t < 6; t++) {
+      var light = document.createElement('canvas'), dark = document.createElement('canvas');
+      light.width = light.height = dark.width = dark.height = 256;
+      var lc = light.getContext('2d'), dc = dark.getContext('2d');
+      if (!lc || !dc) continue;
+      var li = lc.createImageData(256, 256), di = dc.createImageData(256, 256);
+      for (var y = 0; y < 256; y++) for (var x = 0; x < 256; x++) {
+        /* Blend two octaves so grains clump a little instead of reading as TV static. */
+        var n = hash(t * 977 + y * 256 + x) * .65 + hash(t * 313 + (y >> 1) * 131 + (x >> 1) * 7.7) * .35;
+        var o = (y * 256 + x) * 4;
+        li.data[o] = li.data[o + 1] = li.data[o + 2] = 255; li.data[o + 3] = Math.round(Math.pow(n, 2.6) * 255);
+        di.data[o] = di.data[o + 1] = di.data[o + 2] = 0;   di.data[o + 3] = Math.round(Math.pow(1 - n, 2.6) * 255);
+      }
+      lc.putImageData(li, 0, 0); dc.putImageData(di, 0, 0);
+      tileCache.push({ light: light, dark: dark });
+    }
+    return tileCache;
+  }
+  /* mode: 'frame' lays light+dark grain over everything painted so far; 'atop' only grains existing pixels (text). */
+  function paintGrainTiles(ctx, w, h, seedBase, amount, mode) {
+    var intensity = clamp(amount);
+    var tiles = grainTiles();
+    if (intensity <= .01 || !tiles.length) return false;
+    var scale = Math.max(1, Math.min(w, h) / 620);
+    var size = 256 * scale;
+    var tile = tiles[Math.floor(hash(seedBase + 5.5) * tiles.length) % tiles.length];
+    var ox = -hash(seedBase + 9.1) * size, oy = -hash(seedBase + 11.3) * size;
+    ctx.save();
+    var passes = mode === 'atop'
+      ? [['source-atop', tile.dark, .55 * intensity], ['source-atop', tile.light, .22 * intensity]]
+      : [['screen', tile.light, .34 * intensity], ['source-over', tile.dark, .5 * intensity]];
+    passes.forEach(function (pass) {
+      ctx.globalCompositeOperation = pass[0];
+      ctx.globalAlpha = Math.min(1, pass[2]);
+      for (var y = oy; y < h; y += size) for (var x = ox; x < w; x += size) ctx.drawImage(pass[1], x, y, size, size);
+    });
+    ctx.restore();
+    return true;
+  }
+
   /* ------------------------------------------------ light leak ---------------------------------------------- */
   /* Seeded warm flare rolling in from a frame edge. One leak per ~12.5 s roll; the side,
      height along the edge, reach and strength are all seeded by the roll index, so the
@@ -207,6 +255,7 @@
     paintScratches: paintScratches,
     paintDust: paintDust,
     paintGrain: paintGrain,
+    paintGrainTiles: paintGrainTiles,
     paintLightLeak: paintLightLeak
   };
 })(typeof window !== 'undefined' ? window : this);
