@@ -1,6 +1,7 @@
 /* KEFE cloud accounts — Supabase Auth + RLS-protected profiles. */
 import * as React from "react";
-import { createRoot, createPortal } from "react-dom/client";
+import { createRoot } from "react-dom/client";
+import { createPortal } from "react-dom";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
 import { Avatar, AvatarFallback } from "../components/ui/avatar.js";
 import { Button } from "../components/ui/button.js";
