@@ -29,7 +29,7 @@
 @media (min-width: 1000px) and (min-height: 540px) {
   html:root .kefe-editor {
     display: grid !important;
-    grid-template-columns: clamp(216px, 20vw, 272px) minmax(0, 1fr) var(--lk-side-w) !important;
+    grid-template-columns: clamp(216px, 20vw, 272px) minmax(0, 1fr) var(--lk-side-w, 560px) !important;
     grid-template-rows: minmax(0, 1fr) !important;
     align-items: start !important;
   }
@@ -78,7 +78,7 @@
   html:root .kefe-account-chevron { width: 14px; height: 14px; margin-left: auto; color: var(--muted); }
   html:root .kefe-editor > .kefe-work { grid-column: 2 !important; grid-row: 1 !important; min-width: 0 !important; }
   html:root .kefe-editor > .kefe-editing { grid-column: 3 !important; grid-row: 1 !important; min-width: 0 !important; border-left: 1px solid var(--line, rgba(255,255,255,.12)) !important; }
-  html:root .kefe-editor { --ef-preview-h: min(calc(100dvh - 48px), calc((100vw - var(--sb-w, clamp(216px, 20vw, 272px)) - var(--lk-side-w) - 48px) * .5625), 720px) !important; }
+  html:root .kefe-editor { --ef-preview-h: min(calc(100dvh - 48px), calc((100vw - var(--sb-w, clamp(216px, 20vw, 272px)) - var(--lk-side-w, 560px) - 48px) * .5625), 720px) !important; }
 }
 @media (max-width: 360px) { .kefe-sidebar-brand-row .kefe-sidebar-brand > span { display: none !important; } }
 @media (prefers-reduced-motion: reduce) { .kefe-sidebar-user *, .shad-dropdown-menu-content * { transition-duration: .01ms !important; } }
