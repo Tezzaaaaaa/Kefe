@@ -16,6 +16,7 @@
     blackletter:         'Kefe Blackletter', // masthead blackletter (OFL UnifrakturMaguntia)
     filmgrain:           'Georgia',
     cleanminimal:        'Anton',
+    typepair:            'Playfair Display Black',
     brat:                'Archivo Narrow',
     eternal:             'Homemade Apple',
     tracklist:           'Homemade Apple',
@@ -106,6 +107,21 @@
     // New lyric-effect fonts
     { family: 'Anton', weight: 400, style: 'normal', file: 'fonts/anton/Anton-Regular.woff2' },
     { family: 'VT323', weight: 400, style: 'normal', file: 'fonts/vt323/VT323-Regular.woff2' },
+    // Type Pairings lyric effect (OFL lookalikes of the pairing sheet)
+    { family: 'Playfair Display Black', weight: 900, style: 'italic', file: 'fonts/typepair/PlayfairDisplay-BlackItalic.woff2' },
+    { family: 'Great Vibes', weight: 400, style: 'normal', file: 'fonts/typepair/GreatVibes-Regular.woff2' },
+    { family: 'Allura', weight: 400, style: 'normal', file: 'fonts/typepair/Allura-Regular.woff2' },
+    { family: 'Pinyon Script', weight: 400, style: 'normal', file: 'fonts/typepair/PinyonScript-Regular.woff2' },
+    { family: 'Yellowtail', weight: 400, style: 'normal', file: 'fonts/typepair/Yellowtail-Regular.woff2' },
+    { family: 'Kaushan Script', weight: 400, style: 'normal', file: 'fonts/typepair/KaushanScript-Regular.woff2' },
+    { family: 'Courgette', weight: 400, style: 'normal', file: 'fonts/typepair/Courgette-Regular.woff2' },
+    { family: 'Jost', weight: 700, style: 'normal', file: 'fonts/typepair/Jost-Bold.woff2' },
+    { family: 'Bebas Neue', weight: 400, style: 'normal', file: 'fonts/typepair/BebasNeue-Regular.woff2' },
+    { family: 'Montserrat', weight: 300, style: 'normal', file: 'fonts/typepair/Montserrat-Light.woff2' },
+    { family: 'Montserrat', weight: 700, style: 'normal', file: 'fonts/typepair/Montserrat-Bold.woff2' },
+    { family: 'Montserrat', weight: 800, style: 'normal', file: 'fonts/typepair/Montserrat-ExtraBold.woff2' },
+    { family: 'Cormorant Garamond', weight: 500, style: 'normal', file: 'fonts/typepair/CormorantGaramond-Medium.woff2' },
+    { family: 'DM Serif Display', weight: 400, style: 'italic', file: 'fonts/typepair/DMSerifDisplay-Italic.woff2' },
     // Kefe Blackletter — matchcut masthead (UnifrakturMaguntia, OFL)
     { family: 'Kefe Blackletter', weight: 400, style: 'normal', file: 'fonts/unifrakturmaguntia/UnifrakturMaguntia-Book.ttf' },
     // Bricolage Grotesque
@@ -149,6 +165,7 @@
     chains:     { family: families.chains,      weight: 900, min: 42, max: 260, lineHeight: .98, tracking: -.020, align: 'center', case: 'none',  opticalScale: 1.00 },
     matchcut:   { family: families.matchcut,    weight: 400, min: 32, max: 230, lineHeight: .98, tracking: -.015, align: 'center', case: 'upper', opticalScale: 1.00 },
     filmgrain:  { family: families.filmgrain,   weight: 400, min: 30, max: 210, lineHeight: .96, tracking: .045,   align: 'center', case: 'upper', opticalScale: 1.00 },
+    typepair:   { family: families.typepair,    weight: 900, min: 40, max: 240, lineHeight: .95, tracking: 0,     align: 'center', case: 'none',  opticalScale: 1.00 },
     cleanminimal: { family: families.cleanminimal, weight: 400, min: 30, max: 210, lineHeight: 1.0, tracking: 0,    align: 'center', case: 'upper', opticalScale: 1.00 },
     textswap:   { family: families.ui,          weight: 750, min: 30, max: 180, lineHeight: 1.06, tracking: -.015, align: 'center', case: 'none', opticalScale: 1.00 },
     lyricpull:  { family: families.ui,          weight: 800, min: 32, max: 190, lineHeight: 1.12, tracking: -.02, align: 'center', case: 'none', opticalScale: 1.00 },
