@@ -102,11 +102,16 @@ async function measure(page) {
       }
     }
     const header = q(".kefe-sidebar");
+    out.sidebarRail = !!(header && matchMedia("(min-width:1000px) and (min-height:540px)").matches);
     if (header) {
       const hb = header.getBoundingClientRect().bottom + scrollY;
       const first = out.stack[0][1];
-      if (first.t < hb - 0.5) problem(`header overlaps ${out.stack[0][0]} by ${Math.round(hb - first.t)}px`);
-      else if (Math.abs(first.t - hb - 12) > 1) problem(`gap header->${out.stack[0][0]} is ${Math.round((first.t - hb) * 10) / 10}px, expected 12`);
+      // In rail mode the sidebar occupies its own grid column alongside the
+      // preview; the horizontal-header gap invariant only applies to mobile.
+      if (!out.sidebarRail) {
+        if (first.t < hb - 0.5) problem(`header overlaps ${out.stack[0][0]} by ${Math.round(hb - first.t)}px`);
+        else if (Math.abs(first.t - hb - 12) > 1) problem(`gap header->${out.stack[0][0]} is ${Math.round((first.t - hb) * 10) / 10}px, expected 12`);
+      }
       out.header = rect(header);
     }
 
@@ -161,15 +166,15 @@ async function measure(page) {
     out.sizes = {
       workspaceTab: heights(".kefe-workspace-tab"),
       subtab: heights(".kefe-subtab"),
-      headerAction: heights(".kefe-sidebar-bottom .kefe-sidebar-link"),
-      headerNav: heights(".kefe-sidebar-group .kefe-sidebar-link"),
+      headerAction: out.sidebarRail ? [] : heights(".kefe-sidebar-bottom .kefe-sidebar-link"),
+      headerNav: out.sidebarRail ? [] : heights(".kefe-sidebar-group .kefe-sidebar-link"),
       transport: heights(".kefe-timeline .kefe-transport button"),
       timeline: heights(".kefe-timeline"),
     };
     for (const [k, v] of Object.entries(out.sizes)) if (v.length > 1) problem(`${k} controls have mixed heights: ${v.join(", ")}`);
 
     /* Single-row invariants for workspace tabs, subtabs and header links. */
-    for (const [label, sel] of [["workspaceTab", ".kefe-workspace-tab"], ["subtab", ".kefe-subtab"], ["headerLink", ".kefe-sidebar-link"]]) {
+    for (const [label, sel] of [["workspaceTab", ".kefe-workspace-tab"], ["subtab", ".kefe-subtab"], ...(out.sidebarRail ? [] : [["headerLink", ".kefe-sidebar-link"]])]) {
       const tops = [...document.querySelectorAll(sel)].filter(vis).map(n => Math.round(n.getBoundingClientRect().top));
       if (tops.length > 1 && Math.max(...tops) - Math.min(...tops) > 2) problem(`${label} wrapped onto multiple rows (tops: ${tops.join(",")})`);
     }

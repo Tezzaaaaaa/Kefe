@@ -84,7 +84,7 @@
   }
   function projectFields(legacy = false) {
     return $$('input:not([type="password"]), select, textarea').filter(el =>
-      !el.closest('#kefeFloatingToolbar, .kft-popover') &&
+      !el.closest('#kefeFloatingToolbar, .kft-popover, #kefeLocalAccountRoot, [data-kefe-no-autosave]') &&
       (legacy || !el.closest('#kefeTimingEditor .kefe-line-list')));
   }
   function clearTimingRowKeys() {
@@ -497,7 +497,7 @@
   const boundControls = new WeakSet();
   const fieldSelector = 'input:not([type="password"]), select, textarea';
   function bindControl(input) {
-    if (boundControls.has(input) || input.closest('#kefeFloatingToolbar, .kft-popover')) return;
+    if (boundControls.has(input) || input.closest('#kefeFloatingToolbar, .kft-popover, #kefeLocalAccountRoot, [data-kefe-no-autosave]')) return;
     boundControls.add(input);
     input.addEventListener('input', () => { observedInputEvents++; queueSave(); });
     input.addEventListener('change', () => {

@@ -39,6 +39,7 @@ try {
   const dialog = document.querySelector('[role="dialog"]');
   assert.ok(dialog, "settings dialog opens");
   assert.equal(dialog.querySelectorAll('[data-slot="accordion-trigger"]').length, 7, "all major feature categories are represented");
+  assert.ok(dialog.querySelector(".shad-settings-account [data-kefe-account-open]"), "local account entry is outside the fixed seven settings groups");
   assert.ok(dialog.querySelector('a[href="https://github.com/Tezzaaaaaa/Kefe"]'));
   assert.equal(dialog.querySelector(".shad-dialog-footer"), null);
   assert.equal(dialog.getAttribute("data-slot"), "dialog-content");
