@@ -1,10 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 
 const root = new URL("../", import.meta.url);
 const auth = readFileSync(new URL("beui-src/shadcn-login.js", root), "utf8");
-const migration = readFileSync(new URL("../../supabase/migrations/20261213000100_kefe_profiles.sql", import.meta.url), "utf8");
+const migration = readFileSync(new URL("../../../supabase/migrations/20261213000100_kefe_profiles.sql", import.meta.url), "utf8");
 const html = readFileSync(new URL("editor.source.html", root), "utf8");
 
 assert.match(auth, /@supabase\/supabase-js/);
