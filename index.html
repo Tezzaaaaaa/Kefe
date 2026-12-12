@@ -1491,7 +1491,7 @@
           <p class="eyebrow-cobalt">Made for every moment</p>
           <h2 class="section-title">From sanctuary screens to release night.</h2>
           <p class="section-desc">
-            Choose source-backed reference motion for calm visual media, tributes, and quiet prayer—or use KEFE’s CHROMA and Lattice Drive engines for audio-reactive releases and live sets.
+            Choose source-backed reference motion for calm visual media, tributes, and quiet prayer—or use KEFE’s Lattice Drive engine for audio-reactive releases and live sets.
           </p>
         </div>
 
@@ -1591,9 +1591,9 @@
             <div class="treatment-card tilt-card">
               <div class="workflow-visual" style="padding:0;display:grid;grid-template-columns:1fr 1fr;">
                 <div style="position:relative;height:100%;overflow:hidden;border-right:1px solid rgba(255,255,255,0.08);">
-                  <img data-asset="spectrumBloomGif" alt="" aria-hidden="true" style="width:100%;height:100%;object-fit:cover;opacity:0.8;" />
+                  <img data-asset="causticWaves" alt="" aria-hidden="true" style="width:100%;height:100%;object-fit:cover;opacity:0.8;" />
                   <div style="position:absolute;inset:0;background:linear-gradient(to top, rgba(8,8,10,0.8), transparent);"></div>
-                  <span style="position:absolute;bottom:0.5rem;left:0.625rem;font-size:10px;font-family:var(--font-mono);color:rgba(246,244,241,0.9);">CHROMA</span>
+                  <span style="position:absolute;bottom:0.5rem;left:0.625rem;font-size:10px;font-family:var(--font-mono);color:rgba(246,244,241,0.9);">Lattice Drive</span>
                 </div>
                 <div style="position:relative;height:100%;overflow:hidden;">
                   <img data-asset="causticWaves" alt="" aria-hidden="true" style="width:100%;height:100%;object-fit:cover;opacity:0.85;" />
@@ -1757,7 +1757,6 @@ pnpm --filter @kefe/web dev</code></pre>
 
   <script>
     const ASSETS = {
-      spectrumBloomGif: './apps/web/app/chroma/spectrum-bloom.gif',
       prismaticOrb: './apps/web/app/visualiser/references/prismatic-orb-poster.webp',
       chromeTiles: './apps/web/app/visualiser/references/chrome-tiles-poster.webp',
       kaleidoTunnel: './apps/web/app/visualiser/references/kaleido-tunnel-poster.webp',
@@ -2651,7 +2650,7 @@ pnpm --filter @kefe/web dev</code></pre>
     /* 7. Use-case cards use the actual lyric renderers when lyrics are shown. */
     (function initUseCases() {
       const CARDS = [
-        { meta: 'CHROMA · Apple', title: 'Official lyric videos', desc: 'Pair finished masters with KEFE’s Spectrum Bloom visualiser and production Apple renderer.', image: ASSETS.spectrumBloomGif, effect: 'apple' },
+        { meta: 'Caustic Waves · Apple', title: 'Official lyric videos', desc: 'Pair finished masters with KEFE’s audio-reactive visualisers and production Apple renderer.', image: ASSETS.causticWaves, effect: 'apple' },
         { meta: 'Kaleido Tunnel · Pure visualiser', title: 'Instrumental listening', desc: 'Leave lyrics off and let the original reference animation carry the frame.', image: ASSETS.kaleidoTunnel },
         { meta: 'Chrome Tiles · Dots', title: 'Acoustic sessions & prayer', desc: 'Layer the genuine Dot Matrix renderer over KEFE’s source-backed Chrome Tiles reference motion.', image: ASSETS.chromeTiles, effect: 'dotmatrix' },
         { meta: 'Kaleido Tunnel · Apple', title: 'Reels, TikTok & Shorts', desc: 'Reframe the same production Apple lyric renderer for a vertical chorus preview.', image: ASSETS.kaleidoTunnel, effect: 'apple', frame: 'vertical' },

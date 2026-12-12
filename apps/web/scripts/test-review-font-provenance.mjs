@@ -21,7 +21,7 @@ for (const [directory, filename, family] of retired) {
   assert.equal(existsSync(new URL(`fonts/${directory}/${filename}`, webRoot)), false, `${family} source asset was removed`);
   assert.equal(existsSync(new URL(`assets/${filename}`, webRoot)), false, `${family} compiled asset was removed`);
   assert.doesNotMatch(typography, new RegExp(`family:\\s*['\"]${family.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}['\"]`), `${family} is not registered for runtime font loading`);
-  assert.doesNotMatch(runtimeCss, new RegExp(`font-family:(?:\"${family}\"|${family})[^}]*src:`), `${family} has no bundled font-face in the current CHROMA shell`);
+  assert.doesNotMatch(runtimeCss, new RegExp(`font-family:(?:\"${family}\"|${family})[^}]*src:`), `${family} has no bundled font-face in the current editor shell`);
 }
 const notices = read('../../THIRD_PARTY_NOTICES.md');
 assert.match(notices, /Font provenance hold/);
