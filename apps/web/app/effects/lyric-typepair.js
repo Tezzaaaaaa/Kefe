@@ -325,7 +325,7 @@
     const safe = U.safeArea?.(w, h) || { left: w * .05, top: h * .05, width: w * .9, height: h * .9 };
     const style = { fontSize: Math.min(w, h) * .13, textColor: '' };
     ctx.save();
-    paintBackground(ctx, w, h, settings);
+    if (window.kefeVisualiserBehindEffects !== true) paintBackground(ctx, w, h, settings);
     const lay = layoutLockup(ctx, pair, parts, w, h, style, safe);
     paintForeground(ctx, w, h, style, settings, { item: { line: { time: -99 } }, pair, parts, lay, safe, t: 0, alpha: 1 });
     const detail = [info?.album, info?.year].map(v => String(v || '').trim()).filter(Boolean).join('  ·  ');
