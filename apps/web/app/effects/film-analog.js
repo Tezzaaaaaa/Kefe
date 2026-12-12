@@ -133,7 +133,7 @@
       var light = document.createElement('canvas'), dark = document.createElement('canvas');
       light.width = light.height = dark.width = dark.height = 256;
       var lc = light.getContext('2d'), dc = dark.getContext('2d');
-      if (!lc || !dc) continue;
+      if (!lc || !dc || typeof lc.createImageData !== 'function') continue;
       var li = lc.createImageData(256, 256), di = dc.createImageData(256, 256);
       for (var y = 0; y < 256; y++) for (var x = 0; x < 256; x++) {
         /* Blend two octaves so grains clump a little instead of reading as TV static. */
