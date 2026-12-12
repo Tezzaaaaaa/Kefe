@@ -56,8 +56,9 @@ const sidebar = read("components/ui/sidebar.js");
 for (const slot of ["sidebar", "sidebar-header", "sidebar-content", "sidebar-footer", "sidebar-group", "sidebar-menu", "sidebar-menu-item", "sidebar-menu-button"]) {
   assert.ok(sidebar.includes(`"${slot}"`), `sidebar primitives must expose ${slot}`);
 }
-assert.ok(read("beui-src/shadcn-login.js").includes("PBKDF2"), "local passwords must use a salted PBKDF2 verifier");
-assert.ok(read("beui-src/shadcn-login.js").includes('"kefe.session.v1"'), "local sessions use the reset-safe session key");
+assert.ok(read("beui-src/shadcn-login.js").includes("@supabase/supabase-js"), "account UI uses Supabase Auth");
+assert.ok(read("beui-src/shadcn-login.js").includes("signInWithPassword"), "cloud sign-in is wired");
+assert.ok(read("beui-src/shadcn-login.js").includes("signUp"), "cloud registration is wired");
 assert.ok(read("app/ui/workspace-state.js").includes("data-kefe-no-autosave"), "account fields are excluded from editor autosave");
 for (const component of ["alert", "card", "input", "table", "textarea"]) {
   assert.ok(read(`components/ui/${component}.js`).includes("data-slot"), `${component} must define data-slot`);
@@ -99,4 +100,4 @@ for (const selector of [
   assert.ok(shadcnCss.includes(selector), `shadcn-kefe.css must define ${selector}`);
 }
 
-console.log("PASS: shadcn/Radix primitives, sidebar, local account security hooks, icons and Night/Day tokens verified.");
+console.log("PASS: shadcn/Radix primitives, sidebar, Supabase account security hooks, icons and Night/Day tokens verified.");
