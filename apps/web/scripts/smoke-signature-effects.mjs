@@ -64,7 +64,16 @@ assert.match(overlay, /window\.kefeFilmGrain/, "the shared film-grain overlay mu
 assert.match(overlay, /kefeFilmGrainOverlay/, "the shared film-grain overlay must mount a preview canvas");
 const editorSource = read("app/editor.js");
 assert.match(editorSource, /kefeFilmGrain\?\.isEnabled\?\.\(\)[\s\S]*kefeFilmGrain\.paint/, "export compositing must receive the shared film-grain overlay");
+assert.match(editorSource, /const first=Number\(state\.lines\[0\]\?\.time\),fade=\.45/, "non-Apple title cards must remain until the first lyric begins");
+assert.match(editorSource, /const fadeStart=Math\.max\(0,first-fade\)/, "non-Apple title cards must fade out immediately before the first lyric");
+assert.match(editorSource, /if\(split&&!showVisualiserBehindEffects\)fn\(ctx,W,H,style,shown,effT,titleArtImage,\{backgroundOnly:true\}\)/, "the visualiser-behind option must suppress opaque lyric-effect backdrops");
+assert.match(editorSource, /fullBleed=.*&&!showVisualiserBehindEffects/, "lyric safe-area fitting must be restored when the visualiser is shown behind effects");
+const typepair = read("app/effects/lyric-typepair.js");
+assert.match(typepair, /if \(window\.kefeVisualiserBehindEffects !== true\) paintBackground\(ctx, w, h, settings\)/, "Type Pairings must not cover the visualiser with its opening-card backdrop when layering is enabled");
+const backgroundSource = read("app/visualiser/background.js");
+assert.match(backgroundSource, /kefeVisualiserBehindEffectsToggle/, "the background panel must expose the visualiser-behind-effects switch");
+assert.match(backgroundSource, /kefe-visualiser-layering-change/, "the visualiser-behind-effects switch must notify the renderer");
 const background = read("app/visualiser/background.js");
-assert.match(background, /if\(!enabled\)\{g\.clearRect\(0,0,w,h\);g\.restore\(\);return;\}/, "the background layer must stay transparent when no background effect is enabled");
+assert.match(backgroundSource, /if\(!enabled\)\{g\.clearRect\(0,0,w,h\);g\.restore\(\);return;\}/, "the background layer must stay transparent when no background effect is enabled");
 
 console.log("Lyric effects verified: Apple + Dots + Chains + Match Cut + Film Grain + Clean Minimal; Dots stay transparent; Chains owns its gritty backdrop; Match Cut owns its newsprint backdrop; Film Grain owns its projection backdrop and shared overlay; Clean Minimal owns its gallery/smoke backdrop; disabled background layer clears to transparency.");

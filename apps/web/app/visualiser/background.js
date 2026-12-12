@@ -210,6 +210,46 @@
     heading.appendChild(toggle);
     effectsGroup.append(heading);
 
+    var layeringControl=document.createElement('div');
+    layeringControl.className='kefe-background-effect-control';
+    var layeringLabel=document.createElement('label');
+    layeringLabel.className='kefe-label';
+    layeringLabel.textContent='Visualiser behind lyric effects';
+    var layeringHelp=document.createElement('p');
+    layeringHelp.className='kefe-meta';
+    layeringHelp.textContent='Keep the active visualiser visible beneath effects with their own backdrop.';
+    var layeringToggle=document.createElement('button');
+    layeringToggle.id='kefeVisualiserBehindEffectsToggle';
+    layeringToggle.type='button';
+    layeringToggle.className='kefe-background-effect-toggle kefe-switch';
+    layeringToggle.setAttribute('role','switch');
+    layeringToggle.setAttribute('aria-label','Show visualiser behind lyric effects');
+    var layeringState=document.createElement('span');
+    layeringState.className='kefe-switch-state';
+    var layeringTrack=document.createElement('span');
+    layeringTrack.className='kefe-switch-track';
+    layeringTrack.setAttribute('aria-hidden','true');
+    var layeringThumb=document.createElement('span');
+    layeringThumb.className='kefe-switch-thumb';
+    layeringTrack.appendChild(layeringThumb);
+    layeringToggle.append(layeringState,layeringTrack);
+    var showVisualiserBehindEffects=window.kefeVisualiserBehindEffects===true;
+    function syncLayeringToggle(){
+      layeringState.textContent=showVisualiserBehindEffects?'On':'Off';
+      layeringToggle.setAttribute('aria-checked',String(showVisualiserBehindEffects));
+      layeringToggle.classList.toggle('is-on',showVisualiserBehindEffects);
+    }
+    layeringToggle.addEventListener('click',function(){
+      showVisualiserBehindEffects=!showVisualiserBehindEffects;
+      window.kefeVisualiserBehindEffects=showVisualiserBehindEffects;
+      try{localStorage.setItem('kefe.visualiser.behind-lyric-effects',String(showVisualiserBehindEffects));}catch(_){}
+      syncLayeringToggle();
+      window.dispatchEvent(new CustomEvent('kefe-visualiser-layering-change',{detail:{enabled:showVisualiserBehindEffects}}));
+    });
+    syncLayeringToggle();
+    layeringControl.append(layeringLabel,layeringToggle,layeringHelp);
+    effectsGroup.appendChild(layeringControl);
+
     var backgroundBlock=select.closest('.kefe-background-effect-control');
     var transparency=document.getElementById('backgroundTransparency');
     var transparencyBlock=transparency&&transparency.closest('.kefe-background-effect-control');
