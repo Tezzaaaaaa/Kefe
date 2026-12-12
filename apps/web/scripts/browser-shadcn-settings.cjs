@@ -125,6 +125,11 @@ const server = http.createServer((req, res) => {
       const toolbarContext = page.locator('.kft-context-popover');
       const contextSwitch = toolbarContext.getByRole('switch', { name: await bgBacking.getAttribute('aria-label'), exact: true });
       assert.equal(await contextSwitch.count(), 1, 'toolbar must expose one background switch');
+      const contextPopover = page.locator('[data-slot="popover-content"].shad-context-popover');
+      await contextPopover.waitFor({ state: 'visible' });
+      const contextRect = await contextPopover.boundingBox();
+      assert.ok(contextRect && contextRect.x >= 0 && contextRect.x + contextRect.width <= viewport.width, 'context popover is collision-positioned inside the viewport');
+      assert.ok(contextRect.y >= 0 && contextRect.y + contextRect.height <= viewport.height, 'context popover remains vertically inside the viewport');
       const contextBefore = await bgBacking.getAttribute('aria-checked');
       await contextSwitch.click();
       assert.notEqual(await bgBacking.getAttribute('aria-checked'), contextBefore, 'toolbar switch toggles its backing control once');
@@ -133,6 +138,10 @@ const server = http.createServer((req, res) => {
       await darkness.focus(); await page.keyboard.press('ArrowRight');
       await page.waitForTimeout(200); await page.keyboard.press('ArrowRight');
       assert.equal(await page.locator('#backgroundTransparency').inputValue(), '2', 'toolbar slider keeps focus and updates its source');
+      await page.keyboard.press('Escape');
+      await toolbarContext.waitFor({ state: 'detached' });
+      await contextTrigger.click();
+      await contextPopover.waitFor({ state: 'visible' });
       await contextTrigger.click();
       await page.locator('[data-workspace-tab="audio-visuals"]').evaluate(node => node.click());
       await page.waitForSelector('.shad-vis-tabs-host .kv-card', { state: 'attached' });
