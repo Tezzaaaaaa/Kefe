@@ -70,10 +70,10 @@ assert.match(editorSource, /if\(split&&!showVisualiserBehindEffects\)fn\(ctx,W,H
 assert.match(editorSource, /fullBleed=.*&&!showVisualiserBehindEffects/, "lyric safe-area fitting must be restored when the visualiser is shown behind effects");
 const typepair = read("app/effects/lyric-typepair.js");
 assert.match(typepair, /if \(window\.kefeVisualiserBehindEffects !== true\) paintBackground\(ctx, w, h, settings\)/, "Type Pairings must not cover the visualiser with its opening-card backdrop when layering is enabled");
+const backgroundSource = read("app/visualiser/background.js");
+assert.match(backgroundSource, /kefeVisualiserBehindEffectsToggle/, "the background panel must expose the visualiser-behind-effects switch");
+assert.match(backgroundSource, /kefe-visualiser-layering-change/, "the visualiser-behind-effects switch must notify the renderer");
 const background = read("app/visualiser/background.js");
-assert.match(background, /kefeVisualiserBehindEffectsToggle/, "the background panel must expose the visualiser-behind-effects switch");
-assert.match(background, /kefe-visualiser-layering-change/, "the visualiser-behind-effects switch must notify the renderer");
-const background = read("app/visualiser/background.js");
-assert.match(background, /if\(!enabled\)\{g\.clearRect\(0,0,w,h\);g\.restore\(\);return;\}/, "the background layer must stay transparent when no background effect is enabled");
+assert.match(backgroundSource, /if\(!enabled\)\{g\.clearRect\(0,0,w,h\);g\.restore\(\);return;\}/, "the background layer must stay transparent when no background effect is enabled");
 
 console.log("Lyric effects verified: Apple + Dots + Chains + Match Cut + Film Grain + Clean Minimal; Dots stay transparent; Chains owns its gritty backdrop; Match Cut owns its newsprint backdrop; Film Grain owns its projection backdrop and shared overlay; Clean Minimal owns its gallery/smoke backdrop; disabled background layer clears to transparency.");
