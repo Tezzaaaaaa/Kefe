@@ -392,6 +392,12 @@
     l.append(input, s);
     return l;
   };
+  const prefColour = (text, input) => {
+    const l = h('label', 'kft-pref kft-pref--colour');
+    const s = h('span'); s.textContent = text;
+    l.append(s, input);
+    return l;
+  };
   const cellBtn = (name, label, extra) => iconBtn(name, label, 'kft-cell' + (extra ? ' ' + extra : ''));
   const panelBtn = (name, label) => {
     const b = cellBtn(name, label);
@@ -521,18 +527,40 @@
   const hexInput = h('input', 'kft-hex', { type: 'text', maxlength: '7', spellcheck: 'false', 'aria-label': 'Hex colour', value: '#FFFFFF' });
   hexRow.append(nativePicker, hexInput);
   let colourValue = '#ffffff';
+  /* The presets, the hex field and the picker edit one of the three lyric colour
+     roles; the target segmented control chooses which one. */
+  let colourTarget = 'text';
+  const COLOUR_TARGETS = { text: 'textColor', accent: 'accentColor', inactive: 'inactiveColor' };
+  const colourKey = () => COLOUR_TARGETS[colourTarget] || 'textColor';
+  const HEX_RE = /^#[0-9a-f]{6}$/i;
   function paintColour(hex) {
     colourValue = hex;
     nativePicker.value = hex;
     if (document.activeElement !== hexInput) hexInput.value = hex.toUpperCase();
     presetBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.color.toLowerCase() === hex.toLowerCase())));
   }
+  /* One write path for every style edit: read the state, mutate it, persist it
+     through the style layer and tell the rest of the app what changed. */
+  const mutateStyle = (mutate, action, value) => {
+    const api = window.kefeStyle;
+    if (!api?.state || !api?.applyState) { setHint('Lyric style controls are still loading.'); return false; }
+    const style = api.state();
+    mutate(style);
+    api.applyState(style);
+    if (action) emit(action, value);
+    return true;
+  };
   function setColour(hex) {
     paintColour(hex);
-    const target = styleColor();
-    if (!target) { setHint('Text colour is available once the lyric style controls have loaded.'); return; }
-    target.value = hex; fire(target, 'input', 'change');
-    emit('text-colour', hex);
+    if (colourTarget === 'text') {
+      const target = styleColor();
+      if (!target) { setHint('Text colour is available once the lyric style controls have loaded.'); return; }
+      target.value = hex; fire(target, 'input', 'change');
+      emit('text-colour', hex);
+      return;
+    }
+    mutateStyle(style => { style[colourKey()] = hex; },
+      colourTarget === 'accent' ? 'accent-colour' : 'inactive-colour', hex);
   }
   nativePicker.addEventListener('input', () => forwardFromPanel(() => setColour(nativePicker.value)));
   hexInput.addEventListener('input', () => {
@@ -542,23 +570,98 @@
   hexInput.addEventListener('blur', () => { hexInput.value = colourValue.toUpperCase(); });
   const outlineToggle = h('input', '', { type: 'checkbox', 'aria-label': 'Enable lyric outline' });
   const glowToggle = h('input', '', { type: 'checkbox', 'aria-label': 'Enable lyric glow' });
+  const outlineWidth = createScrubber({
+    label: 'Outline width', bare: true, min: 1, max: 16, step: 1, format: v => Math.round(v) + 'px',
+    onInput: v => mutateStyle(style => { style.outline.width = v; }, 'outline-width', v)
+  });
+  const outlineColour = h('input', '', { type: 'color', value: '#000000', 'aria-label': 'Outline colour' });
+  outlineColour.addEventListener('input', () => forwardFromPanel(() => {
+    mutateStyle(style => { style.outline.color = outlineColour.value; }, 'outline-colour', outlineColour.value);
+  }));
+  const glowSize = createScrubber({
+    label: 'Glow size', bare: true, min: 2, max: 80, step: 1, format: v => Math.round(v) + 'px',
+    onInput: v => mutateStyle(style => { style.glow.blur = v; }, 'glow-size', v)
+  });
+  const glowStrength = createScrubber({
+    label: 'Glow strength', bare: true, min: 10, max: 100, step: 1, format: v => Math.round(v) + '%',
+    onInput: v => mutateStyle(style => { style.glow.strength = v; }, 'glow-strength', v)
+  });
+  const glowColour = h('input', '', { type: 'color', value: '#ffffff', 'aria-label': 'Glow colour' });
+  glowColour.addEventListener('input', () => forwardFromPanel(() => {
+    mutateStyle(style => { style.glow.color = glowColour.value; }, 'glow-colour', glowColour.value);
+  }));
+  const offsetH = createScrubber({
+    label: 'Horizontal', bare: true, min: -2, max: 2, step: 1,
+    format: v => (v > 0 ? '+' : '') + Math.round(v) + '%',
+    onInput: v => mutateStyle(style => { style.offsetX = v; }, 'offset-x', v)
+  });
+  const offsetV = createScrubber({
+    label: 'Vertical', bare: true, min: -7, max: 7, step: 1,
+    format: v => (v > 0 ? '+' : '') + Math.round(v) + '%',
+    onInput: v => mutateStyle(style => { style.offsetY = v; }, 'offset-y', v)
+  });
   function syncStyleToggles() {
     const style = window.kefeStyle?.state?.();
-    if (style) { outlineToggle.checked = !!style.outline?.on; glowToggle.checked = !!style.glow?.on; }
+    if (!style) return;
+    outlineToggle.checked = !!style.outline?.on;
+    glowToggle.checked = !!style.glow?.on;
+    if (HEX_RE.test(style.outline?.color || '')) outlineColour.value = style.outline.color;
+    if (HEX_RE.test(style.glow?.color || '')) glowColour.value = style.glow.color;
+    outlineWidth.set(Number(style.outline?.width) || 1, 1, 16);
+    glowSize.set(Number(style.glow?.blur) || 2, 2, 80);
+    glowStrength.set(Number(style.glow?.strength) || 10, 10, 100);
+    offsetH.set(Number(style.offsetX) || 0, -2, 2);
+    offsetV.set(Number(style.offsetY) || 0, -7, 7);
   }
   function setStyleToggle(key, enabled) {
-    const api = window.kefeStyle;
-    if (!api?.state || !api?.applyState) { setHint('Lyric style controls are still loading.'); return; }
-    const style = api.state();
-    style[key].on = enabled;
-    api.applyState(style);
-    syncStyleToggles(); emit(key, enabled);
+    mutateStyle(style => { style[key].on = enabled; }, key, enabled);
+    syncStyleToggles();
   }
   outlineToggle.addEventListener('change', () => forwardFromPanel(() => setStyleToggle('outline', outlineToggle.checked)));
   glowToggle.addEventListener('change', () => forwardFromPanel(() => setStyleToggle('glow', glowToggle.checked)));
   window.addEventListener('kefe-style-change', syncStyleToggles);
   syncStyleToggles();
-  lyricPanel.append(sectionLabel('Colour'), presetsEl, hexRow, checkRow('Outline', outlineToggle), checkRow('Soft glow', glowToggle));
+
+  /* Colour target: Text, Active/accent or Inactive words. */
+  const colourSeg = createSegmented({
+    label: 'Colour for',
+    options: [{ value: 'text', label: 'Text' }, { value: 'accent', label: 'Accent' }, { value: 'inactive', label: 'Inactive' }],
+    onChange: value => {
+      colourTarget = value in COLOUR_TARGETS ? value : 'text';
+      sync();
+      emit('colour-target', colourTarget);
+    }
+  });
+
+  /* Quick actions: toggle lyric visibility and restore the effect's own style. */
+  const lyricsChip = chip('list-music', 'Lyrics visible', () => {
+    const toggle = lyricsSwitch();
+    if (!toggle) { setHint('The lyrics switch is still loading.'); return; }
+    forwardFromPanel(() => toggle.click());
+    const on = toggle.getAttribute('aria-checked') !== 'false';
+    lyricsChip.setAttribute('aria-pressed', String(on));
+    emit('lyrics', on);
+    requestAnimationFrame(sync);
+  });
+  lyricsChip.setAttribute('aria-pressed', 'false');
+  const resetStyleChip = chip('reset', 'Reset lyric style', () => {
+    const button = Array.from(document.querySelectorAll('#kefeStyleGroup button'))
+      .find(node => node.textContent.trim() === 'Reset lyric style');
+    if (!button) { setHint('Lyric style controls are still loading.'); return; }
+    forwardFromPanel(() => button.click());
+    emit('style-reset', true);
+    requestAnimationFrame(() => { syncStyleToggles(); sync(); });
+  });
+
+  lyricPanel.append(
+    makeRule(), sectionLabel('Colour'), field('Colour for', colourSeg.el), presetsEl, hexRow,
+    makeRule(), sectionLabel('Outline'), checkRow('Outline', outlineToggle),
+    field('Outline width', outlineWidth.el), prefColour('Outline colour', outlineColour),
+    makeRule(), sectionLabel('Glow'), checkRow('Soft glow', glowToggle),
+    field('Glow size', glowSize.el), field('Glow strength', glowStrength.el), prefColour('Glow colour', glowColour),
+    makeRule(), sectionLabel('Placement'), field('Horizontal', offsetH.el), field('Vertical', offsetV.el),
+    makeRule(), lyricsChip, resetStyleChip
+  );
 
   /* Canvas panel: ratio, safe area, preview background, background + visualiser */
   const ratioBtn = h('button', 'kft-btn kft-cell kft-cell--ratio', { type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false' });
@@ -587,6 +690,103 @@
   const visualiserBtn = panelBtn('audio-waveform', 'Visualiser');
   const visualiserPanel = makePanel(visualiserBtn, 'Visualiser', 264);
   visualiserPanel.append(field('Visualiser', visMenu.trigger));
+  /* The panel mirrors the selected engine's own controls — power, presets and
+     every tunable slider — so a visualiser can be shaped without leaving the preview. */
+  const activeVisView = () => document.querySelector('.kefe-visualiser-form .kefe-vis-view:not([hidden])');
+  /* The selected tab lives in the shadcn tabs host while each engine's power
+     switch sits in its own option card — match them through the engine id. */
+  const activeVisOption = () => {
+    const selected = document.querySelector('.kefe-vis-tabs [role="tab"][aria-selected="true"]');
+    const id = selected?.dataset?.visualiser;
+    if (!id) return null;
+    return Array.from(document.querySelectorAll('.kefe-vis-tabs .kefe-vis-option'))
+      .find(option => Array.from(option.querySelectorAll('[data-visualiser]')).some(node => node.dataset.visualiser === id)) || null;
+  };
+  const formatterFor = (sample, max) => {
+    if (/°\/s$/.test(sample)) return v => Math.round(v) + '°/s';
+    if (/%$/.test(sample)) return (Number(max) <= 2 ? v => Math.round(v * 100) + '%' : v => Math.round(v) + '%');
+    if (/°$/.test(sample)) return v => Math.round(v) + '°';
+    if (/×$/.test(sample)) return v => (Number.isInteger(v) ? String(v) : v.toFixed(2)) + '×';
+    if (/px$/.test(sample)) return v => Math.round(v) + 'px';
+    return v => String(v);
+  };
+  const visPowerChip = chip('audio-waveform', 'Visualiser off', () => {
+    const power = activeVisOption()?.querySelector('.kefe-vis-option-power');
+    if (!power) { setHint('Choose a visualiser first.'); return; }
+    forwardFromPanel(() => power.click());
+    emit('visualiser-power', power.getAttribute('aria-checked') !== 'true');
+    requestAnimationFrame(syncVisualiser);
+  });
+  visPowerChip.setAttribute('aria-pressed', 'false');
+  const visPresets = h('div', 'kft-vis-presets');
+  const visSettingsLabel = sectionLabel('Settings');
+  const visSettings = h('div', 'kft-vis-settings');
+  const visEmpty = h('p', 'kft-empty');
+  visPowerChip.hidden = true; visPresets.hidden = true; visSettingsLabel.hidden = true; visSettings.hidden = true;
+  visualiserPanel.append(makeRule(), visPowerChip, visPresets, visSettingsLabel, visSettings, visEmpty);
+  let visMirrorSig = null, visPresetsSig = null, visMirror = [];
+  function rebuildVisMirror(fields) {
+    visSettings.replaceChildren();
+    visMirror = fields.map(node => {
+      const input = node.querySelector('input[type="range"]');
+      const name = node.querySelector('b')?.textContent.trim() || input.getAttribute('aria-label') || 'Setting';
+      const sample = node.querySelector('output')?.textContent || '';
+      const scrub = createScrubber({
+        label: name, bare: true,
+        min: Number(input.min) || 0, max: Number(input.max) || 100, step: Number(input.step) || 1,
+        format: formatterFor(sample, Number(input.max) || 100),
+        onInput: value => {
+          input.value = String(value);
+          fire(input, 'input');
+          emit('visualiser-setting', { name, value });
+        }
+      });
+      scrub.set(Number(input.value), Number(input.min) || 0, Number(input.max) || 100);
+      visSettings.appendChild(field(name, scrub.el));
+      return { scrub, input };
+    });
+  }
+  function rebuildVisPresets(presets) {
+    visPresets.replaceChildren();
+    presets.forEach(source => {
+      const c = chip(null, (source.textContent || 'Preset').trim(), () => {
+        forwardFromPanel(() => source.click());
+        emit('visualiser-preset', (source.textContent || '').trim());
+        requestAnimationFrame(syncVisualiser);
+      });
+      c.setAttribute('aria-pressed', String(source.getAttribute('aria-pressed') === 'true'));
+      visPresets.appendChild(c);
+    });
+  }
+  function syncVisualiser() {
+    const view = activeVisView();
+    const fields = view
+      ? Array.from(view.querySelectorAll('label.kefe-visualiser-field')).filter(node => node.querySelector('input[type="range"]'))
+      : [];
+    const signature = (view?.id || '') + '|' + fields.map(node => node.querySelector('b')?.textContent || '').join('|');
+    if (signature !== visMirrorSig) { visMirrorSig = signature; rebuildVisMirror(fields); }
+    visMirror.forEach(entry => entry.scrub.set(Number(entry.input.value),
+      Number(entry.input.min) || 0, Number(entry.input.max) || 100));
+    const power = activeVisOption()?.querySelector('.kefe-vis-option-power') || null;
+    visPowerChip.hidden = !power;
+    if (power) {
+      const on = power.getAttribute('aria-checked') === 'true';
+      visPowerChip.setAttribute('aria-pressed', String(on));
+      visPowerChip.lastElementChild.textContent = on ? 'Visualiser on' : 'Visualiser off';
+    }
+    const presetRow = document.getElementById('kefeVisualiserPresetRow');
+    const presets = presetRow && !presetRow.hidden ? Array.from(presetRow.querySelectorAll('button')) : [];
+    const presetSig = presets.map(button => (button.textContent || '').trim()).join('|');
+    if (presetSig !== visPresetsSig) { visPresetsSig = presetSig; rebuildVisPresets(presets); }
+    else Array.from(visPresets.children).forEach((node, index) => {
+      node.setAttribute('aria-pressed', String(presets[index]?.getAttribute('aria-pressed') === 'true'));
+    });
+    visPresets.hidden = !presets.length;
+    visSettingsLabel.hidden = visSettings.hidden = !fields.length;
+    if (!view) { visEmpty.textContent = 'Choose a visualiser to tune its settings here.'; visEmpty.hidden = false; }
+    else if (!fields.length) { visEmpty.textContent = 'This visualiser is shaped with its presets and switches.'; visEmpty.hidden = false; }
+    else visEmpty.hidden = true;
+  }
   const darkScrub = createScrubber({
     label: 'Background darkness', bare: true, min: 0, max: 100, step: 1,
     onInput: v => { const t = bgDarkness(); if (!t) return; t.value = String(v); fire(t, 'input', 'change'); emit('background-darkness', v); }
@@ -693,11 +893,21 @@
     const active = modeButtons().find(b => b.getAttribute('aria-checked') === 'true' || b.classList.contains('active'));
     modeSeg.set(active ? active.dataset.mode : 'line');
     syncStyleToggles();
-    const c = styleColor();
-    if (c && /^#[0-9a-f]{6}$/i.test(c.value)) paintColour(c.value.toLowerCase()); else paintColour(colourValue);
+    /* The hex row follows the selected colour target (text, accent or inactive). */
+    const style = window.kefeStyle?.state?.();
+    const targetValue = style ? style[colourKey()] : null;
+    if (targetValue && HEX_RE.test(targetValue)) paintColour(targetValue.toLowerCase());
+    else if (colourTarget === 'text') {
+      const c = styleColor();
+      if (c && HEX_RE.test(c.value)) paintColour(c.value.toLowerCase()); else paintColour(colourValue);
+    }
+    /* An empty accent/inactive colour means "use the effect's own colour" — keep the current swatch. */
+    colourSeg.set(colourTarget);
+    nativePicker.setAttribute('aria-label', 'Pick a custom ' + colourTarget + ' colour');
+    lyricsChip.setAttribute('aria-pressed', String(lyricsSwitch()?.getAttribute('aria-checked') !== 'false'));
     const s = styleScale(); sizeScrub.disable(!s); sizeScrub.set(s ? s.value : 100);
     const d = bgDarkness(); darkScrub.disable(!d); darkScrub.set(d ? d.value : 0, Number(d?.min) || 0, Number(d?.max) || 100);
-    const on = lyricsSwitch()?.getAttribute('aria-checked') !== 'false';
+    syncVisualiser();
     syncLayer(); syncMove();
   }
   let syncQueued = 0;
@@ -885,7 +1095,9 @@
     bg: bgSelect()?.value ?? null, dark: bgDarkness()?.value ?? null, size: styleScale()?.value ?? null,
     colour: styleColor()?.value ?? null,
     mode: (modeButtons().find(b => b.getAttribute('aria-checked') === 'true' || b.classList.contains('active')) || {}).dataset?.mode || null,
-    lyrics: lyricsSwitch() ? lyricsSwitch().getAttribute('aria-checked') !== 'false' : null
+    lyrics: lyricsSwitch() ? lyricsSwitch().getAttribute('aria-checked') !== 'false' : null,
+    /* The full lyric style (accent, inactive, outline, glow, placement) travels with every look snapshot. */
+    style: (() => { try { return JSON.stringify(window.kefeStyle?.state?.() || null); } catch (_) { return null; } })()
   });
   function updateHistoryButtons() { undoBtn.disabled = !hist.past.length; redoBtn.disabled = !hist.future.length; }
   function recordHistory() {
@@ -904,6 +1116,13 @@
     hist.busy = true;
     try {
       if (st.effect) gallery()?.querySelector('[data-effect="' + CSS.escape(st.effect) + '"]')?.click();
+      /* After the effect switch, so the snapshot's style lands on the same effect it came from. */
+      if (st.style) {
+        try {
+          const parsed = JSON.parse(st.style);
+          if (parsed && window.kefeStyle?.applyState) window.kefeStyle.applyState(parsed);
+        } catch (_) { /* ignore malformed snapshots */ }
+      }
       const sel = (el, v) => { if (el && v != null && el.value !== v) { el.value = v; fire(el, 'input', 'change'); } };
       sel(fontSelect(), st.font); sel(caseSelect(), st.case); sel(aspectSelect(), st.aspect); sel(bgSelect(), st.bg); sel(bgDarkness(), st.dark);
       const sc = styleScale(); if (sc && st.size != null) { sc.value = st.size; fire(sc, 'input'); }

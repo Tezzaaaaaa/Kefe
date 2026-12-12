@@ -43,7 +43,13 @@ adapted from shadcn/ui and use Radix UI.
 - The toolbar popovers use shadcn/ui Slider for layer, text size, background
   darkness and safe-area controls, RadioGroup for segmented choices, Select for
   option menus, Checkbox for preferences, and Button/Input for their action,
-  colour and nudge controls. Their popover shells remain custom.
+  colour and nudge controls. The lyric panel exposes the complete style surface —
+  outline width/colour, glow size/strength/colour, horizontal/vertical offsets,
+  the colour-target segment with per-target colour inputs and hex entry, plus the
+  style-reset and lyrics quick-action chips — all forwarding to the original
+  style layer. The visualiser panel mirrors the selected engine's power switch,
+  preset row and every tunable slider and writes edits back to the engine
+  controls. Their popover shells remain custom.
 - The standalone lyric demo uses shadcn/ui Accordion, Slider, Select, Checkbox,
   Button, Input and Textarea while retaining its renderer and native state.
 - The privacy and terms pages use shadcn/ui Card and Alert; privacy also uses

@@ -72,3 +72,29 @@ could not reach Hugging Face to resolve trustworthy commit IDs.
 Validation for this follow-up: `pnpm check` and a fresh `pnpm typecheck && pnpm test`
 passed. The WebKit/Chromium Playwright suite was not run locally because its browser
 binaries are not installed in this sandbox.
+
+## Editor toolbar completion and design polish (2026-12-12)
+
+- The floating editor toolbar now exposes the complete lyric-style surface: outline
+  width/colour, glow size/strength/colour, horizontal/vertical offsets, the
+  colour-target RadioGroup with per-target colour inputs and hex entry, and the
+  style-reset/lyrics quick-action chips. The visualiser panel mirrors the active
+  engine's power switch, preset row and every tunable slider, with write-back to
+  the source controls. All controls forward through the existing toolbar events and
+  workspace-state context handling (`visualiser-*` actions included); effect-then-
+  style ordering is preserved when applying saved snaps.
+- Visual polish: toolbar panel spacing and scrollbars, compact form rhythm (the
+  Find Your Song step now clears its panel head by a full gap), 10.5px field
+  labels, and panel note/empty states — all on the existing `--shad-*` tokens so
+  day and night stay in parity.
+- Coverage: `browser-shadcn-toolbar.cjs` gained lyric-style and visualiser sections
+  (every new query is panel-scoped because the sidebar exposes identically named
+  controls; reset/lyrics chips run after the undo/redo block with the panel
+  reopened; the visualiser section selects an engine before asserting the mirror).
+  Cache-bust tag bumped to `toolbar-complete-20261212-1`.
+- Validation: 45 source test scripts, the production build and the Chromium
+  browser suite pass, except two failures that reproduce on the base commit with a
+  clean baseline build: `browser-shadcn-settings.cjs` (power-flip assertion at
+  line 150) and `browser-review.cjs` (expects a `chroma` visualiser tab that no
+  source file registers). WebKit was not run — binaries are unavailable in this
+  sandbox.
