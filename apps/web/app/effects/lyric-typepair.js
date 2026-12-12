@@ -317,10 +317,9 @@
     const settings = window.kefeTypepairSettings || DEFAULTS;
     const title = String(info?.title || '').trim(), artist = String(info?.artist || info?.album || '').trim();
     if (!title && !artist) return false;
-    const basePair = settings.pairing === 'auto'
-      ? PAIRINGS[Math.floor(hash(title.length * 3.7 + artist.length * 1.3) * PAIRINGS.length) % PAIRINGS.length]
-      : PAIRINGS.find(entry => entry.id === settings.pairing) || PAIRINGS[0];
-    const pair = { ...basePair, plate: true }; /* paper halo keeps the overlapping accent legible */
+    /* 'auto' = the pairing built around the lyric typeface that is selected, so card and lyrics agree. */
+    const basePair = PAIRINGS.find(entry => entry.id === (settings.pairing === 'auto' ? settings.typeface : settings.pairing)) || PAIRINGS[0];
+    const pair = { ...basePair, plate: true, by: (basePair.by || 0) + (basePair.id === 'swash' ? 1.0 : .14), b: { ...basePair.b, scale: (basePair.b.scale || 1) * .78 } }; /* paper halo keeps the overlapping accent legible */
     const toWords = text => text.split(/\s+/).filter(Boolean).map(text => ({ text, time: -99, endTime: -98 }));
     const parts = { a: toWords(title || artist), b: title ? toWords(artist) : [] };
     const safe = U.safeArea?.(w, h) || { left: w * .05, top: h * .05, width: w * .9, height: h * .9 };
@@ -329,6 +328,18 @@
     paintBackground(ctx, w, h, settings);
     const lay = layoutLockup(ctx, pair, parts, w, h, style, safe);
     paintForeground(ctx, w, h, style, settings, { item: { line: { time: -99 } }, pair, parts, lay, safe, t: 0, alpha: 1 });
+    const detail = [info?.album, info?.year].map(v => String(v || '').trim()).filter(Boolean).join('  ·  ');
+    if (detail && title) {
+      const dSize = Math.max(11, Math.min(w, h) * .028);
+      ctx.save();
+      ctx.font = `600 ${dSize}px Montserrat, "Inter Tight", system-ui, sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      if ('letterSpacing' in ctx) ctx.letterSpacing = `${dSize * .32}px`;
+      ctx.fillStyle = style.textColor || settings.ink;
+      ctx.globalAlpha *= .82;
+      ctx.fillText(detail.toUpperCase(), w / 2, Math.min(safe.top + safe.height, h * .93) - dSize * .4);
+      ctx.restore();
+    }
     ctx.restore();
     return true;
   }
@@ -379,7 +390,7 @@
       wrap.append(head, input); host.appendChild(wrap);
     };
     addSelect('typeface', 'Lyric typeface', PAIRINGS.map(pair => [pair.id, pair.a.label || pair.name.split(' + ')[0]]), true);
-    addSelect('pairing', 'Title card pairing', [['auto', 'Auto (by song)'], ...PAIRINGS.map(pair => [pair.id, pair.name])], true);
+    addSelect('pairing', 'Title card pairing', [['auto', 'Match lyric typeface'], ...PAIRINGS.map(pair => [pair.id, pair.name])], true);
     addSelect('paper', 'Paper', [['cream', 'Cream'], ['blush', 'Blush'], ['stone', 'Stone'], ['night', 'Night']]);
     addSelect('ink', 'Ink', INKS);
     addRange('texture', 'Paper and ink texture', 0, 100, 1, '%');

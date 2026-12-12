@@ -469,7 +469,7 @@
     ctx.globalAlpha*=Math.max(0,Math.min(1,phase.alpha));
     /* Type Pairings owns its opening card: the pairing lockup (title + artist) on its own paper. */
     const pairCard=state.effect==='typepair'&&window.kefeEffects?.typepair?.drawTitleCard;
-    if(!(pairCard&&pairCard(ctx,w,h,{title:songTitle.value.trim(),artist:songArtist.value.trim(),album:songAlbum.value.trim()})))drawTitleCardCanvas(ctx,w,h,t,phase);
+    if(!(pairCard&&pairCard(ctx,w,h,{title:songTitle.value.trim(),artist:songArtist.value.trim(),album:songAlbum.value.trim(),year:songYear.value.trim()})))drawTitleCardCanvas(ctx,w,h,t,phase);
     ctx.restore();
   }
   function drawTitleCardTimer(ctx,w,h,t){
