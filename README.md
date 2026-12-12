@@ -66,6 +66,10 @@ The preview combines the lyric/title-card canvas with a dedicated visualiser can
 
 ### Lyric effects
 
+The landing page also includes a curated **Lyric Effect Examples** gallery. Its latest addition is **Solange · Losing You**, an ambient Apple-style reference with album artwork and track metadata, a sharply focused lyric line, colourful blue/violet/amber lighting and softly blurred surrounding lyrics. The example artwork is an original SVG interpretation of the supplied visual reference, not the original album cover.
+
+![Solange · Losing You — ambient lyric example](apps/web/app/effects/examples/solange-losing-you-reference.svg)
+
 The editor includes six core lyric effects: **Apple**, **Dots**, **Chains**, **Match Cut**, **Film Grain**, and **Clean Minimal**. Chains recreates the gritty neon lyric-video treatment with oversized italic display type, word-by-word punch animations, procedural chain and barbed-wire artwork, grain, embers, and controls for colour, glow, motion, casing, reveal style, backdrop and a Smart Zoom phrase punch (camera-style push-in with a two-frame shake and an optional entry flash; turn it off for a static camera).
 
 Match Cut recreates the cinematic editorial newspaper look as a photographed page: an extreme close-up of a tilted aged broadsheet full-bleed in frame (blackletter nameplate with a signal-red word, reversed-out navigation band, edition row, a pasted press photograph with caption slip and faux copy columns), with legible depth-of-field falloff at the fringes. The lyric line is set twice, as on a real page — a static heavy grotesque front-page headline (misregistered like a letterpress plate) and a light Didone serif running sentence across the middle. The page itself does not move; the only animation is the editor’s mark: a yellow highlighter sweeps word by word across the sung phrase and a hand-drawn navy marker ellipse scribbles itself around it, with the focal plane riding the marked word. Controls cover paper tint, marker colour, circle pen colour, match-cut punch, print grain, focus depth, reveal style, casing and backdrop (transparent mode draws only the words and mark).
