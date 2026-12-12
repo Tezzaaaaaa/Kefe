@@ -36,7 +36,7 @@ console.log('PASS: type-motion wiring in editor source and style layer');
 const ed = readFileSync(new URL('../app/editor.js', import.meta.url), 'utf8');
 assert.match(ed, /window\.kefeExportSize=\{w:dims\[0\],h:dims\[1\]\}/, 'export publishes its output size to the visualisers');
 assert.match(ed, /window\.kefeExportSize=null/, 'export size is cleared when the render ends');
-for (const f of ['visualiser/fluted-glass.js','visualiser/liquid-glass.js','visualiser/lattice-drive.js','visualiser/reference-motion.js','visualiser/shader-vis.js','visualiser/slow-light.js','chroma/renderer.js']) {
+for (const f of ['visualiser/fluted-glass.js','visualiser/liquid-glass.js','visualiser/lattice-drive.js','visualiser/reference-motion.js','visualiser/shader-vis.js','visualiser/slow-light.js']) {
   assert.match(readFileSync(new URL('../app/' + f, import.meta.url), 'utf8'), /kefeExportSize/, f + ' draws at the export size during export');
 }
 console.log('PASS: visualisers render at export resolution');

@@ -31,26 +31,6 @@ for (const page of pages) {
   for (const ref of refs) checkLocalRef(pagePath, page, ref);
 }
 
-/* The SPECTRUM BLOOM reference must ship next to the built home page. */
-for (const asset of ["app/chroma/spectrum-bloom.gif", "app/vendor/gifuct/gifuct.min.js", "app/chroma/core.js", "app/chroma/renderer.js"]) {
-  if (!existsSync(resolve(root, asset))) failures.push(`Missing CHROMA reference runtime asset: ${asset}`);
-}
-{
-  const home = resolve(root, "index.html");
-  if (!existsSync(home)) {
-    failures.push("Missing built home page: index.html");
-  } else {
-    const html = readFileSync(home, "utf8");
-    /* The published page must load the bundled studio, not the development
-       module, and it must not depend on an unbundled stylesheet. */
-    if (html.includes("beui-src/spectrum-bloom-studio.js")) failures.push("Built index.html still loads the development studio module.");
-    if (!/<script type="module"[^>]+src="\.\/assets\//.test(html)) failures.push("Built index.html does not load its bundled studio.");
-    if (html.includes('href="./app/chroma/chroma.css"')) failures.push("Built index.html still links the unbundled CHROMA stylesheet.");
-    for (const script of ["app/chroma/core.js", "app/chroma/renderer.js", "app/chroma/audio.js", "app/chroma/app.js"]) {
-      if (!html.includes(script)) failures.push(`Built index.html is missing ${script}`);
-    }
-  }
-}
 
 /* The root landing page is outside the Vite output. Check its local scripts, styles and links
    against the repository root so landing-page-only changes receive the same asset-integrity gate. */

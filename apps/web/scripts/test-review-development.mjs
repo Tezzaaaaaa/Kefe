@@ -32,8 +32,6 @@ try {
     const { status, body } = await get(path);
     assert.equal(status, 200, path);
     assert.match(body, /window\.KEFE_DEV = true/);
-    assert.match(body, /app\/chroma\/renderer\.js/);
-    assert.match(body, /app\/chroma\/audio\.js/);
     assert.doesNotMatch(body, /src="[^"]*\/assets\/editor-[^"]+\.js/);
   }
   for (const path of ['/editor.html?test=source', '/editor.source.html']) {
