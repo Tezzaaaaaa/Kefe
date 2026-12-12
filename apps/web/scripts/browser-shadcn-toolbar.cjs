@@ -179,9 +179,51 @@ const server = http.createServer((req, res) => {
       assert.equal(await page.evaluate(() => window.kefeStyle.state().outline.on), true);
       await outline.click();
       assert.equal(await page.evaluate(() => window.kefeStyle.state().outline.on), false);
+      const outlineWidth = lyricPanel.getByRole('slider', { name: 'Outline width' });
+      await outlineWidth.focus(); await page.keyboard.press('End');
+      await page.waitForFunction(() => window.kefeStyle.state().outline.width === 16);
+      assert.equal(await outlineWidth.getAttribute('aria-valuetext'), '16px');
+      await outlineWidth.press('Home');
+      await page.waitForFunction(() => window.kefeStyle.state().outline.width === 1);
+      const glow = lyricPanel.getByRole('checkbox', { name: 'Enable lyric glow' });
+      await glow.click();
+      assert.equal(await page.evaluate(() => window.kefeStyle.state().glow.on), true);
+      const glowSize = lyricPanel.getByRole('slider', { name: 'Glow size' });
+      await glowSize.focus(); await page.keyboard.press('End');
+      await page.waitForFunction(() => window.kefeStyle.state().glow.blur === 80);
+      await glowSize.press('Home');
+      await page.waitForFunction(() => window.kefeStyle.state().glow.blur === 2);
+      const glowStrength = lyricPanel.getByRole('slider', { name: 'Glow strength' });
+      await glowStrength.focus(); await page.keyboard.press('End');
+      await page.waitForFunction(() => window.kefeStyle.state().glow.strength === 100);
+      await glowStrength.press('Home');
+      await page.waitForFunction(() => window.kefeStyle.state().glow.strength === 10);
+      await glow.click();
+      assert.equal(await page.evaluate(() => window.kefeStyle.state().glow.on), false);
+      const horizontal = lyricPanel.getByRole('slider', { name: 'Horizontal' });
+      await horizontal.focus(); await page.keyboard.press('End');
+      await page.waitForFunction(() => window.kefeStyle.state().offsetX === 2);
+      await horizontal.press('Home');
+      await page.waitForFunction(() => window.kefeStyle.state().offsetX === -2);
+      const vertical = lyricPanel.getByRole('slider', { name: 'Vertical' });
+      await vertical.focus(); await page.keyboard.press('End');
+      await page.waitForFunction(() => window.kefeStyle.state().offsetY === 7);
+      await vertical.press('Home');
+      await page.waitForFunction(() => window.kefeStyle.state().offsetY === -7);
       const preset = lyricPanel.getByRole('button', { name: '#EF4444' });
       await preset.click();
       assert.equal(await page.evaluate(() => window.kefeStyle.state().textColor), '#ef4444');
+      const colourFor = lyricPanel.getByRole('radiogroup', { name: 'Colour for' });
+      await colourFor.getByRole('radio', { name: 'Accent' }).click();
+      assert.equal(await colourFor.getByRole('radio', { name: 'Accent' }).getAttribute('aria-checked'), 'true',
+        'colour target switches the presets and hex field to the accent colour');
+      await preset.click();
+      assert.equal(await page.evaluate(() => window.kefeStyle.state().accentColor), '#ef4444',
+        'preset click writes the accent colour when Accent is the target');
+      await colourFor.getByRole('radio', { name: 'Inactive' }).click();
+      assert.equal(await colourFor.getByRole('radio', { name: 'Inactive' }).getAttribute('aria-checked'), 'true');
+      await colourFor.getByRole('radio', { name: 'Text' }).click();
+      assert.equal(await colourFor.getByRole('radio', { name: 'Text' }).getAttribute('aria-checked'), 'true');
       const hex = lyricPanel.getByRole('textbox', { name: 'Hex colour' });
       assert.equal(await hex.getAttribute('data-slot'), 'input');
       await hex.fill('#aabbcc');
@@ -195,6 +237,26 @@ const server = http.createServer((req, res) => {
       await page.waitForFunction(() => !document.querySelector('#kefeFloatingToolbar button[aria-label="Redo"]').disabled);
       await page.waitForTimeout(500); await redo.click();
       await page.waitForFunction(() => window.kefeStyle.state().textColor === '#aabbcc');
+      // The style reset and lyrics quick actions live in the lyric panel, which
+      // the Escape above closed — reopen it first.
+      await lyric.click();
+      await page.waitForFunction(() => document.querySelectorAll('.kft-panel[aria-label="Lyric effect and text style"]').length === 1);
+      const resetStyle = lyricPanel.getByRole('button', { name: 'Reset lyric style' });
+      await resetStyle.click();
+      await page.waitForFunction(() => {
+        const style = window.kefeStyle.state();
+        return style.offsetX === 0 && style.offsetY === 0 && style.outline.width === 4 && style.glow.blur === 24;
+      }, null, { timeout: 5000 });
+      const lyricsChip = lyricPanel.getByRole('button', { name: 'Lyrics visible' });
+      const lyricsBefore = await page.evaluate(() => document.getElementById('lyricsEnabledToggle')?.getAttribute('aria-checked'));
+      await lyricsChip.click();
+      await page.waitForFunction(prev => document.getElementById('lyricsEnabledToggle')?.getAttribute('aria-checked') !== prev, lyricsBefore);
+      assert.equal(await lyricsChip.getAttribute('aria-pressed'), String(lyricsBefore !== 'true'),
+        'lyrics chip mirrors the sidebar lyrics switch');
+      await lyricsChip.click();
+      await page.waitForFunction(prev => document.getElementById('lyricsEnabledToggle')?.getAttribute('aria-checked') === prev, lyricsBefore);
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !document.querySelector('.kft-panel[aria-label="Lyric effect and text style"]'));
       const canvas = toolbar.getByRole('button', { name: 'Canvas, background and visualiser' });
       await canvas.click();
       const canvasPanel = page.getByRole('dialog', { name: 'Canvas' });
@@ -268,7 +330,58 @@ const server = http.createServer((req, res) => {
       });
       await page.waitForFunction(() => !document.querySelector('.kft-panel[aria-label="Canvas"]'));
       await canvas.click();
+      // The Visualiser panel mirrors the selected engine's power switch, presets
+      // and every tunable slider, and writes edits back to the engine controls.
+      const visualiser = toolbar.getByRole('button', { name: 'Visualiser', exact: true });
+      await visualiser.click();
+      const visualiserPanel = page.getByRole('dialog', { name: 'Visualiser' });
+      await page.waitForFunction(() => document.querySelectorAll('.kft-panel[aria-label="Visualiser"]').length === 1);
+      const visSelect = visualiserPanel.getByRole('combobox', { name: /^Visualiser:/ });
+      await visSelect.click();
+      const engineOptions = page.getByRole('listbox').getByRole('option');
+      assert.ok(await engineOptions.count() >= 1, 'visualiser menu mirrors the engine gallery');
+      await engineOptions.filter({ hasText: 'Lattice Drive' }).first().click();
+      assert.equal(await visualiserPanel.isVisible(), true, 'visualiser selection leaves the panel open');
+      await page.waitForFunction(() => {
+        const panel = document.querySelector('.kft-panel[aria-label="Visualiser"]');
+        return panel && panel.querySelectorAll('.kft-vis-settings [role="slider"]').length > 0;
+      }, null, { timeout: 5000 });
+      const mirrorField = await page.evaluate(() => {
+        const view = [...document.querySelectorAll('.kefe-visualiser-form .kefe-vis-view')].find(v => !v.hidden);
+        const field = view && [...view.querySelectorAll('label.kefe-visualiser-field')]
+          .find(l => l.querySelector('input[type="range"]'));
+        const input = field && field.querySelector('input[type="range"]');
+        return field && input ? { name: field.querySelector('b')?.textContent.trim(), max: Number(input.max) } : null;
+      });
+      assert.ok(mirrorField && mirrorField.name, 'selected engine exposes a slider field to mirror');
+      const powerChip = visualiserPanel.getByRole('button', { name: /^(Visualiser on|Visualiser off)$/ });
+      assert.equal(await powerChip.count(), 1, 'power chip mirrors the selected engine switch');
+      const powerBefore = await powerChip.getAttribute('aria-pressed');
+      await powerChip.click();
+      await page.waitForFunction(prev => {
+        const panel = document.querySelector('.kft-panel[aria-label="Visualiser"]');
+        const chip = panel && [...panel.querySelectorAll('button')].find(b => /^Visualiser (on|off)$/.test(b.textContent.trim()));
+        return chip && chip.getAttribute('aria-pressed') !== prev;
+      }, powerBefore, { timeout: 5000 });
+      const mirror = visualiserPanel.getByRole('slider', { name: mirrorField.name });
+      await mirror.focus(); await page.keyboard.press('End');
+      await page.waitForFunction(({ name, max }) => {
+        const view = [...document.querySelectorAll('.kefe-visualiser-form .kefe-vis-view')].find(v => !v.hidden);
+        const field = view && [...view.querySelectorAll('label.kefe-visualiser-field')]
+          .find(l => l.querySelector('b')?.textContent.trim() === name);
+        const input = field && field.querySelector('input[type="range"]');
+        return input && Math.abs(Number(input.value) - max) < 0.001;
+      }, mirrorField, { timeout: 5000 });
+      await mirror.press('Home');
+      await page.waitForFunction(({ name }) => {
+        const view = [...document.querySelectorAll('.kefe-visualiser-form .kefe-vis-view')].find(v => !v.hidden);
+        const field = view && [...view.querySelectorAll('label.kefe-visualiser-field')]
+          .find(l => l.querySelector('b')?.textContent.trim() === name);
+        const input = field && field.querySelector('input[type="range"]');
+        return input && Number(input.value) === Number(input.min);
+      }, mirrorField, { timeout: 5000 });
       await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !document.querySelector('.kft-panel[aria-label="Visualiser"]'));
       assert.equal(await page.evaluate(() => window.__toolbarButtons.every(button => button.isConnected)), true);
       assert.deepEqual(errors, [], `no page or hydration errors at ${width}px`);
       await context.close();

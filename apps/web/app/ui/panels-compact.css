@@ -38,6 +38,9 @@
 :is(.kefe-panels, .kefe-settings-columns, .kefe-ms-host) .kefe-form { gap: var(--pc-gap) !important; padding-top: 6px !important; }
 :is(.kefe-panels, .kefe-settings-columns, .kefe-ms-host) .kefe-step-head { padding: 0 0 4px !important; min-height: 0; }
 :is(.kefe-panels, .kefe-settings-columns, .kefe-ms-host) .kefe-step-body { gap: var(--pc-gap) !important; padding: 0 !important; }
+/* Stacked blocks keep the layout-lock 12px rhythm: the Find-your-song step sits
+   12px below the canvas-ratio card instead of the 6px control rhythm. */
+:is(.kefe-panels, .kefe-settings-columns, .kefe-ms-host) .kefe-form.kefe-media-steps > .kefe-find-step { margin-top: 6px; }
 /* The Media search step starts at the top of its embedded panel; remove stacked panel/form inset. */
 .kefe-settings-panel .kefe-slot > .kefe-panel.kefe-settings-embedded-panel[data-panel-view="media"] { padding-top: 0 !important; }
 :is(.kefe-panels, .kefe-settings-columns, .kefe-ms-host) .kefe-panel[data-panel-view="media"] .kefe-form { padding-top: 0 !important; }

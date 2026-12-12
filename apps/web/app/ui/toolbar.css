@@ -228,7 +228,7 @@
   pointer-events: none;
 }@keyframes kftTray { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }.kft-group { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 8px; border: 1px solid var(--kt-border); border-radius: 6px; background: var(--kt-bg-base); }
 .kft-label { color: var(--kt-muted); font-size: 9px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
-.kft-field-label { color: var(--kt-muted); font-size: 10px; font-weight: 500; }.kft-chip { min-width: 0; width: 100%; padding: 0 6px; white-space: nowrap; }
+.kft-field-label { color: var(--kt-muted); font-size: 10.5px; font-weight: 500; letter-spacing: .04em; line-height: 1.3; }.kft-chip { min-width: 0; width: 100%; padding: 0 6px; white-space: nowrap; }
 .kft-chip .kft-icon { width: 12px; height: 12px; }
 .kft-chip[aria-pressed="true"] { background: var(--kt-accent); border-color: var(--kt-accent); color: #fff; }.kft-hint { flex: 1 1 100%; order: 3; margin: 0; min-height: 13px; color: var(--kt-muted); font-size: 10.5px; line-height: 1.35; overflow-wrap: anywhere; }
 .kft-hint:empty { display: none; }
@@ -350,7 +350,10 @@
 .kft-divider { height: 18px; margin: 0 2px; }
 .kft-swatch { width: 14px; height: 14px; }
 
-.kft-panel { gap: 10px; padding: 12px; border-radius: 10px; background: var(--kt-surface); overflow-y: auto; }
+.kft-panel { gap: 12px; padding: 12px; border-radius: 10px; background: var(--kt-surface); overflow-y: auto; max-height: min(70vh, 560px); overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--kt-border) transparent; }
+.kft-panel::-webkit-scrollbar { width: 8px; }
+.kft-panel::-webkit-scrollbar-thumb { border-radius: 8px; background: var(--kt-border); }
+.kft-panel::-webkit-scrollbar-track { background: transparent; }
 .kft-panel .kft-chip { width: 100%; justify-content: flex-start; }
 .kft-panel .kft-hint { order: 0; padding-top: 2px; }
 .kft-panel .kft-pref { color: var(--kt-text); font-size: 12px; }
@@ -793,3 +796,14 @@ html .kefe-editor .kefe-timeline > #kefeFloatingToolbar > .kft-bar {
 .kefe-floating-toolbar.is-preview-docked .kft-grip { display: inline-flex; align-items: center; justify-content: center; }
 
 .kefe-floating-toolbar.is-preview-docked .kft-grip { touch-action: none; user-select: none; -webkit-user-select: none; }
+
+/* ───────── Completion: section-level rows, visualiser mirror, notes ───────── */
+.kft-panel .kft-section > .kft-tray { margin: 2px 0 1px; }
+.kft-panel .kft-section ~ .kft-section > .kft-tray { margin-top: 4px; }
+.kft-vis-settings { display: flex; flex-direction: column; gap: 10px; }
+.kft-vis-presets { display: flex; flex-direction: column; gap: 6px; }
+.kft-note { margin: 0; color: var(--kt-muted); font-size: 11px; line-height: 1.4; }
+.kft-panel .kft-empty { padding: 6px 2px; font-size: 11px; line-height: 1.4; }
+.kft-panel .kft-hexrow { margin: 0; }
+.kft-hex:focus-visible { outline: 2px solid var(--kt-ring); outline-offset: 2px; border-radius: 3px; }
+:root[data-theme="day"] .kft-note { color: var(--kt-muted); }

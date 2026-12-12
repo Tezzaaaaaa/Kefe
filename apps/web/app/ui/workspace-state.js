@@ -434,8 +434,10 @@
       if (restoring) return;
       const action = event.detail?.action;
       const keepToolbarPanel = event.detail?.source === 'editor-toolbar' && editingToolbarPanel();
-      if (action === 'effect' || ['lyric-mode', 'font', 'text-case', 'text-size', 'text-colour', 'outline', 'glow', 'lyrics'].includes(action)) setContext('lyric', keepToolbarPanel);
-      else if (action === 'visualiser') setContext('visualiser', keepToolbarPanel);
+      if (action === 'effect' || ['lyric-mode', 'font', 'text-case', 'text-size', 'text-colour', 'outline', 'glow', 'lyrics',
+        'accent-colour', 'inactive-colour', 'outline-width', 'outline-colour', 'glow-size', 'glow-strength', 'glow-colour',
+        'offset-x', 'offset-y', 'style-reset', 'colour-target'].includes(action)) setContext('lyric', keepToolbarPanel);
+      else if (action === 'visualiser' || (typeof action === 'string' && action.startsWith('visualiser-'))) setContext('visualiser', keepToolbarPanel);
       else if (action === 'background' || action === 'background-darkness') setContext('background', keepToolbarPanel);
       if (!['ready', 'position'].includes(action)) queueSave();
     });
