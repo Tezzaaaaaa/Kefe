@@ -68,6 +68,8 @@ assert.match(editorSource, /const first=Number\(state\.lines\[0\]\?\.time\),fade
 assert.match(editorSource, /const fadeStart=Math\.max\(0,first-fade\)/, "non-Apple title cards must fade out immediately before the first lyric");
 assert.match(editorSource, /if\(split&&!showVisualiserBehindEffects\)fn\(ctx,W,H,style,shown,effT,titleArtImage,\{backgroundOnly:true\}\)/, "the visualiser-behind option must suppress opaque lyric-effect backdrops");
 assert.match(editorSource, /fullBleed=.*&&!showVisualiserBehindEffects/, "lyric safe-area fitting must be restored when the visualiser is shown behind effects");
+const typepair = read("app/effects/lyric-typepair.js");
+assert.match(typepair, /if \(window\.kefeVisualiserBehindEffects !== true\) paintBackground\(ctx, w, h, settings\)/, "Type Pairings must not cover the visualiser with its opening-card backdrop when layering is enabled");
 const background = read("app/visualiser/background.js");
 assert.match(background, /kefeVisualiserBehindEffectsToggle/, "the background panel must expose the visualiser-behind-effects switch");
 assert.match(background, /kefe-visualiser-layering-change/, "the visualiser-behind-effects switch must notify the renderer");
