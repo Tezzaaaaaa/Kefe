@@ -2,7 +2,7 @@
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '../components/ui/dialog.js';
-import { RingProgress } from '../components/ui/ring-progress.js';
+import { BarProgress } from '../components/ui/bar-progress.js';
 import { Button } from '../components/ui/button.js';
 import logoDark from '../app/brand/logo-light.svg';
 import logoLight from '../app/brand/logo.svg';
@@ -10,6 +10,7 @@ import logoLight from '../app/brand/logo.svg';
 const h = React.createElement;
 function ExportDialog({ state, close, cancel, host, previousFocus }) {
   const dismiss = next => { if (!next && state.done) close(); };
+  const [stageTitle = '', ...stageDetail] = String(state.stage || '').split(' · ');
   return h(Dialog, { open: state.open, onOpenChange: dismiss }, h(DialogContent, {
     container: host, id: 'kefeExportProgress', className: 'shad-export-content',
     onEscapeKeyDown: event => { if (!state.done) event.preventDefault(); },
@@ -25,8 +26,10 @@ function ExportDialog({ state, close, cancel, host, previousFocus }) {
       h('img', { className: 'shad-export-logo-on-light', src: logoLight, alt: 'KEFE' })),
     h(DialogTitle, { className: 'shad-sr-only' }, h('span', { id: 'kefeExportTitle' }, state.title)),
     h(DialogDescription, { className: 'shad-sr-only' }, 'Keep this tab open while KEFE renders and packages your video.'),
-    h(RingProgress, { value: state.percent, valueId: 'kefeExportPercent', 'data-done': state.done || undefined, 'aria-label': 'Video export progress' }),
-    h('p', { className: 'shad-export-stage', id: 'kefeExportStage' }, state.stage),
+    h(BarProgress, {
+      value: state.percent, title: stageTitle, detail: stageDetail.join(' · '), stageId: 'kefeExportStage', valueId: 'kefeExportPercent',
+      'data-done': state.done || undefined, 'aria-label': 'Video export progress',
+    }),
     h('details', { className: 'shad-export-summary' },
       h('summary', { className: 'shad-export-summary-head' }, h('span', null, 'Export details'), h('span', { id: 'kefeExportState', className: 'shad-sr-only' }, state.status)),
       h('div', { className: 'shad-export-track' }, h('strong', { id: 'kefeExportTrackTitle' }, state.projectTitle), h('span', { id: 'kefeExportTrackArtist' }, state.artist)),
