@@ -454,13 +454,14 @@
   /* Shared opening card for every non-Apple lyric effect. The lyrics keep their original
      timestamps underneath it; the card fades away rather than shifting the song timing. */
   function effectTitleCardPhase(t){
-    if(state.effect==='apple'||state.effect==='none'||!lyricsEnabled||!(t>=0))return {mode:'off'};
+    if(state.effect==='apple'||state.effect==='none'||!lyricsEnabled||!(t>=0)||!state.lines.length)return {mode:'off'};
     if(window.kefeSettings&&!window.kefeSettings.get('titleCard'))return {mode:'off'};
     if(!songTitle.value.trim()&&!songArtist.value.trim()&&!songAlbum.value.trim()&&!titleArtImage)return {mode:'off'};
-    const hold=2.35,fade=.45;
-    if(t<hold)return {mode:'hold',p:0,alpha:1};
-    if(t<hold+fade)return {mode:'fade',p:0,alpha:1-(t-hold)/fade};
-    return {mode:'off'};
+    const first=Number(state.lines[0]?.time),fade=.45;
+    if(!Number.isFinite(first)||first<=t)return {mode:'off'};
+    const fadeStart=Math.max(0,first-fade);
+    if(t<fadeStart)return {mode:'hold',p:0,alpha:1};
+    return {mode:'fade',p:0,alpha:Math.max(0,Math.min(1,(first-t)/Math.max(.001,first-fadeStart)))};
   }
   function drawEffectTitleCardCanvas(ctx,w,h,t){
     const phase=effectTitleCardPhase(t);
@@ -597,6 +598,14 @@
   }
   let lyricsEnabled=true;
   try{if(localStorage.getItem("kefe.lyrics.enabled")==="false")lyricsEnabled=false;}catch(_){}
+  let showVisualiserBehindEffects=false;
+  try{showVisualiserBehindEffects=localStorage.getItem('kefe.visualiser.behind-lyric-effects')==='true';}catch(_){}
+  window.kefeVisualiserBehindEffects=showVisualiserBehindEffects;
+  window.addEventListener('kefe-visualiser-layering-change',event=>{
+    showVisualiserBehindEffects=event.detail?.enabled===true;
+    window.kefeVisualiserBehindEffects=showVisualiserBehindEffects;
+    draw();
+  });
   /* Safe-area inset (%) shared with the floating toolbar slider; clamps to the same 2-20 range. */
   let safeInsetPct=5;
   try{const sp=JSON.parse(localStorage.getItem('kefe.toolbar.preferences.v1')||'null');if(sp&&Number.isFinite(sp.safeInset))safeInsetPct=Math.max(2,Math.min(20,sp.safeInset));}catch(_){}
@@ -613,7 +622,7 @@
     // Keep all rendered lyrics and title-card text inside the safe margin (toolbar "Safe-area inset", default 5%).
     // Effects with an opaque full-bleed backdrop (kefeSplitBackground) are not clipped, so their artwork reaches the edges.
     // Lettering from every effect is then fitted inside the margin by safe-fit.js, so it is moved/scaled rather than sliced.
-    const fullBleed=!!state.effect&&window.kefeEffects?.[state.effect]?.kefeSplitBackground===true;
+    const fullBleed=!!state.effect&&window.kefeEffects?.[state.effect]?.kefeSplitBackground===true&&!showVisualiserBehindEffects;
     const safeInset=fullBleed?0:currentSafeInset()/100;
     const safeX=Math.round(W*safeInset),safeY=Math.round(H*safeInset);
     ctx.save();
@@ -649,7 +658,7 @@
               width:W,height:H,inset:currentSafeInset()/100,horizontalOnly:state.effect==='apple'
             });
           }
-          if(split)fn(ctx,W,H,style,shown,effT,titleArtImage,{backgroundOnly:true});
+          if(split&&!showVisualiserBehindEffects)fn(ctx,W,H,style,shown,effT,titleArtImage,{backgroundOnly:true});
           // Apple lyrics scroll beneath the pinned title-card header; other effects use the full canvas.
           if(!lyricLayer)lyricLayer=document.createElement('canvas');
           // A line that needs fitting is painted with spare margin, so nothing is lost before it is brought back inside.
