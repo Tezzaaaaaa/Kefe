@@ -1,8 +1,8 @@
-/* KEFE Type Pairings — two-typeface lockups on textured paper.
-   Eight pairings (display face + script/accent face that overlaps it), set in one ink colour
-   on cream stock with a printed-ink texture. The first half of each lyric line takes the
-   display face, the rest takes the second face; words ink in as they are sung and scripts
-   draw on left to right. Deterministic: preview and export render identical frames. */
+/* KEFE Type Pairings — editorial typography on textured paper.
+   Lyrics are set in ONE typeface (eight to choose from, each the display face of a pairing);
+   the pairing itself — display face with an overlapping script/accent face — is used only for
+   the opening title card (song title + artist). Ink on cream stock with printed-ink texture;
+   words ink in as they are sung. Deterministic: preview and export render identical frames. */
 (() => {
   'use strict';
   const U = window.kefeEffectUtils;
@@ -10,7 +10,7 @@
   if (!U) { console.error('[typepair] effects/core.js is required'); return; }
 
   const SETTINGS_KEY = 'kefe.typepair.settings.v1';
-  const DEFAULTS = { pairing: 'auto', paper: 'cream', ink: '#1f7a64', texture: 55 };
+  const DEFAULTS = { typeface: 'didone', pairing: 'auto', paper: 'cream', ink: '#1f7a64', texture: 55 };
   const PAPERS = {
     cream: { top: '#f4eee1', low: '#ebe3d1', fibre: '120,100,60' },
     blush: { top: '#f6e9e4', low: '#ecd7d0', fibre: '130,90,80' },
@@ -25,41 +25,42 @@
   /* Each pairing: display face (a) and accent face (b), how b sits on a, plus weights and case. */
   const PAIRINGS = [
     { id: 'didone',   name: 'Didone + Script',
-      a: { font: '"Playfair Display Black", Georgia, serif', weight: 900, style: 'italic', upper: true, track: -.02 },
+      a: { label: 'Didone Black Italic', font: '"Playfair Display Black", Georgia, serif', weight: 900, style: 'italic', upper: true, track: -.02 },
       b: { font: '"Great Vibes", cursive', weight: 400, upper: false, scale: .78, draw: true },
       bx: .5, by: .36, bAlign: 'right', rot: -.03 },
     { id: 'geometric', name: 'Geometric + Script',
-      a: { font: 'Jost, "Futura", sans-serif', weight: 700, upper: true, track: .02 },
+      a: { label: 'Geometric Bold', font: 'Jost, "Futura", sans-serif', weight: 700, upper: true, track: .02 },
       b: { font: 'Allura, cursive', weight: 400, upper: false, scale: .95, draw: true },
       bx: .08, by: .5, bAlign: 'center', rot: -.05 },
     { id: 'swash',    name: 'Grotesque + Swash',
-      a: { font: '"Inter Tight", Helvetica, Arial, sans-serif', weight: 800, upper: true, track: 0, rows: 2 },
+      a: { label: 'Grotesque Heavy', font: '"Inter Tight", Helvetica, Arial, sans-serif', weight: 800, upper: true, track: 0, rows: 2 },
       b: { font: '"Pinyon Script", cursive', weight: 400, upper: false, scale: 1.05, draw: true },
       bx: -.5, by: -.52, bAlign: 'left', rot: -.02 },
     { id: 'stroke',   name: 'Outline + Brush',
-      a: { font: '"Bebas Neue", Impact, sans-serif', weight: 400, upper: true, track: .01, outline: true },
+      a: { label: 'Condensed Outline', font: '"Bebas Neue", Impact, sans-serif', weight: 400, upper: true, track: .01, outline: true },
       b: { font: 'Yellowtail, cursive', weight: 400, upper: false, scale: .95, draw: true },
       bx: 0, by: .08, bAlign: 'center', rot: -.07, plate: true },
     { id: 'retro',    name: 'Heavy Sans + Retro Script',
-      a: { font: 'Montserrat, Helvetica, sans-serif', weight: 800, upper: false, track: -.03 },
+      a: { label: 'Rounded Heavy Sans', font: 'Montserrat, Helvetica, sans-serif', weight: 800, upper: false, track: -.03 },
       b: { font: 'Courgette, cursive', weight: 400, upper: false, scale: .42, draw: true },
       bx: -.5, by: .58, bAlign: 'left', rot: -.035 },
     { id: 'brush',    name: 'Brush Script + Caps',
-      a: { font: '"Kaushan Script", cursive', weight: 400, upper: false, track: 0, rot: -.08, scale: 1.12 },
+      a: { label: 'Brush Script', font: '"Kaushan Script", cursive', weight: 400, upper: false, track: 0, rot: -.08, scale: 1.12 },
       b: { font: 'Montserrat, Helvetica, sans-serif', weight: 700, upper: true, scale: .24, track: .42 },
       bx: 0, by: .56, bAlign: 'center', rot: 0 },
     { id: 'deco',     name: 'Tall Deco + Light Caps',
-      a: { font: '"Cormorant Garamond", Georgia, serif', weight: 500, upper: true, track: .03, stretchY: 1.32 },
+      a: { label: 'Tall Deco Serif', font: '"Cormorant Garamond", Georgia, serif', weight: 500, upper: true, track: .03, stretchY: 1.32 },
       b: { font: 'Montserrat, Helvetica, sans-serif', weight: 300, upper: true, scale: .2, track: .36 },
       bx: 0, by: .34, bAlign: 'center', rot: 0 },
     { id: 'poster',   name: 'Serif Italic + Tracked Caps',
-      a: { font: '"DM Serif Display", Georgia, serif', weight: 400, style: 'italic', upper: false, track: -.01 },
+      a: { label: 'Serif Italic', font: '"DM Serif Display", Georgia, serif', weight: 400, style: 'italic', upper: false, track: -.01 },
       b: { font: 'Montserrat, Helvetica, sans-serif', weight: 700, upper: true, scale: .2, track: .3 },
       bx: .02, by: .46, bAlign: 'center', rot: -.055 }
   ];
 
   const normaliseSettings = value => {
     const next = { ...DEFAULTS, ...(value && typeof value === 'object' ? value : {}) };
+    if (!PAIRINGS.some(pair => pair.id === next.typeface)) next.typeface = DEFAULTS.typeface;
     if (next.pairing !== 'auto' && !PAIRINGS.some(pair => pair.id === next.pairing)) next.pairing = 'auto';
     if (!PAPERS[next.paper]) next.paper = DEFAULTS.paper;
     next.ink = validColor(next.ink) ? next.ink.toLowerCase() : DEFAULTS.ink;
@@ -145,13 +146,15 @@
     let rows, bRun, aSize, bSize, box;
     for (let guard = 0; guard < 40; guard++) {
       aSize = size; bSize = size * (pair.b.scale || .8);
-      const wantRows = pair.a.rows || 1;
-      /* Split display words across rows; two rows when the pairing asks for it or one row will not fit. */
+      const wantRows = parts.b.length ? (pair.a.rows || 1) : 1;
       rows = [parts.a];
-      let aRun = measureRun(ctx, parts.a, pair.a, aSize);
-      if ((wantRows > 1 || aRun.width > maxW) && parts.a.length > 1) {
-        const cut = Math.ceil(parts.a.length / 2);
-        rows = [parts.a.slice(0, cut), parts.a.slice(cut)];
+      const aRun = measureRun(ctx, parts.a, pair.a, aSize);
+      const need = Math.min(3, parts.a.length, Math.max(wantRows, Math.ceil(aRun.width / maxW)));
+      if (need > 1) {
+        rows = [];
+        const per = parts.a.length / need;
+        for (let r = 0; r < need; r++) rows.push(parts.a.slice(Math.round(r * per), Math.round((r + 1) * per)));
+        rows = rows.filter(row => row.length);
       }
       const runs = rows.map(row => measureRun(ctx, row, pair.a, aSize));
       const aW = Math.max(...runs.map(run => run.width));
@@ -220,11 +223,10 @@
     const words = U.wordsFor(item.line, item.next).filter(word => word.text);
     if (!words.length) return null;
     const index = Number(item.index) || 0;
-    const pair = settings.pairing === 'auto'
-      ? PAIRINGS[Math.floor(hash(index * 7.31 + 2.2) * PAIRINGS.length) % PAIRINGS.length]
-      : PAIRINGS.find(entry => entry.id === settings.pairing) || PAIRINGS[0];
+    void index;
+    const pair = PAIRINGS.find(entry => entry.id === settings.typeface) || PAIRINGS[0];
     const safe = U.safeArea?.(w, h) || { left: w * .05, top: h * .05, width: w * .9, height: h * .9 };
-    const parts = splitLine(words);
+    const parts = { a: words, b: [] }; /* lyrics: one typeface, no accent face */
     const lay = layoutLockup(ctx, pair, parts, w, h, style, safe);
     return { item, pair, parts, lay, safe, t, alpha: clamp(item.alpha == null ? 1 : item.alpha) };
   }
@@ -310,6 +312,27 @@
     const scene = computeScene(ctx, w, h, style, lines, Number(time) || 0, settings);
     paintForeground(ctx, w, h, style, settings, scene);
   }
+  /* Opening title card: the pairing lockup — song title in the display face, artist in the accent face. */
+  function drawTitleCard(ctx, w, h, info) {
+    const settings = window.kefeTypepairSettings || DEFAULTS;
+    const title = String(info?.title || '').trim(), artist = String(info?.artist || info?.album || '').trim();
+    if (!title && !artist) return false;
+    const basePair = settings.pairing === 'auto'
+      ? PAIRINGS[Math.floor(hash(title.length * 3.7 + artist.length * 1.3) * PAIRINGS.length) % PAIRINGS.length]
+      : PAIRINGS.find(entry => entry.id === settings.pairing) || PAIRINGS[0];
+    const pair = { ...basePair, plate: true }; /* paper halo keeps the overlapping accent legible */
+    const toWords = text => text.split(/\s+/).filter(Boolean).map(text => ({ text, time: -99, endTime: -98 }));
+    const parts = { a: toWords(title || artist), b: title ? toWords(artist) : [] };
+    const safe = U.safeArea?.(w, h) || { left: w * .05, top: h * .05, width: w * .9, height: h * .9 };
+    const style = { fontSize: Math.min(w, h) * .13, textColor: '' };
+    ctx.save();
+    paintBackground(ctx, w, h, settings);
+    const lay = layoutLockup(ctx, pair, parts, w, h, style, safe);
+    paintForeground(ctx, w, h, style, settings, { item: { line: { time: -99 } }, pair, parts, lay, safe, t: 0, alpha: 1 });
+    ctx.restore();
+    return true;
+  }
+  typepair.drawTitleCard = drawTitleCard;
   typepair.kefeSplitBackground = true;
   E.typepair = typepair;
 
@@ -355,7 +378,8 @@
       input.addEventListener('input', () => { const value = Number(input.value); window.kefeTypepairSettings[key] = value; output.textContent = value + suffix; save(); });
       wrap.append(head, input); host.appendChild(wrap);
     };
-    addSelect('pairing', 'Pairing', [['auto', 'Auto (changes each line)'], ...PAIRINGS.map(pair => [pair.id, pair.name])], true);
+    addSelect('typeface', 'Lyric typeface', PAIRINGS.map(pair => [pair.id, pair.a.label || pair.name.split(' + ')[0]]), true);
+    addSelect('pairing', 'Title card pairing', [['auto', 'Auto (by song)'], ...PAIRINGS.map(pair => [pair.id, pair.name])], true);
     addSelect('paper', 'Paper', [['cream', 'Cream'], ['blush', 'Blush'], ['stone', 'Stone'], ['night', 'Night']]);
     addSelect('ink', 'Ink', INKS);
     addRange('texture', 'Paper and ink texture', 0, 100, 1, '%');
