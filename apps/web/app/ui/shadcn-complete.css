@@ -175,3 +175,62 @@ html:root .kefe-editor :is(summary, .kefe-select, .kefe-input, .kefe-textarea):f
   outline: 2px solid var(--shad-ring-solid);
   outline-offset: 2px;
 }
+
+
+/* ── Context settings: Radix Popover owns anchoring and viewport collision ── */
+.shad-context-popover-host { display: contents; }
+[data-slot="popover-content"].shad-context-popover {
+  z-index: 10005;
+  width: min(340px, calc(100vw - 16px));
+  max-width: calc(100vw - 16px);
+  max-height: min(440px, calc(100dvh - 24px));
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  padding: 12px;
+}
+.shad-context-popover .kft-context-popover {
+  position: static;
+  display: grid;
+  width: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  inset: auto !important;
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.kft-context-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(110px, 1.15fr);
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: var(--shad-foreground);
+  font-size: 11px;
+}
+.kft-context-field > span { min-width: 0; overflow-wrap: anywhere; color: var(--shad-muted-foreground); }
+.kft-context-field > :is(input, select, textarea, button) { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; }
+.kft-context-field input[type="file"] { display: block; min-height: 30px; font-size: 11px; }
+.kft-context-field input[type="range"] { accent-color: var(--shad-primary); }
+.kft-context-field input[type="checkbox"] { justify-self: end; width: 18px; height: 18px; }
+.kft-context-field input[type="color"] { height: 30px; padding: 2px; }
+.kft-context-field select,
+.kft-context-field input:not([type="checkbox"]):not([type="range"]):not([type="color"]):not([type="file"]),
+.kft-context-field textarea,
+.kft-context-field button {
+  min-height: 30px;
+  padding: 5px 7px;
+  border: 1px solid var(--shad-input);
+  border-radius: var(--shad-radius-sm);
+  background: var(--shad-background);
+  color: var(--shad-foreground);
+}
+@media (max-width: 640px) {
+  [data-slot="popover-content"].shad-context-popover { max-height: min(380px, 54dvh); }
+  .kft-context-field { grid-template-columns: minmax(0, 1fr) minmax(100px, 1fr); }
+}
