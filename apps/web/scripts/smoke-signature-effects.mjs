@@ -12,8 +12,8 @@ const sandbox = { window: {} };
 vm.createContext(sandbox);
 vm.runInContext(read("app/effects/manifest.js"), sandbox, { filename: "manifest.js" });
 const manifest = Array.from(sandbox.window.KEFE_EFFECTS || []);
-assert.deepEqual(manifest.map(item => item.key), ["apple", "dotmatrix", "chains", "matchcut", "filmgrain", "cleanminimal"], "only Apple, Dots, Chains, Match Cut, Film Grain and Clean Minimal may appear in the lyric-effect roster");
-assert.deepEqual(manifest.map(item => item.label), ["Apple", "Dots", "Chains", "Match Cut", "Film Grain", "Clean Minimal"], "the retained effects must use the requested labels");
+assert.deepEqual(manifest.map(item => item.key), ["apple", "dotmatrix", "chains", "matchcut", "filmgrain", "cleanminimal", "typepair"], "only Apple, Dots, Chains, Match Cut, Film Grain, Clean Minimal and Type Pairings may appear in the lyric-effect roster");
+assert.deepEqual(manifest.map(item => item.label), ["Apple", "Dots", "Chains", "Match Cut", "Film Grain", "Clean Minimal", "Type Pairings"], "the retained effects must use the requested labels");
 assert.ok(manifest.every(item => item.description), "all retained effects need descriptions");
 
 for (const page of ["editor.source.html", "editor.html"]) {
