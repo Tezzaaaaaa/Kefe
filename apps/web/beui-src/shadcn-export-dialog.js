@@ -2,8 +2,10 @@
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '../components/ui/dialog.js';
-import { Progress } from '../components/ui/progress.js';
+import { RingProgress } from '../components/ui/ring-progress.js';
 import { Button } from '../components/ui/button.js';
+import logoDark from '../app/brand/logo-light.svg';
+import logoLight from '../app/brand/logo.svg';
 
 const h = React.createElement;
 function ExportDialog({ state, close, cancel, host, previousFocus }) {
@@ -18,19 +20,22 @@ function ExportDialog({ state, close, cancel, host, previousFocus }) {
       }
     },
   },
-    h('div', { className: 'shad-export-eyebrow' }, 'KEFE · EXPORT'),
-    h(DialogTitle, { className: 'shad-export-title' }, h('span', { id: 'kefeExportTitle' }, state.title)),
-    h(DialogDescription, { className: 'shad-export-description' }, 'Keep this tab open while KEFE renders and packages your video.'),
-    h('div', { className: 'shad-export-summary' },
-      h('div', { className: 'shad-export-summary-head' }, h('span', null, 'Export summary'), h('span', { id: 'kefeExportState' }, state.status)),
+    h('div', { className: 'shad-export-logo' },
+      h('img', { className: 'shad-export-logo-on-dark', src: logoDark, alt: 'KEFE' }),
+      h('img', { className: 'shad-export-logo-on-light', src: logoLight, alt: 'KEFE' })),
+    h(DialogTitle, { className: 'shad-sr-only' }, h('span', { id: 'kefeExportTitle' }, state.title)),
+    h(DialogDescription, { className: 'shad-sr-only' }, 'Keep this tab open while KEFE renders and packages your video.'),
+    h(RingProgress, { value: state.percent, valueId: 'kefeExportPercent', 'data-done': state.done || undefined, 'aria-label': 'Video export progress' }),
+    h('p', { className: 'shad-export-stage', id: 'kefeExportStage' }, state.stage),
+    h('details', { className: 'shad-export-summary' },
+      h('summary', { className: 'shad-export-summary-head' }, h('span', null, 'Export details'), h('span', { id: 'kefeExportState', className: 'shad-sr-only' }, state.status)),
       h('div', { className: 'shad-export-track' }, h('strong', { id: 'kefeExportTrackTitle' }, state.projectTitle), h('span', { id: 'kefeExportTrackArtist' }, state.artist)),
       h('div', { className: 'shad-export-details' }, [
         ['Format', state.format, 'kefeExportFormat'], ['Resolution', state.resolution, 'kefeExportResolution'],
         ['Aspect ratio', state.aspect, 'kefeExportAspect'], ['Duration', state.duration, 'kefeExportDuration'],
         ['Frame rate', `${state.fps || 60} FPS`], ['Audio', state.audio, 'kefeExportAudio'],
       ].map(([label, value, id]) => h('div', { key: label }, h('span', null, label), h('strong', { id }, value))))),
-    h('div', { className: 'shad-export-progress-label' }, h('span', { id: 'kefeExportStage' }, state.stage), h('strong', { id: 'kefeExportPercent' }, `${state.percent}%`)),
-    h(Progress, { value: state.percent, max: 100, 'aria-label': 'Video export progress' }),
+    h('div', { className: 'shad-export-footer' },
     h('p', { className: 'shad-export-footnote', id: 'kefeExportFootnote' }, state.message),
     !state.done && typeof state.onCancel === 'function' && h(Button, {
       type: 'button',
@@ -44,7 +49,7 @@ function ExportDialog({ state, close, cancel, host, previousFocus }) {
       id: 'kefeExportDownload', href: state.downloadUrl, download: state.downloadFilename,
       className: 'shad-btn shad-btn--default shad-export-download'
     }, 'Save video'),
-    state.done && h(Button, { type: 'button', id: 'kefeExportClose', onClick: close, className: 'shad-export-close' }, 'Close')));
+    state.done && h(Button, { type: 'button', id: 'kefeExportClose', onClick: close, className: 'shad-export-close' }, 'Close'))));
 }
 function mountExportDialog() {
   if (window.kefeExportDialog) return;
@@ -71,7 +76,7 @@ function mountExportDialog() {
         title: 'Rendering your video', status: 'In progress',
         projectTitle: title || 'Untitled project', artist: artist || 'Unknown artist',
         format: String(format).toUpperCase(), resolution, aspect, duration, fps, audio: 'Audio track included',
-        message: note || 'Keep this tab open. The download will start automatically when rendering finishes.',
+        message: note || 'Keep this tab open.',
         onCancel: typeof onCancel === 'function' ? onCancel : null,
       };
       render();
