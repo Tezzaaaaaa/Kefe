@@ -48,24 +48,11 @@ try {
       assert.ok(await page.evaluate(() => window.spectrumBloom.audio.smooth.bass > 0), 'the generative demo feeds the analyser');
       await page.getByRole('tab', { name: 'Signal' }).click();
       assert.equal(await page.locator('#frequencyGraph i').count(), 32, 'CHROMA input monitor is live');
-      /* The second scene is a real reference swap, not a restyle. */
-      assert.equal(await page.locator('.bloom-scene').count(), 2, 'the scene picker offers both references');
-      await page.evaluate(() => window.spectrumBloom.setScene('orb'));
-      await page.waitForFunction(() => window.spectrumBloom.renderer().scene.id === 'orb'
-        && window.spectrumBloom.renderer().ready && window.spectrumBloom.renderer().frames.length === 60);
-      assert.equal(await page.locator('#chromaCanvas').count(), 1, 'scene switching keeps the single canvas');
-      assert.ok(await page.evaluate(() => Math.abs(window.spectrumBloom.renderer().loopSeconds - 2.4) < 0.001), 'the orb keeps its 4 cs loop');
-      assert.equal(await page.locator('.bloom-stage-heading h1').textContent(), 'Chromatic orb', 'the stage heading follows the scene');
-      const orbPixel = await page.evaluate(() => {
-        const canvas = window.spectrumBloom.renderer().activeCanvas;
-        const gl = window.spectrumBloom.renderer().gl;
-        const pixel = new Uint8Array(4);
-        gl.readPixels(canvas.width >> 1, canvas.height >> 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
-        return Array.from(pixel);
-      });
-      assert.ok(orbPixel[0] + orbPixel[1] + orbPixel[2] > 0, `the orb renders ink at the centre (${orbPixel})`);
-      await page.evaluate(() => window.spectrumBloom.setScene('bloom'));
-      await page.waitForFunction(() => window.spectrumBloom.renderer().scene.id === 'bloom' && window.spectrumBloom.renderer().frames.length === 88);
+      /* Only the bloom scene remains. */
+      assert.equal(await page.locator('.bloom-scene').count(), 0, 'no scene picker when only bloom is available');
+      assert.deepEqual(await page.evaluate(() => window.SpectrumBloomCore.SCENE_IDS), ['bloom'], 'only the bloom scene is registered');
+      assert.equal(await page.evaluate(() => window.spectrumBloom.renderer().scene.id), 'bloom', 'the renderer stays on the bloom scene');
+      assert.equal(await page.locator('#chromaCanvas').count(), 1, 'a single canvas remains mounted');
     } else {
       await page.waitForFunction(() => window.kefeProjectAutosave && document.documentElement.classList.contains('kefe-ready'));
       await page.evaluate(() => window.kefeProjectAutosave.ready);

@@ -31,9 +31,8 @@ for (const page of pages) {
   for (const ref of refs) checkLocalRef(pagePath, page, ref);
 }
 
-/* Both SPECTRUM BLOOM scenes must ship next to the built home page: the bloom is
-   the default reference, the orb is the second scene the studio can switch to. */
-for (const asset of ["app/chroma/spectrum-bloom.gif", "app/chroma/chromatic-orb.gif", "app/vendor/gifuct/gifuct.min.js", "app/chroma/core.js", "app/chroma/renderer.js"]) {
+/* The SPECTRUM BLOOM reference must ship next to the built home page. */
+for (const asset of ["app/chroma/spectrum-bloom.gif", "app/vendor/gifuct/gifuct.min.js", "app/chroma/core.js", "app/chroma/renderer.js"]) {
   if (!existsSync(resolve(root, asset))) failures.push(`Missing CHROMA reference runtime asset: ${asset}`);
 }
 {
@@ -63,17 +62,17 @@ for (const asset of ["app/chroma/spectrum-bloom.gif", "app/chroma/chromatic-orb.
     const html = readFileSync(pagePath, "utf8");
     const refs = [...html.matchAll(/(?:src|href)\s*=\s*["']([^"']+)["']/gi)].map((m) => m[1]);
     for (const ref of refs) checkLocalRef(pagePath, "index.html", ref, repoRoot);
-    /* The root page publishes one carousel of official renderers: two production,
+    /* The root page publishes one carousel of official renderers: one production,
        five reference-motion, and eight animated loops. Keep the totals and full-card
        media contract aligned with the live visualiser inventory. */
     const categories = [...html.matchAll(/\{ id: '[^']+', category: '(live|reference|gif)'/g)].map(match => match[1]);
-    for (const [category, count] of [["live", 2], ["reference", 5], ["gif", 8]]) {
+    for (const [category, count] of [["live", 1], ["reference", 5], ["gif", 8]]) {
       if (categories.filter(value => value === category).length !== count) {
         failures.push(`Landing visualiser carousel needs ${count} ${category} cards.`);
       }
     }
-    if (categories.length !== 15 || !html.includes("All official visualisers (15)")) {
-      failures.push("Landing visualiser carousel must contain all 15 official visualisers.");
+    if (categories.length !== 14 || !html.includes("All official visualisers (14)")) {
+      failures.push("Landing visualiser carousel must contain all 14 official visualisers.");
     }
     if (!html.includes("Animated loop visualisers (8)")) failures.push("Landing page must identify its eight animated loop visualisers.");
     if (!/#vis-carousel-stage \.vis-carousel-poster[\s\S]*?object-fit:\s*cover/.test(html)) {

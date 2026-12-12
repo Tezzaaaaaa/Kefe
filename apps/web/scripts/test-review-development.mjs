@@ -34,18 +34,16 @@ try {
     assert.match(body, /window\.KEFE_DEV = true/);
     assert.match(body, /app\/chroma\/renderer\.js/);
     assert.match(body, /app\/chroma\/audio\.js/);
-    assert.doesNotMatch(body, /src="[^\"]*\/assets\/editor-[^\"]+\.js/);
+    assert.doesNotMatch(body, /src="[^"]*\/assets\/editor-[^"]+\.js/);
   }
   for (const path of ['/editor.html?test=source', '/editor.source.html']) {
     const { status, body } = await get(path);
     assert.equal(status, 200, path);
     assert.match(body, /window\.KEFE_DEV = true/);
     assert.match(body, /\/beui-src\/shadcn-slider\.js/);
-    assert.match(body, /app\/visualiser\/chroma\.js/);
-    assert.match(body, /app\/chroma\/renderer\.js/);
-    assert.match(body, /app\/vendor\/gifuct\/gifuct\.min\.js/);
+    assert.doesNotMatch(body, /app\/visualiser\/chroma\.js/);
     assert.match(body, /!window\.KEFE_DEV && 'serviceWorker' in navigator/);
-    assert.doesNotMatch(body, /src="[^\"]*\/assets\/editor-[^\"]+\.js/);
+    assert.doesNotMatch(body, /src="[^"]*\/assets\/editor-[^"]+\.js/);
   }
   const classic = await get('/app/lyrics/auto-sync.js?v=test');
   assert.equal(classic.body, readFileSync(new URL('../app/lyrics/auto-sync.js', import.meta.url), 'utf8'), 'classic scripts are not rewritten into ESM');

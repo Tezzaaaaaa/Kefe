@@ -20,13 +20,11 @@ assert.equal(core.SOURCE_WIDTH, 800);
 assert.equal(core.SOURCE_HEIGHT, 600);
 assert.equal(core.PLATE_SIZE, 760, "the bloom plate keeps every texel inside the 800 × 600 source");
 assert.deepEqual(Array.from(core.PLATE_ORIGIN), [18, -107]);
-assert.deepEqual(Array.from(core.SCENE_IDS), ["bloom", "orb"], "both authored scenes stay registered");
+assert.deepEqual(Array.from(core.SCENE_IDS), ["bloom"], "only the bloom scene is registered");
 assert.equal(core.scene("bloom").width, 800);
-assert.equal(core.scene("orb").width, 500);
-assert.equal(core.scene("orb").plate, 460);
-assert.equal(core.scene("orb").edgeFade, 0, "the orb fills its plate, so it must not fade at the rim");
 assert.ok(core.scene("bloom").edgeFade > 0, "the bloom dissolves its margin into the ground");
 assert.equal(core.scene("nope").id, "bloom", "an unknown scene falls back to the default");
+assert.ok(!core.SCENES.some(scene => scene.id === "orb" || /chromatic.?orb/i.test(String(scene.source))), "chromatic orb is removed");
 assert.equal(core.FRAME_DELAY, 0.03, "reference delay is 3 cs per frame");
 assert.equal(core.LOOP_SECONDS, 2.64, "88 frames × 30 ms");
 assert.ok(Math.abs(core.LOOP_SECONDS - 88 * core.FRAME_DELAY) < 1e-9, "the loop equals its frames");
@@ -123,7 +121,6 @@ for (const file of [
 }
 assert.ok(standaloneBuilder.includes("beui-src/spectrum-bloom-studio.js"), "the standalone builder bundles the React studio source");
 assert.ok(core.SCENES.some(scene => scene.source.endsWith("spectrum-bloom.gif")), "the bloom reference is registered");
-assert.ok(core.SCENES.some(scene => scene.source.endsWith("chromatic-orb.gif")), "the orb is the second registered scene");
 const studio = read("beui-src/spectrum-bloom-studio.js");
 for (const component of ["Button", "Card", "Slider", "Switch", "Tabs", "Dialog", "Badge", "Progress", "ToggleGroup", "TooltipProvider"]) {
   assert.ok(studio.includes(component), `the studio composes shadcn ${component}`);
@@ -131,7 +128,7 @@ for (const component of ["Button", "Card", "Slider", "Switch", "Tabs", "Dialog",
 assert.match(studio, /createRoot/, "the studio mounts with React");
 assert.doesNotMatch(studio, /new ChromaAudio|new ChromaRenderer/, "React never owns audio or the plate");
 
-assert.ok(studio.includes("chromatic-orb") || studio.includes("Chromatic orb"), "the studio offers the orb as a scene");
+assert.ok(!/chromatic.?orb/i.test(studio), "the studio does not reference chromatic orb");
 for (const palette of ["Spectrum", "Acid", "Heat", "Glacier"]) assert.ok(studio.includes(palette), `colourway ${palette} is offered`);
 
 const bridge = read("app/chroma/app.js");
@@ -151,9 +148,10 @@ for (const sink of ["innerHTML", "outerHTML", "insertAdjacentHTML", "document.wr
 
 /* ── The standalone build embeds every dependency ──────────────────────────── */
 const standalone = read("scripts/build-chroma-standalone.mjs");
-for (const file of ["spectrum-bloom.gif", "chromatic-orb.gif", "spectrum-bloom-studio.js", "core.js", "renderer.js", "audio.js", "app.js"]) {
+for (const file of ["spectrum-bloom.gif", "spectrum-bloom-studio.js", "core.js", "renderer.js", "audio.js", "app.js"]) {
   assert.ok(standalone.includes(file), `the standalone build embeds ${file}`);
 }
+assert.ok(!/chromatic.?orb/i.test(standalone), "the standalone build does not embed chromatic orb");
 assert.match(standalone, /esbuild/, "the standalone build bundles React + Radix");
 
-console.log("PASS: spectrum bloom core, both scenes, shader bindings, audio mapping, filename safety, page wiring and studio composition");
+console.log("PASS: spectrum bloom core, shader bindings, audio mapping, filename safety, page wiring and studio composition");

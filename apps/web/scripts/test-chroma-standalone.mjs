@@ -1,6 +1,6 @@
 /* The shipped chroma-visualiser.html must be genuinely self-contained: build it
    first (node scripts/build-chroma-standalone.mjs), then this checks that it
-   embeds both references byte-for-byte and switches scenes with no network. */
+   embeds the bloom reference byte-for-byte and boots with no network. */
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -55,14 +55,10 @@ ok("standalone bridge", !!api, "spectrumBloom missing");
 ok("no external refs", !/(?:src|href)="(?:https?:)?\/\//.test(html), "external URL found");
 const bloomBytes = Buffer.from(w.document.getElementById("chromaReferenceData").textContent.trim(), "base64");
 ok("bloom embedded roundtrip", bloomBytes.equals(readFileSync(resolve(repo, "apps/web/app/chroma/spectrum-bloom.gif"))));
-const orbBytes = Buffer.from(w.document.getElementById("chromaSceneData-orb").textContent.trim(), "base64");
-ok("orb embedded roundtrip", orbBytes.equals(readFileSync(resolve(repo, "apps/web/app/chroma/chromatic-orb.gif"))));
+ok("no orb scene data embedded", !w.document.getElementById("chromaSceneData-orb"));
 ok("bloom loaded offline", api?.renderer()?.frames.length === 88, String(api?.renderer()?.frames.length));
 ok("bloom loop", Math.abs((api?.renderer()?.loopSeconds || 0) - 2.64) < 0.001, String(api?.renderer()?.loopSeconds));
-ok("two scenes offered", w.document.querySelectorAll(".bloom-scene").length === 2);
-const switched = await api.setScene("orb");
-await flush(40);
-ok("orb switches offline", switched === true && api.renderer()?.frames.length === 60, `${switched}/${api.renderer()?.frames.length}`);
-ok("orb loop", Math.abs((api?.renderer()?.loopSeconds || 0) - 2.4) < 0.001, String(api?.renderer()?.loopSeconds));
+ok("single scene only", w.document.querySelectorAll(".bloom-scene").length === 0);
+ok("no chromatic orb in html", !/chromatic.?orb/i.test(html));
 if (fail.length) { console.error("FAIL:\n - " + fail.join("\n - ")); process.exit(1); }
-console.log("PASS: standalone runs offline with both scenes embedded");
+console.log("PASS: standalone runs offline with the bloom scene embedded (no chromatic orb)");

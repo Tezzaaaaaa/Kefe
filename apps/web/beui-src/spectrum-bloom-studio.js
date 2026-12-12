@@ -19,11 +19,10 @@ import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from '../com
 
 const h = React.createElement;
 
-/* Both scenes ship as authored GIFs; the studio only names them, the renderer
+/* The scene ships as an authored GIF; the studio only names it, the renderer
    owns the pixels. Keep this list in step with SpectrumBloomCore.SCENES. */
 const SCENES = [
   { id: "bloom", title: "Spectrum bloom", meta: "800 × 600", blurb: "One ribbon of light, breathing with the low end." },
-  { id: "orb", title: "Chromatic orb", meta: "500 × 500", blurb: "The original faceted sphere, turning on a black stage." },
 ];
 const SCENE_IDS = SCENES.map(scene => scene.id);
 const { useState, useEffect, useCallback, useRef } = React;
@@ -357,13 +356,15 @@ function Studio({ initialSettings }) {
             h(Button, { variant: "ghost", size: "icon-sm", onClick: reset, "aria-label": "Reset visual settings" },
               h(Icon, { width: 15, height: 15, viewBox: "0 0 24 24" }, h("path", { d: "M4 4v6h6M5.2 15a7.5 7.5 0 1 0 .7-7.8L4 10" })))),
 
-          h(ToggleGroup, {
-            type: "single", value: sceneId, onValueChange: value => { if (value) chooseScene(value); },
-            className: "bloom-scenes", "aria-label": "Choose a scene",
-          },
-            SCENES.map(entry => h(ToggleGroupItem, { key: entry.id, value: entry.id, className: "bloom-scene" },
-              h("span", { className: "bloom-scene-title" }, entry.title),
-              h("span", { className: "bloom-scene-meta" }, entry.meta)))),
+          SCENES.length > 1
+            ? h(ToggleGroup, {
+              type: "single", value: sceneId, onValueChange: value => { if (value) chooseScene(value); },
+              className: "bloom-scenes", "aria-label": "Choose a scene",
+            },
+              SCENES.map(entry => h(ToggleGroupItem, { key: entry.id, value: entry.id, className: "bloom-scene" },
+                h("span", { className: "bloom-scene-title" }, entry.title),
+                h("span", { className: "bloom-scene-meta" }, entry.meta))))
+            : null,
 
           h(Tabs, { defaultValue: "tone", className: "bloom-tabs" },
             h(TabsList, { "aria-label": "Control groups" },
@@ -408,8 +409,11 @@ function Studio({ initialSettings }) {
           h(CardFooter, { className: "bloom-panel-footer" },
             h("span", { className: "bloom-status-dot", "aria-hidden": "true" }),
             h("span", null, display.ready ? "Reference online" : "Loading reference…"),
-            h(Separator, { orientation: "vertical" }),
-            h("span", null, `SCENE ${String(sceneIndex).padStart(2, "0")} — ${String(SCENES.length).padStart(2, "0")}`)))),
+            SCENES.length > 1
+              ? h(React.Fragment, null,
+                h(Separator, { orientation: "vertical" }),
+                h("span", null, `SCENE ${String(sceneIndex).padStart(2, "0")} — ${String(SCENES.length).padStart(2, "0")}`))
+              : null))),
 
       h("div", { className: "bloom-transport-wrap" },
         h(Transport, {

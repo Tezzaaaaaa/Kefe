@@ -16,18 +16,13 @@ The web app's index opens **CHROMA**, a focused real-time visualiser built aroun
 
 The reference loop keeps its authored 3 cs cadence (2.64 s). A Canvas 2D compatibility renderer takes over when WebGL cannot initialise.
 
-**Two scenes, one stage.** A picker in the studio swaps the reference animation without reloading the page:
-
-- **Spectrum bloom** (default, 800 × 600, 88 frames) — the supplied ribbon bloom.
-- **Chromatic orb** (500 × 500, 60 frames) — the original faceted rainbow sphere, on black.
-
 The transport is deliberately small: a built-in 112 BPM soundscape, a local audio file (MP3, WAV, M4A, AAC, FLAC, OGG, Opus, AIFF) with seeking, and microphone input. There is no recording or snapshot capture. Files and microphone audio stay on the device; microphone audio is never routed to the speakers and nothing is uploaded.
 
 Visual controls live in shadcn/ui primitives: audio reactivity, bloom amount, colourway (Spectrum, Acid, Heat, Glacier), ribbon detail, edge glow and auto-rotate. Drag rotates the plate, scroll zooms it. Shortcuts are **Space** (play/pause), **H** (focus), **F** (fullscreen) and **R** (reset view).
 
 ### Standalone CHROMA download
 
-`chroma-visualiser.html` is a complete, self-contained version of the visualiser. Download or copy that one file and open it in a modern browser; both reference GIFs, the font, styles, decoder and application code are embedded, so no installation, server, internet connection or adjacent assets are required. Audio upload, the generative demo, scene switching and the visual controls all work offline. Microphone access remains subject to browser permissions.
+`chroma-visualiser.html` is a complete, self-contained version of the visualiser. Download or copy that one file and open it in a modern browser; the reference GIF, the font, styles, decoder and application code are embedded, so no installation, server, internet connection or adjacent assets are required. Audio upload, the generative demo and the visual controls all work offline. Microphone access remains subject to browser permissions.
 
 After changing the CHROMA source, regenerate the standalone document with:
 
@@ -36,7 +31,7 @@ pnpm --filter @kefe/web build:chroma
 ```
 
 The generated document is rebuilt and audited by the test suite, so a stale download cannot ship:
-`chroma-visualiser.html` is checked for zero external references, byte-identical embedded GIFs and an offline scene switch.
+`chroma-visualiser.html` is checked for zero external references and a byte-identical embedded reference GIF.
 
 - **Repository:** [Tezzaaaaaa/Kefe](https://github.com/Tezzaaaaaa/Kefe)
 - **Deployment:** GitHub Pages
@@ -90,7 +85,7 @@ Effects provide different animation and typography treatments. Available control
 
 - Preview playback, scrub through the timeline and view the composition fullscreen.
 - Switch the composition aspect ratio between 16:9, 9:16 and 1:1.
-- Choose **Chromatic Orb**, **Lattice Drive**, **Prismatic Orb** or **Chrome Tiles** in the Visualiser step. Chromatic Orb preserves the supplied folded rainbow-ribbon GIF with audio-reactive WebGL distortion; Lattice Drive flies through a 3D crystal lattice. The two reference-motion modes preserve their supplied GIF frames and add adjustable audio response; see [reference visualisers](docs/REFERENCE-VISUALISERS.md). All four use KEFE's shared audio analysis and export compositor.
+- Choose **Lattice Drive**, **Prismatic Orb** or **Chrome Tiles** in the Visualiser step. Lattice Drive flies through a 3D crystal lattice. The reference-motion modes preserve their supplied GIF frames and add adjustable audio response; see [reference visualisers](docs/REFERENCE-VISUALISERS.md). All use KEFE's shared audio analysis and export compositor.
 - **Haze Glow** renders the grainy dusk pill gradient from the [Hazeglow generator](https://hazeglow.dev/generator): the pill swells and quickens on bass, its edge softens on mids and its grain lifts on highs, with audio response, drift speed, grain and softness controls plus a reset to the original generator link.
 - **Fluted Glow**, **Grain Bands**, **Sphere Grid** and **Serpentine** are built on the four base images supplied with this request: reeded-glass refraction widens on bass, the grainy bands breathe and lift with live grain, the sphere grid swells in travelling waves, and the serpentine ribbons sway and ripple with the track — each with audio response, playback speed and framing controls.
 - Use the available presets and controls for each visualiser.

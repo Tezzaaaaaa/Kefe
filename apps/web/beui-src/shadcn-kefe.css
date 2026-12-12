@@ -1188,15 +1188,6 @@ html[data-theme="day"] {
 }
 
 /* Preview art per visualiser. These stay dark and saturated in both themes. */
-.kv-preview[data-art="chroma"] {
-  background: #000;
-}
-.kv-preview[data-art="chroma"]::before {
-  inset: 4%;
-  background: url("../app/chroma/chromatic-orb-preview.png") center / contain no-repeat;
-  filter: saturate(1.08);
-}
-.kv-preview[data-art="chroma"] .kv-preview-icon { display: none; }
 
 .kv-preview[data-art="fluid"] {
   background:

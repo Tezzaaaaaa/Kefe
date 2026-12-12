@@ -17,10 +17,9 @@ const replaceOnce = (source, search, replacement, label) => {
 };
 const script = (source) => source.replace(/<\/script/gi, "<\\/script");
 
-const [template, bloomGif, orbGif, font, favicon, decoder, core, renderer, audio, app, gifuctLicense, parserLicense, fontLicense] = await Promise.all([
+const [template, bloomGif, font, favicon, decoder, core, renderer, audio, app, gifuctLicense, parserLicense, fontLicense] = await Promise.all([
   read("index.html"),
   readBytes("app/chroma/spectrum-bloom.gif"),
-  readBytes("app/chroma/chromatic-orb.gif"),
   readBytes("fonts/inter-tight/InterTight-VariableFont_wght.woff2"),
   readBytes("app/brand/favicon.svg"),
   read("app/vendor/gifuct/gifuct.min.js"),
@@ -85,14 +84,13 @@ html = html.replace(/^[ \t]*<script type="module" src="\.\/beui-src\/spectrum-bl
 html = html.replace(/^[ \t]*<link\b[^>]*rel="modulepreload"[^>]*>[ \t]*\r?\n?/gm, "");
 if (/<script\b[^>]+src=|<link\b[^>]+(?:stylesheet|modulepreload)[^>]+href=/i.test(html)) throw new Error("Not every CHROMA dependency was inlined");
 
-/* Both references ship inside the document. The bloom is the default and must
-   stay under the historical #chromaReferenceData id so older shells and the
-   renderer's embedded fast path keep working. */
+/* The reference ships inside the document. It stays under the historical
+   #chromaReferenceData id so older shells and the renderer's embedded fast
+   path keep working. */
 const encodeGIF = (bytes) => bytes.toString("base64").match(/.{1,120}/g).join("\n");
 const encodedGIF = encodeGIF(bloomGif);
 const embeddedScenes = [
   `<script type="application/octet-stream" id="chromaReferenceData">\n${encodedGIF}\n</script>`,
-  `<script type="application/octet-stream" id="chromaSceneData-orb">\n${encodeGIF(orbGif)}\n</script>`,
 ];
 const licences = [
   "gifuct-js and js-binary-schema-parser are distributed under the MIT licences below.",
