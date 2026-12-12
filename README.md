@@ -21,7 +21,7 @@ The project includes a public design-led landing page, a six-step editor, a stan
 | | |
 | --- | --- |
 | **Product** | Lyric-video editor and music visualiser |
-| **Experience** | Browser-based; no account or backend required for the core editor |
+| **Experience** | Browser-based; core editor needs no account or backend (optional local-only profile) |
 | **Deployment** | GitHub Pages |
 | **Rendering** | Canvas 2D, WebGL / WebGL2 and browser media APIs |
 | **Editor UI** | Native browser controls progressively enhanced with React, Radix UI and shadcn/ui components |

@@ -375,8 +375,13 @@ function SettingsDialog({ api, host }) {
       host.hidden = false;
       setOpen(true);
     };
+    const closeForAccount = () => setOpen(false);
     document.addEventListener("click", onClick);
-    return () => document.removeEventListener("click", onClick);
+    window.addEventListener("kefe-account-open", closeForAccount);
+    return () => {
+      document.removeEventListener("click", onClick);
+      window.removeEventListener("kefe-account-open", closeForAccount);
+    };
   }, [api, host]);
   React.useLayoutEffect(() => {
     host.hidden = !open;
@@ -405,6 +410,11 @@ function SettingsDialog({ api, host }) {
             h("span", { className: "shad-accordion-title-wrap" }, hIcon(GROUP_ICONS[group.id] || "sliders", "shad-accordion-icon"), group.title)),
           h(AccordionContent, { id: "kefe-settings-" + group.id + "-content", "aria-labelledby": "kefe-settings-" + group.id + "-trigger" },
             group.render ? group.render() : group.items.map(item => h(SettingsRow, { key: item.key, item, api, container })))))),
+      h("section", { className: "shad-settings-account", "aria-label": "Optional local account" },
+        h("div", { className: "shad-settings-account-copy" },
+          h("div", { className: "shad-settings-account-title" }, "Optional local account"),
+          h("div", { className: "shad-settings-account-description" }, "Create a device-local profile. KEFE works without signing in; this does not enable cloud sync.")),
+        h(Button, { type: "button", variant: "outline", "data-kefe-account-open": "true" }, "Sign in")),
       h("div", { className: "shad-settings-actions", style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", paddingTop: "12px" } },
         h("a", { className: "shad-btn shad-btn--ghost", href: "https://github.com/Tezzaaaaaa/Kefe", target: "_blank", rel: "noopener noreferrer", "aria-label": "KEFE on GitHub" },
           hIcon("github", "shad-settings-github-icon"), "GitHub"),

@@ -12,7 +12,7 @@ const requiredIcons = [
   "play", "pause", "skip-back", "skip-forward", "volume", "mute", "maximize", "minimize",
   "sun", "moon", "search", "sliders", "settings", "close", "check", "chevron-down",
   "chevron-up", "chevron-left", "chevron-right", "music", "list-music", "sparkles",
-  "layers", "audio-waveform", "download", "upload", "link", "folder", "wand",
+  "layers", "audio-waveform", "download", "upload", "link", "folder", "wand", "user", "log-out",
   "info", "check-circle", "alert-triangle", "x-circle", "github", "disc", "gauge",
 ];
 for (const name of requiredIcons) {
@@ -30,6 +30,8 @@ assert.match(bridge, /input\.dispatchEvent/);
 
 for (const [component, primitive] of [
   ["accordion", "react-accordion"],
+  ["avatar", "react-avatar"],
+  ["dropdown-menu", "react-dropdown-menu"],
   ["button", "react-slot"],
   ["badge", "react-slot"],
   ["checkbox", "react-checkbox"],
@@ -50,6 +52,13 @@ for (const [component, primitive] of [
 ]) {
   assert.ok(read(`components/ui/${component}.js`).includes(`@radix-ui/${primitive}`), `${component} must use @radix-ui/${primitive}`);
 }
+const sidebar = read("components/ui/sidebar.js");
+for (const slot of ["sidebar", "sidebar-header", "sidebar-content", "sidebar-footer", "sidebar-group", "sidebar-menu", "sidebar-menu-item", "sidebar-menu-button"]) {
+  assert.ok(sidebar.includes(`"${slot}"`), `sidebar primitives must expose ${slot}`);
+}
+assert.ok(read("beui-src/shadcn-login.js").includes("PBKDF2"), "local passwords must use a salted PBKDF2 verifier");
+assert.ok(read("beui-src/shadcn-login.js").includes('"kefe.session.v1"'), "local sessions use the reset-safe session key");
+assert.ok(read("app/ui/workspace-state.js").includes("data-kefe-no-autosave"), "account fields are excluded from editor autosave");
 for (const component of ["alert", "card", "input", "table", "textarea"]) {
   assert.ok(read(`components/ui/${component}.js`).includes("data-slot"), `${component} must define data-slot`);
 }
@@ -90,4 +99,4 @@ for (const selector of [
   assert.ok(shadcnCss.includes(selector), `shadcn-kefe.css must define ${selector}`);
 }
 
-console.log("PASS: all 23 shadcn/Radix primitives, icons, Night/Day tokens and pure shadcn styling verified.");
+console.log("PASS: shadcn/Radix primitives, sidebar, local account security hooks, icons and Night/Day tokens verified.");
