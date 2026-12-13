@@ -70,6 +70,19 @@ function AuthSurface({ userHost }) {
   }, []);
 
   const launch = nextMode => { setMode(nextMode); setName(user ? getProfile(user).name : ""); setEmail(user?.email || ""); setPassword(""); setError(""); setNotice(""); setOpen(true); };
+  const socialSignIn = async provider => {
+    if (busy) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      await supabaseReady;
+      if (!supabase) throw new Error("Cloud accounts need a network connection. Your editor keeps working offline.");
+      const { error: authError } = await supabase.auth.signInWithOAuth({ provider });
+      if (authError) throw authError;
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not start social sign-in.");
+      setBusy(false);
+    }
+  };
   const submit = async event => {
     event.preventDefault();
     if (busy) return;
@@ -134,6 +147,13 @@ function AuthSurface({ userHost }) {
             h(DialogDescription, null, "Your account and profile sync securely across your devices.")),
           h("button", { className: "shad-icon-btn shad-dialog-close", type: "button", "aria-label": "Close account dialog", onClick: () => setOpen(false) }, icon("close"))),
         h("form", { className: "shad-auth-form", onSubmit: submit },
+          mode !== "profile" && h(React.Fragment, null,
+            h("div", { className: "shad-auth-social" },
+              h("button", { className: "shad-auth-social-button", type: "button", disabled: busy, onClick: () => socialSignIn("google") },
+                h("span", { className: "shad-auth-google-mark", "aria-hidden": true }, "G"), "Continue with Google"),
+              h("button", { className: "shad-auth-social-button", type: "button", disabled: busy, onClick: () => socialSignIn("apple") },
+                h("span", { className: "shad-auth-apple-mark", "aria-hidden": true }, "●"), "Continue with Apple")),
+            h("div", { className: "shad-auth-divider" }, h("span", null, "or continue with email"))),
           (mode === "create" || mode === "profile") && h("div", { className: "shad-auth-field" }, h(Label, { htmlFor: "kefeAccountName" }, "Display name"), h(Input, { id: "kefeAccountName", type: "text", autoComplete: "name", minLength: 2, maxLength: 60, required: true, value: name, onChange: event => setName(event.target.value), "data-kefe-no-autosave": "true" })),
           mode !== "profile" && h("div", { className: "shad-auth-field" }, h(Label, { htmlFor: "kefeAccountEmail" }, "Email"), h(Input, { id: "kefeAccountEmail", type: "email", autoComplete: mode === "create" ? "email" : "username", maxLength: 254, required: true, value: email, onChange: event => setEmail(event.target.value), "data-kefe-no-autosave": "true" })),
           (mode === "create" || mode === "signin") && h("div", { className: "shad-auth-field" }, h(Label, { htmlFor: "kefeAccountPassword" }, "Password"), h(Input, { id: "kefeAccountPassword", type: "password", autoComplete: mode === "create" ? "new-password" : "current-password", minLength: mode === "create" ? 8 : undefined, maxLength: 256, required: true, value: password, onChange: event => setPassword(event.target.value), "data-kefe-no-autosave": "true" })),
