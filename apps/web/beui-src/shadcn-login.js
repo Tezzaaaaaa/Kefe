@@ -12,6 +12,8 @@ import { SidebarMenuButton } from "../components/ui/sidebar.js";
 import { renderKefeIcon } from "../app/ui/icons.js";
 
 const h = React.createElement;
+// Keep social sign-in hidden until provider credentials are configured in Supabase.
+const SOCIAL_AUTH_ENABLED = false;
 // Load Supabase lazily. A static CDN import sits in the module graph's import
 // block, so when the offline regression suite aborts every https:// request
 // the whole editor bundle fails to evaluate and every shadcn bridge dies with
@@ -148,12 +150,12 @@ function AuthSurface({ userHost }) {
           h("button", { className: "shad-icon-btn shad-dialog-close", type: "button", "aria-label": "Close account dialog", onClick: () => setOpen(false) }, icon("close"))),
         h("form", { className: "shad-auth-form", onSubmit: submit },
           mode !== "profile" && h(React.Fragment, null,
-            h("div", { className: "shad-auth-social" },
+            SOCIAL_AUTH_ENABLED && h("div", { className: "shad-auth-social" },
               h("button", { className: "shad-auth-social-button", type: "button", disabled: busy, onClick: () => socialSignIn("google") },
                 h("span", { className: "shad-auth-google-mark", "aria-hidden": true }, "G"), "Continue with Google"),
               h("button", { className: "shad-auth-social-button", type: "button", disabled: busy, onClick: () => socialSignIn("apple") },
                 "Continue with Apple")),
-            h("div", { className: "shad-auth-divider" }, h("span", null, "or continue with email"))),
+            SOCIAL_AUTH_ENABLED && h("div", { className: "shad-auth-divider" }, h("span", null, "or continue with email"))),
           (mode === "create" || mode === "profile") && h("div", { className: "shad-auth-field" }, h(Label, { htmlFor: "kefeAccountName" }, "Display name"), h(Input, { id: "kefeAccountName", type: "text", autoComplete: "name", minLength: 2, maxLength: 60, required: true, value: name, onChange: event => setName(event.target.value), "data-kefe-no-autosave": "true" })),
           mode !== "profile" && h("div", { className: "shad-auth-field" }, h(Label, { htmlFor: "kefeAccountEmail" }, "Email"), h(Input, { id: "kefeAccountEmail", type: "email", autoComplete: mode === "create" ? "email" : "username", maxLength: 254, required: true, value: email, onChange: event => setEmail(event.target.value), "data-kefe-no-autosave": "true" })),
           (mode === "create" || mode === "signin") && h("div", { className: "shad-auth-field" }, h(Label, { htmlFor: "kefeAccountPassword" }, "Password"), h(Input, { id: "kefeAccountPassword", type: "password", autoComplete: mode === "create" ? "new-password" : "current-password", minLength: mode === "create" ? 8 : undefined, maxLength: 256, required: true, value: password, onChange: event => setPassword(event.target.value), "data-kefe-no-autosave": "true" })),
