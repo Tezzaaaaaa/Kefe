@@ -18,6 +18,15 @@
 .shad-settings-account .shad-btn { flex: 0 0 auto; }
 .shad-auth-content { width: min(430px, calc(100vw - 28px)); }
 .shad-auth-form { display: grid; gap: 14px; padding-top: 10px; }
+.shad-auth-social { display: grid; gap: 9px; }
+.shad-auth-social-button { display: flex; min-height: 40px; align-items: center; justify-content: center; gap: 10px; padding: 0 14px; border: 1px solid var(--shad-border, #343438); border-radius: 8px; background: var(--shad-card, #202126); color: var(--shad-foreground, #f7f7f8); font: inherit; font-size: 13px; font-weight: 550; cursor: pointer; transition: background 140ms ease, border-color 140ms ease; }
+.shad-auth-social-button:hover:not(:disabled) { border-color: var(--shad-border-strong, #555); background: var(--shad-accent, #29292c); }
+.shad-auth-social-button:focus-visible { outline: 2px solid var(--shad-ring-solid, #ff8a8d); outline-offset: 2px; }
+.shad-auth-social-button:disabled { opacity: .55; cursor: wait; }
+.shad-auth-google-mark { color: #4285f4; font-size: 17px; font-weight: 750; }
+.shad-auth-apple-mark { color: currentColor; font-size: 12px; }
+.shad-auth-divider { display: flex; align-items: center; gap: 10px; color: var(--shad-muted-foreground, #a1a1aa); font-size: 10px; }
+.shad-auth-divider::before, .shad-auth-divider::after { content: ""; height: 1px; flex: 1; background: var(--shad-border, #343438); }
 .shad-auth-field { display: grid; gap: 6px; }
 .shad-auth-field .shad-label { font-size: 12px; }
 .shad-auth-error { margin: 0; color: #f08383; font-size: 12px; line-height: 1.45; }
