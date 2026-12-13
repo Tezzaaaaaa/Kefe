@@ -413,7 +413,7 @@ function SettingsDialog({ api, host }) {
       h("section", { className: "shad-settings-account", "aria-label": "Optional local account" },
         h("div", { className: "shad-settings-account-copy" },
           h("div", { className: "shad-settings-account-title" }, "Optional local account"),
-          h("div", { className: "shad-settings-account-description" }, "Create a device-local profile. KEFE works without signing in; this does not enable cloud sync.")),
+          h("div", { className: "shad-settings-account-description" }, "Sign in with a KEFE cloud account. The editor works without one.")),
         h(Button, { type: "button", variant: "outline", "data-kefe-account-open": "true" }, "Sign in")),
       h("div", { className: "shad-settings-actions", style: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: "12px", paddingTop: "12px" } },
         h("a", { className: "shad-btn shad-btn--ghost", href: "https://github.com/Tezzaaaaaa/Kefe", target: "_blank", rel: "noopener noreferrer", "aria-label": "KEFE on GitHub" },
