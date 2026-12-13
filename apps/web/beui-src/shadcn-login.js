@@ -96,7 +96,7 @@ function AuthSurface({ userHost }) {
         const displayName = name.trim();
         if (displayName.length < 2 || displayName.length > 60) throw new Error("Enter a name between 2 and 60 characters.");
         if (password.length < 8 || password.length > 256) throw new Error("Use a password between 8 and 256 characters.");
-        const { data, error: authError } = await supabase.auth.signUp({ email: email.trim().toLowerCase(), password, options: { data: { display_name: displayName } } });
+        const { data, error: authError } = await supabase.auth.signUp({ email: email.trim().toLowerCase(), password, options: { data: { display_name: displayName }, emailRedirectTo: window.location.origin + window.location.pathname } });
         if (authError) throw authError;
         if (!data.session) { setNotice("Check your email to confirm your KEFE account, then sign in."); setMode("signin"); setPassword(""); return; }
         setUser(data.user); setOpen(false);
