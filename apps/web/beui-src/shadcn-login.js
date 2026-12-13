@@ -152,7 +152,7 @@ function AuthSurface({ userHost }) {
               h("button", { className: "shad-auth-social-button", type: "button", disabled: busy, onClick: () => socialSignIn("google") },
                 h("span", { className: "shad-auth-google-mark", "aria-hidden": true }, "G"), "Continue with Google"),
               h("button", { className: "shad-auth-social-button", type: "button", disabled: busy, onClick: () => socialSignIn("apple") },
-                h("span", { className: "shad-auth-apple-mark", "aria-hidden": true }, "●"), "Continue with Apple")),
+                "Continue with Apple")),
             h("div", { className: "shad-auth-divider" }, h("span", null, "or continue with email"))),
           (mode === "create" || mode === "profile") && h("div", { className: "shad-auth-field" }, h(Label, { htmlFor: "kefeAccountName" }, "Display name"), h(Input, { id: "kefeAccountName", type: "text", autoComplete: "name", minLength: 2, maxLength: 60, required: true, value: name, onChange: event => setName(event.target.value), "data-kefe-no-autosave": "true" })),
           mode !== "profile" && h("div", { className: "shad-auth-field" }, h(Label, { htmlFor: "kefeAccountEmail" }, "Email"), h(Input, { id: "kefeAccountEmail", type: "email", autoComplete: mode === "create" ? "email" : "username", maxLength: 254, required: true, value: email, onChange: event => setEmail(event.target.value), "data-kefe-no-autosave": "true" })),
