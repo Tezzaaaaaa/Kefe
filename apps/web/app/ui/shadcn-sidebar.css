@@ -33,7 +33,13 @@
     grid-template-rows: minmax(0, 1fr) !important;
     align-items: start !important;
   }
-  html:root .kefe-editor > .kefe-sidebar {
+  /* The built stylesheet embeds the previously published bundle after the fresh
+     rules, so equal-specificity declarations lose to that snapshot. The extra
+     `body` hop (also used on .kefe-editor below) keeps this rule ahead of the
+     snapshot's legacy header-strip treatment of .kefe-sidebar in layout-lock.css
+     (height/min/max-height: var(--lk-header-h) = 56px), which would otherwise
+     clamp the rail to 540px and fail the sidebar layout regression. */
+  html:root body .kefe-editor > .kefe-sidebar {
     box-sizing: border-box !important;
     grid-column: 1 !important;
     grid-row: 1 !important;
@@ -47,6 +53,7 @@
     width: 100% !important;
     height: 100dvh !important;
     min-height: 540px !important;
+    max-height: 100dvh !important;
     overflow-x: hidden !important;
     overflow-y: auto !important;
     padding: 18px 14px 14px !important;

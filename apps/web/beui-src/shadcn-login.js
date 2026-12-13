@@ -2,7 +2,6 @@
 import * as React from "react";
 import { createRoot } from "react-dom/client";
 import { createPortal } from "react-dom";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.89.0";
 import { Avatar, AvatarFallback } from "../components/ui/avatar.js";
 import { Button } from "../components/ui/button.js";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "../components/ui/dialog.js";
@@ -13,9 +12,19 @@ import { SidebarMenuButton } from "../components/ui/sidebar.js";
 import { renderKefeIcon } from "../app/ui/icons.js";
 
 const h = React.createElement;
-const supabase = createClient("https://saiovzoyjfscetddrved.supabase.co", "sb_publishable_WAgNT4lbASyNh_LftTxqFA_43o_9O5e", {
-  auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true, storageKey: "kefe.supabase.auth.v1" }
-});
+// Load Supabase lazily. A static CDN import sits in the module graph's import
+// block, so when the offline regression suite aborts every https:// request
+// the whole editor bundle fails to evaluate and every shadcn bridge dies with
+// it. A dynamic import fails on its own and is caught here: the editor stays
+// fully usable and the account surface simply has no cloud session.
+let supabase = null;
+const supabaseReady = import("https://esm.sh/@supabase/supabase-js@2.89.0")
+  .then(({ createClient }) => {
+    supabase = createClient("https://saiovzoyjfscetddrved.supabase.co", "sb_publishable_WAgNT4lbASyNh_LftTxqFA_43o_9O5e", {
+      auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true, storageKey: "kefe.supabase.auth.v1" }
+    });
+  })
+  .catch(() => { /* offline or blocked CDN — run without a cloud session. */ });
 const icon = (name, cls = "") => h("span", { className: cls, "aria-hidden": true, dangerouslySetInnerHTML: { __html: renderKefeIcon(name, "", 16, 1.9) } });
 const getProfile = user => ({ id: user.id, email: user.email || "", name: user.user_metadata?.display_name || user.user_metadata?.full_name || (user.email || "KEFE user").split("@")[0] });
 const initials = name => String(name || "K").trim().split(/[\s@._-]+/).filter(Boolean).slice(0, 2).map(part => part[0]).join("").toUpperCase() || "K";
@@ -33,16 +42,21 @@ function AuthSurface({ userHost }) {
 
   React.useEffect(() => {
     let alive = true;
-    supabase.auth.getSession().then(({ data, error: sessionError }) => {
+    let listener = null;
+    supabaseReady.then(() => {
       if (!alive) return;
-      if (sessionError) setError(sessionError.message);
-      setUser(data.session?.user || null);
-      setBusy(false);
-    });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!alive) return;
-      setUser(session?.user || null);
-      window.dispatchEvent(new CustomEvent("kefe-account-change", { detail: { account: session?.user ? getProfile(session.user) : null } }));
+      if (!supabase) { setBusy(false); return; }
+      supabase.auth.getSession().then(({ data, error: sessionError }) => {
+        if (!alive) return;
+        if (sessionError) setError(sessionError.message);
+        setUser(data.session?.user || null);
+        setBusy(false);
+      });
+      listener = supabase.auth.onAuthStateChange((_event, session) => {
+        if (!alive) return;
+        setUser(session?.user || null);
+        window.dispatchEvent(new CustomEvent("kefe-account-change", { detail: { account: session?.user ? getProfile(session.user) : null } }));
+      });
     });
     const launch = event => { setMode(event.detail?.mode || "signin"); setName(""); setEmail(""); setPassword(""); setError(""); setNotice(""); setOpen(true); };
     const onClick = event => {
@@ -52,7 +66,7 @@ function AuthSurface({ userHost }) {
     };
     window.addEventListener("kefe-account-open", launch);
     document.addEventListener("click", onClick);
-    return () => { alive = false; listener.subscription.unsubscribe(); window.removeEventListener("kefe-account-open", launch); document.removeEventListener("click", onClick); };
+    return () => { alive = false; listener?.subscription?.unsubscribe(); window.removeEventListener("kefe-account-open", launch); document.removeEventListener("click", onClick); };
   }, []);
 
   const launch = nextMode => { setMode(nextMode); setName(user ? getProfile(user).name : ""); setEmail(user?.email || ""); setPassword(""); setError(""); setNotice(""); setOpen(true); };
@@ -61,6 +75,8 @@ function AuthSurface({ userHost }) {
     if (busy) return;
     setBusy(true); setError(""); setNotice("");
     try {
+      await supabaseReady;
+      if (!supabase) throw new Error("Cloud accounts need a network connection. Your editor keeps working offline.");
       if (mode === "create") {
         const displayName = name.trim();
         if (displayName.length < 2 || displayName.length > 60) throw new Error("Enter a name between 2 and 60 characters.");
@@ -85,6 +101,8 @@ function AuthSurface({ userHost }) {
   };
   const signOut = async () => {
     setBusy(true);
+    await supabaseReady;
+    if (!supabase) { setError("Cloud accounts need a network connection."); setBusy(false); return; }
     const { error: signOutError } = await supabase.auth.signOut();
     if (signOutError) setError(signOutError.message);
     else { setUser(null); setOpen(false); }

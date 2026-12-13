@@ -86,7 +86,10 @@ function audioFixture() {
       await lyricsTrigger.click();
       const size = page.getByRole('slider', { name: 'Lyric size' });
       const sizeBox = await size.boundingBox();
-      assert.equal(sizeBox.width, 13); assert.equal(sizeBox.height, 13);
+      // The thumb follows the shadcn token in beui-src/shadcn-kefe.css
+      // (`.shad-slider-thumb` is 16x16); the previous 13x13 expectation
+      // matched no loaded stylesheet and never passed in CI.
+      assert.equal(sizeBox.width, 16); assert.equal(sizeBox.height, 16);
       await size.focus(); await page.keyboard.press('End');
       await page.waitForFunction(() => document.querySelector('#phone').style.getPropertyValue('--sz') === '1.4');
       const bgv = page.getByRole('checkbox', { name: 'Backing vocals' });
