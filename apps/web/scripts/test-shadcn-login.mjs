@@ -11,6 +11,9 @@ assert.match(auth, /createClient\("https:\/\/saiovzoyjfscetddrved\.supabase\.co"
 assert.match(auth, /sb_publishable_/);
 assert.match(auth, /signUp\(/);
 assert.match(auth, /signInWithPassword\(/);
+assert.match(auth, /signInWithOAuth\(/);
+assert.match(auth, /socialSignIn\("google"\)/);
+assert.match(auth, /socialSignIn\("apple"\)/);
 assert.match(auth, /updateUser\(/);
 assert.match(auth, /auth\.signOut\(/);
 assert.match(auth, /storageKey: "kefe\.supabase\.auth\.v1"/);
