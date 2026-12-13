@@ -25,5 +25,5 @@ assert.match(migration, /auth\.uid\(\)\) = id/i);
 assert.match(migration, /references auth\.users\(id\) on delete cascade/i);
 assert.match(migration, /security definer/i);
 assert.match(migration, /on auth\.users/i);
-assert.match(html, /shadcn-login\.js\?v=supabase-auth-lazy-20261213-2/);
+assert.match(html, /shadcn-login\.js\?v=supabase-auth-lazy-20261213-3/);
 console.log("PASS: Supabase Auth wiring, shadcn account UI, profile RLS migration and editor entrypoint.");
