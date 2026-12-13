@@ -22,7 +22,10 @@ const server = http.createServer((req, res) => {
       page.on('pageerror', error => errors.push(error.message));
       await page.goto(`http://127.0.0.1:${server.address().port}/editor.html`);
       await page.waitForSelector('.kefe-sidebar-bottom[data-shadcn-hydrated="true"]');
-      await page.waitForSelector('#kefeSidebarUser .kefe-account-trigger');
+      // The hydrated account entry must exist in the DOM at every width; whether
+      // it is visible is width-specific (the rail-only visibility assertions
+      // below), since the local profile entry is hidden outside the rail.
+      await page.waitForSelector('#kefeSidebarUser .kefe-account-trigger', { state: 'attached' });
       assert.ok(await page.locator('#kefeCanvas').count(), 'the editor loads without an account');
       const rail = await page.evaluate(() => matchMedia('(min-width:1000px) and (min-height:540px)').matches);
       assert.equal(rail, width >= 1000);
