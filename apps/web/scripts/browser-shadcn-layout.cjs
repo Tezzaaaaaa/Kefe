@@ -17,7 +17,7 @@ const server = http.createServer((req, res) => {
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.CHROMIUM_EXECUTABLE_PATH } : {}) });
     for (const viewport of [{ width: 360, height: 780 }, { width: 390, height: 844 }, { width: 760, height: 844 }, { width: 844, height: 390 }, { width: 768, height: 900 }, { width: 1440, height: 900 }]) {
-      const context = await browser.newContext({ viewport, serviceWorkers: 'block' });
+      const context = await browser.newContext({ viewport, serviceWorkers: 'block', ...(viewport.height <= 520 ? { hasTouch: true } : {}) });
       const page = await context.newPage(), errors = [];
       page.on('pageerror', error => errors.push(error.message));
       await page.goto(`http://127.0.0.1:${server.address().port}/editor.html`);
