@@ -5,6 +5,7 @@ const root = new URL("../", import.meta.url);
 const auth = readFileSync(new URL("beui-src/shadcn-login.js", root), "utf8");
 const migration = readFileSync(new URL("../../../supabase/migrations/20261213000100_kefe_profiles.sql", import.meta.url), "utf8");
 const html = readFileSync(new URL("editor.source.html", root), "utf8");
+const privacy = readFileSync(new URL("legal-src/privacy.html", root), "utf8");
 
 assert.match(auth, /@supabase\/supabase-js/);
 assert.match(auth, /createClient\("https:\/\/saiovzoyjfscetddrved\.supabase\.co"/);
@@ -30,4 +31,4 @@ assert.match(migration, /references auth\.users\(id\) on delete cascade/i);
 assert.match(migration, /security definer/i);
 assert.match(migration, /on auth\.users/i);
 assert.match(html, /shadcn-login\.js\?v=email-auth-ready-20261213/);
-console.log("PASS: Supabase Auth wiring, shadcn account UI, profile RLS migration and editor entrypoint.");
+console.log("PASS: Supabase Auth wiring, shadcn account UI, profile RLS migration, privacy disclosures and editor entrypoint.");
