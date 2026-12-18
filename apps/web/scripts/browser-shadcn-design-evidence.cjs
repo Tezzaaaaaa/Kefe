@@ -83,9 +83,7 @@ const server = http.createServer((req, res) => {
     }
     for (const [route, name] of [
       ['launch-manifesto.html', 'launch-manifesto'],
-      ['apple-lyrics-standalone.html', 'lyrics-standalone'],
-      ['legal/privacy.html', 'privacy-draft'],
-      ['legal/terms.html', 'terms-draft']
+      ['apple-lyrics-standalone.html', 'lyrics-standalone']
     ]) {
       await capture(route, name, [1440, 900]);
       await capture(route, name, [390, 844]);
