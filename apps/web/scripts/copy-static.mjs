@@ -52,13 +52,8 @@ const standaloneSource = resolve(output, "apple-lyrics-standalone.source.html");
 cpSync(standaloneSource, resolve(output, "apple-lyrics-standalone.html"), { force: true });
 unlinkSync(standaloneSource);
 
-// Legal pages are built from legal-src; publish them at their stable public URLs.
-const legalOutput = resolve(output, "legal");
-mkdirSync(legalOutput, { recursive: true });
-for (const page of ["privacy.html", "terms.html"]) {
-  cpSync(resolve(output, "legal-src", page), resolve(legalOutput, page), { force: true });
-  unlinkSync(resolve(output, "legal-src", page));
-}
+// Legal drafts remain in source control only until operator details and legal review are complete.
+// They are deliberately excluded from the production build.
 
 for (const file of [
   "workspace.html",

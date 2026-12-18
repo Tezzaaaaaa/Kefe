@@ -9,7 +9,7 @@
   /* Background and Visualisers share one backing section; the step attribute scopes their
      respective slots so they remain distinct steps without moving or cloning editor controls. */
   const STEPS = [
-    { id: 'media', section: 'media', short: 'Media', title: 'Add your song', hint: 'Drop a track or video to begin', glyph: 'music' },
+    { id: 'media', section: 'media', short: 'Media', title: 'Add your song', hint: 'Drop a track or video · no account needed', glyph: 'music' },
     { id: 'lyrics', section: 'lyric-sync', short: 'Lyrics', title: 'Check your lyrics', hint: 'Line and word timing', glyph: 'text' },
     { id: 'style', section: 'lyric-effects', short: 'Effects', title: 'Choose an effect', hint: 'Pick how words move', glyph: 'spark' },
     { id: 'background', section: 'background', short: 'Background', title: 'Set the background', hint: 'Colour, motion or your own film', glyph: 'image' },

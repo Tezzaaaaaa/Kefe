@@ -90,8 +90,6 @@ export default defineConfig(({ mode }) => {
           editor: resolve(here, "editor.source.html"),
           launchManifesto: resolve(here, "launch-manifesto.html"),
           standalone: resolve(here, "apple-lyrics-standalone.source.html"),
-          privacy: resolve(here, "legal-src/privacy.html"),
-          terms: resolve(here, "legal-src/terms.html"),
         },
       },
     },

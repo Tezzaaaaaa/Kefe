@@ -86,7 +86,7 @@ KEFE combines local file metadata, online catalogue/lyric lookup and manual edit
 
 Automatic matches and generated timings are suggestions, not guaranteed results. Check the selected recording and review the lyric timing before exporting.
 
-**Auto-sync and privacy:** speech models and their supporting runtime are downloaded on demand. The current implementation decodes audio and runs recognition in the browser; the audio is not uploaded for this local inference workflow. Optional audio-recognition integrations are a separate, disabled-by-default configuration and may send audio to an external service if deliberately configured. See [Architecture](docs/ARCHITECTURE.md) and the [privacy notice](https://tezzaaaaaa.github.io/Kefe/apps/web/legal/privacy.html).
+**Auto-sync and privacy:** speech models and their supporting runtime are downloaded on demand. The current implementation decodes audio and runs recognition in the browser; the audio is not uploaded for this local inference workflow. Optional audio-recognition integrations are a separate, disabled-by-default configuration and may send audio to an external service if deliberately configured. See [Architecture](docs/ARCHITECTURE.md) and the [privacy and legal review notes](docs/LEGAL-REVIEW.md).
 
 ### 5. Backgrounds and visualisers
 
@@ -272,7 +272,7 @@ The core editor is designed to keep the editing workflow in the browser. Some op
 | Optional audio recognition | User-configured AudD-compatible proxy | Disabled unless configured; audio is sent to the configured external endpoint when used. |
 | Optional API | KEFE Express health API | Not required for the static editor. |
 
-Project settings, lyrics/timing and uploaded media are persisted locally by the editor using browser storage. Clearing browser data or using the editor's reset controls can remove locally saved project state. Review the [privacy notice](https://tezzaaaaaa.github.io/Kefe/apps/web/legal/privacy.html) for the current data-handling description.
+Project settings, lyrics/timing and uploaded media are persisted locally by the editor using browser storage. Clearing browser data or using the editor's reset controls can remove locally saved project state. Review the [privacy and legal review notes](docs/LEGAL-REVIEW.md) for the current data-handling description.
 
 ### Licensing
 

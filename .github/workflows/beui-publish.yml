@@ -57,11 +57,11 @@ jobs:
           cp apps/web/dist-beui/apple-lyrics-standalone.html apps/web/apple-lyrics-standalone.html
           rm -rf apps/web/assets
           cp -R apps/web/dist-beui/assets apps/web/assets
-          cp apps/web/dist-beui/legal/privacy.html apps/web/legal/privacy.html
-          cp apps/web/dist-beui/legal/terms.html apps/web/legal/terms.html
+          rm -f apps/web/legal/privacy.html apps/web/legal/terms.html
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add apps/web/index.html apps/web/editor.html apps/web/apple-lyrics-standalone.html apps/web/assets apps/web/legal/privacy.html apps/web/legal/terms.html
+          git add apps/web/index.html apps/web/editor.html apps/web/apple-lyrics-standalone.html apps/web/assets
+          git add -u apps/web/legal
           if git diff --cached --quiet; then
             echo "Built assets are already current."
           else
