@@ -212,9 +212,26 @@ html:root[data-kefe-step="visualiser"] .kefe-editor .kbc-group .kefe-background-
   .kefe-step-dot.is-current::before { background: var(--shad-primary, #d92f33); }
   .kefe-step-dot:focus-visible { border-radius: 6px; }
 
-  .kefe-step-line { gap: 8px; }
-  .kefe-step-count { font-size: 10px; }
-  .kefe-step-title { font-size: 14px; }
+  .kefe-step-line { gap: 6px; align-items: center; }
+  .kefe-step-text {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 7px;
+    width: 100%;
+    white-space: nowrap;
+  }
+  .kefe-step-count { flex: 0 0 auto; font-size: 9px; }
+  .kefe-step-title { flex: 0 1 auto; min-width: 0; max-width: 34%; font-size: 13px; }
+  .kefe-step-hint {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--shad-muted-foreground, #a1a1aa);
+    font-size: 11px;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   html:root .kefe-editor #kefe-settings-panel > .kefe-step-nav {
     width: 100%;
     max-width: none;
