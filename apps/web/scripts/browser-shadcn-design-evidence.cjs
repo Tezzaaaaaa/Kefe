@@ -62,6 +62,14 @@ const server = http.createServer((req, res) => {
         height: document.documentElement.scrollHeight,
         heading: document.querySelector('h1')?.innerText?.trim() || ''
       }));
+      if (route === 'launch-manifesto.html') {
+        const colours = await page.evaluate(() => ({
+          background: getComputedStyle(document.body).backgroundColor,
+          brand: getComputedStyle(document.querySelector('.brand')).color
+        }));
+        assert.equal(colours.background, 'rgb(17, 17, 20)', 'manifesto retains its own dark canvas');
+        assert.equal(colours.brand, 'rgb(244, 244, 241)', 'manifesto brand remains legible against its canvas');
+      }
       assert.ok(metrics.documentWidth <= viewport[0] + 1, `${route} has horizontal document overflow at ${viewport[0]}px: ${metrics.documentWidth}px`);
       assert.deepEqual(errors, [], `${route} has uncaught page errors: ${errors.join('; ')}`);
       const file = path.join(evidence, `${name}-${viewport[0]}x${viewport[1]}${theme ? `-${theme}` : ''}.png`);
