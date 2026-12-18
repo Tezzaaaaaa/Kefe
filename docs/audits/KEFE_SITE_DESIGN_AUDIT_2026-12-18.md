@@ -2,110 +2,110 @@
 
 **Date:** 2026-12-18  
 **Branch:** `design/sitewide-audit-2026-12-18`  
-**Baseline:** current `main`  
-**Status:** source-level audit in progress; visual/browser verification is still required before declaring the design pass complete.
+**Baseline:** `main` at `f7b7f3180f35851862efcbd4e37b237b2f2c2271`  
+**Status:** source audit and automated browser pass in progress; visual evidence and some manual accessibility checks remain open.
 
 ## Audit method
 
-Use [Checklist Design](https://www.checklist.design/) as the checklist source for pages, components, flows, content, and brand consistency. Apply its screen-by-screen and end-to-end approach to the public landing page and the editor. Supplement it with WCAG 2.2 AA checks and responsive/browser QA.
+Use [Checklist Design](https://www.checklist.design/) to review the real product entry points, components, user flows, content, and brand consistency. Supplement it with WCAG 2.2 AA, responsive layout, keyboard, and cross-browser checks. A component's shadcn class or Radix wrapper is not proof of accessible behavior; test the rendered control and its states.
 
-Do not treat the presence of a shadcn class, bridge, or data-slot attribute as proof that a component is implemented accessibly or behaves like the corresponding shadcn/ui primitive. Test the real rendered control and all of its states.
+## Actual production surfaces
 
-## Product surfaces in scope
+- **Published entry point:** `apps/web/index.html`. The Vite build publishes this page, which redirects to `editor.html`; the product currently opens directly into the editor rather than a marketing homepage.
+- **Editor:** `apps/web/editor.source.html`; the published `editor.html` and bundled assets are generated and must not be hand-edited.
+- **Additional published pages:** `launch-manifesto.html`, `apple-lyrics-standalone.html`, `legal/privacy.html`, and `legal/terms.html`.
+- **Dormant landing experiment:** `apps/web/app/landing/landing.js` and `landing.css` are not referenced by the production entry or build inputs found during this audit. They should not be treated as the live landing page or included in live-page acceptance criteria unless deliberately wired into the product.
+- **Editor surfaces:** shell, six-step flow, preview, timeline, workspace panels, toolbar, dialogs, settings, uploads, lyrics, visualiser/background pickers, account UI, and export.
+- **Platform behavior:** PWA metadata, responsive layout, keyboard/focus, reduced motion, day/night themes, and small-screen/landscape behavior.
 
-- Public landing page: root `index.html` and `apps/web/app/landing/landing.js`.
-- Editor source: `apps/web/editor.source.html` (published `editor.html` and built assets are generated; do not edit them directly).
-- Editor shell, stepper, preview, timeline, workspace panels, toolbar, dialogs, settings, uploads, lyrics, visualiser/background pickers, and export.
-- Standalone lyric demo and legal/privacy pages.
-- Optional local profile and account-related messaging.
-- PWA / small-screen presentation and reduced-motion behavior.
+## Findings
 
-## Source-level findings
+### P0 — Release correctness
 
-### P0 — Release gates / correctness
+1. **Authentication is not project sync.** `apps/web/beui-src/shadcn-login.js` uses Supabase Auth for email/password sign-up and sign-in. The profile migration creates an RLS-protected profile table. Social OAuth is explicitly disabled (`SOCIAL_AUTH_ENABLED = false`). No project/media sync implementation or Supabase project-storage calls were found. The misleading “Sign in to sync” and cross-device project-sync promise have been removed from the account UI; a regression assertion protects the new “Project sync is not available yet” disclosure.
+2. **Privacy/legal copy is stale relative to authentication.** `apps/web/legal-src/privacy.html` says there are no server accounts and describes only a device-local profile; `docs/ARCHITECTURE.md` and `docs/LEGAL-REVIEW.md` repeat the local-only account description. The privacy source is marked draft, contains operator/contact/date placeholders, and is noindex. Reconcile it with Supabase Auth, profile metadata/table, email confirmation, authentication storage, and actual data flows before publishing. Do not invent retention, deletion, or provider claims without checking the deployed Supabase configuration.
+3. **Social sign-in is not currently available.** Google/Apple sign-in code exists behind a feature flag, but the flag is false. UI, documentation, and product claims must not imply those providers can currently be used.
+4. **Protect editor behavior during visual work.** The editor combines native DOM/classic scripts with React/Radix enhancements. Preserve existing `window.kefe*` APIs, native input/event behavior, local persistence, upload/drop handling, lyric timing, visualiser renderers, and export.
 
-1. **Account and sync messaging is inconsistent with the implemented feature set.** `apps/web/beui-src/shadcn-login.js` uses Supabase Auth for email/password registration and sign-in, and the migration `supabase/migrations/20261213000100_kefe_profiles.sql` creates an RLS-protected profile table. Social sign-in is explicitly disabled (`SOCIAL_AUTH_ENABLED = false`). The account trigger says “Sign in to sync”, and the dialog promises profile/account sync across devices, but a repository search found no project/media sync implementation or Supabase project storage calls. Treat account authentication and project sync as separate capabilities; remove or qualify sync promises until the feature is implemented and verified.
-2. **Privacy/legal copy is materially stale relative to authentication code.** `apps/web/legal-src/privacy.html` says there are no server accounts and describes only a device-local profile; `docs/ARCHITECTURE.md` and `docs/LEGAL-REVIEW.md` repeat the local-only account description. The privacy source is explicitly marked draft, contains operator/contact/date placeholders, and is `noindex`. It must be reconciled with Supabase Auth, profile metadata/table, email confirmation, authentication storage, and actual data flows before publication. Do not silently rewrite legal statements without confirming the deployed Supabase configuration and retention/deletion behavior.
-3. **No complete rendered audit evidence yet.** The source files and existing test scripts can establish intended structure, but cannot establish actual visual quality, clipping, overlap, focus order, contrast in context, or device behavior. Capture a clean baseline at desktop, tablet, and phone sizes in both day and night themes before changing broad layout or theme rules.
-4. **Preserve the native editor state and media pipeline.** The editor is still primarily native DOM and classic scripts with React/Radix enhancements. Keep existing `window.kefe*` APIs, native inputs/events, local persistence, upload/drop handling, lyric timing, visualiser renderers, and export behavior intact.
+### P1 — Design-system and information architecture
 
-1. **No complete rendered audit evidence yet.** The source files and existing test scripts can establish intended structure, but cannot establish actual visual quality, clipping, overlap, focus order, contrast in context, or device behavior. Capture a clean baseline at desktop, tablet, and phone sizes in both day and night themes before changing broad layout or theme rules.
-2. **Do not represent local profiles as cloud accounts.** `docs/ARCHITECTURE.md` says the optional profile is local-only and that server accounts/billing are not implemented. Any landing, login, or settings copy must match the real product capabilities.
-3. **Preserve the native editor state and media pipeline.** The editor is still primarily native DOM and classic scripts with React/Radix enhancements. Keep existing `window.kefe*` APIs, native inputs/events, local persistence, upload/drop handling, lyric timing, visualiser renderers, and export behavior intact.
+1. **Production has no active marketing landing page.** The published entry redirects directly to the editor. The standalone launch manifesto is a separate route, not the home entry. Decide whether editor-first is intentional; if so, make the editor's first-run state carry the product explanation and onboarding burden.
+2. **CSS ownership is fragmented.** `editor.source.html` loads a long ordered stack including `styles.css`, `layout-lock.css`, `mobile-steps.css`, `shadcn-theme.css`, `shadcn-complete.css`, `editor-flow.css`, and `shadcn-sidebar.css`. `layout-lock.css` is a final structural authority with important overrides. Do not add another catch-all override layer; map each surface to one owner and consolidate only with parity tests.
+3. **One brand, two useful modes.** The editor uses neutral shadcn-style surfaces and KEFE crimson; the standalone manifesto has a separate dark cinematic direction and blue accent. Align logo, type, crimson, icon language, focus, and motion without forcing the same layout or visual density onto different jobs.
+4. **Six-step hierarchy and density.** Check step title/count/hint, step navigation, workspace, preview, timeline, and toolbar as one composition. Keep the current task obvious, reveal advanced controls progressively, and retain a useful preview without hiding essential actions.
+5. **Day/night parity.** Verify default, hover, pressed, selected, disabled, focus-visible, loading, empty, success, and error states in both themes. Measure semantic text/control contrast rather than judging colour by eye.
 
-### P1 — High-priority design-system risks
+### P1 — Responsive and interaction
 
-1. **Multiple visual systems need reconciliation.** The landing page has its own visual direction and typography; the editor has a neutral shadcn-style dark/light theme with KEFE crimson as its primary accent. Define one brand-level palette, type scale, spacing scale, radii, elevation, motion, and icon rules, then map landing/editor-specific surfaces to those tokens rather than forcing identical layouts.
-2. **Editor CSS ownership is fragmented.** `editor.source.html` loads a long ordered stylesheet stack, including `styles.css`, `layout-lock.css`, `mobile-steps.css`, `shadcn-theme.css`, `shadcn-complete.css`, `editor-flow.css`, and `shadcn-sidebar.css`. `layout-lock.css` explicitly uses structural `!important` rules as the final layout authority. Avoid adding another override layer; document ownership and consolidate only with screenshot and regression coverage.
-3. **The landing and editor need a deliberate transition.** Check that logo treatment, primary crimson, typography, button language, focus styling, and motion feel like one product, while allowing the landing page to remain expressive and the editor to remain focused and utilitarian.
-4. **Six-step editor density.** Audit the step header, workspace panel, toolbar, preview, timeline, and settings together. Ensure the current task is visually obvious, advanced controls are progressively disclosed, and the preview remains the dominant work surface without hiding essential actions.
-5. **Day/night parity.** Check every component state in both themes: default, hover, pressed, selected, disabled, focus-visible, loading, empty, success, and error. Verify semantic colors and contrast rather than relying on appearance alone.
+1. **Viewport-locked editor.** The editor uses a `100dvh` frame with internal scrolling. Verify short landscape viewports, mobile browser chrome, safe areas, zoom/text enlargement, virtual keyboard, and long settings content.
+2. **Mobile stepper.** Automated layout checks assert the count, title, and hint remain visible on one horizontal line, with usable navigation targets and no horizontal overflow. Still verify screen-reader announcement and comprehension without colour.
+3. **Preview and timeline.** Test portrait/landscape media, export aspect ratios, fullscreen entry/exit, touch gestures, transport controls, and safe-area insets on actual iOS hardware.
+4. **Dialogs and popovers.** Verify focus trap/restore, Escape, outside click, scroll lock, collision handling, nested surfaces, and keyboard operation.
+5. **Dynamic controls.** Lyrics rows, effect controls, suggestions, and carousel items are generated at runtime. Confirm bridges mount/unmount without losing labels, focus, or event listeners.
 
-### P1 — Responsive and interaction risks
+### P2 — Content, accessibility, and polish
 
-1. **Viewport-locked editor.** The editor uses a `100dvh` frame with hidden document overflow and internal workspace scrolling. Test short landscape viewports, browser chrome changes, iOS safe areas, zoom/text enlargement, virtual keyboard appearance, and long settings content.
-2. **Mobile stepper.** At mobile breakpoints, the six labels/numbers are visually clipped and the progress rail becomes a sequence of bars. Verify accessible names, current-step announcement, touch target size, and whether users can identify each step without relying on colour.
-3. **Preview and timeline.** Test portrait/landscape media, all export aspect ratios, fullscreen entry/exit, touch gestures, transport controls, and safe-area insets on iPhone.
-4. **Popover/dialog behavior.** Verify collision handling, focus trap/restore, Escape, outside click, scroll locking, nested popovers, and keyboard operation.
-5. **Dynamic controls.** Lyrics timing rows, effect controls, suggestions, and carousel items are generated at runtime. Verify that enhancement bridges mount/unmount cleanly and do not lose labels, focus, or event listeners.
+1. **First-use comprehension.** Because the published entry opens the editor, the first screen must explain what KEFE does, what the next action is, and what is local versus cloud-backed.
+2. **Content hierarchy.** Check heading order, line length, labels, link names, footer, metadata, favicon, page titles, and legal-page status across every published route.
+3. **Motion.** Honor `prefers-reduced-motion`, keep any pause control operable, pause inactive/off-screen animation where practical, and never make motion necessary to understand the interface.
+4. **Media and performance.** Check image/video dimensions, formats, lazy loading, poster frames, font loading, WebGL fallback, and page weight.
+5. **Keyboard and assistive technology.** Check landmarks, accessible names, tab order, visible focus, status/error announcements, slider semantics, carousel operation, and zoom/reflow.
 
-### P2 — Landing page, content, and polish
+## Automated coverage and evidence
 
-1. **Five-second comprehension.** The hero should quickly answer what KEFE does, who it is for, and what action to take. The primary CTA should lead to the editor; supporting copy should not overstate cloud or AI capabilities.
-2. **Product proof.** Check that example animations and lyric treatments demonstrate actual editor output, remain legible, have poster fallbacks, and do not compete with the primary message.
-3. **Motion.** Keep the motion pause control, honor `prefers-reduced-motion`, pause off-screen/inactive animations where practical, and avoid motion that blocks reading or interaction.
-4. **Content hierarchy.** Review heading order, line length, section rhythm, link labels, footer, metadata, favicon, and page titles across all public pages.
-5. **Media quality/performance.** Audit image/video dimensions, formats, lazy loading, poster frames, font loading, WebGL fallback, and total page weight.
+The repository already has a substantial Playwright suite. The CI workflow runs the source/type/build checks, every `browser-shadcn-*.cjs` test in Chromium, the responsive six-step layout check at 360, 390, 760, 768, and 1440 CSS pixels, then Chromium and WebKit review/export regressions. The browser suite also exercises lyric import/reload/search races, media persistence, export capabilities, and motion behavior.
+
+Automated tests do not replace a screenshot-based visual review or real-device Safari testing. The CI run associated with this audit must pass before the change is considered verified. Do not claim Firefox, physical iPhone, screen-reader, or measured WCAG contrast coverage unless those checks are actually performed.
 
 ## Checklist register
 
-| Area | Source review | Rendered review | Status |
-|---|---|---|---|
-| Brand identity and consistency | Partial | Not run | Open |
-| Landing page hierarchy and CTA | Partial | Not run | Open |
-| Editor information architecture | Partial | Not run | Open |
-| Typography and readability | Partial | Not run | Open |
-| Colour and contrast (WCAG) | Not measured | Not run | Open |
-| Components and interaction states | Partial | Not run | Open |
-| Forms, uploads, and validation | Not run | Not run | Open |
-| Dialogs, popovers, and focus management | Partial | Not run | Open |
-| Desktop responsive behavior | Partial | Not run | Open |
-| Tablet responsive behavior | Not run | Not run | Open |
-| Mobile portrait and landscape | Partial | Not run | Open |
-| Keyboard and screen-reader behavior | Not measured | Not run | Open |
-| Reduced motion | Partial | Not run | Open |
-| Performance and media loading | Not measured | Not run | Open |
-| SEO, metadata, and content | Partial | Not run | Open |
-| Authentication, profile, and sync messaging | Source-confirmed; UI promises cross-device sync without project-sync code found; social OAuth disabled | Not run | P0 — reconcile product copy and privacy disclosures |
-| Regression and export workflows | Test inventory only | Not run | Open |
+| Area | Current evidence | Remaining work |
+|---|---|---|
+| Production entry and first-use flow | Vite entry and publish workflow inspected | Decide whether editor-first is intentional; review first-run screen |
+| Editor information architecture | Source review and six-step Playwright layout check | Visual review at desktop/tablet/mobile |
+| Brand identity and consistency | Theme/token and manifesto source review | Formalize shared brand tokens and review rendered pages |
+| Typography and readability | Font and type CSS inspected | Check actual rendering, wrapping, zoom, and long content |
+| Colour and contrast | Day/night tokens inspected | Measure WCAG contrast for rendered text, controls, and focus |
+| Components and interaction states | Existing source and component browser tests | Check remaining untested states visually |
+| Forms, uploads, and validation | Existing browser regressions cover lyric/media paths | Review all empty/error/success states and labels |
+| Dialogs, popovers, and focus | Radix implementation and component tests | Manual keyboard/focus verification |
+| Desktop responsive behavior | Chromium viewport test at 1440px | Visual screenshot review |
+| Tablet responsive behavior | Chromium viewport tests at 768px | Portrait/landscape visual review |
+| Mobile portrait and landscape | Chromium layout tests at 360/390/760px | Real iOS safe-area/keyboard testing |
+| Keyboard and screen-reader behavior | Some keyboard behavior covered by component tests | Full keyboard and assistive-technology pass |
+| Reduced motion | Source behavior and browser regression inventory | Verify all moving surfaces in rendered page |
+| Performance and media loading | Build/asset checks in CI | Runtime profiling and network waterfall |
+| SEO, metadata, and content | Production entry and page metadata inspected | Review each published route |
+| Authentication and sync claims | UI copy corrected; regression assertions added | Update privacy/architecture/legal review after confirming live Supabase settings |
+| Social OAuth claims | Feature flag confirmed disabled | Configure and verify providers before advertising availability |
+| Regression and export workflows | Playwright and source/build suites in CI | Require green CI and inspect failure logs if any |
 
-## Required browser matrix
-
-Capture and review the public landing page and editor in each applicable combination:
+## Required manual visual matrix
 
 - Desktop: 1440 × 900 and 1280 × 800.
 - Tablet: 1024 × 768 and 768 × 1024.
 - Phone: 390 × 844 and 375 × 667.
 - Phone landscape: 844 × 390.
 - Editor themes: day and night.
-- Browser checks: Chromium, WebKit/Safari, and Firefox where supported.
+- Browsers: Chromium, WebKit/Safari, Firefox where supported.
+- States: initial load, normal use, selected/active, empty, validation/error, dialogs/popovers, keyboard focus, and reduced motion.
 
-For each screen, inspect initial load, normal use, selected/active states, empty states, errors, dialogs/popovers, keyboard focus, and reduced motion. Record screenshots and actionable defects with file/component references.
+Record screenshots and actionable defects with component/file references. Physical-device checks are still required for iOS Safari safe areas, keyboard behavior, and touch ergonomics.
 
 ## Implementation order
 
-1. Establish screenshot and functional baselines before broad visual changes.
-2. Define and document canonical brand/design tokens and component states.
-3. Refine the landing page and editor shell to share the brand system.
-4. Correct the highest-impact hierarchy, density, spacing, responsive, and accessibility defects.
-5. Consolidate duplicated/overridden CSS only when visual and functional tests prove parity.
-6. Run the complete test/build suite and browser matrix; review generated production output.
-7. Update this register with evidence, resolved items, and remaining limitations.
+1. Confirm the production entry and establish reproducible browser/screenshot baselines.
+2. Resolve auth/sync and privacy/legal inconsistencies before publishing account claims.
+3. Define shared brand tokens and component-state rules.
+4. Refine first-use/editor hierarchy, then responsive and accessibility defects.
+5. Consolidate CSS only where screenshot and regression evidence proves parity.
+6. Run all source, build, Chromium, and WebKit checks; review the production output.
+7. Update this register with actual evidence and unresolved limitations.
 
 ## Guardrails
 
-- Work on this branch; do not modify `main` directly.
-- Do not hand-edit generated `apps/web/editor.html` or hashed assets.
+- Keep work isolated on this branch until verification is complete.
+- Do not hand-edit generated `apps/web/editor.html`, `apps/web/index.html`, or hashed assets.
 - Do not rewrite renderers, lyric engines, media handling, or export internals as part of a visual pass.
-- Do not remove the Find Your Song carousel or replace working editor controls just to make the component inventory look more uniform.
-- Do not claim a checklist item is complete without evidence from its relevant rendered state or automated test.
+- Preserve the Find Your Song carousel and working editor controls.
+- Do not mark a checklist item complete without evidence from its relevant rendered state or automated test.
