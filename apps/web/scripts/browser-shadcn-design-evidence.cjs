@@ -52,7 +52,7 @@ const server = http.createServer((req, res) => {
       } else {
         await page.locator('body').waitFor({ state: 'visible' });
       }
-      await page.evaluate(() => document.fonts?.ready);
+      await page.evaluate(() => document.fonts ? document.fonts.ready.then(() => true) : true);
       await page.waitForTimeout(250);
       const metrics = await page.evaluate(() => ({
         title: document.title,
