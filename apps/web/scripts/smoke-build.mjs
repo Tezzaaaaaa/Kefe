@@ -6,7 +6,7 @@ import { runInNewContext } from "node:vm";
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const root = resolve(scriptDir, "..", "dist-beui");
 const repoRoot = resolve(scriptDir, "../../..");
-const pages = ["index.html", "editor.html", "legal/privacy.html", "legal/terms.html", "apple-lyrics-standalone.html", "launch-manifesto.html"];
+const pages = ["index.html", "editor.html", "apple-lyrics-standalone.html", "launch-manifesto.html"];
 const failures = [];
 
 function checkLocalRef(pagePath, page, ref, assetRoot = root) {
@@ -31,6 +31,10 @@ for (const page of pages) {
   for (const ref of refs) checkLocalRef(pagePath, page, ref);
 }
 
+
+for (const draft of ["legal/privacy.html", "legal/terms.html"]) {
+  if (existsSync(resolve(root, draft))) failures.push("Unreviewed legal draft must not ship: " + draft);
+}
 
 /* The root landing page is outside the Vite output. Check its local scripts, styles and links
    against the repository root so landing-page-only changes receive the same asset-integrity gate. */
