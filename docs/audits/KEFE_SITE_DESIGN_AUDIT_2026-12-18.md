@@ -2,8 +2,8 @@
 
 **Date:** 2026-12-18  
 **Branch:** `audit/accessibility-firefox-docs`  
-**Baseline:** `main` at `f7b7f3180f35851862efcbd4e37b237b2f2c2271`  
-**Status:** automated design evidence and browser regressions are in place; Firefox coverage is being added; physical-device and full assistive-technology checks remain open.
+**Baseline:** `main` at `acb1eaaa7318c1ccc996c2b93f3d6481081b9933`  
+**Status:** automated Chromium, WebKit and Firefox review/export regressions passed; responsive screenshot evidence is attached to CI; physical-device and full assistive-technology checks remain open.
 
 ## Audit method
 
@@ -54,9 +54,9 @@ Use [Checklist Design](https://www.checklist.design/) to review the real product
 
 ## Automated coverage and evidence
 
-The repository already has a substantial Playwright suite. The CI workflow runs the source/type/build checks, every `browser-shadcn-*.cjs` test in Chromium, the responsive six-step layout check at 360, 390, 760, 768, and 1440 CSS pixels, then Chromium, WebKit and Firefox review/export regressions. Firefox is being added to the browser install and regression matrix by this follow-up. The browser suite also exercises lyric import/reload/search races, media persistence, export capabilities, and motion behavior.
+The repository already has a substantial Playwright suite. The CI workflow runs the source/type/build checks, every `browser-shadcn-*.cjs` test in Chromium, the responsive six-step layout check at 360, 390, 760, 768, and 1440 CSS pixels, then Chromium, WebKit and Firefox review/export regressions. Firefox is included in the browser install and regression matrix; the successful CI run completed the Chromium, WebKit and Firefox review/export jobs. The browser suite also exercises lyric import/reload/search races, media persistence, export capabilities, and motion behavior.
 
-Automated tests do not replace a screenshot-based visual review or real-device Safari testing. The CI run associated with this audit must pass before the change is considered verified. Do not claim Firefox, physical iPhone, screen-reader, or measured WCAG contrast coverage unless those checks are actually performed.
+Automated tests do not replace a screenshot-based visual review or real-device Safari testing. The CI run associated with this audit passed source/type/build checks, the full browser regression suite, responsive screenshot capture, and artifact upload. Do not claim Firefox, physical iPhone, screen-reader, or measured WCAG contrast coverage unless those checks are actually performed.
 
 ## Checklist register
 
@@ -100,7 +100,7 @@ Record screenshots and actionable defects with component/file references. Physic
 3. Define shared brand tokens and component-state rules.
 4. Refine first-use/editor hierarchy, then responsive and accessibility defects.
 5. Consolidate CSS only where screenshot and regression evidence proves parity.
-6. Run all source, build, Chromium, and WebKit checks; review the production output.
+6. Run all source, build, Chromium, WebKit and Firefox checks; review the production output.
 7. Update this register with actual evidence and unresolved limitations.
 
 ## Guardrails
