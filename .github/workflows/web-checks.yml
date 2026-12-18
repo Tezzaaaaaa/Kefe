@@ -35,7 +35,7 @@ jobs:
       - name: Full browser regression suite
         if: ${{ !inputs.publish_mode }}
         env:
-          KEFE_TEST_BROWSERS: chromium,webkit
+          KEFE_TEST_BROWSERS: chromium,webkit,firefox
         run: bash .github/scripts/run-with-diagnostics.sh pnpm test:browser
       - name: Capture responsive design evidence
         if: ${{ !inputs.publish_mode }}
