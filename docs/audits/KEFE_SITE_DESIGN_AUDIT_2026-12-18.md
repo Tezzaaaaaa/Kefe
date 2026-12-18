@@ -1,9 +1,9 @@
 # KEFE site-wide design audit
 
 **Date:** 2026-12-18  
-**Branch:** `design/sitewide-audit-2026-12-18`  
+**Branch:** `audit/accessibility-firefox-docs`  
 **Baseline:** `main` at `f7b7f3180f35851862efcbd4e37b237b2f2c2271`  
-**Status:** source audit and automated browser pass in progress; visual evidence and some manual accessibility checks remain open.
+**Status:** automated design evidence and browser regressions are in place; Firefox coverage is being added; physical-device and full assistive-technology checks remain open.
 
 ## Audit method
 
@@ -23,7 +23,7 @@ Use [Checklist Design](https://www.checklist.design/) to review the real product
 ### P0 — Release correctness
 
 1. **Authentication is not project sync.** `apps/web/beui-src/shadcn-login.js` uses Supabase Auth for email/password sign-up and sign-in. The profile migration creates an RLS-protected profile table. Social OAuth is explicitly disabled (`SOCIAL_AUTH_ENABLED = false`). No project/media sync implementation or Supabase project-storage calls were found. The misleading “Sign in to sync” and cross-device project-sync promise have been removed from the account UI; a regression assertion protects the new “Project sync is not available yet” disclosure.
-2. **Privacy/legal copy is stale relative to authentication.** `apps/web/legal-src/privacy.html` says there are no server accounts and describes only a device-local profile; `docs/ARCHITECTURE.md` and `docs/LEGAL-REVIEW.md` repeat the local-only account description. The privacy source is marked draft, contains operator/contact/date placeholders, and is noindex. Reconcile it with Supabase Auth, profile metadata/table, email confirmation, authentication storage, and actual data flows before publishing. Do not invent retention, deletion, or provider claims without checking the deployed Supabase configuration.
+2. **Privacy/legal source now reflects the account implementation; publication is still blocked on operator verification.** `apps/web/legal-src/privacy.html`, `docs/ARCHITECTURE.md`, and `docs/LEGAL-REVIEW.md` now distinguish Supabase email/password authentication and profile metadata from local-only project/media storage. The privacy source remains a noindex draft with operator/contact/date placeholders. Before publishing, verify the deployed Supabase project, email-confirmation behavior, region, retention/deletion controls, account-deletion process, and the exact data flows; complete the operator details and obtain legal review. Do not infer provider retention or deletion behavior from repository code.
 3. **Social sign-in is not currently available.** Google/Apple sign-in code exists behind a feature flag, but the flag is false. UI, documentation, and product claims must not imply those providers can currently be used.
 4. **Protect editor behavior during visual work.** The editor combines native DOM/classic scripts with React/Radix enhancements. Preserve existing `window.kefe*` APIs, native input/event behavior, local persistence, upload/drop handling, lyric timing, visualiser renderers, and export.
 
@@ -54,7 +54,7 @@ Use [Checklist Design](https://www.checklist.design/) to review the real product
 
 ## Automated coverage and evidence
 
-The repository already has a substantial Playwright suite. The CI workflow runs the source/type/build checks, every `browser-shadcn-*.cjs` test in Chromium, the responsive six-step layout check at 360, 390, 760, 768, and 1440 CSS pixels, then Chromium and WebKit review/export regressions. The browser suite also exercises lyric import/reload/search races, media persistence, export capabilities, and motion behavior.
+The repository already has a substantial Playwright suite. The CI workflow runs the source/type/build checks, every `browser-shadcn-*.cjs` test in Chromium, the responsive six-step layout check at 360, 390, 760, 768, and 1440 CSS pixels, then Chromium, WebKit and Firefox review/export regressions. Firefox is being added to the browser install and regression matrix by this follow-up. The browser suite also exercises lyric import/reload/search races, media persistence, export capabilities, and motion behavior.
 
 Automated tests do not replace a screenshot-based visual review or real-device Safari testing. The CI run associated with this audit must pass before the change is considered verified. Do not claim Firefox, physical iPhone, screen-reader, or measured WCAG contrast coverage unless those checks are actually performed.
 
@@ -77,9 +77,9 @@ Automated tests do not replace a screenshot-based visual review or real-device S
 | Reduced motion | Source behavior and browser regression inventory | Verify all moving surfaces in rendered page |
 | Performance and media loading | Build/asset checks in CI | Runtime profiling and network waterfall |
 | SEO, metadata, and content | Production entry and page metadata inspected | Review each published route |
-| Authentication and sync claims | UI copy corrected; regression assertions added | Update privacy/architecture/legal review after confirming live Supabase settings |
+| Authentication and sync claims | UI copy and regression assertions corrected; privacy, architecture and legal-review sources aligned | Verify live Supabase settings and complete operator/legal publication requirements |
 | Social OAuth claims | Feature flag confirmed disabled | Configure and verify providers before advertising availability |
-| Regression and export workflows | Playwright and source/build suites in CI | Require green CI and inspect failure logs if any |
+| Regression and export workflows | Playwright and source/build suites in CI; Chromium, WebKit and Firefox review/export runs | Require green CI and inspect failure logs if any |
 
 ## Required manual visual matrix
 
@@ -88,7 +88,7 @@ Automated tests do not replace a screenshot-based visual review or real-device S
 - Phone: 390 × 844 and 375 × 667.
 - Phone landscape: 844 × 390.
 - Editor themes: day and night.
-- Browsers: Chromium, WebKit/Safari, Firefox where supported.
+- Browsers: Chromium, WebKit/Safari, Firefox for browser review/export coverage; full component suite remains Chromium-only.
 - States: initial load, normal use, selected/active, empty, validation/error, dialogs/popovers, keyboard focus, and reduced motion.
 
 Record screenshots and actionable defects with component/file references. Physical-device checks are still required for iOS Safari safe areas, keyboard behavior, and touch ergonomics.
