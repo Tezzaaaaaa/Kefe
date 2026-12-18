@@ -3,11 +3,11 @@
 **Date:** 2026-12-18  
 **Branch:** `audit/accessibility-firefox-docs`  
 **Baseline:** `main` at `acb1eaaa7318c1ccc996c2b93f3d6481081b9933`  
-**Status:** source, build, Chromium component, and Chromium/WebKit/Firefox review/export checks passed. Twenty-two responsive/theme/page screenshots were captured and visually reviewed. Open items requiring live Supabase operator information, physical iOS hardware, or assistive-technology testing are explicitly listed below.
+**Status:** source, build, Chromium component, and Chromium/WebKit/Firefox review/export checks passed on the previous verified head. The latest legal-publication hardening changes are being retested. Eighteen responsive/theme/page screenshots are captured for published pages; unreviewed legal drafts are now excluded from production output. Open items requiring live Supabase operator information, physical iOS hardware, or assistive-technology testing are explicitly listed below.
 
 ## Audit method
 
-Reviewed the actual production entry points, source ownership, account/privacy claims, responsive browser evidence, and 22 CI screenshots. Used the [Checklist Design](https://www.checklist.design/) principles and WCAG 2.2 AA as review criteria. Automated layout assertions and a shadcn/Radix component wrapper are not proof of accessible rendered behavior.
+Reviewed the actual production entry points, source ownership, account/privacy claims, responsive browser evidence, and CI screenshots. Used the [Checklist Design](https://www.checklist.design/) principles and WCAG 2.2 AA as review criteria. Automated layout assertions and a shadcn/Radix component wrapper are not proof of accessible rendered behavior.
 
 ## Actual production surfaces
 
@@ -23,7 +23,7 @@ Reviewed the actual production entry points, source ownership, account/privacy c
 ### P0 — Release correctness
 
 1. **Authentication is not project sync.** `apps/web/beui-src/shadcn-login.js` uses Supabase Auth for email/password sign-up and sign-in. The profile migration creates an RLS-protected profile table. Social OAuth is disabled (`SOCIAL_AUTH_ENABLED = false`). No project/media sync implementation or Supabase project-storage calls were found. The misleading “Sign in to sync” promise was removed and a regression assertion protects the “Project sync is not available yet” disclosure.
-2. **Legal pages are still publication blockers.** The privacy source distinguishes Supabase email/password authentication and profile metadata from local-only project/media storage, but it visibly contains operator, contact, and date placeholders and labels itself a draft. The built privacy route is still publicly reachable: noindex is a search-indexing instruction, not access control. Keep it out of public navigation or otherwise prevent publication until operator details, deployed Supabase settings, email-confirmation behavior, region, retention/deletion controls, account-deletion process, exact data flows, and legal review are complete. The terms route must receive the same publication-readiness check.
+2. **Legal draft publication — production gate implemented, content still incomplete.** The privacy and terms drafts contain operator/contact/date placeholders and are not legal-approved. They are now excluded from Vite production inputs and the static-copy step; the publish workflow removes the previously generated public copies from Pages. A build regression fails if either draft appears in production output. Draft source remains under `apps/web/legal-src/` for local review. They must not be re-enabled until operator details, deployed Supabase settings, email-confirmation behaviour, retention/deletion controls, account-deletion process, exact data flows, and legal review are complete.
 3. **Social sign-in is not available.** Google/Apple sign-in code is behind a false feature flag. Do not imply those providers can currently be used.
 4. **Account claims require deployment verification.** Repository code alone cannot establish the live Supabase project's region, confirmation configuration, retention, deletion, or operational controls. Do not publish claims about these until verified by the operator.
 
@@ -34,7 +34,7 @@ Reviewed the actual production entry points, source ownership, account/privacy c
 3. **Launch-manifesto theme-token collision — fixed.** Shared editor CSS had overridden the manifesto's generic background token. The manifesto now uses isolated `--lm-*` tokens, and the browser evidence test asserts the dark canvas and readable brand colour.
 4. **CSS ownership is fragmented.** `editor.source.html` loads a long ordered stack including `styles.css`, `layout-lock.css`, `mobile-steps.css`, `shadcn-theme.css`, `shadcn-complete.css`, `editor-flow.css`, and `shadcn-sidebar.css`. `layout-lock.css` is a final structural authority with important overrides. Avoid another catch-all override layer; map surfaces to one owner and consolidate only with parity tests.
 5. **Brand consistency.** The editor uses neutral shadcn-style surfaces and KEFE crimson; the manifesto has a dark cinematic direction and blue accent. Align logo, type, crimson, icon language, focus, and motion without forcing identical layouts or visual density.
-6. **Day/night parity is not fully audited.** Both themes were captured at all seven editor viewport sizes, but screenshot capture does not verify every hover, pressed, selected, disabled, focus-visible, loading, empty, success, and error state. Rendered contrast measurements remain outstanding.
+6. **Day/night parity is not fully audited.** Both themes were captured at all seven editor viewport sizes. Legal drafts are excluded from the production screenshot matrix. Screenshot capture does not verify every hover, pressed, selected, disabled, focus-visible, loading, empty, success, and error state. Rendered contrast measurements remain outstanding.
 
 ### P1 — Responsive and interaction
 
@@ -55,13 +55,13 @@ Reviewed the actual production entry points, source ownership, account/privacy c
 
 ## Screenshot visual review
 
-CI captured 22 screenshots: seven editor viewports (1440 × 900, 1280 × 800, 1024 × 768, 768 × 1024, 390 × 844, 375 × 667, and 844 × 390) in day and night themes, plus desktop/mobile captures of the manifesto, standalone lyrics page, privacy draft, and terms draft. The screenshots were inspected for first-view hierarchy, clipping, responsive composition, and visible content. The review identified the manifesto hero overlap, short-landscape loss of step context, and publicly reachable legal draft placeholders described above.
+CI captures 18 screenshots: seven editor viewports (1440 × 900, 1280 × 800, 1024 × 768, 768 × 1024, 390 × 844, 375 × 667, and 844 × 390) in day and night themes, plus desktop/mobile captures of the manifesto and standalone lyrics page. The screenshots were inspected for first-view hierarchy, clipping, responsive composition, and visible content. The review identified the manifesto hero overlap, short-landscape loss of step context, and publicly reachable legal draft placeholders described above.
 
-The screenshots are static first-view evidence. They do not prove keyboard operation, scroll reachability, full animation behavior, focus management, assistive-technology output, or physical-device Safari behavior. The full CI artifact is attached to workflow run 50280793982.
+The screenshots are static first-view evidence. They do not prove keyboard operation, scroll reachability, full animation behavior, focus management, assistive-technology output, or physical-device Safari behavior. The full CI artifact is attached to workflow run 50280793982. The legal draft pages are no longer included in published-page screenshots because they are excluded from production output.
 
 ## Automated coverage and evidence
 
-The successful CI run for commit `64cdf779d92e375a3a4670b477630025ed3a7939` completed dependency installation, `pnpm check` (type/source/build/asset checks), the full Playwright browser suite, responsive screenshot capture, and artifact upload. The browser matrix runs the full component suite in Chromium and review/export regressions in Chromium, WebKit, and Firefox. CodeQL completed with no new alerts in changed code. The evidence artifact contains 22 screenshots and the built site.
+The successful CI run for commit `64cdf779d92e375a3a4670b477630025ed3a7939` completed dependency installation, `pnpm check` (type/source/build/asset checks), the full Playwright browser suite, responsive screenshot capture, and artifact upload. Subsequent legal-publication changes are pending a fresh CI run. The browser matrix runs the full component suite in Chromium and review/export regressions in Chromium, WebKit, and Firefox. CodeQL completed with no new alerts in changed code. The evidence artifact contains 22 screenshots and the built site.
 
 CodeRabbit's automated review was skipped because manual review is required for this OSS repository; it is not a passing code review. No physical iPhone, VoiceOver/NVDA, or measured WCAG contrast coverage is claimed.
 
@@ -83,8 +83,8 @@ CodeRabbit's automated review was skipped because manual review is required for 
 | Keyboard and screen-reader behavior | Source and automated tests inspected | Full keyboard and assistive-technology pass |
 | Reduced motion | Source/test inventory reviewed | Test every moving surface in reduced-motion mode |
 | Performance and media loading | Build/asset checks passed | Runtime profiling and network waterfall |
-| SEO, metadata, and content | Published routes captured; legal placeholders observed | Resolve legal publication blocker; review metadata and demo labeling |
-| Authentication and sync claims | UI copy and regression assertions corrected | Verify live Supabase settings and complete operator/legal publication requirements |
+| SEO, metadata, and content | Published routes captured; legal drafts excluded from production by build/publish gate | Complete legal drafts and legal review before re-enabling; review metadata and demo labeling |
+| Authentication and sync claims | UI copy corrected; live project region, profile RLS/trigger, empty storage and health checks verified | Verify email-confirmation, SMTP, retention/deletion settings and complete operator/legal publication requirements |
 | Social OAuth claims | Feature flag confirmed disabled | Configure and verify providers before advertising availability |
 | Regression and export workflows | Chromium/WebKit/Firefox review/export; full CI passed | Maintain green CI on subsequent changes |
 
@@ -100,7 +100,7 @@ CodeRabbit's automated review was skipped because manual review is required for 
 
 ## Implementation order
 
-1. Resolve the legal-page publication blocker and verify deployed account/data-flow claims.
+1. Keep legal drafts excluded from production until operator identity/contact details and legal review are supplied; verify remaining Supabase Auth settings in the dashboard.
 2. Refine the first-use editor explanation and short-landscape step context.
 3. Repair the manifesto hero overlap without losing its intended kinetic design.
 4. Complete interactive state, keyboard, reduced-motion, contrast, and real-device checks.
