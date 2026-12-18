@@ -13,6 +13,8 @@ assert.match(auth, /signUp\(/);
 assert.match(auth, /signInWithPassword\(/);
 assert.match(auth, /signInWithOAuth\(/);
 assert.match(auth, /const SOCIAL_AUTH_ENABLED = false/);
+assert.match(auth, /Project sync is not available yet/);
+assert.doesNotMatch(auth, /Sign in to sync|sync securely across your devices/);
 assert.match(auth, /socialSignIn\("google"\)/);
 assert.match(auth, /socialSignIn\("apple"\)/);
 assert.match(auth, /SOCIAL_AUTH_ENABLED && h\("div", \{ className: "shad-auth-social" \}/);
