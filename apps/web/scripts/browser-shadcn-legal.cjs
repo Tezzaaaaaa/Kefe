@@ -45,8 +45,9 @@ const server = http.createServer((req, res) => {
         if (file === 'privacy') {
           assert.equal(await page.locator('[data-slot="table"]').count(), 1);
           assert.equal(await page.locator('[data-slot="table-head"][scope="col"]').count(), 3);
-          assert.equal(await page.locator('[data-slot="table-body"] [data-slot="table-row"]').count(), 6);
-          assert.equal(await page.locator('[data-slot="table-cell"]').count(), 18);
+          assert.equal(await page.locator('[data-slot="table-body"] [data-slot="table-row"]').count(), 7);
+          assert.equal(await page.locator('[data-slot="table-body"] [data-slot="table-row"]').filter({ hasText: "Supabase" }).count(), 1, "Supabase account processing is disclosed");
+          assert.equal(await page.locator('[data-slot="table-cell"]').count(), 21);
           if (width <= 390) {
             const region = page.locator('.kefe-legal-table-mount');
             assert.equal(await region.getAttribute('tabindex'), '0');

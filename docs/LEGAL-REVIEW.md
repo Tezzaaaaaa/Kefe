@@ -25,7 +25,7 @@ Do not build a KEFE-hosted lyric database: storing and serving lyrics makes KEFE
 Users load their own audio/video and export lyric videos. Copyright in the music and lyrics stays with the rightsholders, and posting an export to YouTube/Instagram/TikTok may need sync and master licences. KEFE is not the uploader, but:
 - Terms of Use must put responsibility for rights on the user (draft in `apps/web/legal-src/terms.html`).
 - Add a short notice at export: "Only export media you have the right to use."
-- If accounts, cloud storage or sharing are added, KEFE starts hosting user content: that needs a takedown process (Australian Copyright Act safe-harbour requirements for carriage service providers) and a designated contact.
+- If project cloud storage or sharing is added, KEFE starts hosting user content: that needs a takedown process (Australian Copyright Act safe-harbour requirements for carriage service providers) and a designated contact.
 
 ## 3. Third-party artwork and metadata
 
@@ -48,9 +48,11 @@ KEFE runs in the browser. Data leaves the device only through these requests, wh
 - GitHub Pages hosting (visitor IP, logged by GitHub)
 - AudD song recognition, only when the operator sets `KEFE_AUDIO_RECOGNITION_*` and a user uploads an audio file up to 10 MB. This uploads the user's audio file to a third party. Do not enable it without a consent prompt, and prefer a server-side proxy so the API token is not in the page.
 
-The editor autosaves project controls and structured lyrics in local storage and uploaded media files in IndexedDB so the workspace can be restored on the same device. An optional local-only profile stores a name, email and salted password verifier in that browser; it is not a server account and does not enable cloud sync. The privacy notice discloses these categories and their deletion paths. No analytics or tracking cookies. The Apple lyric effect is rendered by KEFE canvas code; optional Auto-sync downloads its documented third-party code and model files only when requested.
+The editor autosaves project controls and structured lyrics in local storage and uploaded media files in IndexedDB so the workspace can be restored on the same device. The current account UI uses Supabase Auth for email/password sign-up and sign-in; it stores display-name metadata and creates an RLS-protected profile row through the auth trigger. The Supabase client persists its auth session in browser local storage. Social OAuth is disabled. This account feature does not upload or sync project controls, lyrics, audio, video, or exports. The privacy draft must disclose Supabase as a recipient and distinguish cloud account/profile data from local project/media data. No analytics or tracking cookies were found. The Apple lyric effect is rendered by KEFE canvas code; optional Auto-sync downloads its documented third-party code and model files only when requested.
 
-If server accounts, cloud storage, sharing or billing are added (`apps/api`, `packages/db`, Stripe packages in the workspace config), review these before launch: privacy policy update, Australian Privacy Act and APPs if turnover or data handling triggers it (the small-business exemption has limits), GDPR/UK GDPR and CCPA for overseas users, server-side data deletion, a payments processor agreement, refund policy under Australian Consumer Law, and GST/ABN details on invoices.
+**Open before publishing accounts:** confirm the deployed Supabase project's authentication settings, email-confirmation behavior, project region, retention/deletion controls, auth email configuration, and the exact profile-table deployment. Document a workable account-deletion process and complete the privacy notice with the operator's legal identity/contact details. Have an Australian privacy lawyer review the final notice. Do not claim cloud project storage or sync: it is not implemented.
+
+If cloud storage, sharing or billing are added (`apps/api`, `packages/db`, Stripe packages in the workspace config), review these before launch: privacy policy update, Australian Privacy Act and APPs if turnover or data handling triggers it (the small-business exemption has limits), GDPR/UK GDPR and CCPA for overseas users, server-side data deletion, a payments processor agreement, refund policy under Australian Consumer Law, and GST/ABN details on invoices.
 
 ## 6. Licences and notices
 
@@ -70,8 +72,9 @@ If server accounts, cloud storage, sharing or billing are added (`apps/api`, `pa
 
 1. Keep LRCLIB as the only lyric source, or remove auto-fetch / license lyrics? (item 1)
 2. Operator identity for Terms and Privacy: legal name or business name, ABN if any, contact email.
-3. Will accounts or payments ship? (changes items 2 and 5)
-4. Are you happy to rename the brand-named effects? (item 4)
+3. Confirm the deployed Supabase account configuration and account-deletion process; decide whether accounts should remain enabled until the privacy notice is approved. (item 5)
+4. Will project sync, cloud storage or payments ship? (changes items 2 and 5)
+5. Are you happy to rename the brand-named effects? (item 4)
 
 ## What is in this change
 

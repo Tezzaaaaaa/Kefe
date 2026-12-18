@@ -1,6 +1,6 @@
 # Architecture
 
-KEFE is a browser-based music visualiser and lyric-video editor. The editor (`apps/web`) is a static app: classic scripts that expose `window.kefe*` APIs, plus small ES modules that enhance native controls. The settings and export-progress dialogs, visualiser gallery and workspace/section navigation use React/Radix shadcn/ui components, and editor sliders, checkboxes, switches and editor panel selects use compatibility bridges; most editor controls and layouts are still legacy implementations. It is built with Vite and published to GitHub Pages. An optional local-only profile can be created in the browser; it stores a salted password verifier and profile on that device and does not provide cloud sync. A small Express API (`apps/api`) and shared workspace packages (`packages/`) provide a health endpoint and generated API tooling; server accounts and billing are not implemented.
+KEFE is a browser-based music visualiser and lyric-video editor. The editor (`apps/web`) is a static app: classic scripts that expose `window.kefe*` APIs, plus small ES modules that enhance native controls. The settings and export-progress dialogs, visualiser gallery and workspace/section navigation use React/Radix shadcn/ui components, and editor sliders, checkboxes, switches and editor panel selects use compatibility bridges; most editor controls and layouts are still native implementations. It is built with Vite and published to GitHub Pages. The account surface uses Supabase Auth for email/password sign-up and sign-in, with display-name metadata and an RLS-protected profile table; its browser session is persisted by supabase-js. Social OAuth is disabled. This account/profile capability does not sync editor projects or media: project state and uploaded media remain in browser storage (localStorage and IndexedDB). A small Express API (`apps/api`) and shared workspace packages (`packages/`) provide a health endpoint and generated API tooling; project sync and billing are not implemented.
 
 ## Repository layout
 
@@ -43,7 +43,7 @@ app/
   visualiser/         One file per visualiser, plus background.js and audio-overlay.js
   ui/                 structure.js, styles.css, panels-compact.css, toolbar.js/.css, mobile-steps.js, style-layer.js, typography.js
   brand/              Favicon, app icons and logo files
-beui-src/             Control bridges and legacy enhancements (slider, settings dialog, tabs, command palette, mobile sidebar)
+beui-src/             Control bridges and legacy enhancements (including Supabase Auth account UI)
 components/ui/        Migrated shadcn/ui components used by settings, legal pages and editor bridges
 legal-src/            Source templates for the static privacy and terms pages
 fonts/                Bundled fonts, each with its own licence file
