@@ -25,7 +25,7 @@ Do not build a KEFE-hosted lyric database: storing and serving lyrics makes KEFE
 Users load their own audio/video and export lyric videos. Copyright in the music and lyrics stays with the rightsholders, and posting an export to YouTube/Instagram/TikTok may need sync and master licences. KEFE is not the uploader, but:
 - Terms of Use must put responsibility for rights on the user (draft in `apps/web/legal-src/terms.html`).
 - Add a short notice at export: "Only export media you have the right to use."
-- If accounts, cloud storage or sharing are added, KEFE starts hosting user content: that needs a takedown process (Australian Copyright Act safe-harbour requirements for carriage service providers) and a designated contact.
+- If project cloud storage or sharing is added, KEFE starts hosting user content: that needs a takedown process (Australian Copyright Act safe-harbour requirements for carriage service providers) and a designated contact.
 
 ## 3. Third-party artwork and metadata
 
