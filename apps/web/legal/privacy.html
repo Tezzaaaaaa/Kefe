@@ -13,7 +13,7 @@
   <script type="module" crossorigin src="../assets/index-Cw2YJ3xJ.js"></script>
   <script type="module" crossorigin src="../assets/card-KDTlmZPI.js"></script>
   <script type="module" crossorigin src="../assets/shadcn-legal-BUC6_0tI.js"></script>
-  <link rel="stylesheet" crossorigin href="../assets/style-uPiZqe51.css">
+  <link rel="stylesheet" crossorigin href="../assets/style-DaW_x-ci.css">
 </head>
 <body class="kefe-legal-page">
 <main>
@@ -26,10 +26,10 @@
 <p>KEFE Visualiser ("KEFE") is a browser-based lyric video and music visualiser editor operated by [PLACEHOLDER: legal name or business name, ABN if any], Queensland, Australia. Contact: [PLACEHOLDER: email address].</p>
 
 <h2>The short version</h2>
-<p>KEFE runs in your browser. Your audio, video, lyrics and projects are processed on your device and are not uploaded to KEFE servers. The one exception is the optional song-recognition service described below, which a deployment operator can enable and which then receives a copy of an uploaded audio file. KEFE has no server accounts, no advertising and no analytics. It offers an optional device-local profile; that profile is not connected to KEFE servers and is not required to use the editor. Some features send limited information to third-party services, listed below.</p>
+<p>KEFE runs in your browser. Your editor projects, audio, video and lyrics are processed on your device and are not uploaded to KEFE project-storage servers; project/media cloud sync is not available. KEFE also offers optional email/password accounts through Supabase Auth. When you create or sign in to an account, the account details and display-name profile metadata are handled by Supabase, as described below. Social sign-in providers are currently disabled. The optional song-recognition service may also be enabled by a deployment operator and, when enabled, receives a copy of an uploaded audio file. KEFE has no advertising or analytics. Some features send limited information to third-party services, listed below.</p>
 
 <h2>What stays on your device</h2>
-<p>Media files you load and the videos you export are handled locally in your browser. Auto-sync performs speech recognition locally after downloading a model file; your audio is not sent anywhere for that feature. KEFE automatically saves your editor project on this device so it can be restored when you return. This can include project controls, lyrics and timing, metadata, and uploaded audio or video files. Project data is stored in your browser's local storage and IndexedDB; it is not sent to KEFE. Use the editor's Reset action to clear the saved project and its media, or clear this site's browser data. Browser storage can be cleared by the browser at any time and is not a backup. If you choose to create a local account, your name, email address and a salted password verifier are stored only in this browser's local storage. KEFE does not receive them. Signing out clears the local session; deleting the local account or clearing this site's browser data removes the profile.</p>
+<p>Media files you load and the videos you export are handled locally in your browser. Auto-sync performs speech recognition locally after downloading a model file; your audio is not sent anywhere for that feature. KEFE automatically saves your editor project on this device so it can be restored when you return. This can include project controls, lyrics and timing, metadata, and uploaded audio or video files. Project data is stored in your browser's local storage and IndexedDB; it is not sent to KEFE project storage. Use the editor's Reset action to clear the saved project and its media, or clear this site's browser data. Browser storage can be cleared by the browser at any time and is not a backup. If you create a KEFE account, your email address and display-name metadata are processed by Supabase Auth and a profile record is maintained in Supabase. The Supabase client persists the authentication session in this browser's local storage. Signing out ends the local session but does not delete the Supabase account or profile; account deletion needs a separate account-deletion process. Creating an account does not upload or sync your editor projects or media.</p>
 
 <h2>What is sent to third parties</h2>
 <div class="kefe-legal-table-mount" role="region" aria-label="Third-party services and data sent" tabindex="0">
@@ -40,6 +40,7 @@
 <tr><td>LRCLIB (lyrics lookup)</td><td>When you ask KEFE to find lyrics</td><td>Track title, artist, album, duration, plus your IP address</td></tr>
 <tr><td>jsDelivr (code delivery)</td><td>Only when you press Auto-sync, to load the Transformers.js library</td><td>Your IP address and browser details</td></tr>
 <tr><td>Hugging Face (speech model download)</td><td>Only when you press Auto-sync and the speech model is not already cached</td><td>Your IP address and browser details; your audio stays in the browser</td></tr>
+<tr><td>Supabase (authentication and profile)</td><td>Only when you create an account, sign in, update your display name, or sign out</td><td>Your email address, password during authentication, display-name metadata, authentication/session data, and technical request information such as IP address and browser details. Supabase processes the account and profile record; KEFE does not receive your password.</td></tr>
 <tr><td>GitHub Pages (hosting)</td><td>Whenever you open KEFE</td><td>Your IP address and browser details, logged by GitHub</td></tr>
 <tr><td>Song recognition (AudD)</td><td>Only if the operator of a particular KEFE deployment has configured a recognition endpoint, and only when you upload an audio file up to 10 MB</td><td>The audio file you chose, plus your IP address</td></tr>
 </tbody>
@@ -48,16 +49,16 @@
 <p>These services have their own privacy policies. We do not control what they do with the information. [PLACEHOLDER: remove rows for any service that is removed from the product before publishing.]</p>
 
 <h2>What we do not do</h2>
-<p>We do not sell personal information. We do not use cookies for tracking. We do not run advertising or analytics in the editor. The optional local account is stored on your device, is not a KEFE server account, and does not enable cloud sync.</p>
+<p>We do not sell personal information. We do not use cookies for tracking. We do not run advertising or analytics in the editor. Supabase accounts store authentication and profile information with Supabase, but KEFE does not currently offer cloud project or media sync. Social OAuth providers are disabled.</p>
 
 <h2>Children</h2>
 <p>KEFE is not directed at children under 13. If you believe a child has provided information through a third-party service via KEFE, contact us.</p>
 
 <h2>Your rights</h2>
-<p>We do not receive the optional local account information; it remains in your browser and is under your control. Apart from that local profile, we hold no personal information about you beyond what GitHub's hosting logs contain, and those are controlled by GitHub. If you want to ask us about privacy, or you are in Australia, the EU/UK or California and want to exercise a privacy right, contact us at the address above. Under Australian law you may also complain to the Office of the Australian Information Commissioner (oaic.gov.au).</p>
+<p>KEFE does not operate project/media cloud storage. Account information is processed by Supabase as a service provider; review Supabase's privacy terms and the operator's deployed project settings for details about processing location, retention, and deletion. The operator must document and provide an account-deletion process before this policy is published. If you want to ask us about privacy, or you are in Australia, the EU/UK or California and want to exercise a privacy right, contact us at the address above. Under Australian law you may also complain to the Office of the Australian Information Commissioner (oaic.gov.au).</p>
 
 <h2>Changes</h2>
-<p>If KEFE adds server accounts, payments, cloud storage or sharing, this policy will be updated before those features launch.</p>
+<p>If KEFE adds project/media cloud storage, sharing or billing, this policy will be updated before those features launch. This draft must be completed with the operator's legal details, contact information, current Supabase project settings, account-deletion process, and applicable retention periods before publication.</p>
 </div>
 </main>
 </body>
