@@ -76,7 +76,7 @@ Do not treat the presence of a shadcn class, bridge, or data-slot attribute as p
 | Reduced motion | Partial | Not run | Open |
 | Performance and media loading | Not measured | Not run | Open |
 | SEO, metadata, and content | Partial | Not run | Open |
-| Privacy/account capability messaging | Source-confirmed | Not run | Review copy |
+| Authentication, profile, and sync messaging | Source-confirmed; UI promises cross-device sync without project-sync code found; social OAuth disabled | Not run | P0 — reconcile product copy and privacy disclosures |
 | Regression and export workflows | Test inventory only | Not run | Open |
 
 ## Required browser matrix
