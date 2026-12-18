@@ -72,7 +72,8 @@ If cloud storage, sharing or billing are added (`apps/api`, `packages/db`, Strip
 
 1. Keep LRCLIB as the only lyric source, or remove auto-fetch / license lyrics? (item 1)
 2. Operator identity for Terms and Privacy: legal name or business name, ABN if any, contact email.
-3. Confirm the deployed Supabase account configuration and account-deletion process; decide whether accounts should remain enabled until the privacy notice is approved. (item 5)\n4. Will project sync, cloud storage or payments ship? (changes items 2 and 5)
+3. Confirm the deployed Supabase account configuration and account-deletion process; decide whether accounts should remain enabled until the privacy notice is approved. (item 5)
+4. Will project sync, cloud storage or payments ship? (changes items 2 and 5)
 5. Are you happy to rename the brand-named effects? (item 4)
 
 ## What is in this change
