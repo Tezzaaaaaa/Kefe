@@ -37,6 +37,9 @@ jobs:
         env:
           KEFE_TEST_BROWSERS: chromium,webkit
         run: bash .github/scripts/run-with-diagnostics.sh pnpm test:browser
+      - name: Capture responsive design evidence
+        if: ${{ !inputs.publish_mode }}
+        run: node apps/web/scripts/browser-shadcn-design-evidence.cjs
       - name: Focused editor browser regressions
         if: ${{ inputs.publish_mode }}
         env:
