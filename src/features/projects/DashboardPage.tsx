@@ -60,17 +60,19 @@ export function DashboardPage() {
 
   return (
     <div className="mx-auto w-full max-w-[var(--page-max)] px-4 py-6 sm:px-6 lg:px-8 lg:py-9">
-      <header className="flex flex-col gap-4 border-b border-[var(--border-subtle)] pb-6 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0">
-          <KefeAnimatedLogo className="h-9 sm:h-11" />
-          <p className="eyebrow mt-4">Local workspace</p>
-          <h1 className="mt-1.5 text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">Studio</h1>
-          <p className="mt-1 max-w-xl text-sm leading-relaxed text-[var(--text-secondary)]">
+      <header className="flex flex-col items-center gap-3 border-b border-[var(--border-subtle)] pb-7 text-center">
+        <KefeAnimatedLogo className="h-16 sm:h-20" />
+        <div className="flex flex-col items-center">
+          <p className="eyebrow">Local workspace</p>
+          <h1 className="mt-1.5 text-3xl font-semibold tracking-[-0.02em] text-[var(--text-primary)] sm:text-[2rem]">
+            Studio
+          </h1>
+          <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-[var(--text-secondary)]">
             Compose a lyric video from your audio, typography, backgrounds and audio-reactive visuals. Everything
             is stored in this browser.
           </p>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="mt-1 flex flex-wrap items-center justify-center gap-2">
           <Button variant="outline" onClick={() => navigate({ name: 'projects' })}>
             All projects
           </Button>
