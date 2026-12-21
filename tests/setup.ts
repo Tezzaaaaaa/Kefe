@@ -20,6 +20,20 @@ Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
   },
 });
 
+// jsdom does not implement media playback. The library previews call play()
+// when a card scrolls into view, so give every test a resolved, silent stub.
+Object.defineProperty(HTMLMediaElement.prototype, 'play', {
+  configurable: true,
+  writable: true,
+  value: () => Promise.resolve(),
+});
+
+Object.defineProperty(HTMLMediaElement.prototype, 'pause', {
+  configurable: true,
+  writable: true,
+  value: () => undefined,
+});
+
 Object.defineProperty(HTMLCanvasElement.prototype, 'toBlob', {
   configurable: true,
   value(callback: (blob: Blob | null) => void) {

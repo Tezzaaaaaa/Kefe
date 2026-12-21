@@ -3,7 +3,8 @@ import tseslint from 'typescript-eslint';
 import reactHooks from 'eslint-plugin-react-hooks';
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules', 'coverage'] },
+  // `scripts/loops` is a Node-only media generator with optional dev deps.
+  { ignores: ['dist', 'node_modules', 'coverage', 'scripts/loops'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

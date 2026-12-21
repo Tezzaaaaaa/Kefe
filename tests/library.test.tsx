@@ -48,6 +48,35 @@ describe('footage library', () => {
     expect(screen.getByText(/never downloaded automatically/i)).toBeInTheDocument();
   });
 
+  it('plays the ten bundled 4K loops in motion', async () => {
+    render(<App />);
+    await screen.findByRole('heading', { level: 1, name: 'Footage library' });
+
+    const region = screen.getByRole('region', { name: 'Motion loops' });
+    const videos = [...region.querySelectorAll('video')];
+    expect(videos).toHaveLength(10);
+    for (const video of videos) {
+      expect(video.loop).toBe(true);
+      expect(video.muted).toBe(true);
+      expect(video.autoplay).toBe(false);
+      expect(video.getAttribute('playsinline')).not.toBeNull();
+      expect(video.getAttribute('src')).toMatch(/\/footage\/loops\/[a-z0-9-]+-preview\.webm$/);
+      expect(video.getAttribute('poster')).toMatch(/\/footage\/loops\/[a-z0-9-]+-poster\.jpg$/);
+    }
+
+    const masters = within(region).getAllByRole('link', { name: /open 4k loop/i });
+    expect(masters).toHaveLength(10);
+    for (const link of masters) {
+      expect(link.getAttribute('href')).toMatch(/\/footage\/loops\/[a-z0-9-]+-4k\.webm$/);
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(link.getAttribute('rel')).toContain('noopener');
+      expect(link.getAttribute('rel')).toContain('noreferrer');
+    }
+
+    // Every loop card is a real bundled clip, never an external search.
+    expect(within(region).queryByText(/search on pexels/i)).not.toBeInTheDocument();
+  });
+
   it('starts a project from a procedural background', async () => {
     const user = userEvent.setup();
     render(<App />);

@@ -27,6 +27,7 @@ import {
   FOOTAGE_ENTRIES,
   FOOTAGE_SECTIONS,
   filterFootage,
+  loopMediaUrl,
   type FootageEntry,
   type FootageFilters,
   type FootageSection,
@@ -41,10 +42,12 @@ import type { StoredAsset } from '@/data/projectRepository';
 import type { ProjectDocument } from '@/domain/project';
 import { formatBytes } from '@/lib/format';
 import { cn } from '@/lib/cn';
+import { LoopThumb } from './LoopThumb';
 import { RendererThumb } from './RendererThumb';
 import { backgroundPreviewFrame } from './previewFrames';
 
 const SECTION_LABEL: Record<FootageSection, string> = {
+  loops: 'Motion loops',
   stock: 'Stock footage',
   ambient: 'Ambient backgrounds',
   assets: 'Visual assets',
@@ -82,7 +85,7 @@ export function FootageLibraryPage() {
   const results = React.useMemo(() => filterFootage(FOOTAGE_ENTRIES, filters), [filters]);
   const grouped = React.useMemo(() => {
     const map = new Map<FootageSection, FootageEntry[]>();
-    for (const section of ['stock', 'ambient', 'assets'] as FootageSection[]) {
+    for (const section of FOOTAGE_SECTIONS.map((item) => item.id)) {
       const entries = results.filter((entry) => entry.section === section);
       if (entries.length > 0) map.set(section, entries);
     }
@@ -213,6 +216,7 @@ export function FootageLibraryPage() {
             onValueChange={(value) => update('kind', value as FootageFilters['kind'])}
             options={[
               { value: 'all', label: 'Any source' },
+              { value: 'local-loop', label: 'Bundled 4K loop' },
               { value: 'procedural', label: 'Procedural (local)' },
               { value: 'external', label: 'External (Pexels)' },
             ]}
@@ -272,6 +276,7 @@ export function FootageLibraryPage() {
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {entries.map((entry) => {
                   const preset = entry.presetId ? getBackground(entry.presetId) : null;
+                  const loopSlug = entry.kind === 'local-loop' ? entry.loopSlug : undefined;
                   return (
                     <Card key={entry.id} className="flex min-w-0 flex-col overflow-hidden">
                       {preset ? (
@@ -279,6 +284,12 @@ export function FootageLibraryPage() {
                           draw={backgroundPreviewFrame(preset)}
                           label={`Procedural ${entry.title} preview`}
                           cycle={9}
+                        />
+                      ) : loopSlug ? (
+                        <LoopThumb
+                          src={loopMediaUrl(loopSlug, 'preview')}
+                          poster={loopMediaUrl(loopSlug, 'poster')}
+                          label={`${entry.title} preview`}
                         />
                       ) : (
                         <div className="relative flex aspect-[16/9] items-center justify-center bg-[var(--surface-inset)]">
@@ -293,8 +304,8 @@ export function FootageLibraryPage() {
                           <h3 className="min-w-0 flex-1 text-sm font-medium text-[var(--text-primary)]">
                             {entry.title}
                           </h3>
-                          <Badge tone={entry.kind === 'procedural' ? 'success' : 'outline'}>
-                            {entry.kind === 'procedural' ? 'Local' : 'External'}
+                          <Badge tone={entry.kind === 'external' ? 'outline' : 'success'}>
+                            {entry.kind === 'external' ? 'External' : entry.kind === 'local-loop' ? 'Bundled' : 'Local'}
                           </Badge>
                         </div>
                         <p className="text-2xs leading-relaxed text-[var(--text-tertiary)]">{entry.description}</p>
@@ -320,7 +331,17 @@ export function FootageLibraryPage() {
                         <p className="mt-auto truncate pt-1 text-2xs text-[var(--text-tertiary)]" title={entry.licence}>
                           {entry.source} · {entry.licence}
                         </p>
-                        {entry.kind === 'procedural' ? (
+                        {entry.kind === 'local-loop' && entry.loopSlug ? (
+                          <a
+                            href={loopMediaUrl(entry.loopSlug, 'master')}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex h-[26px] items-center gap-1.5 self-start rounded-[var(--r-sm)] border border-[var(--border-strong)] px-2 text-xs text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-3)]"
+                          >
+                            Open 4K loop
+                            <ArrowUpRight className="size-3" aria-hidden="true" />
+                          </a>
+                        ) : entry.kind === 'procedural' ? (
                           <Button
                             size="sm"
                             variant="secondary"
@@ -404,9 +425,10 @@ export function FootageLibraryPage() {
       <footer className="mt-8 flex items-start gap-2 rounded-[var(--r-md)] border border-[var(--border-subtle)] bg-[var(--surface-2)] p-3">
         <Info className="mt-0.5 size-3.5 shrink-0 text-[var(--text-tertiary)]" aria-hidden="true" />
         <p className="text-2xs leading-relaxed text-[var(--text-tertiary)]">
-          External links open Pexels in a new tab. Kefe Studio cannot verify the availability, dimensions or
-          licensing of individual clips; check the source page before publishing. Procedural entries are rendered
-          locally by Kefe Studio's own background engine and require no download.
+          Motion loops are original 4K clips rendered by Kefe Studio and bundled with the app: they autoplay muted in
+          this library and may be opened at full resolution. External links open Pexels in a new tab; Kefe Studio
+          cannot verify the availability, dimensions or licensing of individual stock clips — check the source page
+          before publishing. Procedural entries are rendered locally by Kefe Studio's own background engine.
         </p>
       </footer>
     </div>
