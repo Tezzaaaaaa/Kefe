@@ -38,7 +38,7 @@ export function MediaStep() {
   const [dragActive, setDragActive] = React.useState(false);
   const [confirmRemove, setConfirmRemove] = React.useState(false);
 
-  const handleFiles = async (files: FileList | null) => {
+  const handleFiles = async (files: FileList | File[] | null) => {
     if (!files || files.length === 0) return;
     if (files.length > 1) {
       toast({
@@ -71,7 +71,10 @@ export function MediaStep() {
           className="sr-only"
           aria-label="Choose an audio or video file"
           onChange={(event) => {
-            const files = event.target.files;
+            // Snapshot before clearing: in Chrome and Safari the FileList is
+            // live, so resetting `value` empties it and the import would see
+            // zero files. The File objects themselves survive the reset.
+            const files = event.target.files ? Array.from(event.target.files) : null;
             event.target.value = '';
             void handleFiles(files);
           }}
