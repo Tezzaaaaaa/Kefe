@@ -9,6 +9,7 @@ import type { AudioBands, BackgroundRenderer, LyricRenderer, VisualiserRenderer 
 import type { LyricView } from '@/engine/contracts';
 import { defaultTypography } from '@/domain/project';
 import { fontStackFor } from '@/features/typography/fonts';
+import { applyStageFinish } from '@/engine/finish';
 
 const DEMO_LINE = 'Hold the light';
 const DEMO_NEXT = 'until it answers';
@@ -26,7 +27,11 @@ function demoBands(time: number): AudioBands {
     treble: 0.1 + pulse * 0.1,
     beat: Math.max(0, Math.sin(time * 3.1)) ** 8,
     spectrum,
-    wave: Array.from({ length: 128 }, (_, index) => 0.5 + Math.sin(index * 0.2 + time * 2) * 0.05 * pulse),
+    wave: Array.from({ length: 128 }, (_, index) => {
+      const carrier = Math.sin(index * 0.17 + time * 2.4) * 0.62 + Math.sin(index * 0.43 - time * 1.3) * 0.24;
+      const envelope = 0.55 + 0.45 * Math.sin((index / 128) * Math.PI);
+      return 0.5 + carrier * envelope * (0.1 + pulse * 0.16);
+    }),
   };
 }
 
@@ -65,6 +70,15 @@ export function effectPreviewFrame(
       reduceMotion: false,
       line: demoLine(cycleTime + time, 4),
     });
+    const audio = demoBands(cycleTime);
+    applyStageFinish(ctx, {
+      width,
+      height,
+      time: cycleTime + time,
+      reduceMotion: false,
+      accent: typography.accentColor,
+      level: audio.level,
+    });
   };
 }
 
@@ -83,6 +97,14 @@ export function backgroundPreviewFrame(renderer: BackgroundRenderer, time = 0) {
       video: null,
       reduceMotion: false,
     });
+    applyStageFinish(ctx, {
+      width,
+      height,
+      time: cycleTime,
+      reduceMotion: false,
+      accent: defaultTypography().accentColor,
+      level: demoBands(cycleTime).level,
+    });
   };
 }
 
@@ -100,6 +122,14 @@ export function visualiserPreviewFrame(renderer: VisualiserRenderer, time = 0) {
       fontStack: fontStackFor(defaultTypography().familyId),
       video: null,
       reduceMotion: false,
+    });
+    applyStageFinish(ctx, {
+      width,
+      height,
+      time: cycleTime,
+      reduceMotion: false,
+      accent: defaultTypography().accentColor,
+      level: demoBands(cycleTime).level,
     });
   };
 }

@@ -16,18 +16,18 @@ function makeRepository() {
 }
 
 const EFFECT_IDS = [
-  'freehand',
-  'neon-3d',
-  'title-sequence',
-  'chromatic-split',
-  'anamorphic',
-  'liquid-ink',
-  'cyber-hud',
-  'crt-phosphor',
-  'aurora-wave',
-  'kinetic-pop',
+  'void',
+  'script',
+  'brat',
+  'scrawl',
+  'bubblegum',
+  'spin',
+  'ink',
   'typewriter',
-  'velvet-shadow',
+  'glitch',
+  'cyber-hud',
+  'anamorphic-streak',
+  'lets-boil',
 ];
 
 const VISUALISER_IDS = [
@@ -58,11 +58,12 @@ describe('ported effect and visualiser suites', () => {
     expect(new Set(effects.map((effect) => effect.id)).size).toBe(effects.length);
     expect(new Set(visualisers.map((visualiser) => visualiser.id)).size).toBe(visualisers.length);
 
-    const freehand = effects.find((effect) => effect.id === 'freehand');
-    expect(freehand?.defaultConfig.wobble).toBe(1);
-    expect(freehand?.controls.some((control) => control.key === 'grain')).toBe(true);
-    expect(effects.find((effect) => effect.id === 'neon-3d')?.category).toBe('Signature');
-    expect(effects.find((effect) => effect.id === 'crt-phosphor')?.category).toBe('Retro');
+    expect(effects).toHaveLength(105);
+    expect(effects[0]?.id).toBe('void');
+    expect(effects[0]?.category).toBe('Signature');
+    expect(effects.find((effect) => effect.id === 'script')?.category).toBe('Signature');
+    expect(effects.find((effect) => effect.id === 'cyber-hud')?.category).toBe('LyricFX');
+    expect(effects.find((effect) => effect.id === 'lets-boil')?.category).toBe('Classic');
     expect(visualisers.find((visualiser) => visualiser.id === 'fluid-aurora')?.category).toBe('Ethereal');
     expect(visualisers.find((visualiser) => visualiser.id === 'vinyl-turntable')?.category).toBe('Object');
   });
@@ -74,13 +75,13 @@ describe('ported effect and visualiser suites', () => {
     await screen.findByRole('heading', { level: 1, name: 'Lyric treatments' });
 
     const total = listLyricEffects().length;
-    await user.type(screen.getByLabelText('Filter treatments'), 'neon 3d');
+    await user.type(screen.getByLabelText('Filter treatments'), 'bubblegum');
     expect(await screen.findByText(`1 of ${total} treatments`)).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: 'Neon 3D' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Bubblegum' })).toBeInTheDocument();
 
     await user.clear(screen.getByLabelText('Filter treatments'));
-    await user.click(screen.getByRole('button', { name: 'Signature' }));
-    expect(await screen.findByText(`3 of ${total} treatments`)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'LyricFX' }));
+    expect(await screen.findByText(`34 of ${total} treatments`)).toBeInTheDocument();
   });
 
   it('creates a project from a ported visualiser', async () => {
@@ -106,14 +107,15 @@ describe('ported effect and visualiser suites', () => {
     });
   });
 
-  it('loads the two marker families used by the Freehand port', () => {
+  it('loads the display families used by the imported catalogue', () => {
     const html = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8');
-    expect(html).toContain('family=Permanent+Marker');
-    expect(html).toContain('family=Caveat+Brush');
+    expect(html).toContain('family=Indie+Flower');
+    expect(html).toContain('family=Bodoni+Moda');
+    expect(html).toContain('family=Titan+One');
   });
 
   it('ships the ports as canvas code with no embedded frames, scripts or remote assets', () => {
-    for (const path of ['src/features/effects/renderers/signature.ts', 'src/features/visualisers/scenes.ts']) {
+    for (const path of ['src/features/effects/renderers/imported/signature.ts', 'src/features/effects/renderers/imported/premium.ts', 'src/features/effects/renderers/imported/lyricfx.ts', 'src/features/effects/renderers/imported/classic.ts', 'src/features/visualisers/scenes.ts']) {
       const source = readFileSync(resolve(process.cwd(), path), 'utf8');
       expect(source).not.toMatch(/<iframe|createElement\(['"]script|eval\(|https?:\/\//);
       expect(source).not.toMatch(/\.(png|jpe?g|webp|mp4|webm)['"]/i);

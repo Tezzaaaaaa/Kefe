@@ -4,7 +4,10 @@ import { readBoolean, readNumber, readString } from '@/engine/contracts';
 import { applyCasing, drawTrackedText, fontSpec, withAlpha } from '@/engine/text';
 import { nearestWeight } from '@/features/typography/fonts';
 import {
+  drawAccentHalo,
   drawBlock,
+  drawFrameMarks,
+  drawStageScrim,
   easeInOutCubic,
   easeOutCubic,
   hashNoise,
@@ -45,12 +48,32 @@ const chains: LyricRenderer = {
     ctx.globalAlpha = exit;
     ctx.translate(jitter * (hashNoise(Math.floor(frame.time * 60)) - 0.5), jitter * (hashNoise(Math.floor(frame.time * 60) + 7) - 0.5));
 
+    drawStageScrim(frame, 0.18 + audio.level * 0.04, 0.3);
+    drawAccentHalo(frame, prepared.anchor, width * 0.5, typography.accentColor, 0.1 + audio.beat * 0.08);
+    drawFrameMarks(frame, typography.color, 0.18);
+
     if (bar) {
-      const barHeight = size * 0.08;
-      ctx.fillStyle = withAlpha(typography.accentColor, 0.85);
-      const barY = prepared.anchor - size * 0.15;
-      ctx.fillRect(width * 0.08, barY, width * 0.84 * Math.min(1, prepared.elapsed / 0.35 + 0.05), Math.max(2, barHeight));
+      const barHeight = Math.max(2, size * 0.045);
+      const barWidth = width * 0.84;
+      const barY = prepared.anchor - prepared.layout.totalHeight / 2 - size * 0.36;
+      const gradient = ctx.createLinearGradient(width * 0.08, 0, width * 0.92, 0);
+      gradient.addColorStop(0, withAlpha(typography.accentColor, 0));
+      gradient.addColorStop(0.15, withAlpha(typography.accentColor, 0.9));
+      gradient.addColorStop(0.85, withAlpha(typography.accentColor, 0.9));
+      gradient.addColorStop(1, withAlpha(typography.accentColor, 0));
+      ctx.fillStyle = gradient;
+      ctx.shadowColor = typography.accentColor;
+      ctx.shadowBlur = barHeight * 5;
+      ctx.fillRect(width * 0.08, barY, barWidth * Math.min(1, prepared.elapsed / 0.35 + 0.05), barHeight);
+      ctx.shadowBlur = 0;
+      const lowerY = prepared.anchor + prepared.layout.totalHeight / 2 + size * 0.22;
+      ctx.fillStyle = withAlpha(typography.accentColor, 0.38);
+      ctx.fillRect(width * 0.2, lowerY, barWidth * 0.6, Math.max(1, barHeight * 0.35));
     }
+
+    // Chromatic fringe gives the neon a lens, not just a CSS glow.
+    drawBlock(frame, prepared, { fill: withAlpha('#ff2d55', 0.32), offsetX: -size * 0.012, alpha: 0.55 });
+    drawBlock(frame, prepared, { fill: withAlpha('#22d3ee', 0.28), offsetX: size * 0.012, alpha: 0.55 });
 
     // Neon underlay + crisp overlay: real two-pass glow rather than a filter.
     const glowBlur = glow * size * 0.65;
@@ -64,6 +87,13 @@ const chains: LyricRenderer = {
       fill: typography.color,
       alpha: 0.92,
       scale: 1 + audio.bass * 0.008,
+    });
+    // A hot edge keeps the tube-like material read at small sizes.
+    drawBlock(frame, prepared, {
+      fill: withAlpha(typography.color, 0.35),
+      alpha: 0.6,
+      scale: 1 + audio.bass * 0.008,
+      offsetY: -size * 0.006,
     });
 
     // Per-word accent ticks: a small, deliberate detail tied to line progress.
@@ -252,16 +282,54 @@ const typePair: LyricRenderer = {
     ctx.rotate(rotation);
     ctx.translate(0, (1 - fadeIn) * 18);
 
+    // A second, slightly rotated sheet makes the card feel physically stacked.
+    ctx.save();
+    ctx.rotate((1.4 * Math.PI) / 180);
+    ctx.translate(cardWidth * 0.018, cardHeight * 0.024);
+    ctx.fillStyle = '#d8cfc0';
+    ctx.shadowColor = 'rgba(0,0,0,0.32)';
+    ctx.shadowBlur = height * 0.04;
+    ctx.shadowOffsetY = height * 0.012;
+    roundRectPath(ctx, -cardWidth / 2, -cardHeight / 2, cardWidth, cardHeight, Math.min(4, width * 0.004));
+    ctx.fill();
+    ctx.restore();
+
     // Card shadow then card.
-    ctx.shadowColor = 'rgba(0,0,0,0.4)';
-    ctx.shadowBlur = height * 0.06;
-    ctx.shadowOffsetY = height * 0.02;
+    ctx.shadowColor = 'rgba(0,0,0,0.45)';
+    ctx.shadowBlur = height * 0.07;
+    ctx.shadowOffsetY = height * 0.022;
     ctx.fillStyle = paper;
     roundRectPath(ctx, -cardWidth / 2, -cardHeight / 2, cardWidth, cardHeight, Math.min(4, width * 0.004));
     ctx.fill();
     ctx.shadowColor = 'transparent';
     ctx.shadowBlur = 0;
     ctx.shadowOffsetY = 0;
+
+    // Paper is a material: a fine inset border, a fold of light and a
+    // letterpress edge make the card read as an object rather than a rectangle.
+    const fold = ctx.createLinearGradient(-cardWidth / 2, -cardHeight / 2, cardWidth / 2, cardHeight / 2);
+    fold.addColorStop(0, 'rgba(255,255,255,0.2)');
+    fold.addColorStop(0.35, 'rgba(255,255,255,0)');
+    fold.addColorStop(0.72, 'rgba(120,90,60,0.045)');
+    fold.addColorStop(1, 'rgba(255,255,255,0.12)');
+    ctx.fillStyle = fold;
+    roundRectPath(ctx, -cardWidth / 2, -cardHeight / 2, cardWidth, cardHeight, Math.min(4, width * 0.004));
+    ctx.fill();
+    ctx.strokeStyle = withAlpha(ink, 0.12);
+    ctx.lineWidth = 1;
+    roundRectPath(
+      ctx,
+      -cardWidth / 2 + cardWidth * 0.025,
+      -cardHeight / 2 + cardHeight * 0.04,
+      cardWidth * 0.95,
+      cardHeight * 0.92,
+      Math.min(2, width * 0.002),
+    );
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+    ctx.lineWidth = Math.max(0.8, width * 0.0008);
+    roundRectPath(ctx, -cardWidth / 2, -cardHeight / 2, cardWidth, cardHeight, Math.min(4, width * 0.004));
+    ctx.stroke();
 
     // Paper grain.
     if (texture > 0.01) {
@@ -326,6 +394,14 @@ const typePair: LyricRenderer = {
     ctx.fillText(String(Math.max(1, line.index + 1)).padStart(2, '0'), -cardWidth / 2 + cardWidth * 0.06, -cardHeight / 2 + cardHeight * 0.09);
     ctx.textAlign = 'right';
     ctx.fillText('KEFE STUDIO', cardWidth / 2 - cardWidth * 0.06, cardHeight / 2 - cardHeight * 0.07);
+
+    // A thin accent rule and edition mark give the footer a designed baseline.
+    ctx.strokeStyle = withAlpha(accent, 0.7);
+    ctx.lineWidth = Math.max(1, width * 0.0012);
+    ctx.beginPath();
+    ctx.moveTo(-cardWidth / 2 + cardWidth * 0.06, cardHeight / 2 - cardHeight * 0.135);
+    ctx.lineTo(-cardWidth / 2 + cardWidth * 0.3, cardHeight / 2 - cardHeight * 0.135);
+    ctx.stroke();
 
     ctx.restore();
   },

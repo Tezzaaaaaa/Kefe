@@ -96,12 +96,16 @@ export interface LyricFrame extends FrameBase {
 
 export interface LyricRenderer {
   kind: 'lyric';
+  /** Kept registered for old projects but omitted from the catalogue. */
+  hidden?: boolean;
   id: string;
   name: string;
   description: string;
   category: string;
   controls: ControlDefinition[];
   defaultConfig: LayerConfig;
+  /** Loop length used by catalogue previews, in seconds. */
+  previewCycle?: number;
   draw: (frame: LyricFrame) => void;
 }
 

@@ -90,7 +90,7 @@ export function EffectsLibraryPage() {
               <RendererThumb
                 draw={effectPreviewFrame(effect, 0, PREVIEW_TYPOGRAPHY)}
                 label={`${effect.name} treatment preview`}
-                cycle={4}
+                cycle={effect.previewCycle ?? 4}
               />
               <div className="flex flex-1 flex-col gap-2 border-t border-[var(--border-subtle)] p-3.5">
                 <div className="flex items-center gap-2">

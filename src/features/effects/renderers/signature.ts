@@ -15,11 +15,37 @@ import { drawFreehand, drawNeon, layoutFreehand, layoutNeon } from './lettering'
 import { drawTitleSequence, TITLE_THEMES, titleTheme } from './titleSequence';
 import {
   alignmentX,
+  drawAccentHalo,
   drawBlock,
+  drawFrameMarks,
+  drawScanlines,
+  drawStageScrim,
   easeOutCubic,
+  hashNoise,
   prepareLine,
+  roundRectPath,
   type PreparedLine,
 } from '../shared';
+
+function noise(seed: number): number {
+  const value = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+  return value - Math.floor(value);
+}
+
+function mixColour(a: string, b: string, amount: number): string {
+  const parse = (hex: string): number => Number.parseInt(hex.replace('#', ''), 16);
+  const av = parse(a);
+  const bv = parse(b);
+  if (!Number.isFinite(av) || !Number.isFinite(bv)) return a;
+  const ar = (av >> 16) & 255;
+  const ag = (av >> 8) & 255;
+  const ab = av & 255;
+  const br = (bv >> 16) & 255;
+  const bg = (bv >> 8) & 255;
+  const bb = bv & 255;
+  const t = Math.max(0, Math.min(1, amount));
+  return `rgb(${Math.round(ar + (br - ar) * t)},${Math.round(ag + (bg - ag) * t)},${Math.round(ab + (bb - ab) * t)})`;
+}
 
 function clamp01(value: number): number {
   return Math.max(0, Math.min(1, value));
@@ -411,6 +437,9 @@ const chromatic: LyricRenderer = {
 
     ctx.save();
     ctx.globalAlpha *= alpha;
+    drawStageScrim(frame, 0.12, 0.28);
+    drawAccentHalo(frame, prepared.anchor, frame.width * 0.4, pink, 0.06);
+    drawFrameMarks(frame, typography.color, 0.12);
     ctx.translate(dx, dy);
     ctx.save();
     ctx.translate(-offset, 0);
@@ -421,6 +450,36 @@ const chromatic: LyricRenderer = {
     drawBlock(frame, prepared, { fill: cyan, alpha: 0.9 });
     ctx.restore();
     drawBlock(frame, prepared, { fill: typography.color });
+
+    // Broadcast glitch slices: a few horizontal bands tear independently
+    // while the whole plate jitters, then snap back with the image.
+    if (jitter > 0.02 && step) {
+      const total = prepared.layout.totalHeight;
+      const top = prepared.anchor - total / 2;
+      for (let slice = 0; slice < 3; slice += 1) {
+        const y = top + hashNoise(frame.time * 7 + slice * 3.1) * total;
+        const h = Math.max(2, total * (0.06 + hashNoise(slice + frame.time) * 0.1));
+        const shift = (hashNoise(frame.time * 13 + slice * 5.7) - 0.5) * size * 0.12 * jitter;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, y, frame.width, h);
+        ctx.clip();
+        ctx.globalAlpha *= 0.7;
+        ctx.translate(shift, 0);
+        drawBlock(frame, prepared, { fill: slice === 1 ? cyan : pink, alpha: 0.75 });
+        ctx.restore();
+      }
+    }
+
+    drawScanlines(
+      frame,
+      prepared.anchor - prepared.layout.totalHeight * 0.7,
+      prepared.anchor + prepared.layout.totalHeight * 0.7,
+      0,
+      frame.width,
+      0.22,
+      4,
+    );
     ctx.restore();
   },
 };
@@ -454,6 +513,8 @@ const anamorphic: LyricRenderer = {
 
     ctx.save();
     ctx.globalAlpha *= alpha;
+    drawStageScrim(frame, 0.14, 0.3);
+    drawFrameMarks(frame, typography.color, 0.14);
     drawBlock(frame, prepared, { fill: typography.color });
 
     // The card is a 200%-wide pseudo-element travelling from left:-100% to
@@ -464,6 +525,7 @@ const anamorphic: LyricRenderer = {
     const centre = (eased * 2 - 0) * width;
     const height = Math.max(2, size * 0.025);
     const y = prepared.anchor;
+    const flare = Math.sin(progress * Math.PI);
 
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
@@ -477,6 +539,31 @@ const anamorphic: LyricRenderer = {
     ctx.shadowColor = colour;
     ctx.shadowBlur = 10 * glow * (size / 13);
     ctx.fillRect(centre - span / 2, y - height / 2, span, height);
+
+    // A real lens flare: soft core, anamorphic haze, vertical spike and
+    // aperture ghosts along the optical axis.
+    const core = ctx.createRadialGradient(centre, y, 0, centre, y, size * 1.5);
+    core.addColorStop(0, `rgba(255,255,255,${0.75 * flare})`);
+    core.addColorStop(0.16, withAlpha(colour, 0.5 * flare));
+    core.addColorStop(0.5, withAlpha(colour, 0.14 * flare));
+    core.addColorStop(1, withAlpha(colour, 0));
+    ctx.fillStyle = core;
+    ctx.fillRect(centre - size * 2, y - size * 2, size * 4, size * 4);
+
+    ctx.fillStyle = withAlpha(colour, 0.5 * flare);
+    ctx.fillRect(centre - 1, y - size * 1.9, Math.max(1.5, size * 0.008), size * 3.8);
+    for (let ghost = 1; ghost <= 3; ghost += 1) {
+      const gx = centre - ghost * size * 0.75;
+      const radius = size * (0.08 + ghost * 0.055);
+      const ghostGradient = ctx.createRadialGradient(gx, y, 0, gx, y, radius);
+      ghostGradient.addColorStop(0, withAlpha(ghost % 2 === 0 ? colour : '#ffffff', 0.22 * flare));
+      ghostGradient.addColorStop(0.7, withAlpha(colour, 0.08 * flare));
+      ghostGradient.addColorStop(1, withAlpha(colour, 0));
+      ctx.fillStyle = ghostGradient;
+      ctx.beginPath();
+      ctx.arc(gx, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
     ctx.restore();
   },
@@ -518,6 +605,28 @@ const liquidInk: LyricRenderer = {
     const amount = morphing ? eased : 1 - eased;
     const blur = maxBlur * (size / 13) * amount;
 
+    drawStageScrim(frame, 0.1, 0.28);
+    drawAccentHalo(frame, prepared.anchor, frame.width * 0.4, typography.accentColor, 0.05 + frame.audio.level * 0.05);
+
+    // Wet-on-wet bleed: two chromatic ghosts sit under the crisp ink, so the
+    // type looks printed into a surface even before the morph begins.
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+    ctx.filter = `blur(${Math.max(2, maxBlur * (size / 13) * 0.9).toFixed(2)}px)`;
+    drawBlock(frame, prepared, {
+      fill: typography.accentColor,
+      alpha: 0.24,
+      offsetX: -size * 0.035,
+      offsetY: size * 0.02,
+    });
+    drawBlock(frame, prepared, {
+      fill: typography.color,
+      alpha: 0.18,
+      offsetX: size * 0.045,
+      offsetY: -size * 0.012,
+    });
+    ctx.restore();
+
     ctx.save();
     ctx.globalAlpha *= alpha * (1 - (1 - dim) * amount);
     if (blur > 0.2) {
@@ -527,7 +636,8 @@ const liquidInk: LyricRenderer = {
         // Canvas filter unsupported; opacity still carries the morph.
       }
     }
-    drawBlock(frame, prepared, { fill: typography.color });
+    drawBlock(frame, prepared, { fill: typography.color, alpha: 0.92 });
+    drawBlock(frame, prepared, { fill: withAlpha(typography.color, 0.55), offsetY: -size * 0.006 });
     ctx.restore();
     ctx.filter = 'none';
   },
@@ -559,7 +669,7 @@ const cyberHud: LyricRenderer = {
       },
     );
     if (!prepared.visible) return;
-    const { ctx, width, time } = frame;
+    const { ctx, width, time, line } = frame;
     const accent = String(frame.config.accent ?? '#fbbf24');
     const frameOn = readBoolean(frame.config, 'frame', true);
     const cursor = readBoolean(frame.config, 'cursor', true);
@@ -575,18 +685,81 @@ const cyberHud: LyricRenderer = {
 
     ctx.save();
     ctx.globalAlpha *= alpha;
+    drawStageScrim(frame, 0.16, 0.28);
+    drawAccentHalo(frame, prepared.anchor, frame.width * 0.38, accent, 0.06);
     if (frameOn) {
-      ctx.fillStyle = withAlpha(accent, 0.05);
+      const panel = ctx.createLinearGradient(left, top, right, bottom);
+      panel.addColorStop(0, withAlpha(accent, 0.09));
+      panel.addColorStop(0.5, withAlpha(accent, 0.035));
+      panel.addColorStop(1, withAlpha(accent, 0.07));
+      ctx.fillStyle = panel;
       ctx.fillRect(left, top, right - left, bottom - top);
+
+      // Interior coordinate grid.
+      ctx.strokeStyle = withAlpha(accent, 0.14);
+      ctx.lineWidth = Math.max(0.6, size * 0.006);
+      for (let x = left + size * 0.5; x < right; x += size * 0.5) {
+        ctx.beginPath();
+        ctx.moveTo(x, top);
+        ctx.lineTo(x, bottom);
+        ctx.stroke();
+      }
+      for (let y = top + size * 0.4; y < bottom; y += size * 0.4) {
+        ctx.beginPath();
+        ctx.moveTo(left, y);
+        ctx.lineTo(right, y);
+        ctx.stroke();
+      }
+
       ctx.strokeStyle = withAlpha(accent, 0.9);
-      ctx.lineWidth = Math.max(1, size * 0.018);
+      ctx.lineWidth = Math.max(1, size * 0.016);
       ctx.strokeRect(left, top, right - left, bottom - top);
+
+      // Corner notches and a header rule.
+      const notch = size * 0.35;
+      ctx.lineWidth = Math.max(1.5, size * 0.035);
+      ctx.beginPath();
+      ctx.moveTo(left, top + notch);
+      ctx.lineTo(left, top);
+      ctx.lineTo(left + notch, top);
+      ctx.moveTo(right - notch, top);
+      ctx.lineTo(right, top);
+      ctx.lineTo(right, top + notch);
+      ctx.moveTo(right, bottom - notch);
+      ctx.lineTo(right, bottom);
+      ctx.lineTo(right - notch, bottom);
+      ctx.moveTo(left + notch, bottom);
+      ctx.lineTo(left, bottom);
+      ctx.lineTo(left, bottom - notch);
+      ctx.stroke();
+
+      ctx.strokeStyle = withAlpha(accent, 0.35);
+      ctx.lineWidth = Math.max(0.8, size * 0.012);
+      ctx.beginPath();
+      ctx.moveTo(left, top + size * 0.42);
+      ctx.lineTo(right, top + size * 0.42);
+      ctx.stroke();
+
+      ctx.font = `500 ${Math.max(7, size * 0.19)}px "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace`;
+      ctx.fillStyle = withAlpha(accent, 0.8);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('KEFE // LYRIC.SYS', left + size * 0.16, top + size * 0.21);
+      ctx.textAlign = 'right';
+      ctx.fillText(String(Math.max(1, line.index + 1)).padStart(2, '0') + ' / 24', right - size * 0.16, top + size * 0.21);
+      ctx.fillStyle = accent;
+      if ((time % 1.2) < 0.7) {
+        ctx.beginPath();
+        ctx.arc(left + blockWidth(frame, prepared) + size * 0.32, top + size * 0.21, size * 0.055, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
     drawBlock(frame, prepared, {
       fill: withAlpha(accent, 0.95),
       glow: { colour: withAlpha(accent, 0.4), blur: size * 0.12 },
       fontStack: '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
     });
+    drawScanlines(frame, top, bottom, left, right, 0.3, 4);
 
     if (cursor && (time % 1.0) < 0.55) {
       ctx.fillStyle = accent;
@@ -621,38 +794,91 @@ const crt: LyricRenderer = {
       fontStack: '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
     });
     if (!prepared.visible) return;
-    const { ctx, width } = frame;
+    const { ctx, width, time } = frame;
     const phosphor = String(frame.config.phosphor ?? '#4ade80');
     const glow = readNumber(frame.config, 'glow', 0.6);
     const scanlines = readNumber(frame.config, 'scanlines', 0.5);
     const alpha = lineAlpha(prepared);
     const size = prepared.layout.sizePx;
     const boxWidth = blockWidth(frame, prepared);
-    const left = width / 2 - boxWidth / 2 - size * 0.4;
-    const right = width / 2 + boxWidth / 2 + size * 0.4;
-    const top = prepared.anchor - prepared.layout.totalHeight / 2 - size * 0.35;
-    const bottom = prepared.anchor + prepared.layout.totalHeight / 2 + size * 0.35;
+    const screen = {
+      x: width * 0.055,
+      y: frame.height * 0.06,
+      w: width * 0.89,
+      h: frame.height * 0.88,
+    };
+
+    // Bezel and glass: the effect owns a physical monitor, not just green type.
+    ctx.save();
+    const bezel = ctx.createLinearGradient(screen.x, screen.y, screen.x, screen.y + screen.h);
+    bezel.addColorStop(0, '#131a15');
+    bezel.addColorStop(0.5, '#050a07');
+    bezel.addColorStop(1, '#0d1410');
+    ctx.fillStyle = bezel;
+    roundRectPath(ctx, screen.x, screen.y, screen.w, screen.h, Math.min(width, frame.height) * 0.028);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(120,200,150,0.2)';
+    ctx.lineWidth = Math.max(1, width * 0.0014);
+    ctx.stroke();
+    ctx.save();
+    roundRectPath(ctx, screen.x, screen.y, screen.w, screen.h, Math.min(width, frame.height) * 0.028);
+    ctx.clip();
 
     ctx.save();
     ctx.globalAlpha *= alpha;
     const wash = ctx.createRadialGradient(width / 2, prepared.anchor, 0, width / 2, prepared.anchor, Math.max(1, boxWidth * 0.75));
-    wash.addColorStop(0, 'rgba(34,197,94,0.1)');
+    wash.addColorStop(0, 'rgba(34,197,94,0.14)');
     wash.addColorStop(1, 'rgba(34,197,94,0)');
     ctx.fillStyle = wash;
-    ctx.fillRect(left, top, right - left, bottom - top);
+    ctx.fillRect(screen.x, screen.y, screen.w, screen.h);
 
+    // RGB phosphor convergence: two faint channel ghosts behind the beam.
+    drawBlock(frame, prepared, {
+      fill: 'rgba(255,60,80,0.45)',
+      alpha: 0.5,
+      offsetX: -size * 0.007,
+      fontStack: '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
+    });
+    drawBlock(frame, prepared, {
+      fill: 'rgba(60,160,255,0.4)',
+      alpha: 0.5,
+      offsetX: size * 0.007,
+      fontStack: '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
+    });
     drawBlock(frame, prepared, {
       fill: phosphor,
       glow: { colour: withAlpha('#22c55e', 0.9 * glow), blur: size * 0.12 + 2 },
       fontStack: '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
     });
 
-    // `repeating-linear-gradient(0deg, rgba(0,0,0,.4) 0 1px, transparent 1px 2px)`
-    if (scanlines > 0.01) {
-      ctx.globalAlpha = alpha * scanlines;
-      ctx.fillStyle = 'rgba(0,0,0,0.4)';
-      for (let y = top; y < bottom; y += 2) ctx.fillRect(left, Math.floor(y), right - left, 1);
-    }
+    // A slow refresh band rolling down the tube.
+    const rollY = screen.y + ((time * 0.18) % 1) * screen.h;
+    const roll = ctx.createLinearGradient(0, rollY - screen.h * 0.08, 0, rollY + screen.h * 0.08);
+    roll.addColorStop(0, withAlpha('#4ade80', 0));
+    roll.addColorStop(0.5, withAlpha('#4ade80', 0.055));
+    roll.addColorStop(1, withAlpha('#4ade80', 0));
+    ctx.fillStyle = roll;
+    ctx.fillRect(screen.x, rollY - screen.h * 0.08, screen.w, screen.h * 0.16);
+
+    drawScanlines(
+      frame,
+      screen.y,
+      screen.y + screen.h,
+      screen.x,
+      screen.x + screen.w,
+      scanlines,
+      2,
+    );
+
+    // Glass reflection.
+    const glass = ctx.createLinearGradient(screen.x, screen.y, screen.x + screen.w * 0.55, screen.y + screen.h);
+    glass.addColorStop(0, 'rgba(255,255,255,0.08)');
+    glass.addColorStop(0.35, 'rgba(255,255,255,0.015)');
+    glass.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = glass;
+    ctx.fillRect(screen.x, screen.y, screen.w, screen.h);
+    ctx.restore();
+    ctx.restore();
     ctx.restore();
   },
 };
@@ -702,11 +928,52 @@ const aurora: LyricRenderer = {
 
     ctx.save();
     ctx.globalAlpha *= alpha;
+    drawStageScrim(frame, 0.12, 0.3);
+
+    // Volumetric curtains behind the type, drawn as layered ribbons so the
+    // gradient type sits in an atmosphere rather than on a flat black stage.
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let layer = 0; layer < 3; layer += 1) {
+      const colour = palette[layer + 1] ?? '#38bdf8';
+      const amplitude = frame.height * (0.055 + layer * 0.022);
+      const points = 18;
+      ctx.beginPath();
+      ctx.moveTo(0, frame.height);
+      for (let point = 0; point <= points; point += 1) {
+        const x = (point / points) * width;
+        const wave = Math.sin((point / points) * Math.PI * 2 + frame.time * (0.22 + layer * 0.05) + layer);
+        const y = prepared.anchor + wave * amplitude + (layer - 1) * frame.height * 0.03;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(width, frame.height * 1.1);
+      ctx.lineTo(0, frame.height * 1.1);
+      ctx.closePath();
+      const curtain = ctx.createLinearGradient(0, prepared.anchor - amplitude * 2, 0, prepared.anchor + amplitude * 3);
+      curtain.addColorStop(0, withAlpha(colour, 0));
+      curtain.addColorStop(0.5, withAlpha(colour, 0.07 + layer * 0.012));
+      curtain.addColorStop(1, withAlpha(colour, 0));
+      ctx.fillStyle = curtain;
+      ctx.fill();
+    }
+    for (let star = 0; star < 90; star += 1) {
+      const x = noise(star * 2.1 + 7) * width;
+      const y = noise(star * 4.3 + 2) * frame.height;
+      const twinkle = 0.5 + 0.5 * Math.sin(frame.time * (0.4 + noise(star) * 1.1) + star);
+      ctx.fillStyle = withAlpha('#ffffff', 0.06 + twinkle * 0.18);
+      ctx.beginPath();
+      ctx.arc(x, y, Math.max(0.4, width * (0.0005 + noise(star + 5) * 0.0008)), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    drawAccentHalo(frame, prepared.anchor, frame.width * 0.42, palette[1] ?? '#38bdf8', 0.06);
     if (glow > 0.01) {
       ctx.shadowColor = withAlpha(palette[1] ?? '#38bdf8', 0.65 * glow);
       ctx.shadowBlur = size * 0.3 * glow;
     }
     drawBlock(frame, prepared, { fill: gradient as unknown as string });
+    drawBlock(frame, prepared, { fill: withAlpha('#ffffff', 0.22), alpha: 0.55, offsetY: -size * 0.005 });
     ctx.restore();
   },
 };
@@ -740,16 +1007,37 @@ const kineticPop: LyricRenderer = {
 
     ctx.save();
     ctx.globalAlpha *= alpha;
+    drawStageScrim(frame, 0.1, 0.3);
+    drawAccentHalo(frame, prepared.anchor, frame.width * 0.4, typography.accentColor, 0.05 + frame.audio.beat * 0.06);
     boxes.forEach((box) => {
       const progress = (prepared.elapsed - box.index * stagger) / duration;
       if (progress <= 0) return;
       const clamped = Math.min(1, progress);
       const eased = ease(clamped);
+      const accent = box.index % 4 === 1;
+      const overshoot = Math.sin(clamped * Math.PI) * 0.03;
       drawWord(frame, box, prepared, {
-        fill: typography.color,
+        fill: accent ? typography.accentColor : typography.color,
         alpha: eased,
-        scale: from + (1 - from) * eased,
+        scale: from + (1 - from) * eased + overshoot,
+        rotate: (1 - eased) * (box.index % 2 === 0 ? -0.05 : 0.05),
+        shadow: { colour: accent ? withAlpha(typography.accentColor, 0.4) : 'rgba(0,0,0,0.4)', blur: prepared.layout.sizePx * 0.18 },
       });
+
+      // Entry speed marks dissolve as each word settles.
+      if (clamped < 0.7 && !frame.reduceMotion) {
+        const y = box.y - prepared.layout.sizePx * 0.05;
+        const spread = box.width * 0.28 * (1 - clamped);
+        const markAlpha = (1 - clamped) * 0.35;
+        ctx.strokeStyle = withAlpha(accent ? typography.accentColor : typography.color, markAlpha);
+        ctx.lineWidth = Math.max(1, prepared.layout.sizePx * 0.012);
+        for (let mark = 0; mark < 2; mark += 1) {
+          ctx.beginPath();
+          ctx.moveTo(box.x - prepared.layout.sizePx * 0.12 - mark * spread, y + mark * prepared.layout.sizePx * 0.1);
+          ctx.lineTo(box.x - prepared.layout.sizePx * (0.36 + mark * 0.18) - mark * spread, y + mark * prepared.layout.sizePx * 0.1);
+          ctx.stroke();
+        }
+      }
     });
     ctx.restore();
   },
@@ -778,46 +1066,116 @@ const typewriter: LyricRenderer = {
       fontStack: '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
     });
     if (!prepared.visible) return;
-    const { ctx, typography } = frame;
+    const { ctx, width, height, typography, time } = frame;
     const charMs = readNumber(frame.config, 'speed', 60);
     const hold = readNumber(frame.config, 'hold', 1.6);
     const showCursor = readBoolean(frame.config, 'cursor', true);
     const alpha = lineAlpha(prepared);
     const size = prepared.layout.sizePx;
     const tracking = prepared.layout.trackingPx;
-    const glyphs = Array.from(prepared.layout.lines.join(' '));
+    const lines = prepared.layout.lines;
+    const totalChars = lines.reduce((sum, line) => sum + Array.from(line).length + 1, 0);
 
-    // 60 ms per character, then a hold, then the reference restarts.
-    const typeMs = glyphs.length * charMs;
+    const typeMs = totalChars * charMs;
     const cycle = (typeMs + hold * 1000) / 1000;
     const phase = prepared.elapsed % cycle;
-    const typed = Math.min(glyphs.length, Math.floor((phase * 1000) / Math.max(1, charMs)));
-    const visible = glyphs.slice(0, typed).join('');
-    if (!visible) {
-      ctx.save();
-      ctx.globalAlpha *= alpha;
-      if (showCursor) {
-        ctx.fillStyle = '#38bdf8';
-        if ((frame.time % 0.8) < 0.4) ctx.fillRect(frame.width / 2, prepared.anchor - size * 0.8, size * 0.16, size * 0.92);
-      }
-      ctx.restore();
-      return;
-    }
+    const typed = Math.max(0, Math.min(totalChars, Math.floor((phase * 1000) / Math.max(1, charMs))));
+
+    setFont(frame, prepared);
+    ctx.font = fontSpec(size, 500, '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace');
+    const lineWidths = lines.map((line) => measureTracked(ctx, line, tracking).width);
+    const maxLineWidth = Math.max(1, ...lineWidths);
+    const lineHeight = prepared.layout.lineHeightPx;
+    const blockHeight = lineHeight * lines.length;
+    const padX = size * 0.62;
+    const header = size * 0.56;
+    const bottomPad = size * 0.34;
+    const panelWidth = Math.min(width * 0.9, Math.max(width * 0.48, maxLineWidth + padX * 2));
+    const left = width / 2 - panelWidth / 2;
+    const top = prepared.anchor - blockHeight / 2 - header - size * 0.22;
+    const bottom = prepared.anchor + blockHeight / 2 + bottomPad;
 
     ctx.save();
     ctx.globalAlpha *= alpha;
-    setFont(frame, prepared);
-    ctx.font = fontSpec(size, 500, '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace');
-    ctx.textBaseline = 'alphabetic';
-    const textWidth = measureTracked(ctx, visible, tracking).width;
-    const startX = frame.width / 2 - textWidth / 2;
-    drawTrackedText(ctx, visible, startX, prepared.anchor, tracking, 'left', typography.color);
+    drawStageScrim(frame, 0.22, 0.32);
+    drawAccentHalo(frame, prepared.anchor, width * 0.4, '#38bdf8', 0.05);
 
-    if (showCursor && (frame.time % 0.8) < 0.4) {
-      ctx.font = fontSpec(size, 500, '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace');
+    // Terminal plate.
+    const panel = ctx.createLinearGradient(left, top, left, bottom);
+    panel.addColorStop(0, 'rgba(9,14,20,0.92)');
+    panel.addColorStop(1, 'rgba(4,7,11,0.94)');
+    ctx.fillStyle = panel;
+    ctx.shadowColor = 'rgba(0,0,0,0.55)';
+    ctx.shadowBlur = height * 0.05;
+    ctx.shadowOffsetY = height * 0.012;
+    roundRectPath(ctx, left, top, panelWidth, bottom - top, Math.max(2, size * 0.16));
+    ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+    ctx.strokeStyle = 'rgba(56,189,248,0.24)';
+    ctx.lineWidth = Math.max(0.8, width * 0.0009);
+    roundRectPath(ctx, left, top, panelWidth, bottom - top, Math.max(2, size * 0.16));
+    ctx.stroke();
+
+    // Chrome.
+    ctx.fillStyle = 'rgba(56,189,248,0.07)';
+    ctx.fillRect(left, top, panelWidth, header);
+    ctx.strokeStyle = 'rgba(56,189,248,0.18)';
+    ctx.beginPath();
+    ctx.moveTo(left, top + header);
+    ctx.lineTo(left + panelWidth, top + header);
+    ctx.stroke();
+    const dotY = top + header / 2;
+    ['#f87171', '#fbbf24', '#4ade80'].forEach((dot, index) => {
+      ctx.fillStyle = withAlpha(dot, 0.9);
+      ctx.beginPath();
+      ctx.arc(left + size * (0.28 + index * 0.2), dotY, size * 0.05, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.font = `500 ${Math.max(7, size * 0.16)}px "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace`;
+    ctx.fillStyle = withAlpha('#bae6fd', 0.72);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('kefe://lyrics.txt', left + size * 0.92, dotY);
+    ctx.textAlign = 'right';
+    const recOn = (time % 1.6) < 0.85;
+    ctx.fillStyle = recOn ? withAlpha('#f87171', 0.9) : withAlpha('#f87171', 0.35);
+    ctx.beginPath();
+    ctx.arc(left + panelWidth - size * 0.72, dotY, size * 0.05, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = withAlpha('#e2e8f0', 0.5);
+    ctx.fillText('REC', left + panelWidth - size * 0.9, dotY);
+
+    // Typed lines, left-aligned on a fixed text origin so the block never
+    // walks across the stage as characters arrive.
+    const originX = left + padX;
+    let remaining = typed;
+    let cursorX = originX;
+    let cursorY = prepared.anchor - blockHeight / 2 + lineHeight / 2;
+    lines.forEach((line, index) => {
+      if (remaining <= 0) return;
+      const characters = Array.from(line);
+      const visibleLine = characters.slice(0, remaining).join('');
+      remaining -= characters.length + 1;
+      const baseline = prepared.anchor - blockHeight / 2 + lineHeight * (index + 0.5) + size * 0.34;
+      if (visibleLine) drawTrackedText(ctx, visibleLine, originX, baseline, tracking, 'left', typography.color);
+      if (remaining <= 0) {
+        ctx.font = fontSpec(size, 500, '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace');
+        cursorX = originX + measureTracked(ctx, visibleLine, tracking).width + size * 0.04;
+        cursorY = baseline;
+      }
+    });
+
+    if (showCursor && (time % 0.8) < 0.4) {
       ctx.fillStyle = '#38bdf8';
-      ctx.fillText('▍', startX + textWidth + size * 0.02, prepared.anchor);
+      ctx.shadowColor = '#38bdf8';
+      ctx.shadowBlur = size * 0.2;
+      ctx.fillRect(cursorX, cursorY - size * 0.78, size * 0.46, size * 0.9);
+      ctx.shadowBlur = 0;
     }
+
+    drawScanlines(frame, top + header, bottom, left, left + panelWidth, 0.32, 3);
     ctx.restore();
   },
 };
@@ -841,7 +1199,7 @@ const velvet: LyricRenderer = {
   draw(frame) {
     const prepared = prepareLine(frame, { maxWidthFraction: 0.82, maxLines: 3 });
     if (!prepared.visible) return;
-    const { ctx } = frame;
+    const { ctx, time } = frame;
     const lift = readNumber(frame.config, 'lift', 0.6);
     const softness = readNumber(frame.config, 'softness', 0.55);
     const colour = String(frame.config.colour ?? '#818cf8');
@@ -850,6 +1208,26 @@ const velvet: LyricRenderer = {
 
     ctx.save();
     ctx.globalAlpha *= alpha;
+    drawAccentHalo(frame, prepared.anchor, frame.width * 0.46, colour, 0.08 + frame.audio.level * 0.06);
+    drawStageScrim(frame, 0.12, 0.3);
+
+    // Velvet dust: slow, low-contrast motes that give the space depth.
+    for (let i = 0; i < 48; i += 1) {
+      const seed = noise(i * 5.7 + 3);
+      const x = noise(i * 9.1 + 1) * frame.width;
+      const y = (noise(i * 3.3 + 8) * frame.height + time * (4 + seed * 8)) % frame.height;
+      const radius = Math.max(0.5, frame.width * (0.0008 + seed * 0.0016));
+      ctx.fillStyle = withAlpha(seed > 0.6 ? '#e0e7ff' : colour, 0.12 + seed * 0.22);
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const cake = ctx.createLinearGradient(0, prepared.anchor - prepared.layout.totalHeight / 2, 0, prepared.anchor + prepared.layout.totalHeight / 2);
+    cake.addColorStop(0, '#eef2ff');
+    cake.addColorStop(0.4, colour);
+    cake.addColorStop(1, mixColour(colour, '#3730a3', 0.45));
+
     // CSS: 0 8px 16px rgba(129,140,248,.4), 0 16px 30px rgba(0,0,0,.8)
     ctx.shadowColor = 'rgba(0,0,0,0.8)';
     ctx.shadowBlur = size * 0.65 * (0.4 + softness);
@@ -862,7 +1240,8 @@ const velvet: LyricRenderer = {
     ctx.shadowColor = 'transparent';
     ctx.shadowBlur = 0;
     ctx.shadowOffsetY = 0;
-    drawBlock(frame, prepared, { fill: colour });
+    drawBlock(frame, prepared, { fill: cake as unknown as string });
+    drawBlock(frame, prepared, { fill: withAlpha('#ffffff', 0.24), alpha: 0.6, offsetY: -size * 0.005 });
     ctx.restore();
   },
 };
