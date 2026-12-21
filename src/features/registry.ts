@@ -13,6 +13,7 @@ import {
   registerLyricEffect,
   registerVisualiser,
   getLyricEffect,
+  getVisualiser,
 } from '@/engine/registries';
 import type { NormaliseContext } from '@/domain/migrations';
 import { IMPORTED_EFFECTS } from './effects/renderers/imported';
@@ -22,6 +23,7 @@ import { SIGNATURE_EFFECTS } from './effects/renderers/signature';
 import { BACKGROUND_RENDERERS } from './backgrounds/renderers';
 import { VISUALISER_RENDERERS } from './visualisers/renderers';
 import { SUITE_VISUALISERS } from './visualisers/scenes';
+import { IMPORTED_VISUALISERS } from './visualisers/imported';
 
 let done = false;
 
@@ -34,7 +36,10 @@ export function ensureRenderersRegistered(): void {
     if (!getLyricEffect(renderer.id)) registerLyricEffect(renderer, true);
   }
   for (const renderer of BACKGROUND_RENDERERS) registerBackground(renderer);
-  for (const renderer of [...VISUALISER_RENDERERS, ...SUITE_VISUALISERS]) registerVisualiser(renderer);
+  for (const renderer of IMPORTED_VISUALISERS) registerVisualiser(renderer);
+  for (const renderer of [...VISUALISER_RENDERERS, ...SUITE_VISUALISERS]) {
+    if (!getVisualiser(renderer.id)) registerVisualiser(renderer, true);
+  }
   done = true;
 }
 

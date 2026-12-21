@@ -32,14 +32,20 @@ const EFFECT_IDS = [
 
 const VISUALISER_IDS = [
   'plasma-eye',
-  'energy-wave',
-  'halftone-orb',
-  'radial-opart',
-  'solar-ring',
+  'plasma-wave',
+  'grey-classic',
+  'grey-spikes',
+  'grey-opart',
+  'tunnel',
+  'drive',
   'capsule',
+  'ring',
+  'ethereal-morph',
   'fluid-aurora',
-  'vinyl-turntable',
-  'lattice-tunnel',
+  'liquid-glass',
+  'glass-lens',
+  'particle-orb',
+  'burnt-reel',
 ];
 
 describe('ported effect and visualiser suites', () => {
@@ -64,8 +70,8 @@ describe('ported effect and visualiser suites', () => {
     expect(effects.find((effect) => effect.id === 'script')?.category).toBe('Signature');
     expect(effects.find((effect) => effect.id === 'cyber-hud')?.category).toBe('LyricFX');
     expect(effects.find((effect) => effect.id === 'lets-boil')?.category).toBe('Classic');
-    expect(visualisers.find((visualiser) => visualiser.id === 'fluid-aurora')?.category).toBe('Ethereal');
-    expect(visualisers.find((visualiser) => visualiser.id === 'vinyl-turntable')?.category).toBe('Object');
+    expect(visualisers.find((visualiser) => visualiser.id === 'fluid-aurora')?.category).toBe('Gradients');
+    expect(visualisers.find((visualiser) => visualiser.id === 'plasma-eye')?.category).toBe('Light & Spectrum');
   });
 
   it('finds a ported treatment by name and by its new category', async () => {
@@ -101,7 +107,7 @@ describe('ported effect and visualiser suites', () => {
     const repository = makeRepository();
     await waitFor(async () => {
       const saved = await repository.get(projectId);
-      expect(saved?.visualiser.id).toBe('solar-ring');
+      expect(saved?.visualiser.id).toBe('ring');
       expect(saved?.visualiser.enabled).toBe(true);
       expect(saved?.name).toBe('Solar Ring study');
     });

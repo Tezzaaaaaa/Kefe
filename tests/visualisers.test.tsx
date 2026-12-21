@@ -27,8 +27,8 @@ describe('visualisers', () => {
     const total = listVisualisers().length;
     expect(screen.getByText(`${total} of ${total} visualisers`)).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Spatial' }));
-    expect(screen.getByText(`3 of ${total} visualisers`)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Particles' }));
+    expect(screen.getByText(`4 of ${total} visualisers`)).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'Lattice Drive' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { level: 2, name: 'Spectrum' })).not.toBeInTheDocument();
 
@@ -43,7 +43,7 @@ describe('visualisers', () => {
       const saved = await repository.get(projectId);
       expect(saved?.name).toBe('Lattice Drive study');
       expect(saved?.visualiser.enabled).toBe(true);
-      expect(saved?.visualiser.id).toBe('lattice-drive');
+      expect(saved?.visualiser.id).toBe('drive');
     });
   });
 
@@ -63,25 +63,25 @@ describe('visualisers', () => {
     expect(toggle).not.toBeChecked();
     await user.click(toggle);
 
-    await user.click(screen.getByRole('radio', { name: /^Waveform/ }));
-    await screen.findByText('Waveform settings');
+    await user.click(screen.getByRole('radio', { name: /^Particle Orb/ }));
+    await screen.findByText('Particle Orb settings');
 
-    const amplitude = screen.getByRole('slider', { name: 'Amplitude' });
-    expect(Number(amplitude.getAttribute('aria-valuenow'))).toBeCloseTo(0.45, 2);
-    amplitude.focus();
-    fireEvent.keyDown(amplitude, { key: 'ArrowRight' });
+    const size = screen.getByRole('slider', { name: 'Particle size' });
+    expect(Number(size.getAttribute('aria-valuenow'))).toBeCloseTo(1, 2);
+    size.focus();
+    fireEvent.keyDown(size, { key: 'ArrowRight' });
     await waitFor(() =>
       expect(
-        Number(screen.getByRole('slider', { name: 'Amplitude' }).getAttribute('aria-valuenow')),
-      ).toBeCloseTo(0.46, 2),
+        Number(screen.getByRole('slider', { name: 'Particle size' }).getAttribute('aria-valuenow')),
+      ).toBeCloseTo(1.05, 2),
     );
 
     const repository = makeRepository();
     await waitFor(async () => {
       const saved = await repository.get(projectId);
       expect(saved?.visualiser.enabled).toBe(true);
-      expect(saved?.visualiser.id).toBe('waveform-line');
-      expect(saved?.visualiser.config.amplitude).toBeCloseTo(0.46, 2);
+      expect(saved?.visualiser.id).toBe('particle-orb');
+      expect(saved?.visualiser.config.size).toBeCloseTo(1.05, 2);
     });
   });
 });
