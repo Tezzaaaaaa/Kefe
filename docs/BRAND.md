@@ -32,6 +32,21 @@ repairing it would mean altering an official asset, so it is deliberately omitte
 lockup needed by the shell is the valid `logo.svg` / `logo-light.svg` pair. If upstream repairs the
 file, copy it in and add its checksum to the test.
 
+## Animated wordmark
+
+The home page plays the supplied light/dark KEFE intros as its default wordmark. Sources:
+
+| File | Use |
+| --- | --- |
+| `kefe-logo.jpg` | Supplied still master (1170 × 600); the UI uses the vector equivalent below |
+| `kefe-animated-light.gif` / `kefe-animated-dark.gif` | Provided intros, cropped vertically and resized to 560 × 146 for the web |
+| `kefe-animated-light.webp` / `kefe-animated-dark.webp` | Transparent animated derivatives of the same frames, served first; the GIF is the `<picture>` fallback |
+
+The animation is decoded from the supplied GIFs; no motion is invented. `KefeAnimatedLogo` picks the
+light or dark variant from the theme, and falls back to the static vector wordmark when reduced
+motion is on or both animation files fail. The static wordmark, favicon and app icons remain the
+official vector artwork — the supplied still is the same lockup, so it is not replaced with a raster.
+
 ## Where it is used
 
 - `index.html` links `/brand/favicon.svg`, the 180 px Apple touch icon and `/manifest.webmanifest`.

@@ -41,7 +41,7 @@ RAM. The tested matrix, failure behaviour and limits are documented in
 | Video export | Working where the browser supports `MediaRecorder` + canvas capture; formats are filtered by runtime support |
 | Poster PNG export | Working |
 | Stock-footage library | **Curated external search links only** — no bundled clips, no automatic downloads |
-| Brand | Official KEFE wordmark and app icons, byte-for-byte from the product repo, wired into the shell, favicon, Apple touch icon and web manifest |
+| Brand | Official KEFE wordmark and app icons, byte-for-byte from the product repo, wired into the shell, favicon, Apple touch icon and web manifest — plus the supplied light/dark animated wordmark on the home page (transparent WebP with GIF fallback) |
 | E2E in a real browser | Playwright suite provided (`e2e/`); **not executed in this environment** (no browser binary); see `docs/VERIFICATION.md` |
 
 Things this application deliberately does **not** do:
@@ -74,12 +74,12 @@ Things this application deliberately does **not** do:
 | `npm run preview` | Serve the production build |
 | `npm run typecheck` | `tsc --noEmit` with strict settings (`noUncheckedIndexedAccess`) |
 | `npm run lint` | ESLint 9 with TypeScript and React Hooks rules |
-| `npm test` | Vitest (jsdom) — 319 tests across 27 files |
+| `npm test` | Vitest (jsdom) — 323 tests across 27 files |
 | `npm run test:e2e` | Playwright (real Chromium) — 5 specs; requires `npx playwright install chromium` |
 | `npm run check` | The full gate used before delivery |
 
 Latest verified results: typecheck clean, lint clean (0 warnings), production build clean and
-319/319 jsdom tests passing. The Playwright specs are not part of `npm run check` because this
+323/323 jsdom tests passing. The Playwright specs are not part of `npm run check` because this
 sandbox has no browser. See `docs/VERIFICATION.md` for the exact commands and what they do and do
 not prove.
 
@@ -106,7 +106,7 @@ src/
                effects, lyrics, media, export, settings
   lib/         small framework-free utilities (ids, formatting, hooks, download)
 tests/         Vitest suites + jsdom canvas/media shims
-public/brand/  official KEFE logo, favicon and PWA icons (unmodified)
+public/brand/  official KEFE logo, animated home-page wordmark, favicon and PWA icons
 docs/          architecture, brand guide, reference-suite map, extension guide, verification record
 ```
 

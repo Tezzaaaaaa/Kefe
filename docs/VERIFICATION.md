@@ -10,7 +10,7 @@ installed.
 | `npx tsc -p tsconfig.app.json --noEmit` | exit 0, no diagnostics (app **and** tests) |
 | `npx eslint .` | exit 0, 0 errors, 0 warnings |
 | `npm run build` | exit 0; `index` 200.57 kB (61.20 gzip), `react` 222.29 kB (69.22 gzip), `radix` 111.52 kB (35.82 gzip), editor 92.87 kB (27.27 gzip), `vendor` 82.37 kB (28.53 gzip), CSS 49.75 kB (10.13 gzip); 1845 modules |
-| `npx vitest run` | exit 0; **27 files, 319 tests passed** (~60 s) |
+| `npx vitest run` | exit 0; **27 files, 323 tests passed** (~60 s) |
 | `npm run dev -- --port 5173 --host 0.0.0.0` | boots in ~260 ms; `GET /`, `/src/main.tsx`, `/src/features/editor/EditorPage.tsx`, `/brand/favicon.svg` all return 200 |
 
 Test files:
