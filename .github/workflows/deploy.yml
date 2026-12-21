@@ -19,6 +19,17 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
+      # The site was originally published from the main branch. deploy-pages
+      # cannot take over while Pages keeps that legacy source, so switch the
+      # repository to workflow builds before uploading the artifact.
+      - name: Point Pages at GitHub Actions builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          current=$(gh api "repos/${{ github.repository }}/pages" --jq .build_type)
+          if [ "$current" != "workflow" ]; then
+            gh api --method PUT "repos/${{ github.repository }}/pages" -f build_type=workflow
+          fi
       - uses: actions/setup-node@v5
         with:
           node-version-file: .node-version
