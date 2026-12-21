@@ -79,6 +79,8 @@ Pages. `.github/workflows/deploy.yml` builds with `VITE_BASE_PATH=/<repo>/` and 
 the Pages actions; `.github/workflows/ci.yml` runs `npm run check` on every pull request and on
 `main`. Set **Settings → Pages → Source** to **GitHub Actions** once, then every push to `main`
 publishes. Local `npm run build` keeps the root base so `npm run preview` works unchanged.
+If the site is blank, see [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md): a branch-based Pages source
+serves the unbuilt shell instead of the artifact.
 
 ## How it is put together
 
