@@ -8,6 +8,7 @@ import type { ProjectDocument } from '@/domain/project';
 import type { AudioBands, FrameBase } from './contracts';
 import { getBackground, getLyricEffect, getVisualiser } from './registries';
 import { resolveLyricView } from './text';
+import { applyStageFinish } from './finish';
 
 export interface SceneState {
   project: ProjectDocument;
@@ -73,6 +74,15 @@ export function renderScene(
     effect.draw({ ...base, config: project.effect.config, line });
     ctx.restore();
   }
+
+  applyStageFinish(ctx, {
+    width,
+    height,
+    time: state.timeSeconds,
+    reduceMotion: state.reduceMotion,
+    accent: project.typography.accentColor,
+    level: state.audio.level,
+  });
 
   ctx.restore();
 }

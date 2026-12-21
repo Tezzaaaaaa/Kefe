@@ -22,9 +22,9 @@ function assertUnique<T extends { id: string }>(registry: Map<string, T>, render
   }
 }
 
-export function registerLyricEffect(renderer: LyricRenderer): void {
+export function registerLyricEffect(renderer: LyricRenderer, hidden = false): void {
   assertUnique(lyricEffects, renderer, 'lyric effect');
-  lyricEffects.set(renderer.id, renderer);
+  lyricEffects.set(renderer.id, hidden ? { ...renderer, hidden: true } : renderer);
 }
 
 export function registerBackground(renderer: BackgroundRenderer): void {
@@ -50,7 +50,7 @@ export function getVisualiser(id: string): VisualiserRenderer | null {
 }
 
 export function listLyricEffects(): LyricRenderer[] {
-  return [...lyricEffects.values()];
+  return [...lyricEffects.values()].filter((renderer) => !renderer.hidden);
 }
 
 export function listBackgrounds(): BackgroundRenderer[] {

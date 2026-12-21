@@ -5,7 +5,10 @@ import { drawTrackedText, fontSpec, measureTracked, withAlpha } from '@/engine/t
 import { nearestWeight } from '@/features/typography/fonts';
 import {
   alignmentX,
+  drawAccentHalo,
   drawBlock,
+  drawFrameMarks,
+  drawStageScrim,
   easeInOutCubic,
   easeOutCubic,
   prepareLine,
@@ -42,16 +45,29 @@ const apple: LyricRenderer = {
     const drift = (1 - fadeIn) * prepared.layout.sizePx * entrance;
 
     if (dim > 0) {
-      const gradient = ctx.createLinearGradient(0, height * 0.18, 0, height * 0.82);
-      gradient.addColorStop(0, 'rgba(0,0,0,0)');
-      gradient.addColorStop(0.5, `rgba(0,0,0,${dim})`);
-      gradient.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = gradient;
-      ctx.fillRect(0, height * 0.18, width, height * 0.64);
+      drawStageScrim(frame, dim * 1.6 + 0.06, 0.36);
     }
+    drawAccentHalo(
+      frame,
+      prepared.anchor,
+      width * 0.42,
+      typography.accentColor,
+      0.05 + audio.level * 0.07,
+    );
+    drawFrameMarks(frame, typography.color, 0.14);
 
     ctx.save();
     ctx.globalAlpha = 1;
+
+    // A quiet broadcast-style slug gives the title card a finished frame.
+    const metaSize = Math.max(7, prepared.layout.sizePx * 0.17);
+    ctx.font = `500 ${metaSize}px "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace`;
+    ctx.fillStyle = withAlpha(typography.color, 0.34);
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.fillText('KEFE / STUDIO', width * 0.055, height * 0.055);
+    ctx.textAlign = 'right';
+    ctx.fillText(String(Math.max(1, line.index + 1)).padStart(2, '0'), width * 0.945, height * 0.055);
 
     if (context) {
       const gap = prepared.layout.sizePx * 1.9;
@@ -126,6 +142,26 @@ const apple: LyricRenderer = {
         );
         ctx.restore();
       });
+
+      // The reveal gets a hairline of its own: a precise, physical progress cue.
+      const underlineY = top + layout.totalHeight + prepared.layout.sizePx * 0.12;
+      const underlineLeft = typography.align === 'center' ? x - totalWidth / 2 : typography.align === 'right' ? x - totalWidth : x;
+      ctx.save();
+      ctx.globalAlpha = alpha * 0.75;
+      ctx.strokeStyle = withAlpha(typography.accentColor, 0.3);
+      ctx.lineWidth = Math.max(1, prepared.layout.sizePx * 0.008);
+      ctx.beginPath();
+      ctx.moveTo(underlineLeft, underlineY);
+      ctx.lineTo(underlineLeft + totalWidth, underlineY);
+      ctx.stroke();
+      ctx.strokeStyle = typography.accentColor;
+      ctx.shadowColor = typography.accentColor;
+      ctx.shadowBlur = prepared.layout.sizePx * 0.12;
+      ctx.beginPath();
+      ctx.moveTo(underlineLeft, underlineY);
+      ctx.lineTo(underlineLeft + revealWidth, underlineY);
+      ctx.stroke();
+      ctx.restore();
     }
 
     ctx.restore();
@@ -228,27 +264,36 @@ const dots: LyricRenderer = {
     const pulse = 1 + audio.bass * reactivity * 0.85;
 
     ctx.save();
-    ctx.globalAlpha = fadeOut;
-    mask.points.forEach((point, index) => {
-      const nx = point.x / mask.width;
-      const threshold = nx * 1.18;
-      if (reveal < threshold) return;
-      const localReveal = easeOutCubic((reveal - threshold) / 0.25);
-      const wave = Math.sin(nx * 8 + frame.time * 2.2) * 0.5 + 0.5;
-      const r = radius * (0.55 + point.value * 0.65) * (0.7 + localReveal * 0.3) * (1 + (wave * 0.25 + audio.beat * 0.35) * reactivity);
-      const x = originX + point.x * scale;
-      const y = originY + point.y * scale;
-      const accent = index % 9 === 0;
-      ctx.fillStyle = withAlpha(accent ? typography.accentColor : typography.color, 0.55 + point.value * 0.45);
-      if (square) {
-        roundRectPath(ctx, x - r, y - r, r * 2, r * 2, r * 0.35);
-        ctx.fill();
-      } else {
-        ctx.beginPath();
-        ctx.arc(x, y, r * pulse, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    });
+    drawAccentHalo(frame, anchor, width * 0.4, typography.accentColor, 0.06 + audio.level * 0.06);
+    drawFrameMarks(frame, typography.color, 0.12);
+    for (let pass = 0; pass < 2; pass += 1) {
+      ctx.globalAlpha = fadeOut * (pass === 0 ? 0.5 : 1);
+      ctx.globalCompositeOperation = pass === 0 ? 'lighter' : 'source-over';
+      ctx.shadowColor = withAlpha(typography.accentColor, 0.8);
+      ctx.shadowBlur = pass === 0 ? cell * 2.2 : 0;
+      mask.points.forEach((point, index) => {
+        const nx = point.x / mask.width;
+        const threshold = nx * 1.18;
+        if (reveal < threshold) return;
+        const localReveal = easeOutCubic((reveal - threshold) / 0.25);
+        const wave = Math.sin(nx * 8 + frame.time * 2.2) * 0.5 + 0.5;
+        const band = Math.min(audio.spectrum.length - 1, Math.floor(nx * audio.spectrum.length));
+        const bandEnergy = (audio.spectrum[band] ?? 0) * reactivity;
+        const r = radius * (0.55 + point.value * 0.65) * (0.7 + localReveal * 0.3) * (1 + (wave * 0.22 + bandEnergy * 0.55 + audio.beat * 0.25) * reactivity);
+        const x = originX + point.x * scale;
+        const y = originY + point.y * scale - (1 - localReveal) * cell * 2.4 * Math.sin(nx * 5.2);
+        const accent = index % 9 === 0 || (bandEnergy > 0.55 && index % 3 === 0);
+        ctx.fillStyle = withAlpha(accent ? typography.accentColor : typography.color, 0.55 + point.value * 0.45);
+        if (square) {
+          roundRectPath(ctx, x - r, y - r, r * 2, r * 2, r * 0.35);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.arc(x, y, r * pulse, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+    }
     ctx.restore();
   },
 };
@@ -287,18 +332,25 @@ const cleanMinimal: LyricRenderer = {
     ctx.globalAlpha = alpha;
     ctx.strokeStyle = withAlpha(typography.color, 0.28);
     ctx.lineWidth = Math.max(1, width * 0.0009);
+    drawAccentHalo(frame, prepared.anchor, width * 0.34, typography.accentColor, 0.035 + frame.audio.level * 0.04);
 
     const upperRuleY = prepared.anchor - prepared.layout.totalHeight / 2 - prepared.layout.sizePx * 0.85;
     const lowerRuleY = prepared.anchor + prepared.layout.totalHeight / 2 + prepared.layout.sizePx * 0.7;
+    const ruleHalf = ((width - margin * 2) / 2) * Math.max(0.02, fadeIn);
 
     if (rules) {
       ctx.beginPath();
-      ctx.moveTo(margin, upperRuleY);
-      ctx.lineTo(width - margin, upperRuleY);
+      ctx.moveTo(width / 2 - ruleHalf, upperRuleY);
+      ctx.lineTo(width / 2 + ruleHalf, upperRuleY);
       ctx.stroke();
       ctx.beginPath();
-      ctx.moveTo(margin, lowerRuleY);
-      ctx.lineTo(width - margin, lowerRuleY);
+      ctx.moveTo(width / 2 - ruleHalf, lowerRuleY);
+      ctx.lineTo(width / 2 + ruleHalf, lowerRuleY);
+      ctx.stroke();
+      ctx.strokeStyle = withAlpha(typography.accentColor, 0.55);
+      ctx.beginPath();
+      ctx.moveTo(margin, upperRuleY);
+      ctx.lineTo(margin + (width - margin * 2) * 0.14, upperRuleY);
       ctx.stroke();
     }
 
@@ -336,16 +388,28 @@ const cleanMinimal: LyricRenderer = {
 
     if (progress && frame.duration > 0) {
       const trackY = height - margin * 0.55;
+      const amount = Math.min(1, frame.time / frame.duration);
+      const endX = margin + (width - margin * 2) * amount;
       ctx.strokeStyle = withAlpha(typography.color, 0.16);
       ctx.beginPath();
       ctx.moveTo(margin, trackY);
       ctx.lineTo(width - margin, trackY);
       ctx.stroke();
-      ctx.strokeStyle = withAlpha(typography.color, 0.55);
+      const track = ctx.createLinearGradient(margin, 0, width - margin, 0);
+      track.addColorStop(0, withAlpha(typography.accentColor, 0.85));
+      track.addColorStop(1, withAlpha(typography.color, 0.75));
+      ctx.strokeStyle = track;
       ctx.beginPath();
       ctx.moveTo(margin, trackY);
-      ctx.lineTo(margin + (width - margin * 2) * Math.min(1, frame.time / frame.duration), trackY);
+      ctx.lineTo(endX, trackY);
       ctx.stroke();
+      ctx.fillStyle = typography.accentColor;
+      ctx.shadowColor = typography.accentColor;
+      ctx.shadowBlur = prepared.layout.sizePx * 0.18;
+      ctx.beginPath();
+      ctx.arc(endX, trackY, Math.max(1.5, width * 0.0025), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
     }
     ctx.restore();
   },

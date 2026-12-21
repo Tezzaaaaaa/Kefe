@@ -12,8 +12,10 @@ import {
   registerBackground,
   registerLyricEffect,
   registerVisualiser,
+  getLyricEffect,
 } from '@/engine/registries';
 import type { NormaliseContext } from '@/domain/migrations';
+import { IMPORTED_EFFECTS } from './effects/renderers/imported';
 import { CORE_EFFECTS } from './effects/renderers/core';
 import { EDITORIAL_EFFECTS } from './effects/renderers/editorial';
 import { SIGNATURE_EFFECTS } from './effects/renderers/signature';
@@ -25,7 +27,12 @@ let done = false;
 
 export function ensureRenderersRegistered(): void {
   if (done) return;
-  for (const renderer of [...CORE_EFFECTS, ...EDITORIAL_EFFECTS, ...SIGNATURE_EFFECTS]) registerLyricEffect(renderer);
+  for (const renderer of IMPORTED_EFFECTS) registerLyricEffect(renderer);
+  // Keep the previous catalogue resolvable for projects that already reference
+  // it, without cluttering the new library. New ids win on collision.
+  for (const renderer of [...CORE_EFFECTS, ...EDITORIAL_EFFECTS, ...SIGNATURE_EFFECTS]) {
+    if (!getLyricEffect(renderer.id)) registerLyricEffect(renderer, true);
+  }
   for (const renderer of BACKGROUND_RENDERERS) registerBackground(renderer);
   for (const renderer of [...VISUALISER_RENDERERS, ...SUITE_VISUALISERS]) registerVisualiser(renderer);
   done = true;
