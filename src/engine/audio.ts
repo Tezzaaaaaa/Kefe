@@ -85,7 +85,9 @@ export class AudioFileClock implements CompositionClock {
     } catch (error) {
       await context.close().catch(() => undefined);
       if (error instanceof DOMException && error.name === 'EncodingError') {
-        throw new Error('This audio file could not be decoded by the browser. Try a WAV, MP3, M4A or FLAC file.');
+        throw new Error(
+          'This browser cannot decode this audio format. Try WAV, MP3, M4A/AAC, FLAC, OGG or Opus — support varies by browser.',
+        );
       }
       throw new Error(`Audio decoding failed: ${error instanceof Error ? error.message : String(error)}`);
     }

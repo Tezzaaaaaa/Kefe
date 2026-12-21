@@ -224,3 +224,35 @@ describe('replacing existing lyrics', () => {
     });
   });
 });
+
+describe('audio inside a video container', () => {
+  beforeEach(async () => {
+    installFakeAudio();
+    await resetDatabase();
+    localStorage.clear();
+    window.location.hash = '#/';
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('falls back to audio when the container has no usable video track', async () => {
+    const validation = await import('@/features/media/validation');
+    const probeVideo = vi
+      .spyOn(validation, 'probeVideo')
+      .mockRejectedValue(new Error('The browser could not read usable metadata from this video.'));
+    const audioOnly = new File([new Uint8Array([1, 2, 3, 4])], 'audio-only.mp4', { type: 'video/mp4' });
+    const { user, projectId, input } = await openProject();
+    await user.upload(input, audioOnly);
+
+    expect(await screen.findByText(/Audio · 0:04/)).toBeInTheDocument();
+    expect(await screen.findByText(/no readable video track/i)).toBeInTheDocument();
+    const repository = makeRepository();
+    await waitFor(async () => {
+      const saved = await repository.get(projectId);
+      expect(saved?.media?.kind).toBe('audio');
+    });
+    expect(probeVideo).toHaveBeenCalled();
+  });
+});
