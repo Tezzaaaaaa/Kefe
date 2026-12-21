@@ -3,8 +3,7 @@ node_modules
 
 # Build output
 dist
-out-tsc
-tmp
+coverage
 *.tsbuildinfo
 
 # Environment and secrets
@@ -12,24 +11,17 @@ tmp
 .env.*
 !.env.example
 
-# Editors
+# Editors and OS noise
+.DS_Store
+Thumbs.db
 .idea/
 .vscode/*
 !.vscode/settings.json
 !.vscode/extensions.json
 
-# OS
-.DS_Store
-Thumbs.db
-
-# Logs and coverage
+# Logs
 *.log
-coverage/
 
-# KEFE beUI build output
-apps/web/dist-beui/
-
-# Local tooling and browser-test diagnostics
-.cache/
-apps/ios/KEFE.xcodeproj/
-apps/ios/DerivedData/
+# Playwright
+playwright-report/
+test-results/

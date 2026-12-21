@@ -1,0 +1,304 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+/*
+ * Tailwind theme bridge. Utility names are semantic and map 1:1 to the tokens
+ * declared in tokens.css, so `bg-surface-2` always means "raised panel".
+ */
+@theme inline {
+  --color-bg: var(--bg-app);
+  --color-stage: var(--bg-stage);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-hover: var(--surface-hover);
+  --color-active: var(--surface-active);
+  --color-inset: var(--surface-inset);
+  --color-line: var(--border-subtle);
+  --color-line-strong: var(--border-strong);
+  --color-ink: var(--text-primary);
+  --color-ink-2: var(--text-secondary);
+  --color-ink-3: var(--text-tertiary);
+  --color-ink-disabled: var(--text-disabled);
+  --color-brand: var(--brand);
+  --color-brand-solid: var(--brand-solid);
+  --color-brand-solid-hover: var(--brand-solid-hover);
+  --color-brand-soft: var(--brand-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-solid: var(--danger-solid);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-focus: var(--focus-ring);
+
+  --font-sans: var(--font-ui);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-mono);
+
+  --text-2xs: var(--text-2xs);
+  --text-xs: var(--text-xs);
+  --text-sm: var(--text-sm);
+  --text-base: var(--text-base);
+  --text-md: var(--text-md);
+  --text-lg: var(--text-lg);
+  --text-xl: var(--text-xl);
+  --text-2xl: var(--text-2xl);
+  --text-3xl: var(--text-3xl);
+
+  --radius-xs: var(--r-xs);
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  --radius-xl: var(--r-xl);
+
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+
+  --ease-out: var(--ease-out);
+}
+
+@layer base {
+  * {
+    border-color: var(--border-subtle);
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg-app);
+    color: var(--text-primary);
+    font-family: var(--font-ui);
+    font-size: var(--text-base);
+    line-height: var(--leading-normal);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  /* Mobile browsers may scroll the page; desktop app shells must not. */
+  @media (max-width: 767px) {
+    body {
+      overflow: auto;
+    }
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* Inputs inside custom containers should not double up on focus rings. */
+  [data-no-focus-ring]:focus-visible {
+    outline: none;
+  }
+
+  ::selection {
+    background: var(--selection);
+    color: var(--text-primary);
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border: 3px solid transparent;
+    background-clip: content-box;
+    border-radius: var(--r-full);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--text-tertiary);
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+
+  input[type='range'] {
+    accent-color: var(--text-primary);
+  }
+}
+
+@layer components {
+  /* Fine hairline dividers that stay crisp on high-DPI displays. */
+  .hairline-b {
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .hairline-t {
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .eyebrow {
+    font-size: var(--text-2xs);
+    font-weight: 500;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+  }
+
+  .numeric {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+
+  /* Studio stage: the preview sits on a recessed, slightly darker plane. */
+  .stage-plane {
+    background:
+      radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.035), transparent 60%),
+      var(--bg-stage);
+  }
+
+  .panel-scroll {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .card-grid-safe {
+    min-width: 0;
+  }
+
+  .checkerboard {
+    background-image:
+      linear-gradient(45deg, var(--border-subtle) 25%, transparent 25%),
+      linear-gradient(-45deg, var(--border-subtle) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, var(--border-subtle) 75%),
+      linear-gradient(-45deg, transparent 75%, var(--border-subtle) 75%);
+    background-size: 12px 12px;
+    background-position:
+      0 0,
+      0 6px,
+      6px -6px,
+      -6px 0;
+  }
+
+  .drag-active {
+    outline: 1px dashed var(--text-secondary);
+    outline-offset: -6px;
+    background: var(--surface-2);
+  }
+}
+
+@layer utilities {
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+}
+
+/* Respect the OS reduced-motion preference for all chrome animation. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Explicit in-app "reduce motion" setting mirrors the media query. */
+:root[data-reduce-motion='true'] *,
+:root[data-reduce-motion='true'] ::before,
+:root[data-reduce-motion='true'] ::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Toast + dialog entrance. Kept minimal and short. */
+@keyframes kefe-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes kefe-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-fade-in {
+  animation: kefe-fade-in var(--duration-base) var(--ease-out);
+}
+.animate-slide-up {
+  animation: kefe-slide-up var(--duration-base) var(--ease-out);
+}
+
+/* Official KEFE wordmark: black artwork on light surfaces, off-white artwork on
+ * dark surfaces. Both files are always in the DOM so the swap survives before
+ * React mounts and whenever the theme attribute changes. */
+.kefe-logo-on-dark {
+  display: none;
+}
+
+[data-theme='dark'] .kefe-logo-on-light {
+  display: none;
+}
+
+[data-theme='dark'] .kefe-logo-on-dark {
+  display: block;
+}
+
+/* KEFE's own icon registry renders the Lucide set at a 1.8 stroke weight; keep
+ * the same optical weight now that the app consumes lucide-react directly. */
+.lucide {
+  stroke-width: 1.8;
+}

@@ -1,0 +1,48 @@
+/**
+ * The single registration point for the content catalogue.
+ *
+ * Call `ensureRenderersRegistered()` once before rendering the app. Adding a
+ * new effect, background or visualiser means implementing the renderer
+ * interface and appending it to the relevant list here — no shell changes.
+ */
+import {
+  defaultBackground,
+  defaultLyricEffect,
+  defaultVisualiser,
+  registerBackground,
+  registerLyricEffect,
+  registerVisualiser,
+} from '@/engine/registries';
+import type { NormaliseContext } from '@/domain/migrations';
+import { CORE_EFFECTS } from './effects/renderers/core';
+import { EDITORIAL_EFFECTS } from './effects/renderers/editorial';
+import { SIGNATURE_EFFECTS } from './effects/renderers/signature';
+import { BACKGROUND_RENDERERS } from './backgrounds/renderers';
+import { VISUALISER_RENDERERS } from './visualisers/renderers';
+import { SUITE_VISUALISERS } from './visualisers/scenes';
+
+let done = false;
+
+export function ensureRenderersRegistered(): void {
+  if (done) return;
+  for (const renderer of [...CORE_EFFECTS, ...EDITORIAL_EFFECTS, ...SIGNATURE_EFFECTS]) registerLyricEffect(renderer);
+  for (const renderer of BACKGROUND_RENDERERS) registerBackground(renderer);
+  for (const renderer of [...VISUALISER_RENDERERS, ...SUITE_VISUALISERS]) registerVisualiser(renderer);
+  done = true;
+}
+
+/**
+ * Defaults used when migrating stored projects. Reading them from the live
+ * registries keeps defaults defined in exactly one place.
+ */
+export function catalogueDefaults(): NormaliseContext {
+  ensureRenderersRegistered();
+  return {
+    effectId: defaultLyricEffect().id,
+    effectConfig: { ...defaultLyricEffect().defaultConfig },
+    backgroundId: defaultBackground().id,
+    backgroundConfig: { ...defaultBackground().defaultConfig },
+    visualiserId: defaultVisualiser().id,
+    visualiserConfig: { ...defaultVisualiser().defaultConfig },
+  };
+}

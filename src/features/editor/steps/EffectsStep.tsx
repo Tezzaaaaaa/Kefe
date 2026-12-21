@@ -1,0 +1,193 @@
+import * as React from 'react';
+import { BookmarkPlus, RotateCcw, Save, Trash2 } from 'lucide-react';
+import {
+  Badge,
+  Button,
+  Divider,
+  Field,
+  Input,
+  SectionLabel,
+  useToast,
+} from '@/design/primitives';
+import { listLyricEffects } from '@/engine/registries';
+import { ensureRenderersRegistered } from '@/features/registry';
+import { getLyricEffect } from '@/engine/registries';
+import { TypographyControls } from '@/features/typography/TypographyControls';
+import { createPreset, loadPresets, removePreset, type TypePreset } from '@/features/typography/presets';
+import { RendererControls, TreatmentPicker } from '../Controls';
+import { useEditor } from '../EditorContext';
+
+export function EffectsStep() {
+  ensureRenderersRegistered();
+  const { project, patch } = useEditor();
+  const { toast } = useToast();
+  const effects = listLyricEffects();
+  const renderer = getLyricEffect(project.effect.id);
+  const [presets, setPresets] = React.useState<TypePreset[]>(() => loadPresets());
+  const [presetName, setPresetName] = React.useState('');
+
+  const savePreset = () => {
+    try {
+      const next = createPreset({
+        name: presetName,
+        typography: project.typography,
+        effectId: project.effect.id,
+        effectConfig: project.effect.config,
+      });
+      setPresets(next);
+      setPresetName('');
+      toast({ title: 'Preset saved', tone: 'success' });
+    } catch (error) {
+      toast({
+        title: 'Preset not saved',
+        description: error instanceof Error ? error.message : undefined,
+        tone: 'danger',
+      });
+    }
+  };
+
+  return (
+    <div className="grid gap-5">
+      <section className="grid gap-2.5">
+        <SectionLabel aside={<Badge tone="outline">{effects.length}</Badge>}>Lyric treatment</SectionLabel>
+        <TreatmentPicker
+          label="Lyric treatment"
+          value={project.effect.id}
+          items={effects.map((effect) => ({
+            id: effect.id,
+            name: effect.name,
+            description: effect.description,
+            category: effect.category,
+          }))}
+          onSelect={(id) => {
+            const next = getLyricEffect(id);
+            if (!next) return;
+            patch({ effect: { id: next.id, config: { ...next.defaultConfig } } });
+          }}
+        />
+      </section>
+
+      {renderer ? (
+        <>
+          <Divider />
+          <section className="grid gap-2.5">
+            <SectionLabel
+              aside={
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => patch({ effect: { id: renderer.id, config: { ...renderer.defaultConfig } } })}
+                >
+                  <RotateCcw className="size-3.5" aria-hidden="true" />
+                  Reset
+                </Button>
+              }
+            >
+              {renderer.name} settings
+            </SectionLabel>
+            <RendererControls
+              idPrefix={`effect-${renderer.id}`}
+              controls={renderer.controls}
+              config={project.effect.config}
+              onChange={(key, value) =>
+                patch({ effect: { ...project.effect, config: { ...project.effect.config, [key]: value } } })
+              }
+            />
+          </section>
+        </>
+      ) : null}
+
+      <Divider />
+      <section className="grid gap-2.5">
+        <SectionLabel>Typography</SectionLabel>
+        <TypographyControls
+          idPrefix="type"
+          typography={project.typography}
+          onChange={(next) => patch({ typography: { ...project.typography, ...next } })}
+        />
+      </section>
+
+      <Divider />
+      <section className="grid gap-2.5">
+        <SectionLabel aside={<Badge tone="outline">{presets.length}</Badge>}>Type presets</SectionLabel>
+        <p className="text-2xs leading-relaxed text-[var(--text-tertiary)]">
+          Presets store this treatment, its settings and the typography above. They are held in this browser for
+          reuse across projects.
+        </p>
+        <div className="flex items-end gap-1.5">
+          <Field label="Preset name" htmlFor="preset-name" className="min-w-0 flex-1">
+            <Input
+              id="preset-name"
+              value={presetName}
+              onChange={(event) => setPresetName(event.target.value)}
+              placeholder="e.g. Cinema serif"
+              maxLength={64}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' && presetName.trim()) savePreset();
+              }}
+            />
+          </Field>
+          <Button variant="secondary" onClick={savePreset} disabled={!presetName.trim()}>
+            <BookmarkPlus className="size-3.5" aria-hidden="true" />
+            Save
+          </Button>
+        </div>
+        {presets.length === 0 ? (
+          <p className="rounded-[var(--r-sm)] border border-dashed border-[var(--border-strong)] px-2.5 py-2 text-2xs text-[var(--text-tertiary)]">
+            No presets saved yet.
+          </p>
+        ) : (
+          <ul className="grid gap-1">
+            {presets.map((preset) => (
+              <li
+                key={preset.id}
+                className="flex items-center gap-1.5 rounded-[var(--r-sm)] border border-[var(--border-subtle)] bg-[var(--surface-2)] px-2 py-1.5"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-xs font-medium text-[var(--text-primary)]">{preset.name}</p>
+                  <p className="truncate text-2xs text-[var(--text-tertiary)]">
+                    {preset.effectId} · {preset.typography.familyId}
+                  </p>
+                </div>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  aria-label={`Apply preset ${preset.name}`}
+                  onClick={() => {
+                    patch({
+                      typography: { ...preset.typography },
+                      effect: { id: preset.effectId, config: { ...preset.effectConfig } },
+                    });
+                    toast({ title: 'Preset applied', description: preset.name, tone: 'success' });
+                  }}
+                >
+                  <Save className="size-3.5" aria-hidden="true" />
+                  Apply
+                </Button>
+                <Button
+                  size="icon-sm"
+                  variant="ghost"
+                  aria-label={`Delete preset ${preset.name}`}
+                  onClick={() => {
+                    try {
+                      setPresets(removePreset(preset.id));
+                      toast({ title: 'Preset deleted', tone: 'info' });
+                    } catch (error) {
+                      toast({
+                        title: 'Preset not deleted',
+                        description: error instanceof Error ? error.message : undefined,
+                        tone: 'danger',
+                      });
+                    }
+                  }}
+                >
+                  <Trash2 className="size-3.5" aria-hidden="true" />
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}

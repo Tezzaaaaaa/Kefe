@@ -1,0 +1,78 @@
+/**
+ * Scene composition: the single place that defines layer order.
+ *
+ * background → visualiser → lyric treatment. Preview and export both call
+ * `renderScene`, so what you see is what is recorded.
+ */
+import type { ProjectDocument } from '@/domain/project';
+import type { AudioBands, FrameBase } from './contracts';
+import { getBackground, getLyricEffect, getVisualiser } from './registries';
+import { resolveLyricView } from './text';
+
+export interface SceneState {
+  project: ProjectDocument;
+  timeSeconds: number;
+  durationSeconds: number;
+  audio: AudioBands;
+  fontStack: string;
+  video: HTMLVideoElement | null;
+  reduceMotion: boolean;
+}
+
+export function renderScene(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  state: SceneState,
+): void {
+  const { project } = state;
+  ctx.save();
+  ctx.clearRect(0, 0, width, height);
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(0, 0, width, height);
+
+  const base: FrameBase = {
+    ctx,
+    width,
+    height,
+    time: state.timeSeconds,
+    duration: state.durationSeconds,
+    audio: state.audio,
+    config: {},
+    typography: project.typography,
+    fontStack: state.fontStack,
+    video: state.video,
+    reduceMotion: state.reduceMotion,
+  };
+
+  const background = getBackground(project.background.id);
+  if (background) {
+    ctx.save();
+    background.draw({ ...base, config: project.background.config });
+    ctx.restore();
+  }
+
+  if (project.visualiser.enabled) {
+    const visualiser = getVisualiser(project.visualiser.id);
+    if (visualiser) {
+      ctx.save();
+      visualiser.draw({ ...base, config: project.visualiser.config });
+      ctx.restore();
+    }
+  }
+
+  const effect = getLyricEffect(project.effect.id);
+  if (effect) {
+    const line = resolveLyricView(
+      project.lyrics.lines,
+      project.lyrics.offsetMs,
+      state.timeSeconds * 1000,
+      state.durationSeconds * 1000,
+    );
+    ctx.save();
+    effect.draw({ ...base, config: project.effect.config, line });
+    ctx.restore();
+  }
+
+  ctx.restore();
+}

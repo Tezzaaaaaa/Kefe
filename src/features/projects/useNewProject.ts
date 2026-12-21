@@ -1,0 +1,37 @@
+import * as React from 'react';
+import { useProjectRepository } from '@/app/services';
+import { navigate } from '@/app/router';
+import { useToast } from '@/design/primitives';
+
+/** Creates a project, opens it, and reports the result. */
+export function useNewProject() {
+  const repository = useProjectRepository();
+  const { toast } = useToast();
+  const [creating, setCreating] = React.useState(false);
+
+  const create = React.useCallback(
+    async (name?: string) => {
+      if (creating) return null;
+      setCreating(true);
+      try {
+        const doc = await repository.create({ name });
+        navigate({ name: 'editor', projectId: doc.id });
+        toast({ title: 'Project created', description: doc.name, tone: 'success' });
+        return doc;
+      } catch (error) {
+        toast({
+          title: 'Could not create the project',
+          description: error instanceof Error ? error.message : 'Unknown storage error.',
+          tone: 'danger',
+          duration: 0,
+        });
+        return null;
+      } finally {
+        setCreating(false);
+      }
+    },
+    [creating, repository, toast],
+  );
+
+  return { create, creating };
+}
