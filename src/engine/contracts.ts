@@ -122,6 +122,8 @@ export interface BackgroundRenderer {
 
 export interface VisualiserRenderer {
   kind: 'visualiser';
+  /** Kept registered for old projects but omitted from the catalogue. */
+  hidden?: boolean;
   id: string;
   name: string;
   description: string;

@@ -32,9 +32,9 @@ export function registerBackground(renderer: BackgroundRenderer): void {
   backgrounds.set(renderer.id, renderer);
 }
 
-export function registerVisualiser(renderer: VisualiserRenderer): void {
+export function registerVisualiser(renderer: VisualiserRenderer, hidden = false): void {
   assertUnique(visualisers, renderer, 'visualiser');
-  visualisers.set(renderer.id, renderer);
+  visualisers.set(renderer.id, hidden ? { ...renderer, hidden: true } : renderer);
 }
 
 export function getLyricEffect(id: string): LyricRenderer | null {
@@ -58,7 +58,7 @@ export function listBackgrounds(): BackgroundRenderer[] {
 }
 
 export function listVisualisers(): VisualiserRenderer[] {
-  return [...visualisers.values()];
+  return [...visualisers.values()].filter((renderer) => !renderer.hidden);
 }
 
 export function defaultLyricEffect(): LyricRenderer {
