@@ -19,7 +19,7 @@ export function VisualiserStep() {
         </SectionLabel>
         <Switch
           label="Show visualiser"
-          description="Draws between the background and the lyrics."
+          description="Draws over the backdrop and behind the lyric treatment, so both layers read together."
           checked={project.visualiser.enabled}
           onCheckedChange={(checked) =>
             patch({ visualiser: { ...project.visualiser, enabled: checked } })

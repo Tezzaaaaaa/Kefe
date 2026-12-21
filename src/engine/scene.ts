@@ -9,6 +9,7 @@ import type { AudioBands, FrameBase } from './contracts';
 import { getBackground, getLyricEffect, getVisualiser } from './registries';
 import { resolveLyricView } from './text';
 import { applyStageFinish } from './finish';
+import { overVisualiser } from './backdrop';
 
 export interface SceneState {
   project: ProjectDocument;
@@ -53,12 +54,14 @@ export function renderScene(
     ctx.restore();
   }
 
+  let visualiserPainted = false;
   if (project.visualiser.enabled) {
     const visualiser = getVisualiser(project.visualiser.id);
     if (visualiser) {
       ctx.save();
       visualiser.draw({ ...base, config: project.visualiser.config });
       ctx.restore();
+      visualiserPainted = true;
     }
   }
 
@@ -70,8 +73,11 @@ export function renderScene(
       state.timeSeconds * 1000,
       state.durationSeconds * 1000,
     );
+    // With a visualiser underneath, the treatment keeps its type and
+    // textures but drops its own opaque poster stage so the visualiser shows.
+    const effectCtx = visualiserPainted ? overVisualiser(ctx, width, height) : ctx;
     ctx.save();
-    effect.draw({ ...base, config: project.effect.config, line });
+    effect.draw({ ...base, ctx: effectCtx, config: project.effect.config, line });
     ctx.restore();
   }
 

@@ -40,7 +40,8 @@ export function EffectsLibraryPage() {
           </h1>
           <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)]">
             Each card is rendered live by the same engine that records your export. Previews use a demo line and
-            default settings — every control is adjustable inside a project.
+            default settings — every control is adjustable inside a project. In a project the treatment sits over
+            your visualiser, so both animate together.
           </p>
         </div>
         <div className="relative w-full sm:w-64">
