@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { Badge, Button, Card, EmptyState, Skeleton, useToast } from '@/design/primitives';
 import { navigate } from '@/app/router';
+import { KefeAnimatedLogo } from '@/app/shell/KefeAnimatedLogo';
 import { formatClock, pluralize } from '@/lib/format';
 import { useProjects } from './useProjects';
 import { useNewProject } from './useNewProject';
@@ -61,7 +62,8 @@ export function DashboardPage() {
     <div className="mx-auto w-full max-w-[var(--page-max)] px-4 py-6 sm:px-6 lg:px-8 lg:py-9">
       <header className="flex flex-col gap-4 border-b border-[var(--border-subtle)] pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <p className="eyebrow">Local workspace</p>
+          <KefeAnimatedLogo className="h-9 sm:h-11" />
+          <p className="eyebrow mt-4">Local workspace</p>
           <h1 className="mt-1.5 text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">Studio</h1>
           <p className="mt-1 max-w-xl text-sm leading-relaxed text-[var(--text-secondary)]">
             Compose a lyric video from your audio, typography, backgrounds and audio-reactive visuals. Everything

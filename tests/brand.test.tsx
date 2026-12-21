@@ -89,6 +89,48 @@ describe('brand assets', () => {
     expect(manifest.icons.some((icon) => icon.purpose === 'maskable')).toBe(true);
   });
 
+  it('ships the supplied still wordmark alongside the vector artwork', () => {
+    const still = 'public/brand/kefe-logo.jpg';
+    expect(existsSync(resolve(root, still)), `${still} is missing`).toBe(true);
+    expect(read(still).subarray(0, 2).toString('hex')).toBe('ffd8');
+  });
+
+  it('ships themed animated wordmarks for the home page', () => {
+    for (const name of [
+      'public/brand/kefe-animated-light.gif',
+      'public/brand/kefe-animated-dark.gif',
+    ]) {
+      expect(existsSync(resolve(root, name)), `${name} is missing`).toBe(true);
+      expect(read(name).subarray(0, 4).toString('ascii')).toBe('GIF8');
+    }
+    for (const name of [
+      'public/brand/kefe-animated-light.webp',
+      'public/brand/kefe-animated-dark.webp',
+    ]) {
+      expect(existsSync(resolve(root, name)), `${name} is missing`).toBe(true);
+      const bytes = read(name);
+      expect(bytes.subarray(0, 4).toString('ascii')).toBe('RIFF');
+      expect(bytes.subarray(8, 12).toString('ascii')).toBe('WEBP');
+    }
+  });
+
+  it('uses the themed animated wordmark on the home page by default', async () => {
+    render(<App />);
+    await screen.findByRole('heading', { level: 1, name: 'Studio' });
+    const logo = screen.getByRole('img', { name: 'KEFE' });
+    expect(logo.querySelector('img')?.getAttribute('src')).toBe('./brand/kefe-animated-dark.gif');
+    expect(logo.querySelector('source')?.getAttribute('srcset')).toBe('./brand/kefe-animated-dark.webp');
+  });
+
+  it('uses the static wordmark when motion is reduced', async () => {
+    localStorage.setItem('kefe-studio:reduce-motion', 'true');
+    render(<App />);
+    await screen.findByRole('heading', { level: 1, name: 'Studio' });
+    const logo = screen.getByRole('img', { name: 'KEFE' });
+    expect(logo.querySelector('img')?.getAttribute('src')).toBe('./brand/logo-light.svg');
+    expect(logo.querySelector('source')).toBeNull();
+  });
+
   it('renders the official wordmark in the app chrome', async () => {
     render(<App />);
     expect(await screen.findByRole('heading', { level: 1, name: 'Studio' })).toBeInTheDocument();
