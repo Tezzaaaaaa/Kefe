@@ -1,0 +1,179 @@
+/*
+ * Kefe Studio — authoritative design tokens.
+ *
+ * Every colour, radius, elevation, type and layout metric used by the
+ * application is declared here. Components consume semantic tokens (never raw
+ * hex values) so a change in this file propagates through the whole product.
+ *
+ * Naming: `--<category>-<role>[-<emphasis>]`.
+ */
+
+:root {
+  /* ---------------------------------------------------------------- colour
+   * Surfaces step from the application chrome to raised, interactive layers.
+   */
+  --bg-app: #08080a;
+  --bg-stage: #050506;
+  --surface-1: #0e0e11;
+  --surface-2: #141417;
+  --surface-3: #1b1b20;
+  --surface-hover: #202027;
+  --surface-active: #26262e;
+  --surface-inset: #0a0a0c;
+
+  --border-subtle: #222228;
+  --border-strong: #34343d;
+  --border-inverse: #ffffff;
+
+  /* Text */
+  --text-primary: #f1f1f3;
+  --text-secondary: #a2a2ac;
+  --text-tertiary: #8e8e99;
+  --text-disabled: #4d4d56;
+  --text-inverse: #0a0a0c;
+
+  /* Brand & status. Brand red is reserved for live/record states, the brand
+   * mark and the single primary action on a screen. */
+  /* Two reds on purpose: `--brand` is readable as text on dark surfaces,
+   * `--brand-solid` carries white text as a filled control. */
+  --brand: #f06469;
+  --brand-solid: #d93b40;
+  --brand-solid-hover: #c83237;
+  --brand-soft: rgba(240, 100, 105, 0.14);
+  --brand-contrast: #ffffff;
+
+  --success: #38b26e;
+  --success-soft: rgba(56, 178, 110, 0.14);
+  --warning: #e0a33b;
+  --warning-soft: rgba(224, 163, 59, 0.14);
+  --danger: #f06469;
+  --danger-solid: #d93b40;
+  --danger-solid-hover: #c83237;
+  --danger-soft: rgba(240, 100, 105, 0.14);
+  --info: #7b9fe0;
+  --info-soft: rgba(123, 159, 224, 0.14);
+
+  --focus-ring: #d9d9e0;
+  --overlay: rgba(5, 5, 7, 0.74);
+  --selection: rgba(255, 255, 255, 0.1);
+  --scrim: rgba(0, 0, 0, 0.55);
+
+  /* Playhead + timeline */
+  --playhead: #f1f1f3;
+  --timeline-track: #16161a;
+  --timeline-fill: rgba(255, 255, 255, 0.16);
+
+  /* Elevation — restrained, layered, never coloured. */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.6);
+  --highlight-inset: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+
+  /* ------------------------------------------------------------ typography */
+  --font-ui: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Instrument Serif', ui-serif, Georgia, 'Times New Roman', serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --text-2xs: 0.6875rem; /* 11px — eyebrows, dense metadata */
+  --text-xs: 0.75rem; /* 12px — captions, labels */
+  --text-sm: 0.8125rem; /* 13px — dense controls */
+  --text-base: 0.875rem; /* 14px — UI default */
+  --text-md: 0.9375rem; /* 15px — reading text */
+  --text-lg: 1.125rem; /* 18px */
+  --text-xl: 1.375rem; /* 22px */
+  --text-2xl: 1.75rem; /* 28px */
+  --text-3xl: 2.25rem; /* 36px */
+
+  --leading-tight: 1.2;
+  --leading-snug: 1.35;
+  --leading-normal: 1.5;
+
+  --tracking-tight: -0.02em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.02em;
+  --tracking-caps: 0.08em;
+
+  /* ---------------------------------------------------------------- shape */
+  --r-xs: 3px;
+  --r-sm: 5px;
+  --r-md: 7px;
+  --r-lg: 10px;
+  --r-xl: 14px;
+  --r-full: 999px;
+
+  /* --------------------------------------------------------------- motion */
+  --ease-out: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --ease-in-out: cubic-bezier(0.5, 0, 0.2, 1);
+  --duration-fast: 110ms;
+  --duration-base: 170ms;
+  --duration-slow: 260ms;
+
+  /* --------------------------------------------------------------- layout */
+  --sidebar-w: 248px;
+  --sidebar-w-collapsed: 64px;
+  --topbar-h: 52px;
+  --inspector-w: 348px;
+  --transport-h: 56px;
+  --control-h-sm: 26px;
+  --control-h: 32px;
+  --control-h-lg: 38px;
+  --page-max: 1280px;
+
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --bg-app: #f5f5f6;
+  --bg-stage: #e9e9ec;
+  --surface-1: #ffffff;
+  --surface-2: #fbfbfc;
+  --surface-3: #f1f1f4;
+  --surface-hover: #ececef;
+  --surface-active: #e4e4e9;
+  --surface-inset: #f7f7f9;
+
+  --border-subtle: #e4e4e9;
+  --border-strong: #d2d2da;
+  --border-inverse: #101014;
+
+  --text-primary: #111114;
+  --text-secondary: #4a4a54;
+  --text-tertiary: #64646f;
+  --text-disabled: #b1b1ba;
+  --text-inverse: #ffffff;
+
+  --brand: #b5282c;
+  --brand-solid: #c62f33;
+  --brand-solid-hover: #ad2327;
+  --brand-soft: rgba(181, 40, 44, 0.1);
+  --brand-contrast: #ffffff;
+
+  --success: #14713f;
+  --success-soft: rgba(20, 113, 63, 0.1);
+  --warning: #8a5a0c;
+  --warning-soft: rgba(138, 90, 12, 0.12);
+  --danger: #b5282c;
+  --danger-solid: #c62f33;
+  --danger-solid-hover: #ad2327;
+  --danger-soft: rgba(181, 40, 44, 0.1);
+  --info: #3462b0;
+  --info-soft: rgba(52, 98, 176, 0.1);
+
+  --focus-ring: #101014;
+  --overlay: rgba(250, 250, 251, 0.78);
+  --selection: rgba(0, 0, 0, 0.08);
+  --scrim: rgba(0, 0, 0, 0.4);
+
+  --playhead: #111114;
+  --timeline-track: #efeff2;
+  --timeline-fill: rgba(0, 0, 0, 0.14);
+
+  --shadow-xs: 0 1px 2px rgba(16, 16, 20, 0.06);
+  --shadow-sm: 0 2px 6px rgba(16, 16, 20, 0.08);
+  --shadow-md: 0 10px 30px rgba(16, 16, 20, 0.12);
+  --shadow-lg: 0 24px 64px rgba(16, 16, 20, 0.16);
+  --highlight-inset: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  color-scheme: light;
+}

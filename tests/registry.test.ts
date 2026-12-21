@@ -1,0 +1,167 @@
+import { describe, expect, it } from 'vitest';
+import { createSilentBands, type FrameBase, type LyricFrame, type LyricView } from '@/engine/contracts';
+import { defaultTypography } from '@/domain/project';
+import { ensureRenderersRegistered } from '@/features/registry';
+import {
+  getBackground,
+  getLyricEffect,
+  getVisualiser,
+  listBackgrounds,
+  listLyricEffects,
+  listVisualisers,
+} from '@/engine/registries';
+import { fontStackFor } from '@/features/typography/fonts';
+import { createMockContext } from './helpers/canvas';
+
+ensureRenderersRegistered();
+
+const typography = defaultTypography();
+const fontStack = fontStackFor(typography.familyId);
+
+function baseFrame(overrides: Partial<FrameBase> = {}): FrameBase {
+  return {
+    ctx: createMockContext(),
+    width: 1920,
+    height: 1080,
+    time: 2,
+    duration: 30,
+    audio: createSilentBands(),
+    config: {},
+    typography,
+    fontStack,
+    video: null,
+    reduceMotion: false,
+    ...overrides,
+  };
+}
+
+function lineView(overrides: Partial<LyricView> = {}): LyricView {
+  return {
+    text: 'Hold the light until it answers',
+    previousText: 'A previous line',
+    nextText: 'The next line',
+    index: 1,
+    progress: 0.4,
+    startMs: 1000,
+    endMs: 4000,
+    hasLyrics: true,
+    upcoming: false,
+    ...overrides,
+  };
+}
+
+describe('renderer catalogue', () => {
+  it('registers unique, complete lyric treatments', () => {
+    const effects = listLyricEffects();
+    expect(effects.length).toBeGreaterThanOrEqual(6);
+    expect(new Set(effects.map((effect) => effect.id)).size).toBe(effects.length);
+    for (const effect of effects) {
+      expect(effect.kind).toBe('lyric');
+      expect(effect.name.length).toBeGreaterThan(0);
+      expect(effect.description.length).toBeGreaterThan(10);
+      expect(Array.isArray(effect.controls)).toBe(true);
+      for (const control of effect.controls) {
+        expect(Object.prototype.hasOwnProperty.call(effect.defaultConfig, control.key)).toBe(true);
+        expect(effect.defaultConfig[control.key]).toEqual(control.default);
+        if (control.type === 'select') expect(control.options?.length).toBeGreaterThan(0);
+        if (control.type === 'slider') {
+          expect(typeof control.min).toBe('number');
+          expect(typeof control.max).toBe('number');
+        }
+      }
+      expect(getLyricEffect(effect.id)?.id).toBe(effect.id);
+    }
+  });
+
+  it('registers backgrounds and visualisers with resolvable defaults', () => {
+    const backgrounds = listBackgrounds();
+    expect(backgrounds.length).toBeGreaterThanOrEqual(5);
+    for (const background of backgrounds) {
+      expect(getBackground(background.id)?.id).toBe(background.id);
+      for (const control of background.controls) {
+        expect(background.defaultConfig[control.key]).toEqual(control.default);
+      }
+    }
+    const visualisers = listVisualisers();
+    expect(visualisers.length).toBeGreaterThanOrEqual(4);
+    for (const visualiser of visualisers) {
+      expect(getVisualiser(visualiser.id)?.id).toBe(visualiser.id);
+      for (const control of visualiser.controls) {
+        expect(visualiser.defaultConfig[control.key]).toEqual(control.default);
+      }
+    }
+  });
+
+  it('returns null for unknown ids rather than throwing', () => {
+    expect(getLyricEffect('nope')).toBeNull();
+    expect(getBackground('nope')).toBeNull();
+    expect(getVisualiser('nope')).toBeNull();
+  });
+});
+
+describe('lyric renderers draw safely', () => {
+  const cases: { label: string; line: LyricView }[] = [
+    { label: 'active line', line: lineView() },
+    { label: 'first frame', line: lineView({ progress: 0, text: 'Start' }) },
+    { label: 'last frame', line: lineView({ progress: 1 }) },
+    { label: 'empty line', line: lineView({ text: '' }) },
+    { label: 'upcoming', line: lineView({ upcoming: true, text: '' }) },
+    { label: 'no lyrics', line: lineView({ hasLyrics: false, text: '', nextText: '' }) },
+    {
+      label: 'long line',
+      line: lineView({ text: 'A very long lyric line that must wrap across several rows without overflowing the stage or crashing the renderer' }),
+    },
+  ];
+
+  for (const effect of listLyricEffects()) {
+    for (const testCase of cases) {
+      it(`${effect.name} · ${testCase.label}`, () => {
+        const frame: LyricFrame = {
+          ...baseFrame({ config: { ...effect.defaultConfig } }),
+          line: testCase.line,
+        };
+        expect(() => effect.draw(frame)).not.toThrow();
+      });
+    }
+
+    it(`${effect.name} · reacts to audio and reduced motion`, () => {
+      const audio = createSilentBands();
+      audio.bass = 0.9;
+      audio.beat = 1;
+      audio.level = 0.8;
+      for (const config of [
+        { ...effect.defaultConfig },
+        Object.fromEntries(effect.controls.map((control) => [control.key, control.default])),
+      ]) {
+        expect(() =>
+          effect.draw({
+            ...baseFrame({ config, audio, reduceMotion: true }),
+            line: lineView(),
+          }),
+        ).not.toThrow();
+      }
+    });
+  }
+});
+
+describe('background and visualiser renderers draw safely', () => {
+  for (const background of listBackgrounds()) {
+    it(`${background.name} renders without media`, () => {
+      expect(() => background.draw(baseFrame({ config: { ...background.defaultConfig } }))).not.toThrow();
+    });
+  }
+
+  for (const visualiser of listVisualisers()) {
+    it(`${visualiser.name} renders with an idle and an active signal`, () => {
+      expect(() => visualiser.draw(baseFrame({ config: { ...visualiser.defaultConfig } }))).not.toThrow();
+      const audio = createSilentBands();
+      audio.spectrum = audio.spectrum.map((_, index) => (index % 5) / 5);
+      audio.wave = audio.wave.map((_, index) => (index % 32) / 32);
+      audio.bass = 0.8;
+      audio.beat = 1;
+      expect(() =>
+        visualiser.draw(baseFrame({ config: { ...visualiser.defaultConfig }, audio })),
+      ).not.toThrow();
+    });
+  }
+});

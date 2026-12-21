@@ -1,0 +1,123 @@
+# Extending Kefe Studio
+
+Everything below is additive: new content registers itself; the shell, persistence and export
+pipeline do not need to change. All examples assume TypeScript strictness is on (it is) and that
+`npm run check` passes before you call it done.
+
+## Add a lyric treatment
+
+1. Create the renderer next to its peers, e.g. `src/features/effects/renderers/mine.ts`:
+
+```ts
+import type { LyricFrame, LyricRenderer } from '@/engine/contracts';
+import { drawBlock, prepareLine } from '../shared';
+
+export const STENCIL: LyricRenderer = {
+  kind: 'lyric',
+  id: 'stencil',
+  name: 'Stencil',
+  description: 'Hard-edged stencil lettering with a stepped reveal.',
+  category: 'Editorial',
+  controls: [
+    { key: 'spacing', label: 'Blade gap', type: 'slider', min: 0, max: 1, step: 0.01, default: 0.2 },
+    { key: 'invert', label: 'Invert fill', type: 'switch', default: false },
+  ],
+  defaultConfig: { spacing: 0.2, invert: false },
+  draw(frame: LyricFrame) {
+    const prepared = prepareLine(frame, { maxWidthFraction: 0.82, maxLines: 3 });
+    if (!prepared.visible) return;
+    // draw with frame.ctx; use frame.typography, frame.line.progress, frame.audio
+    drawBlock(frame, prepared, { align: 'center' });
+  },
+};
+```
+
+2. Register it in `src/features/registry.ts` (append to `CORE_EFFECTS`/`EDITORIAL_EFFECTS`, or add a
+   new array). The editor, library and migration defaults pick it up automatically.
+3. Rules the tests enforce (`tests/registry.test.ts`):
+   - `id` unique, `kind: 'lyric'`, real `name`/`description`/`category`;
+   - **every control's `default` must equal the matching `defaultConfig` value** — the inspector is
+     generated from controls, so a mismatch means a config that never saves;
+   - sliders declare numeric `min`/`max`; selects declare `options`;
+   - `draw` must not throw for: first/last frame, empty text, upcoming, no lyrics, very long lines,
+     reduced motion, or a loud analyser.
+4. Use `frame.reduceMotion` to damp movement, and `frame.audio` rather than any global state.
+
+## Add a background or visualiser
+
+Same pattern with `kind: 'background' | 'visualiser'` in
+`src/features/backgrounds/renderers.ts`, `src/features/visualisers/renderers.ts` and
+`src/features/visualisers/scenes.ts`. Signature treatments live in
+`src/features/effects/renderers/signature.ts`. Backgrounds draw
+under everything; visualisers draw above the backdrop and below the type. Check the catalogue test:
+every registered background except `project-video` must be reachable from the footage library, so
+add a `procedural(...)` entry in `src/features/backgrounds/footageCatalog.ts`:
+
+```ts
+procedural(
+  'assets-stencil',
+  'assets',
+  'Minimal textures',
+  'Stencil Field',
+  'Cut-paper geometry with a slow parallax drift. Rendered locally.',
+  'stencil-bg', // must match the background id
+),
+```
+
+External entries use `external(id, section, category, title, searchTerm, description, options)` and
+must remain honest: a Pexels **search** URL, the licence line, and no invented file size, duration
+or download endpoint. Never add bundled stock media.
+
+## Add an editor step
+
+1. Extend `EditorStep` in `src/features/editor/EditorContext.tsx`.
+2. Add the step definition (id, label, short label, description, icon) to `STEPS` in
+   `EditorPage.tsx`; the step rail and inspector navigation are generated from it.
+3. Create `src/features/editor/steps/MyStep.tsx` using `useEditor()` for `project`, `patch`, `clock`,
+   `seek`, `video`, `repository` and `setStep`.
+4. Render it in the editor's step switch. Keep controls functional: no placeholder buttons.
+5. Add coverage in `tests/app.test.tsx` style (navigate to the step, exercise one real interaction).
+
+## Change the schema
+
+1. Bump `PROJECT_SCHEMA_VERSION` in `src/domain/project.ts` and add the field with a default.
+2. Extend `migrateProject` in `src/domain/migrations.ts`. Treat missing values as legacy, clamp
+   numbers, validate enums, and never throw for an old-but-valid document.
+3. If the change cannot be represented losslessly in an old build, keep refusing newer versions —
+   the repository relies on that to avoid destroying newer work.
+4. Add a case to `tests/migrations.test.ts` for both the upgrade and a malformed value, and make
+   sure `tests/repository.test.ts` still round-trips through IndexedDB.
+
+## Add a typeface
+
+1. Add the family to `src/features/typography/fonts.ts` with a CSS stack and, if it is a Google font,
+   add it to the stylesheet link in `index.html`.
+2. Font files are not vendored; the stack must degrade sensibly offline.
+3. Check `nearestWeight` behaviour for the weights you expose.
+
+## Exchanging projects with other tools
+
+The stable integration surface is the project document / backup format:
+
+```jsonc
+{
+  "format": "kefe-studio-project",
+  "schemaVersion": 2,
+  "exportedAt": "2026-12-20T00:00:00.000Z",
+  "project": { /* ProjectDocument, media: null */ },
+  "note": "Media files are not included..."
+}
+```
+
+`importProjectBackup` accepts either that envelope or a bare `ProjectDocument`, migrates it, and
+always creates a **new** project with a "(restored)" suffix; media must be re-imported. Build any
+external bridge against this documented shape rather than reaching into `src/` internals or the
+IndexedDB schema.
+
+## House rules
+
+- One-way dependencies (`features → engine/domain/data → lib`); never import a feature from the
+  engine or from `design`.
+- Every visible control must do something real. If a capability is missing, explain it in the UI.
+- No invented media, licences, durations, availability or performance numbers.
+- Run `npm run check`; do not relax a test or a type to make it pass.

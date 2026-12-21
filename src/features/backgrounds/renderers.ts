@@ -1,0 +1,512 @@
+/**
+ * Procedural background renderers.
+ *
+ * These draw in real time on the same canvas used for export. They are
+ * deliberately procedural: no stock media is bundled with Kefe Studio, and
+ * nothing here claims to be footage.
+ */
+import type { BackgroundRenderer, FrameBase } from '@/engine/contracts';
+import { readBoolean, readNumber, readString } from '@/engine/contracts';
+import { withAlpha } from '@/engine/text';
+
+function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function vignette(ctx: CanvasRenderingContext2D, width: number, height: number, amount: number): void {
+  if (amount <= 0) return;
+  const gradient = ctx.createRadialGradient(
+    width / 2,
+    height / 2,
+    Math.min(width, height) * 0.2,
+    width / 2,
+    height / 2,
+    Math.max(width, height) * 0.75,
+  );
+  gradient.addColorStop(0, 'rgba(0,0,0,0)');
+  gradient.addColorStop(1, `rgba(0,0,0,${Math.min(0.85, amount / 100)})`);
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, width, height);
+}
+
+function motionValue(frame: FrameBase): number {
+  const motion = readNumber(frame.config, 'motion', 50) / 100;
+  return frame.reduceMotion ? 0 : motion;
+}
+
+let noiseTile: HTMLCanvasElement | null = null;
+
+function getNoiseTile(): HTMLCanvasElement | null {
+  if (noiseTile) return noiseTile;
+  if (typeof document === 'undefined') return null;
+  const tile = document.createElement('canvas');
+  tile.width = 128;
+  tile.height = 128;
+  const ctx = tile.getContext('2d');
+  if (!ctx) return null;
+  const image = ctx.createImageData(128, 128);
+  const random = mulberry32(0x9e3779b9);
+  for (let i = 0; i < image.data.length; i += 4) {
+    const value = Math.floor(random() * 255);
+    image.data[i] = value;
+    image.data[i + 1] = value;
+    image.data[i + 2] = value;
+    image.data[i + 3] = 255;
+  }
+  ctx.putImageData(image, 0, 0);
+  noiseTile = tile;
+  return tile;
+}
+
+function grainOverlay(frame: FrameBase): void {
+  const amount = readNumber(frame.config, 'grain', 8);
+  if (amount <= 0) return;
+  const tile = getNoiseTile();
+  if (!tile) return;
+  const { ctx, width, height } = frame;
+  const pattern = ctx.createPattern(tile, 'repeat');
+  if (!pattern) return;
+  ctx.save();
+  ctx.globalAlpha = Math.min(0.35, amount / 220);
+  ctx.globalCompositeOperation = 'overlay';
+  // Shift the pattern each frame to create living grain without re-generating it.
+  const offset = frame.reduceMotion ? 0 : (frame.time * 60) % 128;
+  ctx.translate(-offset, -((frame.time * 97) % 128));
+  ctx.fillStyle = pattern;
+  ctx.fillRect(0, 0, width + 128, height + 128);
+  ctx.restore();
+}
+
+const motionControl = {
+  key: 'motion',
+  label: 'Motion',
+  type: 'slider' as const,
+  min: 0,
+  max: 100,
+  step: 1,
+  default: 55,
+  format: (v: number) => `${Math.round(v)}%`,
+};
+const grainControl = {
+  key: 'grain',
+  label: 'Grain',
+  type: 'slider' as const,
+  min: 0,
+  max: 100,
+  step: 1,
+  default: 10,
+  format: (v: number) => `${Math.round(v)}%`,
+};
+const vignetteControl = {
+  key: 'vignette',
+  label: 'Vignette',
+  type: 'slider' as const,
+  min: 0,
+  max: 100,
+  step: 1,
+  default: 35,
+  format: (v: number) => `${Math.round(v)}%`,
+};
+
+const solid: BackgroundRenderer = {
+  kind: 'background',
+  id: 'solid',
+  name: 'Solid',
+  description: 'A single flat colour. Useful for type-led treatments and clean exports.',
+  category: 'Core',
+  controls: [{ key: 'color', label: 'Colour', type: 'color', default: '#111114' }],
+  defaultConfig: { color: '#111114' },
+  draw(frame) {
+    frame.ctx.fillStyle = readString(frame.config, 'color', '#111114');
+    frame.ctx.fillRect(0, 0, frame.width, frame.height);
+  },
+};
+
+const nightGradient: BackgroundRenderer = {
+  kind: 'background',
+  id: 'night-gradient',
+  name: 'Night Gradient',
+  description:
+    'Layered, slowly drifting light fields. The workhorse background for lyric-led compositions.',
+  category: 'Ambient',
+  controls: [
+    { key: 'baseColor', label: 'Base', type: 'color', default: '#08090f' },
+    { key: 'accentColor', label: 'Accent', type: 'color', default: '#2b2f52' },
+    { key: 'glowColor', label: 'Glow', type: 'color', default: '#8b6b4a' },
+    { ...motionControl, default: 45 },
+    { ...grainControl, default: 9 },
+    { ...vignetteControl, default: 40 },
+  ],
+  defaultConfig: {
+    baseColor: '#08090f',
+    accentColor: '#2b2f52',
+    glowColor: '#8b6b4a',
+    motion: 45,
+    grain: 9,
+    vignette: 40,
+  },
+  draw(frame) {
+    const { ctx, width, height, time } = frame;
+    const base = readString(frame.config, 'baseColor', '#08090f');
+    const accent = readString(frame.config, 'accentColor', '#2b2f52');
+    const glow = readString(frame.config, 'glowColor', '#8b6b4a');
+    const motion = motionValue(frame);
+
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, width, height);
+
+    const drift = time * (0.06 + motion * 0.12);
+    const blobs = [
+      {
+        x: width * (0.32 + 0.18 * Math.sin(drift * 0.9)),
+        y: height * (0.3 + 0.1 * Math.cos(drift * 1.3)),
+        r: Math.max(width, height) * 0.62,
+        color: accent,
+        alpha: 0.85,
+      },
+      {
+        x: width * (0.74 + 0.12 * Math.cos(drift * 0.7)),
+        y: height * (0.66 + 0.12 * Math.sin(drift * 1.1)),
+        r: Math.max(width, height) * 0.5,
+        color: glow,
+        alpha: 0.5,
+      },
+    ];
+    for (const blob of blobs) {
+      const gradient = ctx.createRadialGradient(blob.x, blob.y, 0, blob.x, blob.y, blob.r);
+      gradient.addColorStop(0, withAlpha(blob.color, blob.alpha));
+      gradient.addColorStop(0.55, withAlpha(blob.color, blob.alpha * 0.35));
+      gradient.addColorStop(1, withAlpha(blob.color, 0));
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, width, height);
+    }
+
+    // A soft top-light keeps the composition from feeling bottom-heavy.
+    const sheen = ctx.createLinearGradient(0, 0, 0, height);
+    sheen.addColorStop(0, 'rgba(255,255,255,0.05)');
+    sheen.addColorStop(0.5, 'rgba(255,255,255,0)');
+    ctx.fillStyle = sheen;
+    ctx.fillRect(0, 0, width, height);
+
+    grainOverlay(frame);
+    vignette(ctx, width, height, readNumber(frame.config, 'vignette', 40));
+  },
+};
+
+const grainField: BackgroundRenderer = {
+  kind: 'background',
+  id: 'grain-field',
+  name: 'Grain Field',
+  description: 'Monochrome gradient with living film grain, dust and a deep vignette.',
+  category: 'Visual assets',
+  controls: [
+    { key: 'baseColor', label: 'Black point', type: 'color', default: '#0c0c0d' },
+    { key: 'accentColor', label: 'Highlight', type: 'color', default: '#3a3a3d' },
+    { ...motionControl, default: 35 },
+    { ...grainControl, default: 45 },
+    { ...vignetteControl, default: 60 },
+  ],
+  defaultConfig: {
+    baseColor: '#0c0c0d',
+    accentColor: '#3a3a3d',
+    motion: 35,
+    grain: 45,
+    vignette: 60,
+  },
+  draw(frame) {
+    const { ctx, width, height, time } = frame;
+    ctx.fillStyle = readString(frame.config, 'baseColor', '#0c0c0d');
+    ctx.fillRect(0, 0, width, height);
+    const accent = readString(frame.config, 'accentColor', '#3a3a3d');
+    const motion = motionValue(frame);
+    const cx = width * (0.5 + 0.06 * Math.sin(time * 0.2 * (0.4 + motion)));
+    const cy = height * (0.42 + 0.05 * Math.cos(time * 0.17 * (0.4 + motion)));
+    const gradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(width, height) * 0.8);
+    gradient.addColorStop(0, withAlpha(accent, 0.9));
+    gradient.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, width, height);
+    grainOverlay(frame);
+    vignette(ctx, width, height, readNumber(frame.config, 'vignette', 60));
+  },
+};
+
+const prismBloom: BackgroundRenderer = {
+  kind: 'background',
+  id: 'prism-bloom',
+  name: 'Prism Bloom',
+  description: 'Saturated colour blooms with a glassy falloff. Best under high-contrast type.',
+  category: 'Visual assets',
+  controls: [
+    { key: 'baseColor', label: 'Base', type: 'color', default: '#0b0c10' },
+    { key: 'accentColor', label: 'Bloom', type: 'color', default: '#3b2f6b' },
+    { key: 'glowColor', label: 'Secondary', type: 'color', default: '#1f5f5b' },
+    { ...motionControl, default: 60 },
+    { ...grainControl, default: 7 },
+    { ...vignetteControl, default: 30 },
+  ],
+  defaultConfig: {
+    baseColor: '#0b0c10',
+    accentColor: '#3b2f6b',
+    glowColor: '#1f5f5b',
+    motion: 60,
+    grain: 7,
+    vignette: 30,
+  },
+  draw(frame) {
+    const { ctx, width, height, time } = frame;
+    ctx.fillStyle = readString(frame.config, 'baseColor', '#0b0c10');
+    ctx.fillRect(0, 0, width, height);
+    const motion = motionValue(frame);
+    const colours = [
+      readString(frame.config, 'accentColor', '#3b2f6b'),
+      readString(frame.config, 'glowColor', '#1f5f5b'),
+    ];
+    colours.forEach((colour, index) => {
+      const phase = time * (0.12 + motion * 0.18) + index * 2.1;
+      const x = width * (0.5 + 0.26 * Math.sin(phase));
+      const y = height * (0.5 + 0.22 * Math.cos(phase * 0.8));
+      const radius = Math.max(width, height) * (0.45 + 0.08 * Math.sin(phase * 1.4));
+      const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
+      gradient.addColorStop(0, withAlpha(colour, 0.85));
+      gradient.addColorStop(0.6, withAlpha(colour, 0.22));
+      gradient.addColorStop(1, withAlpha(colour, 0));
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, width, height);
+    });
+    grainOverlay(frame);
+    vignette(ctx, width, height, readNumber(frame.config, 'vignette', 30));
+  },
+};
+
+const ambientRain: BackgroundRenderer = {
+  kind: 'background',
+  id: 'ambient-rain',
+  name: 'Rain',
+  description: 'Procedural rain streaks over a cool night gradient. Ambient, not footage.',
+  category: 'Ambient',
+  controls: [
+    { key: 'baseColor', label: 'Sky', type: 'color', default: '#0a0e13' },
+    { key: 'accentColor', label: 'Streak', type: 'color', default: '#9db4c6' },
+    {
+      key: 'density',
+      label: 'Density',
+      type: 'slider',
+      min: 20,
+      max: 320,
+      step: 10,
+      default: 160,
+      format: (v: number) => `${Math.round(v)} drops`,
+    },
+    { key: 'speed', label: 'Fall speed', type: 'slider', min: 0, max: 100, step: 1, default: 55 },
+    { ...grainControl, default: 12 },
+    { ...vignetteControl, default: 45 },
+  ],
+  defaultConfig: {
+    baseColor: '#0a0e13',
+    accentColor: '#9db4c6',
+    density: 160,
+    speed: 55,
+    grain: 12,
+    vignette: 45,
+  },
+  draw(frame) {
+    const { ctx, width, height, time } = frame;
+    const base = readString(frame.config, 'baseColor', '#0a0e13');
+    const streak = readString(frame.config, 'accentColor', '#9db4c6');
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, width, height);
+
+    const sky = ctx.createLinearGradient(0, 0, 0, height);
+    sky.addColorStop(0, 'rgba(255,255,255,0.045)');
+    sky.addColorStop(0.55, 'rgba(255,255,255,0)');
+    sky.addColorStop(1, 'rgba(0,0,0,0.28)');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, width, height);
+
+    const density = Math.round(readNumber(frame.config, 'density', 160));
+    const speed = (readNumber(frame.config, 'speed', 55) / 100) * (frame.reduceMotion ? 0.15 : 1);
+    const random = mulberry32(0x51ed270b);
+    ctx.lineCap = 'round';
+    for (let i = 0; i < density; i += 1) {
+      const x = random() * width;
+      const phase = random();
+      const length = height * (0.04 + random() * 0.12);
+      const velocity = 0.45 + random() * 0.9;
+      const y = ((phase + time * velocity * speed * 0.55) % 1.2) * (height + length) - length;
+      const alpha = 0.08 + random() * 0.28;
+      ctx.strokeStyle = withAlpha(streak, alpha);
+      ctx.lineWidth = Math.max(1, width * 0.0011 * (0.6 + random()));
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x - length * 0.22, y + length);
+      ctx.stroke();
+    }
+
+    // Haze band near the horizon.
+    const haze = ctx.createLinearGradient(0, height * 0.55, 0, height);
+    haze.addColorStop(0, 'rgba(157,180,198,0)');
+    haze.addColorStop(1, 'rgba(157,180,198,0.09)');
+    ctx.fillStyle = haze;
+    ctx.fillRect(0, 0, width, height);
+
+    grainOverlay(frame);
+    vignette(ctx, width, height, readNumber(frame.config, 'vignette', 45));
+  },
+};
+
+const ambientEmbers: BackgroundRenderer = {
+  kind: 'background',
+  id: 'ambient-embers',
+  name: 'Embers',
+  description: 'Drifting warm particles over deep shadow. Procedural ambience, not footage.',
+  category: 'Ambient',
+  controls: [
+    { key: 'baseColor', label: 'Shadow', type: 'color', default: '#0b0705' },
+    { key: 'accentColor', label: 'Ember', type: 'color', default: '#e08a3c' },
+    {
+      key: 'density',
+      label: 'Particles',
+      type: 'slider',
+      min: 10,
+      max: 220,
+      step: 5,
+      default: 70,
+      format: (v: number) => `${Math.round(v)}`,
+    },
+    {
+      key: 'glow',
+      label: 'Glow',
+      type: 'slider',
+      min: 0,
+      max: 100,
+      step: 1,
+      default: 55,
+      format: (v: number) => `${Math.round(v)}%`,
+    },
+    { ...grainControl, default: 14 },
+    { ...vignetteControl, default: 55 },
+  ],
+  defaultConfig: {
+    baseColor: '#0b0705',
+    accentColor: '#e08a3c',
+    density: 70,
+    glow: 55,
+    grain: 14,
+    vignette: 55,
+  },
+  draw(frame) {
+    const { ctx, width, height, time } = frame;
+    const base = readString(frame.config, 'baseColor', '#0b0705');
+    const ember = readString(frame.config, 'accentColor', '#e08a3c');
+    const glow = readNumber(frame.config, 'glow', 55) / 100;
+    const density = Math.round(readNumber(frame.config, 'density', 70));
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, width, height);
+
+    const floor = ctx.createRadialGradient(
+      width * 0.5,
+      height * 1.05,
+      0,
+      width * 0.5,
+      height * 1.05,
+      Math.max(width, height) * 0.9,
+    );
+    floor.addColorStop(0, withAlpha(ember, 0.35 * glow));
+    floor.addColorStop(1, withAlpha(ember, 0));
+    ctx.fillStyle = floor;
+    ctx.fillRect(0, 0, width, height);
+
+    const random = mulberry32(0x2f8f3a1);
+    const speed = frame.reduceMotion ? 0.15 : 1;
+    for (let i = 0; i < density; i += 1) {
+      const seedX = random();
+      const seedSpeed = 0.03 + random() * 0.07;
+      const size = Math.min(width, height) * (0.0016 + random() * 0.005);
+      const wander = Math.sin(time * 0.8 + random() * 10) * width * 0.02;
+      const x = seedX * width + wander;
+      const progress = (random() * 0.6 + time * seedSpeed * speed) % 1.25;
+      const y = height * (1.05 - progress * 1.1);
+      const alpha = Math.max(0, 1 - progress) * (0.25 + random() * 0.6);
+      const gradient = ctx.createRadialGradient(x, y, 0, x, y, size * 4);
+      gradient.addColorStop(0, withAlpha(ember, alpha));
+      gradient.addColorStop(0.4, withAlpha(ember, alpha * 0.35));
+      gradient.addColorStop(1, withAlpha(ember, 0));
+      ctx.fillStyle = gradient;
+      ctx.beginPath();
+      ctx.arc(x, y, size * 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    grainOverlay(frame);
+    vignette(ctx, width, height, readNumber(frame.config, 'vignette', 55));
+  },
+};
+
+const projectVideo: BackgroundRenderer = {
+  kind: 'background',
+  id: 'project-video',
+  name: 'Project video',
+  description: 'The video imported into this project, cropped to fill the frame. No audio is used.',
+  category: 'Footage',
+  controls: [
+    { key: 'fit', label: 'Crop', type: 'select', default: 'cover', options: [
+      { value: 'cover', label: 'Fill frame' },
+      { value: 'contain', label: 'Fit inside' },
+    ] },
+    { key: 'dim', label: 'Dim', type: 'slider', min: 0, max: 100, step: 1, default: 0, format: (v: number) => `${Math.round(v)}%` },
+  ],
+  defaultConfig: { fit: 'cover', dim: 0 },
+  draw(frame) {
+    const { ctx, width, height, video } = frame;
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, width, height);
+    if (!video || video.readyState < 2 || video.videoWidth === 0) {
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.font = '500 24px ui-sans-serif, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Video not ready', width / 2, height / 2);
+      ctx.textAlign = 'left';
+      return;
+    }
+    const cover = readString(frame.config, 'fit', 'cover') === 'cover';
+    const scale = cover
+      ? Math.max(width / video.videoWidth, height / video.videoHeight)
+      : Math.min(width / video.videoWidth, height / video.videoHeight);
+    const drawWidth = video.videoWidth * scale;
+    const drawHeight = video.videoHeight * scale;
+    ctx.drawImage(video, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
+    const dim = readNumber(frame.config, 'dim', 0) / 100;
+    if (dim > 0) {
+      ctx.fillStyle = `rgba(0,0,0,${Math.min(0.9, dim)})`;
+      ctx.fillRect(0, 0, width, height);
+    }
+  },
+};
+
+/** Whether a background requires an imported video to be meaningful. */
+export function backgroundRequiresVideo(id: string): boolean {
+  return id === 'project-video';
+}
+
+/** Whether a background renderer uses the `vignette` control. */
+export function backgroundHasVignette(frame: FrameBase): boolean {
+  return readBoolean(frame.config, 'vignette', false) !== false;
+}
+
+export const BACKGROUND_RENDERERS: BackgroundRenderer[] = [
+  solid,
+  nightGradient,
+  grainField,
+  prismBloom,
+  ambientRain,
+  ambientEmbers,
+  projectVideo,
+];
