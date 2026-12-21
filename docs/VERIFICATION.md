@@ -82,9 +82,10 @@ These were real product bugs, not test adjustments:
 probed metadata → reload persistence, real MediaRecorder clip download, poster PNG download, and
 command-palette navigation. `npx playwright test --list` succeeds and reports all five.
 
-Execution is blocked in this environment: Playwright has no browser binary and downloads are
-unavailable (`browserType.launch: Executable doesn't exist at .../chrome-headless-shell`), and the
-sandbox lacks Chromium's shared-library dependencies. On a normal workstation:
+The Playwright browser binary is not installed in this environment and the suite is not part of
+`npm run check`. A separate one-off headless Chromium build was used during development for visual
+spot checks of the renderers, but it did not execute these Playwright specs. On a normal
+workstation:
 
 ```bash
 npx playwright install chromium
@@ -97,11 +98,10 @@ These specs are intentionally **not** part of `npm run check` and no claim is ma
 
 Be explicit about the gap rather than calling the build "tested end-to-end":
 
-- **No real-browser E2E.** No browser binary is installed and this sandbox lacks the shared
-  libraries Chromium requires (libnss3, libatk, libgbm and peers), so Playwright cannot launch one.
-  All integration tests run in jsdom with mocked canvas/MediaRecorder. Layout,
-  pointer gestures, real fonts, real audio decoding and real encoding are therefore unverified by
-  automation.
+- **No automated real-browser E2E.** The Playwright suite has not been run here; integration tests
+  run in jsdom with mocked canvas/MediaRecorder. One-off headless Chromium screenshots were captured
+  manually for visual comparison, not as regression tests. Layout, pointer gestures, real fonts,
+  real audio decoding and real encoding remain unverified by automation.
 - **Video export has never produced a real file in this environment.** The recorder state machine is
   tested with a fake `MediaRecorder`; actual codec behaviour (VP9/Opus, MP4 availability, audio/video
   sync drift, frame rate under load) needs a manual pass in Chrome, Firefox and Safari.
