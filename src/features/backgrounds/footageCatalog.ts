@@ -7,10 +7,13 @@
  * yourself under the source's licence. Procedural entries are rendered locally
  * by Kefe Studio's own background engine.
  *
- * The catalogue stores guidance and links, not media assets. Do not add entries
- * with invented download URLs, fake durations or claimed bundled files.
+ * The one exception is the `loops` section: ten original 4K clips rendered by
+ * Kefe Studio itself and committed under `public/footage/loops/`. Those entries
+ * point at real bundled files (via `loopSlug`) and are described honestly as
+ * seamless loops. Do not add entries with invented download URLs, fake
+ * durations or claimed bundled files.
  */
-export type FootageSection = 'stock' | 'ambient' | 'assets';
+export type FootageSection = 'loops' | 'stock' | 'ambient' | 'assets';
 
 export type Orientation = 'Landscape' | 'Portrait' | 'Both';
 export type ResolutionLabel = '4K' | '1080p' | 'Varies';
@@ -31,7 +34,9 @@ export interface FootageEntry {
   url: string | null;
   /** Local procedural preset that fulfils this entry without a download. */
   presetId?: string;
-  kind: 'external' | 'procedural';
+  /** Slug of a bundled original loop in `public/footage/loops/`. */
+  loopSlug?: string;
+  kind: 'external' | 'procedural' | 'local-loop';
 }
 
 function pexelsSearch(term: string): string {
@@ -90,7 +95,38 @@ function procedural(
   };
 }
 
+function bundledLoop(
+  id: string,
+  category: string,
+  title: string,
+  slug: string,
+  description: string,
+): FootageEntry {
+  return {
+    id,
+    section: 'loops',
+    category,
+    title,
+    description,
+    orientation: 'Landscape',
+    resolution: '4K',
+    duration: '6s seamless loop',
+    hasAudio: false,
+    source: 'Kefe Studio render',
+    licence: 'Original loop, bundled with Kefe Studio',
+    url: null,
+    loopSlug: slug,
+    kind: 'local-loop',
+  };
+}
+
 export const FOOTAGE_SECTIONS: { id: FootageSection; label: string; description: string }[] = [
+  {
+    id: 'loops',
+    label: 'Motion loops',
+    description:
+      'Ten original 4K clips rendered by Kefe Studio, authored frame-perfect so they loop forever. Bundled and silent.',
+  },
   {
     id: 'stock',
     label: 'Stock footage',
@@ -109,6 +145,78 @@ export const FOOTAGE_SECTIONS: { id: FootageSection; label: string; description:
 ];
 
 export const FOOTAGE_ENTRIES: FootageEntry[] = [
+  // -------------------------------------------------------------- motion loops
+  bundledLoop(
+    'loop-aurora-veil',
+    'Night ambience',
+    'Aurora veil',
+    'aurora-veil',
+    'Slow curtains of teal and violet light drifting over a starfield. A six-second 4K loop with no cut point — the last frame meets the first.',
+  ),
+  bundledLoop(
+    'loop-ocean-caustics',
+    'Water ambience',
+    'Ocean caustics',
+    'ocean-caustics',
+    'Sunlight refracting through deep water, with slow caustic lines and soft surface shimmer. Seamless 4K loop.',
+  ),
+  bundledLoop(
+    'loop-silk-dunes',
+    'Abstract & ambient',
+    'Silk dunes',
+    'silk-dunes',
+    'Layered dusk-coloured ridges folding like silk. A gentle, continuous 4K loop for warm, quiet verses.',
+  ),
+  bundledLoop(
+    'loop-nebula-drift',
+    'Space & astronomy',
+    'Nebula drift',
+    'nebula-drift',
+    'Violet, magenta and teal clouds drifting across a dense starfield. Endless 4K loop with a slow breathing motion.',
+  ),
+  bundledLoop(
+    'loop-liquid-chrome',
+    'Fluid motion',
+    'Liquid chrome',
+    'liquid-chrome',
+    'Polished silver waves rippling through light and shadow. High-contrast 4K loop for graphic, modern typography.',
+  ),
+  bundledLoop(
+    'loop-golden-haze',
+    'Particles & light',
+    'Golden haze',
+    'golden-haze',
+    'Warm backlit bokeh blooming through amber haze. A soft 4K loop that never repeats a visible seam.',
+  ),
+  bundledLoop(
+    'loop-polar-night',
+    'Night ambience',
+    'Polar night',
+    'polar-night',
+    'Aurora ribbons over a still mountain ridge, with falling snow and a low moon. Seamless 4K loop.',
+  ),
+  bundledLoop(
+    'loop-ember-glow',
+    'Fire & warmth',
+    'Ember glow',
+    'ember-glow',
+    'Embers rising through smoke above a low fire. A warm, slow 4K loop for intimate, low-light sections.',
+  ),
+  bundledLoop(
+    'loop-prism-mesh',
+    'Neon & glow',
+    'Prism mesh',
+    'prism-mesh',
+    'Cyan, magenta and amber light fields blending into a soft gradient mesh. Endless 4K loop for saturated titles.',
+  ),
+  bundledLoop(
+    'loop-moonlit-ripple',
+    'Water ambience',
+    'Moonlit ripple',
+    'moonlit-ripple',
+    'Moonlight on slow water, with expanding rings and a silver reflection. A calm 4K loop with a perfect seam.',
+  ),
+
   // ------------------------------------------------------------- stock footage
   external('stock-nature', 'stock', 'Nature & landscapes', 'Mountain valley sunrise', 'mountain valley sunrise', 'Wide natural vistas with slow camera moves; strong for open, calm verses.', { resolution: '4K', orientation: 'Landscape', duration: '15–40s' }),
   external('stock-ocean', 'stock', 'Ocean & beaches', 'Aerial ocean coastline', 'aerial ocean waves coastline', 'Aerial and low-angle sea movement; pairs with reverb-heavy mixes.', { resolution: '4K', orientation: 'Landscape' }),
@@ -147,6 +255,23 @@ export const FOOTAGE_ENTRIES: FootageEntry[] = [
 
 export const FOOTAGE_CATEGORIES = [...new Set(FOOTAGE_ENTRIES.map((entry) => entry.category))].sort();
 
+/** Bundled 4K clips that live in `public/footage/loops/`. */
+export const FOOTAGE_LOOPS = FOOTAGE_ENTRIES.filter((entry) => entry.kind === 'local-loop');
+
+export type LoopVariant = 'master' | 'preview' | 'poster';
+
+/**
+ * Resolve a bundled loop asset against the app's base path so the clips work
+ * both at `/` in dev and under `/Kefe/` on GitHub Pages.
+ */
+export function loopMediaUrl(slug: string, variant: LoopVariant): string {
+  const base = import.meta.env.BASE_URL || '/';
+  const root = base.endsWith('/') ? base : `${base}/`;
+  const suffix = variant === 'master' ? '4k' : variant;
+  const extension = variant === 'poster' ? 'jpg' : 'webm';
+  return `${root}footage/loops/${slug}-${suffix}.${extension}`;
+}
+
 export interface FootageFilters {
   query: string;
   section: FootageSection | 'all';
@@ -154,7 +279,7 @@ export interface FootageFilters {
   orientation: Orientation | 'all';
   resolution: ResolutionLabel | 'all';
   audioOnly: boolean;
-  kind: 'all' | 'external' | 'procedural';
+  kind: 'all' | 'external' | 'procedural' | 'local-loop';
 }
 
 export const DEFAULT_FILTERS: FootageFilters = {

@@ -1,10 +1,15 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_FILTERS,
   FOOTAGE_CATEGORIES,
   FOOTAGE_ENTRIES,
+  FOOTAGE_LOOPS,
   FOOTAGE_SECTIONS,
   filterFootage,
+  loopMediaUrl,
 } from '@/features/backgrounds/footageCatalog';
 import { getBackground, listBackgrounds } from '@/engine/registries';
 import { ensureRenderersRegistered } from '@/features/registry';
@@ -48,6 +53,64 @@ describe('footage catalogue', () => {
       if (background.id === 'project-video') continue;
       expect(referenced.has(background.id)).toBe(true);
     }
+  });
+
+  it('ships ten original 4K motion loops that exist on disk', () => {
+    expect(FOOTAGE_LOOPS).toHaveLength(10);
+    expect(new Set(FOOTAGE_LOOPS.map((entry) => entry.loopSlug)).size).toBe(10);
+
+    const loopsDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public', 'footage', 'loops');
+    for (const entry of FOOTAGE_LOOPS) {
+      expect(entry.section).toBe('loops');
+      expect(entry.resolution).toBe('4K');
+      expect(entry.orientation).toBe('Landscape');
+      expect(entry.hasAudio).toBe(false);
+      expect(entry.url).toBeNull();
+      expect(entry.presetId).toBeUndefined();
+      expect(entry.duration).toMatch(/loop/);
+      expect(entry.source).toMatch(/Kefe/);
+      expect(entry.licence).toMatch(/original/i);
+
+      const slug = entry.loopSlug!;
+      expect(slug).toMatch(/^[a-z0-9-]+$/);
+
+      const master = path.join(loopsDir, `${slug}-4k.webm`);
+      const preview = path.join(loopsDir, `${slug}-preview.webm`);
+      const poster = path.join(loopsDir, `${slug}-poster.jpg`);
+      for (const file of [master, preview, poster]) {
+        expect(fs.existsSync(file), `${path.basename(file)} is missing`).toBe(true);
+        expect(fs.statSync(file).size).toBeGreaterThan(10_000);
+      }
+      // Real WebM/EBML and JPEG payloads, not placeholders.
+      expect(fs.readFileSync(master).subarray(0, 4)).toEqual(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]));
+      expect(fs.readFileSync(preview).subarray(0, 4)).toEqual(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]));
+      expect(fs.readFileSync(poster).subarray(0, 2)).toEqual(Buffer.from([0xff, 0xd8]));
+    }
+  });
+
+  it('exposes base-aware URLs for every loop asset', () => {
+    for (const entry of FOOTAGE_LOOPS) {
+      expect(loopMediaUrl(entry.loopSlug!, 'master')).toMatch(
+        /^(\/|\.\/|\/Kefe\/)footage\/loops\/[a-z0-9-]+-4k\.webm$/,
+      );
+      expect(loopMediaUrl(entry.loopSlug!, 'preview')).toMatch(/-preview\.webm$/);
+      expect(loopMediaUrl(entry.loopSlug!, 'poster')).toMatch(/-poster\.jpg$/);
+    }
+  });
+
+  it('filters the bundled loops by section, resolution and source', () => {
+    const section = filterFootage(FOOTAGE_ENTRIES, { ...DEFAULT_FILTERS, section: 'loops' });
+    expect(section).toHaveLength(10);
+    expect(section.every((entry) => entry.kind === 'local-loop')).toBe(true);
+
+    const bundled = filterFootage(FOOTAGE_ENTRIES, { ...DEFAULT_FILTERS, kind: 'local-loop' });
+    expect(bundled).toHaveLength(10);
+
+    const fourK = filterFootage(FOOTAGE_ENTRIES, { ...DEFAULT_FILTERS, resolution: '4K' });
+    expect(fourK.filter((entry) => entry.kind === 'local-loop')).toHaveLength(10);
+
+    const silent = filterFootage(FOOTAGE_ENTRIES, { ...DEFAULT_FILTERS, audioOnly: true });
+    expect(silent.some((entry) => entry.kind === 'local-loop')).toBe(false);
   });
 
   it('uses catalogue categories and orientations consistently', () => {
