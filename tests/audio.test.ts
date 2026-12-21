@@ -25,7 +25,7 @@ describe('AudioFileClock', () => {
 
   it('reports a friendly error when the browser cannot decode', async () => {
     FakeAudioContext.decodeFailure = new DOMException('bad data', 'EncodingError');
-    await expect(AudioFileClock.load(blob())).rejects.toThrow(/could not be decoded/i);
+    await expect(AudioFileClock.load(blob())).rejects.toThrow(/cannot decode this audio format/i);
     expect(FakeAudioContext.instances[0]?.closed).toBe(true);
 
     FakeAudioContext.decodeFailure = new Error('weird');

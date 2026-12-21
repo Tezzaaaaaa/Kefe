@@ -17,6 +17,17 @@ npm run dev          # http://localhost:5173
 npm run check        # typecheck + lint + unit/integration tests + production build
 ```
 
+## Media support
+
+Audio: MP3, WAV (16/24-bit), M4A/AAC, FLAC, OGG Vorbis, Opus, AIFF, and audio tracks inside MP4 or
+WebM. Video: MP4 (H.264/AAC), WebM (VP9/Opus) and MOV as a visual background. Files are capped at
+250 MB and decoded before they are stored.
+
+Codec support follows the browser, not this project: AIFF/ALAC work in Safari but not Chromium,
+WMA is unsupported, and long compressed tracks can exhaust memory because decoded PCM is held in
+RAM. The tested matrix, failure behaviour and limits are documented in
+[`docs/MEDIA-SUPPORT.md`](docs/MEDIA-SUPPORT.md).
+
 ## Honest status
 
 | Area | State |
@@ -63,12 +74,12 @@ Things this application deliberately does **not** do:
 | `npm run preview` | Serve the production build |
 | `npm run typecheck` | `tsc --noEmit` with strict settings (`noUncheckedIndexedAccess`) |
 | `npm run lint` | ESLint 9 with TypeScript and React Hooks rules |
-| `npm test` | Vitest (jsdom) — 318 tests across 27 files |
+| `npm test` | Vitest (jsdom) — 319 tests across 27 files |
 | `npm run test:e2e` | Playwright (real Chromium) — 5 specs; requires `npx playwright install chromium` |
 | `npm run check` | The full gate used before delivery |
 
 Latest verified results: typecheck clean, lint clean (0 warnings), production build clean and
-318/318 jsdom tests passing. The Playwright specs are not part of `npm run check` because this
+319/319 jsdom tests passing. The Playwright specs are not part of `npm run check` because this
 sandbox has no browser. See `docs/VERIFICATION.md` for the exact commands and what they do and do
 not prove.
 

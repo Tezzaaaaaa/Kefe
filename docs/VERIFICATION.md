@@ -10,7 +10,7 @@ installed.
 | `npx tsc -p tsconfig.app.json --noEmit` | exit 0, no diagnostics (app **and** tests) |
 | `npx eslint .` | exit 0, 0 errors, 0 warnings |
 | `npm run build` | exit 0; `index` 200.57 kB (61.20 gzip), `react` 222.29 kB (69.22 gzip), `radix` 111.52 kB (35.82 gzip), editor 92.87 kB (27.27 gzip), `vendor` 82.37 kB (28.53 gzip), CSS 49.75 kB (10.13 gzip); 1845 modules |
-| `npx vitest run` | exit 0; **27 files, 318 tests passed** (~60 s) |
+| `npx vitest run` | exit 0; **27 files, 319 tests passed** (~60 s) |
 | `npm run dev -- --port 5173 --host 0.0.0.0` | boots in ~260 ms; `GET /`, `/src/main.tsx`, `/src/features/editor/EditorPage.tsx`, `/brand/favicon.svg` all return 200 |
 
 Test files:
@@ -32,7 +32,7 @@ Test files:
 | `transport.test.tsx` | 4 | Play/pause without media, loop state, return-to-start, Space shortcut outside vs inside inputs, keyboard volume slider, timeline keyboard seek (1 s / 5 s / Home) |
 | `utils.test.ts` | 11 | Clock/byte/timecode formatting, media MIME + extension validation and limits, word wrap, casing, anchors, colour conversion, lyric view resolution |
 | `audio.test.ts` | 7 | AudioFileClock decode/metadata, decode errors, play/pause/seek/clamp, volume, analyser bands, capture stream, ended event, disposal |
-| `media-import.test.tsx` | 7 | Real file input → decoded metadata shown, blob stored and autosaved, unsupported file rejected with no storage, removal deletes the blob, multi-file warning, automatic LRCLIB apply + undo, honest miss, explicit replace |
+| `media-import.test.tsx` | 8 | Real file input → decoded metadata shown, blob stored and autosaved, unsupported file rejected with no storage, removal deletes the blob, multi-file warning, automatic LRCLIB apply + undo, honest miss, explicit replace, audio-only MP4 falls back from video probing |
 | `settings.test.tsx` | 3 | Theme applies + persists, reduce-motion persists, clear-all-data deletes projects/assets/preferences but keeps unrelated keys |
 | `contrast.test.ts` | 8 | WCAG contrast arithmetic on design tokens for both themes: text on every surface, status badges on soft tints, filled-button labels, focus rings |
 | `command-palette.test.tsx` | 3 | Ctrl+K opens the palette, search filters, Enter navigates, actions run, Escape closes, empty query state |
@@ -75,6 +75,12 @@ These were real product bugs, not test adjustments:
    expected an entry id, so every project was named "New composition" and the per-card loading state
    never matched. Both library pages now pass `(id, title, patch)`.
 10. Dead, unreachable `configFor` helper in the registry removed.
+11. **Audio-only MP4/WebM rejected as video**: ambiguous containers were always probed as video, so an
+    AAC/Opus-only file failed with "could not read usable metadata". Import now retries the file as
+    audio and reports when it did so.
+12. **Replacement could lose the old asset**: `attachMedia` deleted the previous blob before the new
+    project document was saved, so a failed save left the project pointing at a deleted asset. The old
+    blob is now removed only after the save succeeds, and a failed replacement cleans up its new blob.
 
 ## Browser E2E suite (provided, not executed here)
 
@@ -99,9 +105,10 @@ These specs are intentionally **not** part of `npm run check` and no claim is ma
 Be explicit about the gap rather than calling the build "tested end-to-end":
 
 - **No automated real-browser E2E.** The Playwright suite has not been run here; integration tests
-  run in jsdom with mocked canvas/MediaRecorder. One-off headless Chromium screenshots were captured
-  manually for visual comparison, not as regression tests. Layout, pointer gestures, real fonts,
-  real audio decoding and real encoding remain unverified by automation.
+  run in jsdom with mocked canvas/MediaRecorder. A manual headless Chromium matrix did exercise real
+  `decodeAudioData` across WAV/MP3/M4A/FLAC/OGG/Opus/WebM/MP4 and is recorded in
+  `docs/MEDIA-SUPPORT.md`, but that matrix is not part of CI. Layout, pointer gestures, real fonts
+  and real encoding remain unverified by automation.
 - **Video export has never produced a real file in this environment.** The recorder state machine is
   tested with a fake `MediaRecorder`; actual codec behaviour (VP9/Opus, MP4 availability, audio/video
   sync drift, frame rate under load) needs a manual pass in Chrome, Firefox and Safari.

@@ -444,10 +444,12 @@ export function useEditorProject(projectId: string) {
       const validation = validateMediaFile(file);
       if (!validation.ok) return { ok: false, message: validation.message };
       setMediaBusy(true);
+      let attachedAssetId: string | null = null;
+      let preparedClock: CompositionClock | null = null;
+      let fallbackNote: string | null = null;
       try {
         const doc = latestDoc.current;
         let reference: Omit<MediaReference, 'assetId' | 'sizeBytes' | 'name' | 'mimeType' | 'importedAt'>;
-        let preparedClock: CompositionClock | null = null;
 
         if (validation.kind === 'audio') {
           // Decode before storing so an unsupported file fails before it is saved.
@@ -460,28 +462,52 @@ export function useEditorProject(projectId: string) {
             channels: audioClock.channels,
           };
         } else {
-          const metadata = await probeVideo(file);
-          reference = { kind: 'video', durationSeconds: metadata.durationSeconds };
+          try {
+            const metadata = await probeVideo(file);
+            reference = { kind: 'video', durationSeconds: metadata.durationSeconds };
+          } catch (videoError) {
+            // MP4/WebM can be audio-only, and some systems label audio files
+            // with the video MIME type. If there is no usable video track, try
+            // the same file as audio before rejecting it.
+            try {
+              const audioClock = await AudioFileClock.load(file);
+              preparedClock = audioClock;
+              reference = {
+                kind: 'audio',
+                durationSeconds: audioClock.duration,
+                sampleRate: audioClock.sampleRate,
+                channels: audioClock.channels,
+              };
+              fallbackNote =
+                'This file has no readable video track, so its audio was imported instead.';
+            } catch {
+              throw videoError;
+            }
+          }
         }
 
-        const media = await repository.attachMedia(
-          doc.id,
-          file,
-          reference,
-          doc.media?.assetId,
-        );
+        // Keep the previous asset until the document that points at the new one
+        // has been saved; otherwise a failed save leaves the project referencing
+        // a blob that was already deleted.
+        const media = await repository.attachMedia(doc.id, file, reference);
+        attachedAssetId = media.assetId;
         const saved = await repository.save({ ...doc, media });
+        attachedAssetId = null;
         setProject(saved);
         latestDoc.current = saved;
+        if (doc.media?.assetId && doc.media.assetId !== media.assetId) {
+          await repository.deleteAsset(doc.media.assetId).catch(() => undefined);
+        }
         if (preparedClock) {
           replaceClock(preparedClock);
+          preparedClock = null;
           teardownVideo();
         } else {
           const asset = await repository.getAsset(media.assetId);
           if (asset) createVideoElement(asset.blob);
           replaceClock(new TimerClock(media.durationSeconds));
         }
-        setMediaIssue(null);
+        setMediaIssue(fallbackNote ? { message: fallbackNote, at: Date.now() } : null);
         // Metadata-driven lookup; never blocks the import and never overwrites
         // existing lyric work without an explicit replace.
         // Automatic lookup stays off in tests unless a test stubs fetch: the
@@ -491,6 +517,8 @@ export function useEditorProject(projectId: string) {
         }
         return { ok: true };
       } catch (cause) {
+        preparedClock?.dispose();
+        if (attachedAssetId) await repository.deleteAsset(attachedAssetId).catch(() => undefined);
         const message = cause instanceof Error ? cause.message : 'The media file could not be imported.';
         setMediaIssue({ message, at: Date.now() });
         return { ok: false, message };
