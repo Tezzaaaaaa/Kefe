@@ -57,6 +57,41 @@ Things this application deliberately does **not** do:
 - It does not offer cloud sync, collaboration, waveform editing or automatic beat detection. "Beat"
   in the render engine is a transient/onset pulse derived from the analyser, not musical beat tracking.
 
+## Using the studio
+
+The application is organised around a persistent workspace shell:
+
+- **Studio** is the dashboard: it shows local project totals, recent compositions and entry points into the libraries.
+- **Projects** is the searchable project manager, with sorting, project creation, duplication, rename, deletion, backup export and backup restore.
+- **Footage** combines procedural backgrounds rendered by Kefe with curated external Pexels searches. External footage is not hosted, downloaded or licensed by Kefe; choose and import each clip yourself.
+- **Lyric treatments** and **Visualisers** are browsable catalogues. Selecting an item can create a project with that renderer applied.
+- **Settings** controls appearance, reduced motion, local storage and keyboard help. It also reports browser storage usage and offers an explicit clear-local-data action.
+
+### The editor
+
+Open or create a project to enter the six-step composition editor:
+
+1. **Media** — import or replace an audio track or video background. Files are validated and decoded by the browser before they are stored locally.
+2. **Lyrics** — write, import, export and time lyric lines. LRC, SRT and JSON are supported; optional LRCLIB matching uses track metadata, not audio transcription.
+3. **Effects & type** — choose a lyric treatment, adjust its generated controls and typography, and save or apply reusable treatment presets.
+4. **Background** — select a procedural background or use an imported project video, then adjust its controls.
+5. **Visualiser** — enable an audio-reactive layer, choose a renderer and tune its controls. Without an audio track it receives an idle signal.
+6. **Export** — record the composition as a video where the browser supports canvas capture and MediaRecorder, or export the current frame as a PNG.
+
+The editor places the live composition preview, playback transport and lyric timeline alongside a composition inspector. On smaller screens these areas stack vertically; on larger screens the preview and inspector sit side by side. The project name, save state and aspect ratio are available in the editor header. The preview and export use the same scene renderer.
+
+### Navigation and editing shortcuts
+
+- `⌘K` on macOS or `Ctrl+K` elsewhere opens the command palette.
+- `Space` toggles playback when focus is not inside a text field or dialog.
+- `Home` returns playback to the beginning.
+- `←` / `→` seek by one second; hold `Shift` to seek by five seconds.
+- `⌘S` / `Ctrl+S` saves the current project immediately.
+
+### Local storage and portability
+
+Projects, imported media, preferences and saved presets belong to the current browser profile on the current device. They do not automatically appear on another browser or device, and clearing browser site data can remove them. Use project backups to move composition documents between devices, but note that **backups do not include the imported audio or video**; media must be imported again after restoring. Exported video and PNG files are downloaded separately and are not part of the project database.
+
 ## Requirements
 
 - Node **22.12–22.x** (the repo pins an engines range; npm 10 is what was used).
