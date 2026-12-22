@@ -10,6 +10,7 @@ import { getBackground, getLyricEffect, getVisualiser } from './registries';
 import { resolveLyricView } from './text';
 import { applyStageFinish } from './finish';
 import { overVisualiser } from './backdrop';
+import { applyDarkFade, darkFade } from './fade';
 
 export interface SceneState {
   project: ProjectDocument;
@@ -60,6 +61,8 @@ export function renderScene(
     if (visualiser) {
       ctx.save();
       visualiser.draw({ ...base, config: project.visualiser.config });
+      // Fade the visualiser towards black so type painted over it stays legible.
+      applyDarkFade(ctx, width, height, darkFade(project.visualiser.config));
       ctx.restore();
       visualiserPainted = true;
     }
@@ -73,6 +76,9 @@ export function renderScene(
       state.timeSeconds * 1000,
       state.durationSeconds * 1000,
     );
+    // A treatment's own dark fade dims whatever sits beneath it (backdrop or
+    // visualiser) before its type is painted on top.
+    applyDarkFade(ctx, width, height, darkFade(project.effect.config));
     // With a visualiser underneath, the treatment keeps its type and
     // textures but drops its own opaque poster stage so the visualiser shows.
     const effectCtx = visualiserPainted ? overVisualiser(ctx, width, height) : ctx;

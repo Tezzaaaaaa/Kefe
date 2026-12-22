@@ -66,6 +66,19 @@ describe('visualisers', () => {
     await user.click(screen.getByRole('radio', { name: /^Particle Orb/ }));
     await screen.findByText('Particle Orb settings');
 
+    // The selected visualiser's settings sit above the catalogue, so they are
+    // reachable without scrolling past every other card.
+    const settings = screen.getByText('Particle Orb settings');
+    const picker = screen.getByRole('radiogroup', { name: 'Visualiser' });
+    expect(settings.compareDocumentPosition(picker) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    const darkFade = screen.getByRole('slider', { name: 'Dark fade' });
+    expect(Number(darkFade.getAttribute('aria-valuenow'))).toBe(0);
+    fireEvent.keyDown(darkFade, { key: 'ArrowRight' });
+    await waitFor(() =>
+      expect(Number(screen.getByRole('slider', { name: 'Dark fade' }).getAttribute('aria-valuenow'))).toBeCloseTo(0.01, 2),
+    );
+
     const size = screen.getByRole('slider', { name: 'Particle size' });
     expect(Number(size.getAttribute('aria-valuenow'))).toBeCloseTo(1, 2);
     size.focus();
@@ -82,6 +95,16 @@ describe('visualisers', () => {
       expect(saved?.visualiser.enabled).toBe(true);
       expect(saved?.visualiser.id).toBe('particle-orb');
       expect(saved?.visualiser.config.size).toBeCloseTo(1.05, 2);
+      expect(saved?.visualiser.config.darkFade).toBeCloseTo(0.01, 2);
+    });
+
+    // Switching visualisers keeps the dark fade and resets only the renderer settings.
+    await user.click(screen.getByRole('radio', { name: /^Lattice Tunnel/ }));
+    await screen.findByText('Lattice Tunnel settings');
+    await waitFor(async () => {
+      const saved = await repository.get(projectId);
+      expect(saved?.visualiser.id).toBe('tunnel');
+      expect(saved?.visualiser.config.darkFade).toBeCloseTo(0.01, 2);
     });
   });
 });

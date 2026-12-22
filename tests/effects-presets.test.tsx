@@ -59,6 +59,31 @@ describe('treatments and type presets', () => {
     expect(localStorage.getItem('kefe-studio:type-presets:v1')).toContain('"presets":[]');
   });
 
+  it('puts the selected treatment settings above the catalogue and keeps dark fade', async () => {
+    const { user, projectId } = await openEffectsStep();
+
+    const settings = screen.getByText('Void settings');
+    const picker = screen.getByRole('radiogroup', { name: 'Lyric treatment' });
+    expect(settings.compareDocumentPosition(picker) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    const fade = screen.getByRole('slider', { name: 'Dark fade' });
+    expect(Number(fade.getAttribute('aria-valuenow'))).toBe(0);
+    fireEvent.keyDown(fade, { key: 'ArrowRight' });
+    const repository = makeRepository();
+    await waitFor(async () => {
+      const saved = await repository.get(projectId);
+      expect(saved?.effect.config.darkFade).toBeCloseTo(0.01, 2);
+    });
+
+    await user.click(screen.getByRole('radio', { name: /^Script/ }));
+    await screen.findByText('Script settings');
+    await waitFor(async () => {
+      const saved = await repository.get(projectId);
+      expect(saved?.effect.id).toBe('script');
+      expect(saved?.effect.config.darkFade).toBeCloseTo(0.01, 2);
+    });
+  });
+
   it('resets a treatment to its documented defaults', async () => {
     const { user } = await openEffectsStep();
     await user.click(screen.getByRole('radio', { name: /^Void/ }));
