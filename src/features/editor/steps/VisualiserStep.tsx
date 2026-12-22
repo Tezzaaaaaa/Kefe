@@ -44,6 +44,7 @@ export function VisualiserStep() {
         <Slider
           id="visualiser-dark-fade"
           label="Dark fade"
+          tone="dark"
           value={darkFade}
           min={0}
           max={1}

@@ -294,6 +294,7 @@ export function LyricsStep() {
 
             <Slider
               label="Global offset"
+              tone="base"
               value={project.lyrics.offsetMs}
               min={-3000}
               max={3000}

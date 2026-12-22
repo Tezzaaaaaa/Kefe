@@ -94,6 +94,7 @@ export function TypographyControls({ typography, onChange, idPrefix }: Typograph
 
       <Slider
         label="Size"
+        tone="mint"
         value={typography.sizePct}
         min={2}
         max={16}
@@ -103,6 +104,7 @@ export function TypographyControls({ typography, onChange, idPrefix }: Typograph
       />
       <Slider
         label="Line height"
+        tone="base"
         value={typography.lineHeight}
         min={0.85}
         max={2}
@@ -112,6 +114,7 @@ export function TypographyControls({ typography, onChange, idPrefix }: Typograph
       />
       <Slider
         label="Tracking"
+        tone="warm"
         value={typography.tracking}
         min={-0.08}
         max={0.35}
