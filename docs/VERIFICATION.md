@@ -1,7 +1,8 @@
 # Verification record
 
-Recorded on **2026-12-22** in this environment: Node `v22.22.3`, npm `10.9.8`, no browser binaries
-installed.
+Recorded on **2026-12-22** in this environment: Node `v22.22.3`, npm `10.9.8`. The repository ships
+no browser; a one-off Chromium 158 unpacked under `/tmp` (GPU emulated in software) was used for the
+manual renderer checks and the Playwright run below.
 
 ## Commands and results
 
@@ -9,8 +10,8 @@ installed.
 | --- | --- |
 | `npx tsc -p tsconfig.app.json --noEmit` | exit 0, no diagnostics (app **and** tests) |
 | `npx eslint .` | exit 0, 0 errors, 0 warnings |
-| `npm run build` | exit 0; `index` 464.05 kB (145.37 gzip), `react` 223.49 kB (69.40 gzip), `vendor` 162.96 kB (60.75 gzip), `radix` 111.52 kB (35.82 gzip), editor 95.01 kB (28.07 gzip), CSS 51.58 kB (10.38 gzip); 1906 modules |
-| `npx vitest run` | exit 0; **30 files, 1152 tests passed** (~70 s) |
+| `npm run build` | exit 0; `index` 515.67 kB (162.24 gzip), `react` 223.49 kB (69.40 gzip), `vendor` 162.96 kB (60.75 gzip), `radix` 111.52 kB (35.82 gzip), editor 94.92 kB (28.04 gzip), CSS 51.61 kB (10.39 gzip); 1908 modules |
+| `npx vitest run` | exit 0; **31 files, 1157 tests passed** (~80 s) |
 | `npm run dev -- --port 5173 --host 0.0.0.0` | boots in ~260 ms; `GET /`, `/src/main.tsx`, `/src/features/editor/EditorPage.tsx`, `/brand/favicon.svg` all return 200 |
 
 Test files:
@@ -44,9 +45,10 @@ Test files:
 | `lettering.test.ts` | 11 | Stroke-glyph coverage and reference-suite lettering data |
 | `gsap-treatments.test.ts` | 51 | Each GSAP treatment draws the same frame whichever way the playhead arrived and whatever was drawn before, rests where the shared typography puts the line, holds it on quick lines, is gone before the next one, has no dead control and only fades under reduced motion |
 | `hourglass.test.ts` | 4 | All five Hourglass Bloom modes registered, reference palettes and controls intact, every mode draws with and without reduced motion |
-| `backdrop.test.ts` | 6 | Colour alpha parsing, opaque full-frame stages dropped over a visualiser, layer order in `renderScene` |
+| `backdrop.test.ts` | 7 | Colour alpha parsing, opaque full-frame stages dropped over a visualiser while veils and vignettes stay, no full-frame clear, layer order in `renderScene`, and every treatment keeping its own colours with and without a visualiser |
 | `lrclib.test.ts` | 10 | ID3v2.3 tag decoding, filename query cleanup, duration-aware record scoring, found/unsynced/none/error results with an injected fetch |
 | `accessibility.test.tsx` | 3 | axe-core (WCAG 2.0/2.1/2.2 A+AA tags + best practice) across dashboard, libraries, settings, projects and four editor steps |
+| `visualisers-fidelity.test.ts` | 4 | Green Dust replaced by the Blue Satin preset, Silk Road opening on the Lumina palette, every rebuilt visualiser drawing without WebGL or loaded assets, Fluid Ink's reference palette and mode presets |
 
 ## Defects found and fixed while testing
 
@@ -84,6 +86,13 @@ These were real product bugs, not test adjustments:
 12. **Replacement could lose the old asset**: `attachMedia` deleted the previous blob before the new
     project document was saved, so a failed save left the project pointing at a deleted asset. The old
     blob is now removed only after the save succeeds, and a failed replacement cleans up its new blob.
+13. **Gradient colours never reached the canvas over a visualiser.** `trackGradient` handed treatments
+    a `Proxy` around each gradient to record its alpha stops, but a canvas accepts only its own
+    object as a fill — silently, keeping the previous colour. 19 treatments drew their text or shapes
+    in the wrong colour, some leaked full-frame washes of that leftover colour, and the shared
+    vignette never appeared while a visualiser was on. It now decorates the native gradient's
+    `addColorStop` and returns the gradient itself; `tests/backdrop.test.ts` paints every treatment
+    with and without a visualiser and compares the colours.
 
 ## GSAP treatments in a real browser
 
@@ -102,33 +111,66 @@ one-off scripts, not part of `npm run check`:
 
 Real GPUs, Firefox and Safari have not been tried.
 
-## Browser E2E suite (provided, not executed here)
+## Colours over a visualiser in a real browser
+
+The bug behind `backdrop.test.ts`'s colour test was also checked by hand on 2026-12-22 in the same
+headless Chromium 158. These are one-off scripts, not part of `npm run check`:
+
+- Over all 35 visualisers at ten frames per treatment, 105 of 111 treatments set a colour the canvas
+  refused before the fix (2,602 times in 1,110 frames); after it, none do.
+- All 105 older treatments now look different over a visualiser, mostly because the shared vignette
+  renders again: the share of the visualiser still showing through at 1, 2 and 3 s fell from a median
+  of 94% to 79%, the darkest case (Slam Type) is 56%, and no opaque stage came back.
+- Edge contrast of the words at 2.5 s over the 35 visualisers: the median rose for 16 treatments
+  (Slam Type 101.6 → 249.6, Script 30.7 → 64.2, Gold Foil 18.1 → 37.3, Nebula Burn 6.8 → 25.1) and
+  fell for one — Ember Reveal, 50.7 → 35.3, which was not reworked further. For Light Sweep, Aurora,
+  Holographic, Spotlight and Thermal Heat it depends on the backdrop: clearly better over 13–15
+  visualisers, clearly worse over 8–9 bright ones where the accidental black used to stand out.
+  Void's median was flat (42.1 → 41.4).
+- Void, the default treatment, now paints a body in its own stage colour (`#151b2e` at 90%) behind
+  the words already sung. On its own stage at most 0.41% of pixels shift by more than 12 of 255;
+  over the brightest visualisers its edge contrast is higher than with the colour fix alone on 21 of
+  22 (Ethereal Morph 1.84 → 2.60).
+- Brat, Swash, Ink and Ferrofluid Pulse are dark by design and were left alone. Over Liquid Glass,
+  nearly black at that moment, Brat is invisible and the other two barely visible — exactly as
+  before the fix.
+- The built app was driven end to end (new project, all defaults, timed lyrics): the preview and the
+  exported poster show the treatment's own colours over the visualiser where `main` shows the
+  accidental black, with no page errors.
+
+## Browser E2E suite
 
 `e2e/studio.spec.ts` contains five Playwright specs: studio → every editor step, real WAV upload →
 probed metadata → reload persistence, real MediaRecorder clip download, poster PNG download, and
 command-palette navigation. `npx playwright test --list` succeeds and reports all five.
 
-The Playwright browser binary is not installed in this environment and the suite is not part of
-`npm run check`. A separate one-off headless Chromium build was used during development for visual
-spot checks of the renderers, but it did not execute these Playwright specs. On a normal
-workstation:
+Run here on 2026-12-22 against the dev server with Playwright driving the same one-off Chromium 158
+(software GL): three passed — editor steps, command palette, poster PNG. Two failed: the WAV spec's
+`8.0 kHz` label never appeared, and the clip-recording spec timed out after 60 s waiting for its
+download. Both fail identically on unmodified `main` in this environment, so neither is caused by
+the changes recorded here; the recording timeout is consistent with the software-GL slowness
+described above.
+
+The suite is not part of `npm run check`. On a normal workstation:
 
 ```bash
 npx playwright install chromium
 npm run test:e2e
 ```
 
-These specs are intentionally **not** part of `npm run check` and no claim is made that they pass.
+No claim is made that the two failing specs pass; they are only shown to fail here for reasons that
+predate these changes.
 
 ## What is **not** verified here
 
 Be explicit about the gap rather than calling the build "tested end-to-end":
 
-- **No automated real-browser E2E.** The Playwright suite has not been run here; integration tests
-  run in jsdom with mocked canvas/MediaRecorder. A manual headless Chromium matrix did exercise real
-  `decodeAudioData` across WAV/MP3/M4A/FLAC/OGG/Opus/WebM/MP4 and is recorded in
-  `docs/MEDIA-SUPPORT.md`, but that matrix is not part of CI. Layout, pointer gestures, real fonts
-  and real encoding remain unverified by automation.
+- **E2E only under software rendering.** The Playwright suite has now been run here — three of five
+  passing, both failures reproducing on `main` (see above) — and only in headless Chromium with an
+  emulated GPU; integration tests otherwise run in jsdom with mocked canvas/MediaRecorder. A manual
+  headless Chromium matrix did exercise real `decodeAudioData` across WAV/MP3/M4A/FLAC/OGG/Opus/WebM/MP4
+  and is recorded in `docs/MEDIA-SUPPORT.md`, but that matrix is not part of CI. Layout, pointer
+  gestures, real fonts and real encoding remain unverified on a real GPU.
 - **Video export is barely tried with real encoders.** The recorder state machine is tested with a
   fake `MediaRecorder`, and a few WebM clips were recorded by hand (above); actual codec behaviour
   (VP9/Opus, MP4 availability, audio/video sync drift, frame rate under load) needs a manual pass in

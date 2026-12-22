@@ -1,16 +1,29 @@
 /** Mock 2D context + media stream helpers for jsdom tests. */
 import { vi } from 'vitest';
 
+/** The gradients and patterns that came from a canvas, and so can be painted with. */
+const paints = new WeakSet<object>();
+
+function createGradient(): CanvasGradient {
+  const stops: string[] = [];
+  const gradient = {
+    addColorStop: (offset: number, colour: string) => {
+      stops.push(`${offset} ${colour}`);
+    },
+    toString: () => `gradient(${stops.join(', ')})`,
+  };
+  paints.add(gradient);
+  return gradient;
+}
+
 export function createMockContext(): CanvasRenderingContext2D {
-  const gradient = { addColorStop: () => undefined };
   const pattern = { setTransform: () => undefined };
+  paints.add(pattern);
   const context: Record<string, unknown> = {
     canvas: { width: 640, height: 360 },
     font: '16px sans-serif',
     globalAlpha: 1,
     globalCompositeOperation: 'source-over',
-    fillStyle: '#000',
-    strokeStyle: '#000',
     lineWidth: 1,
     lineCap: 'butt',
     lineJoin: 'miter',
@@ -54,9 +67,9 @@ export function createMockContext(): CanvasRenderingContext2D {
     fillText: () => undefined,
     strokeText: () => undefined,
     drawImage: () => undefined,
-    createLinearGradient: () => gradient,
-    createRadialGradient: () => gradient,
-    createConicGradient: () => gradient,
+    createLinearGradient: createGradient,
+    createRadialGradient: createGradient,
+    createConicGradient: createGradient,
     createPattern: () => pattern,
     getImageData: (_x: number, _y: number, width: number, height: number) => ({
       data: new Uint8ClampedArray(Math.max(1, width * height * 4)),
@@ -70,6 +83,19 @@ export function createMockContext(): CanvasRenderingContext2D {
       height,
     }),
   };
+  // Like a browser, silently keep the last paint when given an object that did
+  // not come from a canvas.
+  for (const key of ['fillStyle', 'strokeStyle']) {
+    let paint: unknown = '#000';
+    Object.defineProperty(context, key, {
+      configurable: true,
+      enumerable: true,
+      get: () => paint,
+      set: (next: unknown) => {
+        if (typeof next === 'string' || (typeof next === 'object' && next !== null && paints.has(next))) paint = next;
+      },
+    });
+  }
   return context as unknown as CanvasRenderingContext2D;
 }
 

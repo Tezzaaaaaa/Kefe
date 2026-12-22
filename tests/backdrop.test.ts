@@ -1,10 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 import { colourAlpha, overVisualiser } from '@/engine/backdrop';
 import { renderScene } from '@/engine/scene';
-import { registerLyricEffect, registerVisualiser } from '@/engine/registries';
+import { listLyricEffects, registerLyricEffect, registerVisualiser } from '@/engine/registries';
 import { createProjectDocument } from '@/domain/project';
-import { createSilentBands } from '@/engine/contracts';
+import { createSilentBands, type LyricRenderer } from '@/engine/contracts';
+import { ensureRenderersRegistered } from '@/features/registry';
 import { createMockContext } from './helpers/canvas';
+
+ensureRenderersRegistered();
+const TREATMENTS = listLyricEffects();
 
 function project(effectId: string, visualiserId: string) {
   const doc = createProjectDocument({
@@ -148,5 +152,53 @@ describe('renderScene layering', () => {
     });
     expect(fills).toContain('#101010');
     expect(fills).toContain('rgba(0,0,0,0.2)');
+  });
+});
+
+describe('treatments over a visualiser', () => {
+  registerVisualiser({ kind: 'visualiser', id: 'test-blank-vis', name: 'Test', description: '', category: 'Test', controls: [], defaultConfig: {}, draw: () => undefined });
+
+  /** What a treatment paints with, call by call, apart from its full-frame stage and veils. */
+  function paintsUsed(effect: LyricRenderer, seconds: number, visualiser: boolean): string[] {
+    const [width, height] = [640, 360];
+    const ctx = createMockContext();
+    const calls = ctx as unknown as Record<string, (...args: unknown[]) => void>;
+    const used: string[] = [];
+    for (const call of ['fill', 'fillText', 'fillRect']) {
+      vi.spyOn(calls, call).mockImplementation((...args) => {
+        const fullFrame = call === 'fillRect' && args.join() === `0,0,${width},${height}`;
+        if (!fullFrame) used.push(`${call} ${String(ctx.fillStyle)}`);
+      });
+    }
+    for (const call of ['stroke', 'strokeText', 'strokeRect']) {
+      vi.spyOn(calls, call).mockImplementation(() => {
+        used.push(`${call} ${String(ctx.strokeStyle)}`);
+      });
+    }
+
+    const doc = project(effect.id, 'test-blank-vis');
+    doc.effect.config = { ...effect.defaultConfig };
+    doc.visualiser.enabled = visualiser;
+    doc.lyrics.lines = [
+      { id: 'a', text: 'Hold the light', startMs: 1000 },
+      { id: 'b', text: 'After', startMs: 5000 },
+    ];
+    renderScene(ctx, width, height, {
+      project: doc,
+      timeSeconds: 1 + seconds,
+      durationSeconds: 60,
+      audio: { ...createSilentBands(), level: 0.5, bass: 0.5, beat: 0.5 },
+      fontStack: 'sans-serif',
+      video: null,
+      reduceMotion: false,
+    });
+    return used;
+  }
+
+  it('keep the colours they have on their own stage', () => {
+    const changed = TREATMENTS.filter((effect) =>
+      [0.4, 2, 3.7].some((time) => paintsUsed(effect, time, true).join('\n') !== paintsUsed(effect, time, false).join('\n')),
+    );
+    expect(changed.map((effect) => effect.name)).toEqual([]);
   });
 });
