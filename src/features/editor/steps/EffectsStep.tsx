@@ -7,8 +7,10 @@ import {
   Field,
   Input,
   SectionLabel,
+  Slider,
   useToast,
 } from '@/design/primitives';
+import { readNumber } from '@/engine/contracts';
 import { listLyricEffects } from '@/engine/registries';
 import { ensureRenderersRegistered } from '@/features/registry';
 import { getLyricEffect } from '@/engine/registries';
@@ -25,6 +27,10 @@ export function EffectsStep() {
   const renderer = getLyricEffect(project.effect.id);
   const [presets, setPresets] = React.useState<TypePreset[]>(() => loadPresets());
   const [presetName, setPresetName] = React.useState('');
+  const darkFade = readNumber(project.effect.config, 'darkFade', 0);
+
+  const patchConfig = (key: string, value: number | string | boolean) =>
+    patch({ effect: { ...project.effect, config: { ...project.effect.config, [key]: value } } });
 
   const savePreset = () => {
     try {
@@ -48,8 +54,53 @@ export function EffectsStep() {
 
   return (
     <div className="grid gap-5">
+      {renderer ? (
+        <>
+          <section className="grid gap-2.5">
+            <SectionLabel
+              aside={
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() =>
+                    patch({ effect: { id: renderer.id, config: { ...renderer.defaultConfig, darkFade } } })
+                  }
+                >
+                  <RotateCcw className="size-3.5" aria-hidden="true" />
+                  Reset
+                </Button>
+              }
+            >
+              {renderer.name} settings
+            </SectionLabel>
+            <Slider
+              id="effect-dark-fade"
+              label="Dark fade"
+              value={darkFade}
+              min={0}
+              max={1}
+              step={0.01}
+              format={(value: number) => `${Math.round(value * 100)}%`}
+              hint="Dims the stage behind this treatment, so its type reads clearly over a visualiser."
+              onValueChange={(value) => patchConfig('darkFade', value)}
+            />
+            <RendererControls
+              idPrefix={`effect-${renderer.id}`}
+              controls={renderer.controls}
+              config={project.effect.config}
+              onChange={patchConfig}
+            />
+          </section>
+        </>
+      ) : null}
+
+      <Divider />
       <section className="grid gap-2.5">
-        <SectionLabel aside={<Badge tone="outline">{effects.length}</Badge>}>Lyric treatment</SectionLabel>
+        <SectionLabel aside={<Badge tone="outline">{effects.length}</Badge>}>Choose a lyric treatment</SectionLabel>
+        <p className="text-2xs leading-relaxed text-[var(--text-tertiary)]">
+          The current treatment is selected. Picking another one keeps your dark fade and loads its settings above
+          this list.
+        </p>
         <TreatmentPicker
           label="Lyric treatment"
           value={project.effect.id}
@@ -62,40 +113,10 @@ export function EffectsStep() {
           onSelect={(id) => {
             const next = getLyricEffect(id);
             if (!next) return;
-            patch({ effect: { id: next.id, config: { ...next.defaultConfig } } });
+            patch({ effect: { id: next.id, config: { ...next.defaultConfig, darkFade } } });
           }}
         />
       </section>
-
-      {renderer ? (
-        <>
-          <Divider />
-          <section className="grid gap-2.5">
-            <SectionLabel
-              aside={
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => patch({ effect: { id: renderer.id, config: { ...renderer.defaultConfig } } })}
-                >
-                  <RotateCcw className="size-3.5" aria-hidden="true" />
-                  Reset
-                </Button>
-              }
-            >
-              {renderer.name} settings
-            </SectionLabel>
-            <RendererControls
-              idPrefix={`effect-${renderer.id}`}
-              controls={renderer.controls}
-              config={project.effect.config}
-              onChange={(key, value) =>
-                patch({ effect: { ...project.effect, config: { ...project.effect.config, [key]: value } } })
-              }
-            />
-          </section>
-        </>
-      ) : null}
 
       <Divider />
       <section className="grid gap-2.5">

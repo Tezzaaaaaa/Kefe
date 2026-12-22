@@ -1,4 +1,5 @@
-import { Badge, Divider, SectionLabel, Switch } from '@/design/primitives';
+import { Badge, Divider, SectionLabel, Slider, Switch } from '@/design/primitives';
+import { readNumber } from '@/engine/contracts';
 import { getVisualiser, listVisualisers } from '@/engine/registries';
 import { ensureRenderersRegistered } from '@/features/registry';
 import { RendererControls, TreatmentPicker } from '../Controls';
@@ -10,6 +11,15 @@ export function VisualiserStep() {
   const visualisers = listVisualisers();
   const renderer = getVisualiser(project.visualiser.id);
   const hasAudio = project.media?.kind === 'audio';
+  const darkFade = readNumber(project.visualiser.config, 'darkFade', 0);
+
+  const patchConfig = (key: string, value: number | string | boolean) =>
+    patch({
+      visualiser: {
+        ...project.visualiser,
+        config: { ...project.visualiser.config, [key]: value },
+      },
+    });
 
   return (
     <div className="grid gap-5">
@@ -31,52 +41,65 @@ export function VisualiserStep() {
             and see the real response.
           </p>
         ) : null}
-        <div className={project.visualiser.enabled ? '' : 'pointer-events-none opacity-45'}>
-          <TreatmentPicker
-            label="Visualiser"
-            value={project.visualiser.id}
-            items={visualisers.map((visualiser) => ({
-              id: visualiser.id,
-              name: visualiser.name,
-              description: visualiser.description,
-              category: visualiser.category,
-            }))}
-            onSelect={(id) => {
-              const next = getVisualiser(id);
-              if (!next) return;
-              patch({
-                visualiser: {
-                  enabled: project.visualiser.enabled,
-                  id: next.id,
-                  config: { ...next.defaultConfig },
-                },
-              });
-            }}
-          />
-        </div>
+        <Slider
+          id="visualiser-dark-fade"
+          label="Dark fade"
+          value={darkFade}
+          min={0}
+          max={1}
+          step={0.01}
+          format={(value: number) => `${Math.round(value * 100)}%`}
+          hint="Fades the visualiser towards black, so lyric type stays legible in front of it."
+          onValueChange={(value) => patchConfig('darkFade', value)}
+        />
       </section>
 
+      {/* The selected visualiser's settings sit above the catalogue so changing
+          them never means scrolling past every other card. */}
       {renderer ? (
         <>
           <Divider />
           <section className={project.visualiser.enabled ? 'grid gap-2.5' : 'pointer-events-none grid gap-2.5 opacity-45'}>
-            <SectionLabel>{renderer.name} settings</SectionLabel>
+            <SectionLabel aside={<Badge tone="outline">Selected</Badge>}>{renderer.name} settings</SectionLabel>
             <RendererControls
               idPrefix={`visualiser-${renderer.id}`}
               controls={renderer.controls}
               config={project.visualiser.config}
-              onChange={(key, value) =>
-                patch({
-                  visualiser: {
-                    ...project.visualiser,
-                    config: { ...project.visualiser.config, [key]: value },
-                  },
-                })
-              }
+              onChange={patchConfig}
             />
           </section>
         </>
       ) : null}
+
+      <Divider />
+      <section className={project.visualiser.enabled ? 'grid gap-2.5' : 'pointer-events-none grid gap-2.5 opacity-45'}>
+        <SectionLabel aside={<Badge tone="outline">{visualisers.length}</Badge>}>Choose a visualiser</SectionLabel>
+        <p className="text-2xs leading-relaxed text-[var(--text-tertiary)]">
+          The current visualiser is selected. Picking another one keeps your dark fade and loads its own settings
+          above this list.
+        </p>
+        <TreatmentPicker
+          label="Visualiser"
+          value={project.visualiser.id}
+          items={visualisers.map((visualiser) => ({
+            id: visualiser.id,
+            name: visualiser.name,
+            description: visualiser.description,
+            category: visualiser.category,
+          }))}
+          onSelect={(id) => {
+            const next = getVisualiser(id);
+            if (!next) return;
+            patch({
+              visualiser: {
+                enabled: project.visualiser.enabled,
+                id: next.id,
+                config: { ...next.defaultConfig, darkFade },
+              },
+            });
+          }}
+        />
+      </section>
     </div>
   );
 }
