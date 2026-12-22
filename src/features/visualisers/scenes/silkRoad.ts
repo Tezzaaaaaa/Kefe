@@ -20,13 +20,13 @@ export const silkRoad = shaderScene({
   fragment: FRAGMENT,
   uniforms: ['R', 'T', 'VOLUME', 'WARP', 'HUE', 'VISC', 'TILT', 'ROT', 'SCALE', 'FOV', 'SHEEN', 'FOG', 'AMBIENT', 'GRAIN', 'LIGHT_ANGLE', 'MODE', 'HOLO_TYPE'],
   opacity: 0.85,
-  defaults: { palette: 'chromatica' },
+  defaults: { palette: 'lumina' },
   controls: [
     {
       key: 'palette',
       label: 'Palette',
       type: 'select',
-      default: 'chromatica',
+      default: 'lumina',
       options: [
         { value: 'chromatica', label: 'Chromatica' },
         { value: 'carrie', label: 'Carrie' },
@@ -48,7 +48,7 @@ export const silkRoad = shaderScene({
     },
   ],
   draw({ gl, loc, config, time, audio, width, height }) {
-    const id = (typeof config.palette === 'string' && config.palette in PRESETS ? config.palette : 'chromatica') as PaletteId;
+    const id = (typeof config.palette === 'string' && config.palette in PRESETS ? config.palette : 'lumina') as PaletteId;
     const p = PRESETS[id];
     const react = n(config, 'reactivity', 1.7) * n(config, 'intensity', 1);
     const bass = audio.bass * 0.5 + audio.mid * 0.5;

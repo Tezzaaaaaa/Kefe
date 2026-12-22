@@ -27,7 +27,7 @@ function getSurface(): Surface | null {
     const gl = (canvas.getContext('webgl', {
       alpha: false,
       antialias: false,
-      depth: false,
+      depth: true,
       preserveDrawingBuffer: true,
       powerPreference: 'high-performance',
     }) ?? canvas.getContext('experimental-webgl')) as GL | null;

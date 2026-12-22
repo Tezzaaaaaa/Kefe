@@ -61,8 +61,8 @@ void main(){
  vec2 w=p+(q-.5)*(1.2+uMid*1.5);
  vec2 c1=vec2(sin(uPh.x*.9)*.9,cos(uPh.y*.8)*.8-.1)+uKick.xy*.55;
  float arc=length(w-c1);
- float field=fbm(w*1.3+uPh.z*.4)*.78+(1.-smoothstep(0.,.95+uBass*.6+uKick.z*.35,arc))*.9+amp*.06;
- float th=.98-uBass*.22;
+ float field=fbm(w*1.3+uPh.z*.4)*.8+(1.-smoothstep(0.,1.1+uBass*.85+uKick.z*.5,arc))*1.1+amp*.18;
+ float th=.58-uBass*.25;
  float soft=.1+.04*uHigh;
  float m=smoothstep(th-soft,th+soft,field);
  float t2=fbm(w*.9+vec2(2.,uPh.x*.3));
@@ -72,7 +72,7 @@ void main(){
  float edge=exp(-pow((field-th)/(soft*1.6),2.));
  float side=smoothstep(.35,.65,fbm(w*1.2+vec2(8.,uPh.y*.4)));
  vec3 glow=mix(vec3(.18,.28,.98),vec3(1.,.55,.22),side);
- col+=glow*edge*(.5+uBass*.9+amp*.2)*(1.-m*.5);
+ col+=glow*edge*(.65+uBass*1.2+amp*.35)*(1.-m*.5);
  vec2 d1=vec2(uv.x-.5-.25*sin(uPh.z)-.1*uKick.y,uv.y-1.);
  col+=vec3(.15,.45,.95)*exp(-dot(d1*d1,vec2(40.,160.)))*.9*(.5+uMid);
  vec2 d2=vec2(uv.x-.05-.12*uKick.x,uv.y-.02-.08*uKick.y);

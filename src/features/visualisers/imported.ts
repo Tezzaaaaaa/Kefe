@@ -14,7 +14,7 @@ import { filamentFlow, gradientDots } from './scenes/shadersScenes';
 import { fluidAurora, thinFilm } from './scenes/premiumTrio';
 import { slowLight } from './scenes/slowLight';
 import { silkRoad } from './scenes/silkRoad';
-import { greenDust } from './scenes/visualsMix';
+import { blueSatin } from './scenes/visualsMix';
 import { bloomVeins, dotRibbon, particleVeins } from './scenes/hourglassParticles';
 import { hourglassBloom, moireDisc } from './scenes/hourglass';
 import {
@@ -35,7 +35,7 @@ import {
 export const IMPORTED_VISUALISERS = [
   etherealMorph,
   slowLight,
-  greenDust,
+  blueSatin,
   silkRoad,
   thinFilm,
   fluidAurora,
