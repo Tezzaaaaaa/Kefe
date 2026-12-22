@@ -106,7 +106,9 @@ Same pattern with `kind: 'background' | 'visualiser'` in
 `src/features/effects/renderers/signature.ts`. Backgrounds draw
 under everything; visualisers draw above the backdrop and below the type. Check the catalogue test:
 every registered background except `project-video` must be reachable from the footage library, so
-add a `procedural(...)` entry in `src/features/backgrounds/footageCatalog.ts`:
+add a `procedural(...)` entry in `src/features/backgrounds/footageCatalog.ts` (bundled clips use
+`bundledLoop(...)`, which points at the `motion-loop` background and the files under
+`public/footage/loops/`):
 
 ```ts
 procedural(

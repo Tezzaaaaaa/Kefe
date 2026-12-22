@@ -6,7 +6,7 @@ mixed in.
 
 This repository is the KEFE web application. It replaces the previous hand-rolled editor with a
 React + TypeScript Studio built in this tree: a project dashboard, a six-step editor, 111 lyric
-treatments, seven backgrounds, 35 visualisers and browser-side export. Nothing is loaded from the
+treatments, ten backgrounds, 35 visualisers and browser-side export. Nothing is loaded from the
 old implementation at runtime; the only carried-over material is the **official KEFE brand
 artwork** (wordmark, app mark and installable-app icons), copied byte-for-byte rather than redrawn.
 See `docs/BRAND.md`.
@@ -36,11 +36,11 @@ RAM. The tested matrix, failure behaviour and limits are documented in
 | Media import (audio + video, drag-drop, validation) | Working; decoded by the browser, 250 MB cap |
 | Lyrics editor, LRC/SRT/JSON import-export, timing tools | Working |
 | Automatic synced-lyrics lookup | Working for tracks LRCLIB knows: ID3 title/artist (or `Artist - Title` filename) is queried on import, timed lines and offset are applied, and a no-match/failure state is shown with retry and undo. This is a metadata match, **not** audio transcription. Toggle in Settings |
-| 111 lyric treatments, seven backgrounds, 35 visualisers | Working, all configurable from generated inspectors; the signature suites are canvas ports of the supplied reference demos (`docs/REFERENCE-SUITES.md`), and the six in the GSAP category are choreographed with [GSAP](https://gsap.com) |
+| 111 lyric treatments, ten backgrounds, 35 visualisers | Working, all configurable from generated inspectors; the signature suites are canvas ports of the supplied reference demos (`docs/REFERENCE-SUITES.md`), and the six in the GSAP category are choreographed with [GSAP](https://gsap.com) |
 | Live preview and playback | Working, with and without imported media |
 | Video export | Working where the browser supports `MediaRecorder` + canvas capture; formats are filtered by runtime support |
 | Poster PNG export | Working |
-| Stock-footage library | **Curated external search links only** — no bundled clips, no automatic downloads |
+| Footage library | **Ten bundled 4K motion loops and procedural backgrounds in-app**, plus curated external search links for stock — no automatic downloads |
 | Brand | Official KEFE wordmark and app icons, byte-for-byte from the product repo, wired into the shell, favicon, Apple touch icon and web manifest — plus the supplied light/dark animated wordmark on the home page (transparent WebP with GIF fallback) |
 | E2E in a real browser | Playwright suite provided (`e2e/`); **not executed in this environment** (no browser binary); see `docs/VERIFICATION.md` |
 
@@ -63,7 +63,7 @@ The application is organised around a persistent workspace shell:
 
 - **Studio** is the dashboard: it shows local project totals, recent compositions and entry points into the libraries.
 - **Projects** is the searchable project manager, with sorting, project creation, duplication, rename, deletion, backup export and backup restore.
-- **Footage** combines procedural backgrounds rendered by Kefe with curated external Pexels searches. External footage is not hosted, downloaded or licensed by Kefe; choose and import each clip yourself.
+- **Footage** combines ten bundled 4K motion loops, procedural backgrounds rendered by Kefe, and curated external Pexels searches. External footage is not hosted, downloaded or licensed by Kefe; choose and import each clip yourself.
 - **Lyric treatments** and **Visualisers** are browsable catalogues. Selecting an item can create a project with that renderer applied.
 - **Settings** controls appearance, reduced motion, local storage and keyboard help. It also reports browser storage usage and offers an explicit clear-local-data action.
 
