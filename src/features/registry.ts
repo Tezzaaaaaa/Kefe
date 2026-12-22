@@ -18,6 +18,7 @@ import {
 import type { NormaliseContext } from '@/domain/migrations';
 import { IMPORTED_EFFECTS } from './effects/renderers/imported';
 import { GSAP_EFFECTS } from './effects/renderers/gsap/treatments';
+import { ACID_GLOW_EFFECT } from './effects/renderers/acidGlow';
 import { CORE_EFFECTS } from './effects/renderers/core';
 import { EDITORIAL_EFFECTS } from './effects/renderers/editorial';
 import { SIGNATURE_EFFECTS } from './effects/renderers/signature';
@@ -30,7 +31,7 @@ let done = false;
 
 export function ensureRenderersRegistered(): void {
   if (done) return;
-  for (const renderer of [...IMPORTED_EFFECTS, ...GSAP_EFFECTS]) registerLyricEffect(renderer);
+  for (const renderer of [...IMPORTED_EFFECTS, ...GSAP_EFFECTS, ACID_GLOW_EFFECT]) registerLyricEffect(renderer);
   // Keep the previous catalogue resolvable for projects that already reference
   // it, without cluttering the new library. New ids win on collision.
   for (const renderer of [...CORE_EFFECTS, ...EDITORIAL_EFFECTS, ...SIGNATURE_EFFECTS]) {
