@@ -15,6 +15,8 @@ import { fluidAurora, thinFilm } from './scenes/premiumTrio';
 import { slowLight } from './scenes/slowLight';
 import { silkRoad } from './scenes/silkRoad';
 import { greenDust } from './scenes/visualsMix';
+import { bloomVeins, dotRibbon, particleVeins } from './scenes/hourglassParticles';
+import { hourglassBloom, moireDisc } from './scenes/hourglass';
 import {
   fractalGlass,
   haloDrift,
@@ -25,7 +27,11 @@ import {
   tideLayers,
 } from './scenes/suite2';
 
-/** WebGL scenes ported from the reference visualiser suite. */
+/**
+ * Scenes ported from the reference visualiser suites. The final five come from
+ * the supplied `Hourglass bloom.html`: two shader modes and three canvas
+ * modes, matching that file's Visual selector.
+ */
 export const IMPORTED_VISUALISERS = [
   etherealMorph,
   slowLight,
@@ -57,4 +63,10 @@ export const IMPORTED_VISUALISERS = [
   harpLight,
   novaBurst,
   tideLayers,
+  // Ported from the supplied `Hourglass bloom.html` reference.
+  hourglassBloom,
+  bloomVeins,
+  particleVeins,
+  moireDisc,
+  dotRibbon,
 ];

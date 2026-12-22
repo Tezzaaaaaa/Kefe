@@ -28,7 +28,7 @@ describe('visualisers', () => {
     expect(screen.getByText(`${total} of ${total} visualisers`)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Particles' }));
-    expect(screen.getByText(`4 of ${total} visualisers`)).toBeInTheDocument();
+    expect(screen.getByText(`6 of ${total} visualisers`)).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'Lattice Drive' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { level: 2, name: 'Spectrum' })).not.toBeInTheDocument();
 

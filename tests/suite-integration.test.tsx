@@ -121,7 +121,7 @@ describe('ported effect and visualiser suites', () => {
   });
 
   it('ships the ports as canvas code with no embedded frames, scripts or remote assets', () => {
-    for (const path of ['src/features/effects/renderers/imported/signature.ts', 'src/features/effects/renderers/imported/premium.ts', 'src/features/effects/renderers/imported/lyricfx.ts', 'src/features/effects/renderers/imported/classic.ts', 'src/features/visualisers/scenes.ts']) {
+    for (const path of ['src/features/effects/renderers/imported/signature.ts', 'src/features/effects/renderers/imported/premium.ts', 'src/features/effects/renderers/imported/lyricfx.ts', 'src/features/effects/renderers/imported/classic.ts', 'src/features/visualisers/scenes.ts', 'src/features/visualisers/scenes/hourglass.ts', 'src/features/visualisers/scenes/hourglassParticles.ts', 'src/features/visualisers/shaders/hourglass.ts']) {
       const source = readFileSync(resolve(process.cwd(), path), 'utf8');
       expect(source).not.toMatch(/<iframe|createElement\(['"]script|eval\(|https?:\/\//);
       expect(source).not.toMatch(/\.(png|jpe?g|webp|mp4|webm)['"]/i);
