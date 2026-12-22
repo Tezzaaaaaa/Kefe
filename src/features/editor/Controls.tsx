@@ -1,7 +1,19 @@
 import * as React from 'react';
 import type { ControlDefinition, ControlOption } from '@/engine/contracts';
 import { Field, Input, Select, Slider, Switch } from '@/design/primitives';
+import type { FaderTone } from '@/design/primitives';
 import { cn } from '@/lib/cn';
+
+/** Gives each renderer fader a rail colour that matches what it controls. */
+function faderTone(control: ControlDefinition): FaderTone {
+  const text = `${control.key} ${control.label}`.toLowerCase();
+  if (/hue|spectrum/.test(text)) return 'hue';
+  if (/speed|tempo|rate|motion/.test(text)) return 'speed';
+  if (/dark|fade|shadow|vignette|blur/.test(text)) return 'dark';
+  if (/warm|glow|heat|ember|fire/.test(text)) return 'warm';
+  if (/cool|tint|saturat|colou?r/.test(text)) return 'cool';
+  return 'mint';
+}
 
 /* ------------------------------------------------------------------ colour */
 
@@ -102,6 +114,7 @@ export function RendererControls({ controls, config, onChange, idPrefix }: Rende
                       : String(Math.round(next * 10) / 10)))
                   }
                   hint={control.hint}
+                  tone={faderTone(control)}
                   onValueChange={(next) => onChange(control.key, next)}
                 />
               );

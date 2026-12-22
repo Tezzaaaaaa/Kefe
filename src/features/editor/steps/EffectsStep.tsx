@@ -76,6 +76,7 @@ export function EffectsStep() {
             <Slider
               id="effect-dark-fade"
               label="Dark fade"
+              tone="dark"
               value={darkFade}
               min={0}
               max={1}

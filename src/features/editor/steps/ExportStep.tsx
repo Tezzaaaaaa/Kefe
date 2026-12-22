@@ -240,6 +240,7 @@ export function ExportStep() {
 
         <Slider
           label="Video bitrate"
+          tone="base"
           value={project.export.bitrateMbps}
           min={2}
           max={24}

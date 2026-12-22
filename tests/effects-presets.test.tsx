@@ -88,11 +88,15 @@ describe('treatments and type presets', () => {
     const { user } = await openEffectsStep();
     await user.click(screen.getByRole('radio', { name: /^Void/ }));
     const speed = await screen.findByRole('slider', { name: /speed/i });
-    expect(speed).toHaveValue(1);
+    expect(Number(speed.getAttribute('aria-valuenow'))).toBe(1);
     fireEvent.keyDown(speed, { key: 'ArrowRight' });
-    await waitFor(() => expect(screen.getByRole('slider', { name: /speed/i })).not.toHaveValue(1));
+    await waitFor(() =>
+      expect(Number(screen.getByRole('slider', { name: /speed/i }).getAttribute('aria-valuenow'))).not.toBe(1),
+    );
     await user.click(screen.getByRole('button', { name: 'Reset' }));
-    await waitFor(() => expect(screen.getByRole('slider', { name: /speed/i })).toHaveValue(1));
+    await waitFor(() =>
+      expect(Number(screen.getByRole('slider', { name: /speed/i }).getAttribute('aria-valuenow'))).toBe(1),
+    );
   });
 });
 

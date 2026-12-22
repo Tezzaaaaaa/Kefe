@@ -2,6 +2,7 @@ export { Button, IconButton, buttonVariants } from './button';
 export type { ButtonProps, IconButtonProps } from './button';
 export { Input, Textarea, Field, SectionLabel, Divider } from './field';
 export { Slider } from './slider';
+export type { FaderTone, SliderProps } from './slider';
 export { Switch } from './switch';
 export { Select } from './select';
 export type { SelectOption } from './select';

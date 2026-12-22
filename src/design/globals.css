@@ -216,6 +216,130 @@
     outline-offset: -6px;
     background: var(--surface-2);
   }
+
+  /* ---------------------------------------------------------------- faders
+   * The shared Slider primitive: a 28px gradient rail with a thin white thumb
+   * that overhangs the track and a tick overlay. The rail never encodes the
+   * value (the thumb and readout do), so each fader can carry its own colour
+   * identity through `data-tone`.
+   *
+   * The 34px thumb overhangs the 28px rail. Never place a fader inside an
+   * `overflow: hidden` ancestor or the thumb gets clipped.
+   */
+  .kefe-fader {
+    position: relative;
+    width: 100%;
+    height: 28px;
+    border: 1px solid var(--fader-border);
+    border-radius: var(--r-md);
+    background: var(--fader-track);
+    touch-action: none;
+  }
+
+  .kefe-fader::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--pf-grad, var(--fader-grad-mint));
+  }
+
+  .kefe-fader::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--fader-tick) 0 1px,
+      transparent 1px 10%
+    );
+  }
+
+  .kefe-fader[data-tone='base'] {
+    --pf-grad: var(--fader-grad-base);
+  }
+  .kefe-fader[data-tone='speed'] {
+    --pf-grad: var(--fader-grad-speed);
+  }
+  .kefe-fader[data-tone='dark'] {
+    --pf-grad: var(--fader-grad-dark);
+  }
+  .kefe-fader[data-tone='hue'] {
+    --pf-grad: var(--fader-grad-hue);
+  }
+  .kefe-fader[data-tone='mint'] {
+    --pf-grad: var(--fader-grad-mint);
+  }
+  .kefe-fader[data-tone='cool'] {
+    --pf-grad: var(--fader-grad-cool);
+  }
+  .kefe-fader[data-tone='warm'] {
+    --pf-grad: var(--fader-grad-warm);
+  }
+  .kefe-fader[data-tone='ember'] {
+    --pf-grad: var(--fader-grad-ember);
+  }
+
+  .kefe-fader input {
+    -webkit-appearance: none;
+    appearance: none;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    cursor: grab;
+  }
+
+  .kefe-fader input:active {
+    cursor: grabbing;
+  }
+
+  .kefe-fader input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 5px;
+    height: 34px;
+    border: 0;
+    border-radius: 3px;
+    background: var(--fader-thumb);
+    box-shadow: 0 0 0 2px var(--fader-thumb-ring);
+    cursor: grab;
+  }
+
+  .kefe-fader input::-moz-range-thumb {
+    width: 5px;
+    height: 34px;
+    border: 0;
+    border-radius: 3px;
+    background: var(--fader-thumb);
+    box-shadow: 0 0 0 2px var(--fader-thumb-ring);
+    cursor: grab;
+  }
+
+  .kefe-fader input::-moz-range-track,
+  .kefe-fader input::-moz-range-progress {
+    background: transparent;
+    border: none;
+  }
+
+  .kefe-fader input:focus-visible {
+    outline: 2px solid var(--fader-accent);
+    outline-offset: 3px;
+    border-radius: var(--r-md);
+  }
+
+  .kefe-fader[data-disabled='true'] {
+    opacity: 0.45;
+  }
+
+  .kefe-fader[data-disabled='true'] input {
+    cursor: not-allowed;
+  }
 }
 
 @layer utilities {

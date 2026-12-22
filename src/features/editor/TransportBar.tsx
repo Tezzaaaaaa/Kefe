@@ -79,6 +79,7 @@ export function TransportBar({ playback, disabled }: TransportBarProps) {
             label="Volume"
             aria-label="Preview volume"
             hideLabel
+            tone="cool"
             value={Math.round(volume * 100)}
             min={0}
             max={100}
