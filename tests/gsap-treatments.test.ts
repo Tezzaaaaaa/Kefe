@@ -204,7 +204,10 @@ describe('GSAP treatments', () => {
     it('starts its library thumbnail from a clean stage', () => {
       const { ctx, log } = createRecordingContext();
       effectPreviewFrame(effect, 0)(ctx, 640, 360, 1);
-      expect(log.slice(0, 2)).toEqual(['fillStyle=#000000', 'fillRect(0,0,640,360)']);
+      // The posh demo stage paints its full ink backdrop before the treatment
+      // draws, so a thumbnail can never smear from a previous frame.
+      expect(log[0]).toMatch(/^createRadialGradient\(243\.2,108,0,320,180,/);
+      expect(log.slice(1, 3)).toEqual(['fillStyle=gradient(0 #191b22, 0.55 #101218, 1 #0a0b0f)', 'fillRect(0,0,640,360)']);
     });
   });
 

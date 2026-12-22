@@ -134,6 +134,8 @@ export interface Scene {
   color: string;
   audio: LyricFrame['audio'];
   scale: number;
+  /** The project's reduced-motion flag, for damping bespoke motion. */
+  reduced: boolean;
 }
 
 export interface ImportedOptions {
@@ -261,6 +263,7 @@ export function createScene(frame: LyricFrame, options: ImportedOptions): Scene 
     color: options.color ?? typography.color,
     audio: frame.audio,
     scale: readNumber(frame.config, 'scale', 1),
+    reduced: frame.reduceMotion,
   };
 }
 
@@ -492,6 +495,7 @@ export function makeEffect(options: ImportedOptions): LyricRenderer {
     controls,
     defaultConfig,
     previewCycle: options.duration ?? 2.4,
+    ...(options.font ? { fontStack: options.font } : {}),
     draw(frame) {
       const scene = createScene(frame, options);
       if (!scene) return;

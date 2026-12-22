@@ -2,7 +2,8 @@ import * as React from 'react';
 import type { ProjectDocument } from '@/domain/project';
 import type { CompositionClock } from '@/engine/audio';
 import { renderScene } from '@/engine/scene';
-import { ensureFontLoaded, fontStackFor } from '@/features/typography/fonts';
+import { getLyricEffect } from '@/engine/registries';
+import { ensureFontLoaded, ensureStackLoaded, fontStackFor } from '@/features/typography/fonts';
 
 interface PreviewCanvasProps {
   project: ProjectDocument;
@@ -36,7 +37,8 @@ export function PreviewCanvas({
   // Make sure the chosen family is rasterisable before the next frame.
   React.useEffect(() => {
     void ensureFontLoaded(project.typography.familyId, project.typography.weight);
-  }, [project.typography.familyId, project.typography.weight]);
+    ensureStackLoaded(getLyricEffect(project.effect.id)?.fontStack);
+  }, [project.typography.familyId, project.typography.weight, project.effect.id]);
 
   React.useEffect(() => {
     const canvas = canvasRef.current;
