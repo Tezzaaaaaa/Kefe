@@ -452,6 +452,161 @@ const ambientEmbers: BackgroundRenderer = {
   },
 };
 
+const auroraBand: BackgroundRenderer = {
+  kind: 'background',
+  id: 'aurora-band',
+  name: 'Aurora band',
+  description: 'Drifting curtains of polar light over a twinkling starfield. Procedural, not footage.',
+  category: 'Ambient',
+  controls: [
+    { key: 'baseColor', label: 'Sky', type: 'color', default: '#05070f' },
+    { key: 'accentColor', label: 'Curtain', type: 'color', default: '#59f0c4' },
+    { key: 'motion', label: 'Drift', type: 'slider', min: 0, max: 100, step: 1, default: 45 },
+    { ...grainControl, default: 8 },
+    { ...vignetteControl, default: 40 },
+  ],
+  defaultConfig: { baseColor: '#05070f', accentColor: '#59f0c4', motion: 45, grain: 8, vignette: 40 },
+  draw(frame) {
+    const { ctx, width, height, time } = frame;
+    const base = readString(frame.config, 'baseColor', '#05070f');
+    const accent = readString(frame.config, 'accentColor', '#59f0c4');
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, width, height);
+
+    // Fixed starfield with an optional slow twinkle.
+    const stars = mulberry32(0xa11ce);
+    for (let i = 0; i < 170; i += 1) {
+      const x = stars() * width;
+      const y = stars() * height * 0.82;
+      const size = stars() < 0.85 ? 1 : 2;
+      const phase = stars() * Math.PI * 2;
+      const twinkle = frame.reduceMotion ? 0.7 : 0.5 + 0.5 * Math.sin(time * 1.6 + phase);
+      ctx.fillStyle = `rgba(255,255,255,${Math.max(0.12, twinkle * 0.85).toFixed(3)})`;
+      ctx.fillRect(x, y, size, size);
+    }
+
+    // Four sine-swept curtains, brightest overhead, sinking toward the horizon.
+    const drift = (readNumber(frame.config, 'motion', 45) / 100) * (frame.reduceMotion ? 0 : 1);
+    const t = time * (0.15 + drift * 0.55);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const horizon = height * 0.78;
+    const rowStep = Math.max(4, Math.round(height / 90));
+    for (let band = 0; band < 4; band += 1) {
+      const seed = mulberry32(0x51f7 + band * 97);
+      const baseX = width * (0.18 + band * 0.21) + (seed() - 0.5) * width * 0.08;
+      const amplitude = width * (0.03 + seed() * 0.05);
+      const halfWidth = width * (0.1 + seed() * 0.07);
+      for (let y = 0; y < horizon; y += rowStep) {
+        const rowPhase = y * 0.014 + t * 2 + band * 1.9;
+        const centerX =
+          baseX + Math.sin(rowPhase) * amplitude + Math.sin(rowPhase * 0.5 + band) * amplitude * 0.4;
+        const vertical = Math.pow(1 - y / horizon, 1.4);
+        const alpha = vertical * (0.1 + 0.1 * Math.abs(Math.sin(rowPhase * 0.7)));
+        if (alpha <= 0.01) continue;
+        const grad = ctx.createLinearGradient(centerX - halfWidth, 0, centerX + halfWidth, 0);
+        grad.addColorStop(0, withAlpha(accent, 0));
+        grad.addColorStop(0.5, withAlpha(accent, alpha));
+        grad.addColorStop(1, withAlpha(accent, 0));
+        ctx.fillStyle = grad;
+        ctx.fillRect(centerX - halfWidth, y, halfWidth * 2, rowStep + 1);
+      }
+    }
+    ctx.restore();
+
+    // Darkness gathers toward the ground.
+    const sink = ctx.createLinearGradient(0, height * 0.45, 0, height);
+    sink.addColorStop(0, 'rgba(0,0,0,0)');
+    sink.addColorStop(1, 'rgba(0,0,0,0.55)');
+    ctx.fillStyle = sink;
+    ctx.fillRect(0, height * 0.45, width, height * 0.55);
+
+    grainOverlay(frame);
+    vignette(ctx, width, height, readNumber(frame.config, 'vignette', 40));
+  },
+};
+
+const lightRays: BackgroundRenderer = {
+  kind: 'background',
+  id: 'light-rays',
+  name: 'Light rays',
+  description: 'Volumetric shafts fanning from a high light source, with slow sway and drifting motes. Procedural.',
+  category: 'Visual assets',
+  controls: [
+    { key: 'baseColor', label: 'Room', type: 'color', default: '#0b0d12' },
+    { key: 'rayColor', label: 'Shaft', type: 'color', default: '#ffe3b0' },
+    { key: 'count', label: 'Rays', type: 'slider', min: 3, max: 14, step: 1, default: 7, format: (v: number) => `${Math.round(v)} rays` },
+    { key: 'motion', label: 'Sway', type: 'slider', min: 0, max: 100, step: 1, default: 50 },
+    { ...grainControl, default: 10 },
+    { ...vignetteControl, default: 45 },
+  ],
+  defaultConfig: { baseColor: '#0b0d12', rayColor: '#ffe3b0', count: 7, motion: 50, grain: 10, vignette: 45 },
+  draw(frame) {
+    const { ctx, width, height, time } = frame;
+    const base = readString(frame.config, 'baseColor', '#0b0d12');
+    const rayColour = readString(frame.config, 'rayColor', '#ffe3b0');
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, width, height);
+
+    const originX = width * 0.5;
+    const originY = -height * 0.12;
+    const glow = ctx.createRadialGradient(originX, originY, 0, originX, originY, Math.hypot(width, height) * 0.7);
+    glow.addColorStop(0, withAlpha(rayColour, 0.2));
+    glow.addColorStop(0.45, withAlpha(rayColour, 0.05));
+    glow.addColorStop(1, withAlpha(rayColour, 0));
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, width, height);
+
+    const count = Math.min(14, Math.max(3, Math.round(readNumber(frame.config, 'count', 7))));
+    const sway = (readNumber(frame.config, 'motion', 50) / 100) * (frame.reduceMotion ? 0 : 1);
+    const t = time * 0.18 * (0.3 + sway);
+    const reach = Math.hypot(width, height) * 1.15;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const random = mulberry32(0x9a3b);
+    for (let i = 0; i < count; i += 1) {
+      const spread = 1.35 / count;
+      const centre = (i - (count - 1) / 2) * spread;
+      const angle = Math.PI / 2 + centre * 0.62 + Math.sin(t * 2 + i * 1.3) * 0.05 * (0.4 + sway);
+      const strength = 0.05 + random() * 0.07;
+      const endHalf = reach * (0.06 + (i % 3) * 0.02);
+      ctx.save();
+      ctx.translate(originX, originY);
+      ctx.rotate(angle);
+      const grad = ctx.createLinearGradient(0, 0, reach, 0);
+      grad.addColorStop(0, withAlpha(rayColour, Math.min(0.35, strength * 2.2)));
+      grad.addColorStop(0.5, withAlpha(rayColour, strength));
+      grad.addColorStop(1, withAlpha(rayColour, 0));
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(0, -2);
+      ctx.lineTo(reach, -endHalf);
+      ctx.lineTo(reach, endHalf);
+      ctx.lineTo(0, 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // Motes drifting through the shafts.
+    const motes = mulberry32(0xd07);
+    ctx.save();
+    for (let i = 0; i < 26; i += 1) {
+      const px = motes() * width;
+      const baseY = motes() * height;
+      const speed = 0.2 + motes() * 0.5;
+      const y = frame.reduceMotion ? baseY : ((baseY + time * speed * 8) % (height + 10)) - 5;
+      ctx.fillStyle = withAlpha(rayColour, 0.08 + motes() * 0.2);
+      ctx.fillRect(px + Math.sin(time + i) * 4, y, 1.5, 1.5);
+    }
+    ctx.restore();
+
+    grainOverlay(frame);
+    vignette(ctx, width, height, readNumber(frame.config, 'vignette', 45));
+  },
+};
+
 const motionLoop: BackgroundRenderer = {
   kind: 'background',
   id: 'motion-loop',
@@ -575,6 +730,8 @@ export const BACKGROUND_RENDERERS: BackgroundRenderer[] = [
   prismBloom,
   ambientRain,
   ambientEmbers,
+  auroraBand,
+  lightRays,
   motionLoop,
   projectVideo,
 ];
