@@ -25,6 +25,9 @@ export default defineConfig({
     host: '0.0.0.0',
     allowedHosts: true,
   },
+  // Vite drops licence comments by default. Keep them, at the end of each
+  // chunk: GSAP's licence does not allow its notices to be removed.
+  esbuild: { legalComments: 'eof' },
   build: {
     target: 'es2022',
     sourcemap: true,

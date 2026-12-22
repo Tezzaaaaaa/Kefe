@@ -56,6 +56,10 @@ export function effectPreviewFrame(
   typography: TypographySettings = defaultTypography(),
 ) {
   return (ctx: CanvasRenderingContext2D, width: number, height: number, cycleTime: number) => {
+    // The black stage `renderScene` starts from. Treatments that paint no stage
+    // of their own would otherwise smear from one frame to the next.
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, width, height);
     renderer.draw({
       ctx,
       width,

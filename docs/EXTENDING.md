@@ -43,6 +43,61 @@ export const STENCIL: LyricRenderer = {
      reduced motion, or a loud analyser.
 4. Use `frame.reduceMotion` to damp movement, and `frame.audio` rather than any global state.
 
+## Add a GSAP treatment
+
+Treatments in `src/features/effects/renderers/gsap/` are choreographed with GSAP timelines. `type.ts`
+splits the line into letters, words or rows, `timeline.ts` builds and seeks the timeline, and
+`treatment()` in `treatments.ts` adds the category, the line timing and the reduced-motion fade. A
+complete one, to add to `treatments.ts` and its `GSAP_EFFECTS` list:
+
+```ts
+const dominoes = treatment({
+  id: 'gsap-dominoes',
+  name: 'Dominoes',
+  description: 'Letters tip upright one after another.',
+  controls: [
+    { key: 'enter', label: 'Entrance', type: 'slider', min: 0.4, max: 3, step: 0.1, default: 1.2, format: seconds, hint: SHORTENED },
+  ],
+  play(cue) {
+    const block = layoutType(cue.frame, 'letters');
+    if (!block) return;
+    const spans = fitSpans(cue.total, readNumber(cue.config, 'enter', 1.2), 0.4);
+    const count = block.units.length;
+
+    const { timeline, parts } = choreograph(keyOf('dominoes', count, cue.total, spans.enter), (tl) => {
+      const letters = block.units.map(() => ({ rotation: -90, alpha: 0 }));
+      const spread = spans.enter * 0.6;
+      const stagger = delays(count, spread, 'start');
+      tl.to(letters, { rotation: 0, duration: spans.enter - spread, ease: 'back.out', stagger }, 0);
+      tl.to(letters, { alpha: 1, duration: 0.1 * spans.pace, stagger }, 0);
+      tl.to(letters, { alpha: 0, duration: spans.exit }, spans.exitAt);
+      return letters;
+    });
+    timeline.time(cue.time, true);
+
+    castShadow(cue.frame, block.size);
+    block.units.forEach((unit, index) => {
+      drawUnit(cue.ctx, block.size, unit, { ...REST, ...parts[index]! }, cue.color, 0);
+    });
+  },
+});
+```
+
+A frame must depend only on the time it is given, because playback, scrubbing, posters and the
+recorder share it. So:
+
+- Animate plain objects inside `choreograph`, seek with `timeline.time(...)`, then draw. Never start
+  a free-running `gsap.to(...)`, and leave out plugins that need the DOM.
+- Put everything the build reads into `keyOf(...)`. A forgotten value shows up as a stale frame.
+- Never let two tweens drive one property at the same moment; the result would depend on the
+  direction of the seek.
+- Order pieces with `delays(...)`. GSAP's own `from: 'random'` differs on every build.
+- For pieces by the hundred, take `delays` and `easing` without a timeline, as Mosaic does.
+
+`tests/gsap-treatments.test.ts` picks up every treatment in the category and checks, at each
+control's extremes, that a frame depends on nothing but its time and inputs. Add the id to its list,
+and update the count in `tests/suite-integration.test.tsx`.
+
 ## Add a background or visualiser
 
 Same pattern with `kind: 'background' | 'visualiser'` in

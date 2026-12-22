@@ -1,6 +1,6 @@
 # Verification record
 
-Recorded on **2026-12-20** in this environment: Node `v22.22.3`, npm `10.9.8`, no browser binaries
+Recorded on **2026-12-22** in this environment: Node `v22.22.3`, npm `10.9.8`, no browser binaries
 installed.
 
 ## Commands and results
@@ -9,8 +9,8 @@ installed.
 | --- | --- |
 | `npx tsc -p tsconfig.app.json --noEmit` | exit 0, no diagnostics (app **and** tests) |
 | `npx eslint .` | exit 0, 0 errors, 0 warnings |
-| `npm run build` | exit 0; `index` 200.57 kB (61.20 gzip), `react` 222.29 kB (69.22 gzip), `radix` 111.52 kB (35.82 gzip), editor 92.87 kB (27.27 gzip), `vendor` 82.37 kB (28.53 gzip), CSS 49.75 kB (10.13 gzip); 1845 modules |
-| `npx vitest run` | exit 0; **27 files, 323 tests passed** (~60 s) |
+| `npm run build` | exit 0; `index` 464.05 kB (145.37 gzip), `react` 223.49 kB (69.40 gzip), `vendor` 162.96 kB (60.75 gzip), `radix` 111.52 kB (35.82 gzip), editor 95.01 kB (28.07 gzip), CSS 51.58 kB (10.38 gzip); 1906 modules |
+| `npx vitest run` | exit 0; **30 files, 1152 tests passed** (~70 s) |
 | `npm run dev -- --port 5173 --host 0.0.0.0` | boots in ~260 ms; `GET /`, `/src/main.tsx`, `/src/features/editor/EditorPage.tsx`, `/brand/favicon.svg` all return 200 |
 
 Test files:
@@ -21,14 +21,14 @@ Test files:
 | `migrations.test.ts` | 7 | Legacy upgrades, malformed values, media normalisation, config filtering, corrupt and newer schemas |
 | `project.test.ts` | 5 | Default document isolation, typography defaults, even export dimensions |
 | `repository.test.ts` | 9 | CRUD, rename validation, duplicate (independent blob), media replace/detach, persistence, corrupt-record skipping, legacy write-back |
-| `registry.test.ts` | 169 | Catalogue integrity + every renderer against 7 edge-case frames each, plus audio/reduced-motion |
+| `registry.test.ts` | 933 | Catalogue integrity + every renderer against 7 edge-case frames each, plus audio/reduced-motion |
 | `capabilities.test.ts` | 4 | Runtime format filtering, unavailable reasons, size estimate |
 | `recorder.test.ts` | 5 | Real chunks → result, cancel → no file, empty output → error, missing audio track, too-short guard |
 | `transfer.test.ts` | 5 | Backup envelope, restore-as-new, raw documents, invalid/newer files, filename slugs |
 | `presets.test.ts` | 4 | Newest-first, replace-by-name, validation, corrupted storage |
-| `catalogue.test.ts` | 5 | Unique ids, honest https links/licence text, procedural preset coverage, filter semantics |
+| `catalogue.test.ts` | 8 | Unique ids, honest https links/licence text, procedural preset coverage, filter semantics |
 | `app.test.tsx` | 5 | Dashboard, create → edit lyrics → autosave persisted, treatment/background switching, honest export gate, project search/open |
-| `library.test.tsx` | 3 | Search/filter/reset, safe external links, create a project from a procedural background |
+| `library.test.tsx` | 4 | Search/filter/reset, safe external links, create a project from a procedural background |
 | `transport.test.tsx` | 4 | Play/pause without media, loop state, return-to-start, Space shortcut outside vs inside inputs, keyboard volume slider, timeline keyboard seek (1 s / 5 s / Home) |
 | `utils.test.ts` | 11 | Clock/byte/timecode formatting, media MIME + extension validation and limits, word wrap, casing, anchors, colour conversion, lyric view resolution |
 | `audio.test.ts` | 7 | AudioFileClock decode/metadata, decode errors, play/pause/seek/clamp, volume, analyser bands, capture stream, ended event, disposal |
@@ -40,8 +40,11 @@ Test files:
 | `visualisers.test.tsx` | 2 | Category-filtered library, project created with the chosen visualiser, on/off toggle, switching renderer, keyboard slider edit to config |
 | `lyrics-editor.test.tsx` | 3 | Write/distribute/shift/delete timed lines with persisted timing, timed LRC import, global offset, timing preserved when inserting a line |
 | `suite-integration.test.tsx` | 5 | Ported ids and categories registered, library search/category wiring, project created from Solar Ring, marker fonts requested, source scan proves no iframe/script/eval/remote asset |
-| `brand.test.tsx` | 5 | Official artwork is byte-for-byte upstream (MD5), placeholder icon removed, favicon/touch-icon/manifest wired, manifest icon files exist at their declared sizes, wordmark rendered in the sidebar |
+| `brand.test.tsx` | 9 | Official artwork is byte-for-byte upstream (MD5), placeholder icon removed, favicon/touch-icon/manifest wired, manifest icon files exist at their declared sizes, wordmark rendered in the sidebar |
 | `lettering.test.ts` | 11 | Stroke-glyph coverage and reference-suite lettering data |
+| `gsap-treatments.test.ts` | 51 | Each GSAP treatment draws the same frame whichever way the playhead arrived and whatever was drawn before, rests where the shared typography puts the line, holds it on quick lines, is gone before the next one, has no dead control and only fades under reduced motion |
+| `hourglass.test.ts` | 4 | All five Hourglass Bloom modes registered, reference palettes and controls intact, every mode draws with and without reduced motion |
+| `backdrop.test.ts` | 6 | Colour alpha parsing, opaque full-frame stages dropped over a visualiser, layer order in `renderScene` |
 | `lrclib.test.ts` | 10 | ID3v2.3 tag decoding, filename query cleanup, duration-aware record scoring, found/unsynced/none/error results with an injected fetch |
 | `accessibility.test.tsx` | 3 | axe-core (WCAG 2.0/2.1/2.2 A+AA tags + best practice) across dashboard, libraries, settings, projects and four editor steps |
 
@@ -82,6 +85,23 @@ These were real product bugs, not test adjustments:
     project document was saved, so a failed save left the project pointing at a deleted asset. The old
     blob is now removed only after the save succeeds, and a failed replacement cleans up its new blob.
 
+## GSAP treatments in a real browser
+
+Checked by hand on 2026-12-22 in headless Chromium 158, whose GPU is emulated in software. These are
+one-off scripts, not part of `npm run check`:
+
+- the resting frame matched `drawBlock` to within 2 of 255 colour levels across 11 typography
+  variants (Trampoline with its string off), and 2,400 random seeks gave the same picture as playing
+  in order;
+- 700 frames drawn on a reused canvas showed nothing left over from earlier frames. An earlier
+  Trampoline did: a straight stroke with a blurred shadow made Chromium skip clearing the canvas, so
+  its string now has a plain dark rim;
+- Flight Path and Trampoline were recorded from the Export step as 720p WebM and played back. Both
+  clips froze for about 11 seconds and then ran at a few frames per second. One of `Void` did the
+  same: the emulated GPU could not keep up. Smooth export is therefore unproven here.
+
+Real GPUs, Firefox and Safari have not been tried.
+
 ## Browser E2E suite (provided, not executed here)
 
 `e2e/studio.spec.ts` contains five Playwright specs: studio → every editor step, real WAV upload →
@@ -109,9 +129,10 @@ Be explicit about the gap rather than calling the build "tested end-to-end":
   `decodeAudioData` across WAV/MP3/M4A/FLAC/OGG/Opus/WebM/MP4 and is recorded in
   `docs/MEDIA-SUPPORT.md`, but that matrix is not part of CI. Layout, pointer gestures, real fonts
   and real encoding remain unverified by automation.
-- **Video export has never produced a real file in this environment.** The recorder state machine is
-  tested with a fake `MediaRecorder`; actual codec behaviour (VP9/Opus, MP4 availability, audio/video
-  sync drift, frame rate under load) needs a manual pass in Chrome, Firefox and Safari.
+- **Video export is barely tried with real encoders.** The recorder state machine is tested with a
+  fake `MediaRecorder`, and a few WebM clips were recorded by hand (above); actual codec behaviour
+  (VP9/Opus, MP4 availability, audio/video sync drift, frame rate under load) needs a manual pass in
+  Chrome, Firefox and Safari.
 - **Colour contrast is checked at token level, not per rendered element.** `tests/contrast.test.ts`
   proves every semantic text/surface pair, badge tint and filled-button label meets 4.5:1 in both
   themes. It cannot see composited contexts: text at reduced opacity, scrims over video, gradients,

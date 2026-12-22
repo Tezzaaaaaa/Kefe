@@ -64,7 +64,8 @@ describe('ported effect and visualiser suites', () => {
     expect(new Set(effects.map((effect) => effect.id)).size).toBe(effects.length);
     expect(new Set(visualisers.map((visualiser) => visualiser.id)).size).toBe(visualisers.length);
 
-    expect(effects).toHaveLength(105);
+    // 105 ported treatments and the six built on GSAP.
+    expect(effects).toHaveLength(111);
     expect(effects[0]?.id).toBe('void');
     expect(effects[0]?.category).toBe('Signature');
     expect(effects.find((effect) => effect.id === 'script')?.category).toBe('Signature');
