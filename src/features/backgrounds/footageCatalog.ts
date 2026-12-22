@@ -321,6 +321,24 @@ export const DEFAULT_FILTERS: FootageFilters = {
   kind: 'all',
 };
 
+export type FootageSort = 'section' | 'az' | 'za';
+
+export const FOOTAGE_SORTS: { value: FootageSort; label: string }[] = [
+  { value: 'section', label: 'Section order' },
+  { value: 'az', label: 'Title A–Z' },
+  { value: 'za', label: 'Title Z–A' },
+];
+
+/** Order results inside their sections; `section` keeps the curated catalogue order. */
+export function sortFootage(entries: FootageEntry[], sort: FootageSort): FootageEntry[] {
+  if (sort === 'section') return entries;
+  const copy = [...entries];
+  copy.sort((a, b) =>
+    sort === 'az' ? a.title.localeCompare(b.title) : b.title.localeCompare(a.title),
+  );
+  return copy;
+}
+
 export function filterFootage(entries: FootageEntry[], filters: FootageFilters): FootageEntry[] {
   const needle = filters.query.trim().toLowerCase();
   return entries.filter((entry) => {

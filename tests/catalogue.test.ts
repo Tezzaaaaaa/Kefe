@@ -10,6 +10,7 @@ import {
   FOOTAGE_SECTIONS,
   filterFootage,
   loopMediaUrl,
+  sortFootage,
 } from '@/features/backgrounds/footageCatalog';
 import { createSilentBands } from '@/engine/contracts';
 import { getBackground, listBackgrounds } from '@/engine/registries';
@@ -158,6 +159,15 @@ describe('footage catalogue', () => {
       expect(entry.description.length).toBeGreaterThan(20);
       if (entry.kind === 'external') expect(entry.duration.length).toBeGreaterThan(0);
     }
+  });
+
+  it('sorts by title in both directions and keeps curated order by default', () => {
+    const stock = FOOTAGE_ENTRIES.filter((entry) => entry.section === 'stock');
+    const az = sortFootage(stock, 'az');
+    expect(az[0]!.title).toBe('Aerial ocean coastline');
+    const za = sortFootage(stock, 'za');
+    expect(za[0]!.title).toBe(az[az.length - 1]!.title);
+    expect(sortFootage(stock, 'section')).toEqual(stock);
   });
 
   it('filters by query, section, category, orientation, audio and source', () => {

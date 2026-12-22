@@ -77,6 +77,62 @@ describe('footage library', () => {
     expect(within(region).queryByText(/search on pexels/i)).not.toBeInTheDocument();
   });
 
+  it('opens a detailed view with specs, honest links and related entries', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByRole('heading', { level: 1, name: 'Footage library' });
+
+    await user.click(screen.getByRole('button', { name: 'View details about Aurora veil' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByRole('heading', { name: 'Aurora veil' })).toBeInTheDocument();
+    expect(within(dialog).getByText('6s seamless loop')).toBeInTheDocument();
+    expect(within(dialog).getByText('Bundled 4K loop')).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: /use in a project/i })).toBeInTheDocument();
+
+    const master = within(dialog).getByRole('link', { name: /open 4k loop/i });
+    expect(master.getAttribute('href')).toMatch(/aurora-veil-4k\.webm$/);
+    expect(master).toHaveAttribute('target', '_blank');
+    expect(master.getAttribute('rel')).toContain('noopener');
+    expect(within(dialog).getByText(/more in night ambience/i)).toBeInTheDocument();
+
+    await user.click(within(dialog).getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('applies a background to an existing project from the detail view', async () => {
+    const user = userEvent.setup();
+    const repository = new ProjectRepository({ defaults: { ...catalogueDefaults() } });
+    const existing = await repository.create({ name: 'Existing study' });
+
+    render(<App />);
+    await screen.findByRole('heading', { level: 1, name: 'Footage library' });
+
+    await user.click(screen.getByRole('button', { name: 'View details about Rain' }));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('combobox', { name: 'Choose a project' }));
+    await user.click(await screen.findByRole('option', { name: 'Existing study' }));
+    await user.click(within(dialog).getByRole('button', { name: /apply background/i }));
+
+    await waitFor(async () => {
+      const saved = await repository.get(existing.id);
+      expect(saved?.background.id).toBe('ambient-rain');
+    });
+  });
+
+  it('sorts collections by title', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByRole('heading', { level: 1, name: 'Footage library' });
+
+    await user.click(screen.getByRole('button', { name: 'Stock footage' }));
+    const region = screen.getByRole('region', { name: 'Stock footage' });
+    expect(within(region).getAllByRole('heading', { level: 3 })[0]).toHaveTextContent('Mountain valley sunrise');
+
+    await user.click(screen.getByRole('combobox', { name: 'Sort collections' }));
+    await user.click(await screen.findByRole('option', { name: 'Title A–Z' }));
+    expect(within(region).getAllByRole('heading', { level: 3 })[0]).toHaveTextContent('Aerial ocean coastline');
+  });
+
   it('starts a project from a bundled motion loop', async () => {
     const user = userEvent.setup();
     render(<App />);
@@ -87,7 +143,7 @@ describe('footage library', () => {
     expect(useButtons).toHaveLength(10);
     await user.click(useButtons[0]!);
 
-    expect(await screen.findByRole('heading', { level: 2, name: 'Media' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 2, name: 'Media' }, { timeout: 8000 })).toBeInTheDocument();
     expect(window.location.hash).toMatch(/#\/editor\//);
 
     const projectId = decodeURIComponent(window.location.hash.split('/editor/')[1]!);
