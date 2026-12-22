@@ -98,7 +98,8 @@ only the query text leaves the browser, never media.
   renderers receive measured lines, not browser layout surprises.
 - **Determinism.** Grain comes from one cached 128 px tile; dot masks are cached with a small LRU;
   visualiser geometry is computed from time and bands rather than random state that would differ
-  between preview and recording.
+  between preview and recording. GSAP treatments never run on GSAP's own clock: each line gets a
+  paused timeline over plain objects, and every draw seeks it to the frame's time.
 - **Accessibility of motion.** `reduceMotion` (system preference OR the app setting) is passed into
   every renderer, which is expected to damp gratuitous movement.
 
@@ -166,11 +167,13 @@ parsing, a missing IntersectionObserver fallback), the product code was fixed.
 
 ## Performance notes
 
-- Route-level code splitting keeps the entry chunk at ~477 kB (151 kB gzip); the editor — the
-  heaviest route — is a separate ~102 kB chunk.
+- Route-level code splitting keeps the entry chunk at ~464 kB (145 kB gzip); the editor — the
+  heaviest route — is a separate ~95 kB chunk.
 - One analyser and one render loop exist per editor; thumbnails are independent and cheap.
 - Blobs are stored once and referenced by id; backups deliberately exclude media.
 - The renderer registry is declarative, so adding a treatment does not add a code path to the shell.
+- GSAP adds 81 kB (32 kB gzip) to the `vendor` chunk, which loads with the shell. Its timelines are
+  cached per line, 24 at most.
 
 ## Colour tokens and contrast
 

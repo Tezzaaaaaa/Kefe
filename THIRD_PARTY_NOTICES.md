@@ -13,9 +13,30 @@ third-party software, fonts, artwork, trademarks or network services.
 | `clsx` | MIT |
 | `tailwind-merge` | MIT |
 | `lucide-react` | ISC |
+| GSAP (`gsap`) | GSAP Standard "no charge" licence — **not** MIT, see below |
 
 The production bundle contains these packages via the versions pinned in `package-lock.json`.
-Their full licence texts are published with each package in `node_modules` after `npm ci`.
+Their full licence texts are published with each package in `node_modules` after `npm ci`; GSAP's
+package only links to its licence.
+
+### GSAP
+
+Copyright 2008-2026, GreenSock. All rights reserved. Subject to the terms at
+<https://gsap.com/standard-license>.
+
+The lyric treatments in the GSAP category bundle GSAP's core with CustomEase, CustomBounce,
+MotionPathPlugin and Physics2DPlugin, unmodified. KEFE's MIT licence does not extend to them: anyone
+who reuses this repository has to meet GSAP's terms as well. Two of those terms matter most here
+(read on 2026-12-22):
+
+- **Use.** GSAP is free on any website, web application or digital interface, commercial ones
+  included. Not permitted without written consent is "any implementation and/or use of GSAP Products
+  in tools that allow users to build visual animations without code that encourages, induces, or
+  materially assists in creating a solution that competes with Webflow's visual animation building
+  capabilities". The licence FAQ welcomes visual tools that do not directly compete, and offers
+  <https://gsap.com/contact> for anyone unsure which side they are on.
+- **Notices.** They may not be removed, so `vite.config.ts` keeps licence comments in the production
+  bundle.
 
 ## Build and test tooling
 
