@@ -40,22 +40,20 @@ export function colourAlpha(colour: string): number {
   return 1;
 }
 
+/**
+ * Note the most transparent stop a gradient is given. The gradient itself has
+ * to stay the canvas's own object: set as a fill, anything else, even a Proxy
+ * around it, is silently ignored and the last colour stays.
+ */
 function trackGradient(gradient: CanvasGradient): CanvasGradient {
   const info: GradientInfo = { minAlpha: 1 };
-  const proxy = new Proxy(gradient, {
-    get(target, property) {
-      if (property === 'addColorStop') {
-        return (offset: number, colour: string) => {
-          info.minAlpha = Math.min(info.minAlpha, colourAlpha(colour));
-          return target.addColorStop(offset, colour);
-        };
-      }
-      const value = Reflect.get(target, property, target) as unknown;
-      return typeof value === 'function' ? (value as (...args: unknown[]) => unknown).bind(target) : value;
-    },
-  });
-  gradientInfo.set(proxy, info);
-  return proxy;
+  const addColorStop = gradient.addColorStop.bind(gradient);
+  gradient.addColorStop = (offset, colour) => {
+    info.minAlpha = Math.min(info.minAlpha, colourAlpha(colour));
+    addColorStop(offset, colour);
+  };
+  gradientInfo.set(gradient, info);
+  return gradient;
 }
 
 function styleAlpha(style: string | CanvasGradient | CanvasPattern): number {

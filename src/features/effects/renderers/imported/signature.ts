@@ -127,6 +127,9 @@ const voidEffect: LyricRenderer = makeEffect({
       ctx.beginPath();
       ctx.rect(x0 - scene.sizePx * 0.02, word.y - scene.sizePx, (word.width + scene.sizePx * 0.04) * progress, scene.sizePx * 2);
       ctx.clip();
+      // A body in the stage's own colour: next to invisible on that stage, it
+      // keeps the glass readable where a bright visualiser replaces it.
+      drawLine(scene, word.text, word.x, word.y, { fill: withAlpha('#151b2e', 0.9) });
       const grad = ctx.createLinearGradient(x0, 0, x0 + word.width, 0);
       grad.addColorStop(0, withAlpha('#a9c7ff', lit ? 0.28 : 0.12));
       grad.addColorStop(1, withAlpha('#dce5f6', lit ? 0.22 : 0.08));
