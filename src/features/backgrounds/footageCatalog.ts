@@ -32,7 +32,7 @@ export interface FootageEntry {
   source: string;
   licence: string;
   url: string | null;
-  /** Local procedural preset that fulfils this entry without a download. */
+  /** Local background renderer that fulfils this entry without a download — a procedural preset, or `motion-loop` for bundled clips. */
   presetId?: string;
   /** Slug of a bundled original loop in `public/footage/loops/`. */
   loopSlug?: string;
@@ -115,6 +115,7 @@ function bundledLoop(
     source: 'Kefe Studio render',
     licence: 'Original loop, bundled with Kefe Studio',
     url: null,
+    presetId: 'motion-loop',
     loopSlug: slug,
     kind: 'local-loop',
   };
@@ -257,6 +258,12 @@ export const FOOTAGE_CATEGORIES = [...new Set(FOOTAGE_ENTRIES.map((entry) => ent
 
 /** Bundled 4K clips that live in `public/footage/loops/`. */
 export const FOOTAGE_LOOPS = FOOTAGE_ENTRIES.filter((entry) => entry.kind === 'local-loop');
+
+/** Select options for the `motion-loop` background's clip control, in catalogue order. */
+export const LOOP_OPTIONS: { value: string; label: string }[] = FOOTAGE_LOOPS.map((entry) => ({
+  value: entry.loopSlug!,
+  label: entry.title,
+}));
 
 export type LoopVariant = 'master' | 'preview' | 'poster';
 

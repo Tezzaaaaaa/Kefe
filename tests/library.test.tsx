@@ -77,6 +77,28 @@ describe('footage library', () => {
     expect(within(region).queryByText(/search on pexels/i)).not.toBeInTheDocument();
   });
 
+  it('starts a project from a bundled motion loop', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await screen.findByRole('heading', { level: 1, name: 'Footage library' });
+
+    const region = screen.getByRole('region', { name: 'Motion loops' });
+    const useButtons = within(region).getAllByRole('button', { name: /use in a project/i });
+    expect(useButtons).toHaveLength(10);
+    await user.click(useButtons[0]!);
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'Media' })).toBeInTheDocument();
+    expect(window.location.hash).toMatch(/#\/editor\//);
+
+    const projectId = decodeURIComponent(window.location.hash.split('/editor/')[1]!);
+    const repository = new ProjectRepository({ defaults: { ...catalogueDefaults() } });
+    await waitFor(async () => {
+      const saved = await repository.get(projectId);
+      expect(saved?.background.id).toBe('motion-loop');
+      expect(saved?.background.config.loop).toBe('aurora-veil');
+    });
+  });
+
   it('starts a project from a procedural background', async () => {
     const user = userEvent.setup();
     render(<App />);

@@ -100,7 +100,10 @@ export function FootageLibraryPage() {
     try {
       const doc = await repository.create({ name: `${entry.title} study` });
       const updated = await repository.update(doc.id, {
-        background: { id: preset.id, config: { ...preset.defaultConfig } },
+        background: {
+          id: preset.id,
+          config: { ...preset.defaultConfig, ...(entry.loopSlug ? { loop: entry.loopSlug } : {}) },
+        },
       });
       navigate({ name: 'editor', projectId: updated.id });
       toast({ title: 'Project created', description: `${entry.title} background applied`, tone: 'success' });
@@ -276,20 +279,20 @@ export function FootageLibraryPage() {
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {entries.map((entry) => {
                   const preset = entry.presetId ? getBackground(entry.presetId) : null;
-                  const loopSlug = entry.kind === 'local-loop' ? entry.loopSlug : undefined;
+                  const loopSlug = entry.loopSlug;
                   return (
                     <Card key={entry.id} className="flex min-w-0 flex-col overflow-hidden">
-                      {preset ? (
-                        <RendererThumb
-                          draw={backgroundPreviewFrame(preset)}
-                          label={`Procedural ${entry.title} preview`}
-                          cycle={9}
-                        />
-                      ) : loopSlug ? (
+                      {loopSlug ? (
                         <LoopThumb
                           src={loopMediaUrl(loopSlug, 'preview')}
                           poster={loopMediaUrl(loopSlug, 'poster')}
                           label={`${entry.title} preview`}
+                        />
+                      ) : preset ? (
+                        <RendererThumb
+                          draw={backgroundPreviewFrame(preset)}
+                          label={`Procedural ${entry.title} preview`}
+                          cycle={9}
                         />
                       ) : (
                         <div className="relative flex aspect-[16/9] items-center justify-center bg-[var(--surface-inset)]">
@@ -332,15 +335,26 @@ export function FootageLibraryPage() {
                           {entry.source} · {entry.licence}
                         </p>
                         {entry.kind === 'local-loop' && entry.loopSlug ? (
-                          <a
-                            href={loopMediaUrl(entry.loopSlug, 'master')}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex h-[26px] items-center gap-1.5 self-start rounded-[var(--r-sm)] border border-[var(--border-strong)] px-2 text-xs text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-3)]"
-                          >
-                            Open 4K loop
-                            <ArrowUpRight className="size-3" aria-hidden="true" />
-                          </a>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <a
+                              href={loopMediaUrl(entry.loopSlug, 'master')}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex h-[26px] items-center gap-1.5 rounded-[var(--r-sm)] border border-[var(--border-strong)] px-2 text-xs text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-3)]"
+                            >
+                              Open 4K loop
+                              <ArrowUpRight className="size-3" aria-hidden="true" />
+                            </a>
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              loading={creating === entry.id}
+                              onClick={() => void createWithPreset(entry)}
+                            >
+                              <Sparkles className="size-3.5" aria-hidden="true" />
+                              Use in a project
+                            </Button>
+                          </div>
                         ) : entry.kind === 'procedural' ? (
                           <Button
                             size="sm"

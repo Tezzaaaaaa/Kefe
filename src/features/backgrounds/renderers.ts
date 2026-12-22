@@ -8,6 +8,8 @@
 import type { BackgroundRenderer, FrameBase } from '@/engine/contracts';
 import { readBoolean, readNumber, readString } from '@/engine/contracts';
 import { withAlpha } from '@/engine/text';
+import { LOOP_OPTIONS } from './footageCatalog';
+import { getLoopVideo, parkLoop, requestLoopPlay } from './loopVideo';
 
 function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
@@ -450,6 +452,71 @@ const ambientEmbers: BackgroundRenderer = {
   },
 };
 
+const motionLoop: BackgroundRenderer = {
+  kind: 'background',
+  id: 'motion-loop',
+  name: 'Motion loop',
+  description: 'A bundled original 4K loop playing as the backdrop — silent, seamless and exported with the composition.',
+  category: 'Motion loops',
+  controls: [
+    {
+      key: 'loop',
+      label: 'Clip',
+      type: 'select',
+      default: LOOP_OPTIONS[0]?.value ?? 'aurora-veil',
+      options: LOOP_OPTIONS,
+      hint: 'Ten original loops ship with Kefe Studio; none need a download.',
+    },
+    {
+      key: 'fit',
+      label: 'Crop',
+      type: 'select',
+      default: 'cover',
+      options: [
+        { value: 'cover', label: 'Fill frame' },
+        { value: 'contain', label: 'Fit inside' },
+      ],
+    },
+    { key: 'dim', label: 'Dim', type: 'slider', min: 0, max: 100, step: 1, default: 0, format: (v: number) => `${Math.round(v)}%` },
+  ],
+  defaultConfig: { loop: LOOP_OPTIONS[0]?.value ?? 'aurora-veil', fit: 'cover', dim: 0 },
+  draw(frame) {
+    const { ctx, width, height } = frame;
+    const requested = readString(frame.config, 'loop', LOOP_OPTIONS[0]?.value ?? 'aurora-veil');
+    const known = LOOP_OPTIONS.some((option) => option.value === requested);
+    const slug = known ? requested : (LOOP_OPTIONS[0]?.value ?? '');
+    ctx.fillStyle = '#05060a';
+    ctx.fillRect(0, 0, width, height);
+    const video = getLoopVideo(slug);
+    if (!video) return;
+    if (frame.reduceMotion) {
+      parkLoop(video);
+    } else {
+      requestLoopPlay(video);
+    }
+    if (video.readyState < 2 || video.videoWidth === 0) {
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.font = '500 24px ui-sans-serif, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Loop loading…', width / 2, height / 2);
+      ctx.textAlign = 'left';
+      return;
+    }
+    const cover = readString(frame.config, 'fit', 'cover') === 'cover';
+    const scale = cover
+      ? Math.max(width / video.videoWidth, height / video.videoHeight)
+      : Math.min(width / video.videoWidth, height / video.videoHeight);
+    const drawWidth = video.videoWidth * scale;
+    const drawHeight = video.videoHeight * scale;
+    ctx.drawImage(video, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
+    const dim = readNumber(frame.config, 'dim', 0) / 100;
+    if (dim > 0) {
+      ctx.fillStyle = `rgba(0,0,0,${Math.min(0.9, dim)})`;
+      ctx.fillRect(0, 0, width, height);
+    }
+  },
+};
+
 const projectVideo: BackgroundRenderer = {
   kind: 'background',
   id: 'project-video',
@@ -508,5 +575,6 @@ export const BACKGROUND_RENDERERS: BackgroundRenderer[] = [
   prismBloom,
   ambientRain,
   ambientEmbers,
+  motionLoop,
   projectVideo,
 ];
