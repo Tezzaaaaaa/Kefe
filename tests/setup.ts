@@ -78,6 +78,29 @@ Object.defineProperty(window, 'matchMedia', {
 
 Object.defineProperty(window, 'scrollTo', { configurable: true, value: () => undefined });
 
+// Radix Select leans on pointer capture and scroll-into-view, which jsdom
+// does not implement; without these the listbox never opens in tests.
+if (typeof Element.prototype.hasPointerCapture !== 'function') {
+  Object.defineProperty(Element.prototype, 'hasPointerCapture', {
+    configurable: true,
+    value: () => false,
+  });
+  Object.defineProperty(Element.prototype, 'setPointerCapture', {
+    configurable: true,
+    value: () => undefined,
+  });
+  Object.defineProperty(Element.prototype, 'releasePointerCapture', {
+    configurable: true,
+    value: () => undefined,
+  });
+}
+if (typeof Element.prototype.scrollIntoView !== 'function') {
+  Object.defineProperty(Element.prototype, 'scrollIntoView', {
+    configurable: true,
+    value: () => undefined,
+  });
+}
+
 // jsdom's File does not implement the Blob.text() helper.
 if (typeof File.prototype.text !== 'function') {
   Object.defineProperty(File.prototype, 'text', {

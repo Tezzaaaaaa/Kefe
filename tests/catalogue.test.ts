@@ -10,9 +10,13 @@ import {
   FOOTAGE_SECTIONS,
   filterFootage,
   loopMediaUrl,
+  sortFootage,
 } from '@/features/backgrounds/footageCatalog';
+import { createSilentBands } from '@/engine/contracts';
 import { getBackground, listBackgrounds } from '@/engine/registries';
+import { defaultTypography } from '@/domain/project';
 import { ensureRenderersRegistered } from '@/features/registry';
+import { createMockContext } from './helpers/canvas';
 
 ensureRenderersRegistered();
 
@@ -55,6 +59,39 @@ describe('footage catalogue', () => {
     }
   });
 
+  it('wires every bundled loop to the motion-loop background', () => {
+    const background = getBackground('motion-loop');
+    expect(background).not.toBeNull();
+    const control = background!.controls.find((item) => item.key === 'loop');
+    expect(control?.type).toBe('select');
+    expect((control?.options ?? []).map((option) => option.value)).toEqual(
+      FOOTAGE_LOOPS.map((entry) => entry.loopSlug),
+    );
+    expect(background!.defaultConfig.loop).toBe(FOOTAGE_LOOPS[0]!.loopSlug);
+    for (const entry of FOOTAGE_LOOPS) expect(entry.presetId).toBe('motion-loop');
+  });
+
+  it('draws the motion-loop background safely before any video is ready', () => {
+    const background = getBackground('motion-loop')!;
+    const ctx = createMockContext();
+    const frame = {
+      ctx,
+      width: 640,
+      height: 360,
+      time: 1,
+      duration: 10,
+      audio: createSilentBands(),
+      config: { ...background.defaultConfig },
+      typography: defaultTypography(),
+      fontStack: 'sans-serif',
+      video: null,
+    };
+    expect(() => background.draw({ ...frame, reduceMotion: false })).not.toThrow();
+    expect(() => background.draw({ ...frame, reduceMotion: true })).not.toThrow();
+    // An unknown clip slug falls back to the first bundled loop, never a crash.
+    expect(() => background.draw({ ...frame, config: { loop: 'not-a-slug' }, reduceMotion: false })).not.toThrow();
+  });
+
   it('ships ten original 4K motion loops that exist on disk', () => {
     expect(FOOTAGE_LOOPS).toHaveLength(10);
     expect(new Set(FOOTAGE_LOOPS.map((entry) => entry.loopSlug)).size).toBe(10);
@@ -66,7 +103,8 @@ describe('footage catalogue', () => {
       expect(entry.orientation).toBe('Landscape');
       expect(entry.hasAudio).toBe(false);
       expect(entry.url).toBeNull();
-      expect(entry.presetId).toBeUndefined();
+      // Bundled loops are fulfilled locally by the motion-loop background.
+      expect(entry.presetId).toBe('motion-loop');
       expect(entry.duration).toMatch(/loop/);
       expect(entry.source).toMatch(/Kefe/);
       expect(entry.licence).toMatch(/original/i);
@@ -121,6 +159,15 @@ describe('footage catalogue', () => {
       expect(entry.description.length).toBeGreaterThan(20);
       if (entry.kind === 'external') expect(entry.duration.length).toBeGreaterThan(0);
     }
+  });
+
+  it('sorts by title in both directions and keeps curated order by default', () => {
+    const stock = FOOTAGE_ENTRIES.filter((entry) => entry.section === 'stock');
+    const az = sortFootage(stock, 'az');
+    expect(az[0]!.title).toBe('Aerial ocean coastline');
+    const za = sortFootage(stock, 'za');
+    expect(za[0]!.title).toBe(az[az.length - 1]!.title);
+    expect(sortFootage(stock, 'section')).toEqual(stock);
   });
 
   it('filters by query, section, category, orientation, audio and source', () => {
