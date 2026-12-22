@@ -1,6 +1,7 @@
 import type { FrameBase } from '@/engine/contracts';
 import { bindQuad, compile, drawGL, locations } from '../gl';
 import { FRAGMENT } from '../shaders/glassLens';
+import { kefeBackdrop } from '../kefeBackdrop';
 import { makeEffect } from '../visualiser';
 
 const MODES = ['Prism facets', 'Fluted reeds', 'Grid flat', 'Satin crystal', 'Zigzag', 'Waves'];
@@ -26,40 +27,11 @@ const FLUTED: Partial<Record<'cellSize' | 'relief' | 'depth' | 'angle' | 'disper
 let fallback: HTMLCanvasElement | null = null;
 let probe: HTMLCanvasElement | null = null;
 
-/** A soft stage used when the project has nothing behind the glass yet. */
-function fallbackSource(): HTMLCanvasElement {
+/** The KEFE mark sits behind the glass when the project has nothing else on stage. */
+function fallbackSource(): HTMLCanvasElement | null {
   if (fallback) return fallback;
-  const canvas = document.createElement('canvas');
-  canvas.width = 1024;
-  canvas.height = 576;
-  const ctx = canvas.getContext('2d')!;
-  const base = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-  base.addColorStop(0, '#0b1f2a');
-  base.addColorStop(0.45, '#2a3350');
-  base.addColorStop(0.75, '#b0613c');
-  base.addColorStop(1, '#f3c98b');
-  ctx.fillStyle = base;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  const blobs: [number, number, number, string][] = [
-    [0.28, 0.32, 0.3, 'rgba(120, 232, 214, 0.65)'],
-    [0.62, 0.62, 0.34, 'rgba(255, 138, 96, 0.55)'],
-    [0.82, 0.28, 0.22, 'rgba(255, 238, 190, 0.5)'],
-    [0.46, 0.82, 0.26, 'rgba(64, 66, 156, 0.6)'],
-  ];
-  for (const [x, y, r, colour] of blobs) {
-    const glow = ctx.createRadialGradient(x * canvas.width, y * canvas.height, 0, x * canvas.width, y * canvas.height, r * canvas.width);
-    glow.addColorStop(0, colour);
-    glow.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-  }
-  const vignette = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, canvas.width * 0.1, canvas.width / 2, canvas.height / 2, canvas.width * 0.7);
-  vignette.addColorStop(0, 'rgba(0,0,0,0)');
-  vignette.addColorStop(1, 'rgba(0,0,0,0.55)');
-  ctx.fillStyle = vignette;
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  fallback = canvas;
-  return canvas;
+  fallback = kefeBackdrop(1024, 576);
+  return fallback;
 }
 
 function isDark(canvas: HTMLCanvasElement): boolean {
@@ -77,13 +49,16 @@ function isDark(canvas: HTMLCanvasElement): boolean {
   return total / (data.length / 4) < 10;
 }
 
-function source(frame: FrameBase): CanvasImageSource | null {
+function source(frame: FrameBase): HTMLCanvasElement | null {
   const canvas = frame.ctx.canvas as HTMLCanvasElement;
-  if (canvas && canvas.width > 1 && canvas.height > 1) {
-    return isDark(canvas) ? fallbackSource() : canvas;
-  }
+  if (canvas && canvas.width > 1 && canvas.height > 1 && !isDark(canvas)) return canvas;
   return fallbackSource();
 }
+
+let program: WebGLProgram | null = null;
+let buffer: WebGLBuffer | null = null;
+let texture: WebGLTexture | null = null;
+let loc: Record<string, WebGLUniformLocation | null> = {};
 
 export const glassLens = makeEffect({
   id: 'glass-lens',
@@ -108,10 +83,6 @@ export const glassLens = makeEffect({
   ],
   draw(frame) {
     const config = { ...this.defaultConfig, ...frame.config };
-    let program: WebGLProgram | null = null;
-    let buffer: WebGLBuffer | null = null;
-    let texture: WebGLTexture | null = null;
-    let loc: Record<string, WebGLUniformLocation | null> = {};
     const match = MODE_IDS.indexOf(String(config.mode ?? 'fluted'));
     const mode = match >= 0 ? match : 1;
     const p = mode === 1 ? { ...DEFAULTS, ...FLUTED } : DEFAULTS;
@@ -133,8 +104,9 @@ export const glassLens = makeEffect({
           gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
         }
         loc = locations(gl, program, ['uImg', 'uRes', 'uSiz', 'uMod', 'uCel', 'uRel', 'uDep', 'uAng', 'uDis', 'uShe', 'uGrn', 'uTim', 'uMot']);
-        texture = gl.createTexture();
       }
+      if (!program) return;
+      if (!texture) texture = gl.createTexture();
       if (!sourceCanvas || !texture) return;
       gl.useProgram(program);
       if (buffer) gl.bindBuffer(gl.ARRAY_BUFFER, buffer);

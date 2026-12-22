@@ -11,9 +11,11 @@ Four supplied demos were integrated as native canvas renderers:
 
 The demos cannot run inside a composition: they are standalone pages with their own `<html>`,
 CSS animations, iframes/srcdoc and (for the neon tube) a three.js scene. Studio therefore
-re-creates the visual ideas in `renderScene`'s 2D canvas contract. **No demo code, CSS, shader,
-font file or image was copied** — only the techniques and, where the demo named an effect, the
-name. The two source modules are `src/features/effects/renderers/signature.ts` and
+re-creates the effects in `renderScene`'s 2D canvas contract. Lyric treatments are original
+canvas re-creations; the visualiser suite is different — several scenes are direct ports whose
+fragment/vertex shader text is taken from the supplied files (noted per row below), and the
+Solar Ring grain frames are extracted from `ring.html` into `public/visualisers/solar-ring/`.
+The two source modules are `src/features/effects/renderers/signature.ts` and
 `src/features/visualisers/scenes.ts`.
 
 ## Lyric treatments
@@ -44,11 +46,13 @@ enforced by `tests/registry.test.ts`; every treatment is exercised against seven
 | --- | --- | --- | --- |
 | Plasma Eye | Plasma | `plasma-eye` | **Real WebGL port**: the demo's own eye fragment shader, 64-band spectrum and 512-sample wave textures, bloom/blur/composite chain and the reference Sensitivity / Hue speed / Glow controls |
 | Energy Wave | Plasma | `plasma-wave` | **Real WebGL port** of the demo's wave shader through the same pipeline: 30 strands, bow-tie envelope, spikes, braided stereo core, bloom and grain |
-| Halftone Orb | Object | `grey-classic`, `grey-spikes` | Large shaded dot globe with a fine moiré contour skin, directional light, spectrum-driven dot size and a dark body, in the reference Grey Orb spirit |
+| Grey Orb / Spectral Spikes | Object | `grey-classic`, `grey-spikes` | **Real WebGL ports**: the reference displaced-sphere vertex shaders and woven-halftone fragment shaders run on the suite's shared stage with a 128×112 sphere, the reference camera (38°, z 3.45/4.05) and its audio envelopes |
 | Radial Op-Art | Optical | `grey-opart` | The reference spiral grid: many counter-rotating concentric spiral discs on black, each swelling with its spectrum band, with invert and print grain |
-| Solar Ring | Object | `ring` (Solar Ring) | The reference grainy sun: hot yellow-orange body, soft crescent shadow, lit rim, drifting sparks and heavy film grain over a warm field |
+| Solar Ring | Object | `ring` (Solar Ring) | **Port of the reference grain study**: eight extracted grain frames at 300 px, the dithered hue LUT, gamma fade, beat-spawned echo rings with hue-rotate tint, and the reference Hue / Spread / Echo / Tint / Speed / Flow / Grain / Fade / Glow / Pulse / Gain controls |
 | Capsule | Object | `capsule` | The reference's default Ribbon preset: a mint wireframe mesh with peaks driven by the real waveform, volumetric row offsets, cross-mesh, bloom and star dust, plus Circle and Extrude presets |
 | Fluid Aurora | Ethereal | `e0`–`e7` and the Ethereal presets | Ethereal Morph (the default) is a smooth drifting mesh gradient matching the reference; Halo/Slow are meshes, while Fluid/Glass keep the curtain and contour treatment and Green Dust adds particles |
+| Fluid Ink | Fluid | `e5` (Fluid Ink) | **Port of the reference GPU stable-fluids engine**: half-float velocity/dye buffers, vorticity confinement, 18-pass Jacobi pressure solve, dye advection and the reference bloom/vignette display pass, with its six modes (Ink Bloom, Vortex, Marbling, Liquid Chrome, Deep Ocean, Kaleidoscope) and six palettes |
+| Suite 2 | Mixed | `e2`, `e9`, `e12`, `e17`, `e18`, `e20`, `e19` | Fractal Glass, Silk Fold, Halo Drift, HarpLight, Ribbon Wave, Nova Burst and Tide Layers use the reference suite-2 shader text verbatim (Ribbon Wave is the reference's generated 69-segment ribbon shader) |
 | Vinyl Turntable | Object | `Vintage vinyl record player.html` | Top-down platter, grooves, rotating label, specular sweep, tonearm pivoting onto the groove, and bass wobble. **Visual only** — the turntable does not play audio |
 | Lattice Tunnel | Spatial | `tunnel` | Dense warm-red perspective lattice with ring outlines, radial strands, depth fog, ripples and a bright bass-driven mouth |
 
@@ -60,14 +64,15 @@ enforced by `tests/registry.test.ts`; every treatment is exercised against seven
 - The 30 suite entries resolve to nine engines above plus the pre-existing Lattice Drive. The
   Ethereal family is one engine with presets rather than fourteen catalogue duplicates; six of its
   presets are exposed today.
-- The Grey Orb group's two sphere variants are both represented by Halftone Orb's dot-size and
-  activity response; there is no separate shader path.
+- The Grey Orb group's two sphere variants are separate shader paths: both use the reference
+  displaced-sphere geometry pipeline, with the spikes variant running its own ridge shader.
 - Plasma Eye and Energy Wave now run the reference GLSL verbatim in a WebGL pipeline
   (`plasmaShaders.ts`, `plasmaPipeline.ts`), including its bloom/composite chain.
-- Grey Orb's three.js split view, the GIF-frame Solar Ring/Tunnel scenes and the Ethereal three.js
-  scenes cannot be re-hosted without shipping their assets and renderer, so those entries are
-  recognisable canvas re-creations of the dominant look. The three.js neon tube is likewise a
-  software reproduction. The document does not claim these are pixel-identical.
+- Grey Orb and Solar Ring are no longer re-creations: the sphere shaders and the ring's grain
+  frames are shipped, as is the Fluid Ink solver. Lattice Tunnel remains a canvas port of the
+  reference look, and the neon lyric tube is a software reproduction. The document does not claim
+  pixel-identical output where the renderer differs (for example, the suite's three.js camera
+  interaction is replaced by the suite's automatic drift).
 
 ## Deliberately not ported
 
