@@ -20,6 +20,7 @@ import {
   lineWidth,
   makeEffect,
   mixColour,
+  roundRect,
   scanlines,
   setFont,
   stage,
@@ -107,6 +108,16 @@ const voidEffect: LyricRenderer = makeEffect({
     ctx.scale(pulse, pulse);
     ctx.translate(-width / 2, -scene.anchor);
 
+    // A quiet halo behind whatever is already lit.
+    const litWord = words[Math.min(words.length - 1, active)];
+    if (litWord && t > 0.05) {
+      const halo = ctx.createRadialGradient(litWord.x, litWord.y, 0, litWord.x, litWord.y, scene.sizePx * 2.6);
+      halo.addColorStop(0, `rgba(169,199,255,${0.15 + scene.audio.level * 0.1})`);
+      halo.addColorStop(1, 'rgba(169,199,255,0)');
+      ctx.fillStyle = halo;
+      ctx.fillRect(litWord.x - scene.sizePx * 2.6, litWord.y - scene.sizePx * 2.6, scene.sizePx * 5.2, scene.sizePx * 5.2);
+    }
+
     // Hollow base.
     scene.lines.forEach((line, index) => {
       glowText(scene, line, width / 2, lineBaseline(scene, index), 'transparent', 'rgba(169,199,255,0.42)', scene.sizePx * 0.35, 0.9);
@@ -140,6 +151,16 @@ const voidEffect: LyricRenderer = makeEffect({
         lineWidth: Math.max(1.3, scene.sizePx * 0.021),
         shadow: { colour: 'rgba(169,199,255,0.75)', blur: scene.sizePx * (lit ? 0.3 : 0.16) },
       });
+      // A soft leading edge marks the live front of the fill.
+      if (progress < 1) {
+        const edgeX = x0 + (word.width + scene.sizePx * 0.04) * progress;
+        const edge = ctx.createLinearGradient(edgeX - scene.sizePx * 0.08, 0, edgeX + scene.sizePx * 0.08, 0);
+        edge.addColorStop(0, 'rgba(220,229,246,0)');
+        edge.addColorStop(0.5, 'rgba(240,247,255,0.5)');
+        edge.addColorStop(1, 'rgba(220,229,246,0)');
+        ctx.fillStyle = edge;
+        ctx.fillRect(edgeX - scene.sizePx * 0.08, word.y - scene.sizePx, scene.sizePx * 0.16, scene.sizePx * 2);
+      }
       ctx.restore();
     }
     ctx.restore();
@@ -177,8 +198,8 @@ const scriptEffect: LyricRenderer = makeEffect({
       const y = lineBaseline(scene, index);
       drawLine(scene, line, x, y, {
         fill: '#f0e8dd',
-        alpha: 0.24,
-        shadow: { colour: 'rgba(0,0,0,0.55)', blur: scene.sizePx * 0.28, y: scene.sizePx * 0.08 },
+        alpha: 0.22,
+        shadow: { colour: 'rgba(0,0,0,0.35)', blur: scene.sizePx * 0.16, y: scene.sizePx * 0.05 },
       });
     });
 
@@ -190,14 +211,30 @@ const scriptEffect: LyricRenderer = makeEffect({
       ctx.beginPath();
       ctx.rect(x0 - scene.sizePx * 0.1, word.y - scene.sizePx, (word.width + scene.sizePx * 0.2) * progress, scene.sizePx * 2);
       ctx.clip();
+      // The word settles up into place as the ink arrives.
+      const settle = (1 - easeOutCubic(progress)) * scene.sizePx * 0.06;
       const grad = ctx.createLinearGradient(0, word.y - scene.sizePx * 0.8, 0, word.y + scene.sizePx * 0.4);
       grad.addColorStop(0, '#fff8ea');
-      grad.addColorStop(0.55, '#ecdcc0');
-      grad.addColorStop(1, '#c9ae82');
-      drawLine(scene, word.text, word.x, word.y, {
+      grad.addColorStop(0.5, '#f0e0c4');
+      grad.addColorStop(1, '#c2a06a');
+      drawLine(scene, word.text, word.x, word.y + settle, {
         fill: grad as unknown as string,
-        shadow: { colour: 'rgba(255,240,200,0.35)', blur: scene.sizePx * 0.2 },
+        shadow: { colour: 'rgba(255,240,200,0.4)', blur: scene.sizePx * 0.22, y: scene.sizePx * 0.02 },
       });
+      // One warm sheen crosses the word after it lands — on the glyphs only.
+      const sheen = clamp((t - word.index * perWord - perWord * 0.9) / 0.6);
+      if (sheen > 0 && sheen < 1) {
+        const bandX = x0 - scene.sizePx * 0.25 + (word.width + scene.sizePx * 0.5) * sheen;
+        const bandW = scene.sizePx * 0.4;
+        const shine = ctx.createLinearGradient(bandX - bandW, 0, bandX + bandW, 0);
+        shine.addColorStop(0, 'rgba(255,255,255,0)');
+        shine.addColorStop(0.5, 'rgba(255,252,240,0.5)');
+        shine.addColorStop(1, 'rgba(255,255,255,0)');
+        drawLine(scene, word.text, word.x, word.y + settle, {
+          fill: shine as unknown as string,
+          alpha: 0.85,
+        });
+      }
       ctx.restore();
     }
     ctx.restore();
@@ -211,47 +248,50 @@ const bratEffect: LyricRenderer = makeEffect({
   id: 'brat',
   name: 'Brat',
   category: 'Signature',
-  description: 'Oversized condensed lowercase on acid green, built word by word with a soft entry blur.',
-  font: '"Archivo Narrow", "Arial Narrow", "Roboto Condensed", "Liberation Sans Narrow", Arial, sans-serif',
-  weight: 400,
+  description: 'Brat green with bold lowercase Arial stretched tall, popping in word by word in the project colour.',
+  font: '"Arial", "Helvetica Neue", Helvetica, "Liberation Sans", sans-serif',
+  weight: 700,
   casing: 'lower',
-  size: 0.175,
+  size: 0.205,
   maxWidth: 0.88,
   maxLines: 4,
   lineHeight: 1.08,
-  tracking: -0.025,
+  tracking: -0.03,
   duration: 4.6,
   draw(scene) {
     const { ctx } = scene;
+    // Flat brat green, flat type: the cover has no vignette and no gradient.
     ctx.fillStyle = '#8ace00';
     ctx.fillRect(0, 0, scene.width, scene.height);
     ctx.save();
-    ctx.globalAlpha *= 0.08;
+    ctx.globalAlpha *= 0.03;
     ctx.fillStyle = '#000';
-    for (let i = 0; i < 2400; i += 1) ctx.fillRect(hash(i * 5) * scene.width, hash(i * 11) * scene.height, 1, 1);
+    for (let i = 0; i < 1200; i += 1) ctx.fillRect(hash(i * 5) * scene.width, hash(i * 11) * scene.height, 1, 1);
     ctx.restore();
 
     const words = wordUnits(scene).filter((word) => word.lineIndex < 4);
     const step = 0.075;
     ctx.save();
+    // The cover's tell: Arial stretched a touch taller than it is wide.
     ctx.translate(scene.width / 2, scene.anchor);
-    ctx.scale(1, 1);
+    ctx.scale(1, 1.12);
     ctx.translate(-scene.width / 2, -scene.anchor);
+    const beatScale = 1 + scene.audio.beat * 0.018;
     for (const word of words) {
-      const local = clamp((scene.t - word.index * step) / 0.18);
+      const local = clamp((scene.t - word.index * step) / 0.16);
       if (local <= 0) continue;
-      const blur = (1 - local) * scene.sizePx * 0.08;
+      const blur = (1 - local) * scene.sizePx * 0.07;
       drawUnit(
         scene,
         word,
-        { alpha: local, blur, scale: 1 + (1 - local) * 0.02 },
+        { alpha: Math.min(1, local * 1.6), blur, scale: (1 + (1 - local) * 0.03) * beatScale },
         () => {
-          drawLine(scene, word.text, 0, 0, { fill: '#000' });
+          drawLine(scene, word.text, 0, 0, { fill: scene.color });
         },
       );
     }
     ctx.restore();
-    vignette(scene);
+    // No vignette — brat stays flat to the edges.
   },
 });
 
@@ -338,49 +378,54 @@ const slamEffect: LyricRenderer = makeEffect({
   lineHeight: 0.86,
   duration: 4.8,
   draw(scene) {
-    const { ctx, width, height } = scene;
-    const words = scene.lines.join(' ').split(/\s+/).filter(Boolean);
-    if (!words.length) return;
+    const { ctx, width, height, t } = scene;
+    if (!scene.lines.length) return;
     stage(scene, '#0a0d14');
     radial(scene, [[0, '#171c27'], [0.7, '#0a0d14']], 0.5, 0.45, 0.7);
-    const STEP = 1.6;
-    const PUSH = 1.2;
-    const index = Math.min(words.length - 1, Math.floor(scene.t / STEP));
-    const local = scene.t - index * STEP;
-    const word = words[index]!;
-    const p = clamp(local / PUSH);
-    const scale = scene.t >= words.length * STEP ? 1.18 : 1 + 0.18 * easeOutCubic(p);
-    const base = Math.min(width * 0.34, height * 0.55);
+
+    // The whole line lands as one block: a fast per-line stagger, a single
+    // impact flash, then a slow push while the golden sweep crosses every word.
+    const push = (1 + 0.14 * easeOutCubic(clamp(t / 1.5))) * (1 + scene.audio.beat * 0.015);
+    setFont(scene, scene.sizePx, 900);
+    const widths = scene.lines.map((line) => ctx.measureText(line).width);
+
     ctx.save();
-    setFont(scene, base, 900);
-    const raw = Math.min(base, (base * width * 0.86) / Math.max(1, ctx.measureText(word).width));
-    const size = Math.max(14, raw * scene.scale);
-    setFont(scene, size, 900);
-    const textWidth = ctx.measureText(word).width;
-    const x = width / 2;
-    const y = scene.anchor + size * 0.34;
-    const sweep = ((scene.t / 1.4) % 1) * textWidth;
-    const left = x - textWidth / 2 - sweep;
-    const grad = ctx.createLinearGradient(left, y - size, left + textWidth * 2, y + size);
-    grad.addColorStop(0, '#78350f');
-    grad.addColorStop(0.2, '#f59e0b');
-    grad.addColorStop(0.4, '#fef3c7');
-    grad.addColorStop(0.55, '#fde68a');
-    grad.addColorStop(0.75, '#f59e0b');
-    grad.addColorStop(1, '#78350f');
-    ctx.translate(x, scene.anchor);
-    ctx.scale(scale, scale);
-    ctx.translate(-x, -scene.anchor);
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = grad;
-    ctx.shadowColor = 'rgba(0,0,0,0.7)';
-    ctx.shadowBlur = size * 0.2;
-    ctx.shadowOffsetY = size * 0.05;
-    ctx.fillText(word, x, y);
+    ctx.translate(width / 2, scene.anchor);
+    ctx.scale(push, push);
+    ctx.translate(-width / 2, -scene.anchor);
+    scene.lines.forEach((line, index) => {
+      const local = t - index * 0.09;
+      const p = clamp(local / 0.34);
+      if (p <= 0) return;
+      const textWidth = widths[index]!;
+      const baseline = lineBaseline(scene, index);
+      const scale = 1 + (1 - easeOutExpo(p)) * 0.24;
+      const sweep = ((t / 1.4) % 1) * textWidth;
+      ctx.save();
+      ctx.translate(width / 2, baseline);
+      ctx.scale(scale, scale);
+      ctx.translate(-width / 2, -baseline);
+      const left = width / 2 - textWidth / 2 - sweep;
+      const grad = ctx.createLinearGradient(left, baseline - scene.sizePx, left + textWidth * 2, baseline + scene.sizePx);
+      grad.addColorStop(0, '#78350f');
+      grad.addColorStop(0.2, '#f59e0b');
+      grad.addColorStop(0.4, '#fef3c7');
+      grad.addColorStop(0.55, '#fde68a');
+      grad.addColorStop(0.75, '#f59e0b');
+      grad.addColorStop(1, '#78350f');
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = grad;
+      ctx.shadowColor = 'rgba(0,0,0,0.7)';
+      ctx.shadowBlur = scene.sizePx * 0.2;
+      ctx.shadowOffsetY = scene.sizePx * 0.05;
+      ctx.fillText(line, width / 2, baseline);
+      ctx.restore();
+    });
     ctx.restore();
-    if (local < 0.16) {
-      const flash = 0.9 * (1 - Math.abs(local - 0.08) / 0.08);
+
+    if (t < 0.16) {
+      const flash = 0.9 * (1 - Math.abs(t - 0.08) / 0.08);
       if (flash > 0) {
         ctx.save();
         ctx.globalCompositeOperation = 'overlay';
@@ -682,7 +727,7 @@ const bubblegumEffect: LyricRenderer = makeEffect({
   id: 'bubblegum',
   name: 'Bubblegum',
   category: 'Signature',
-  description: 'Hand-drawn bubble letters, inked character by character on a deep black stage.',
+  description: 'Glossy candy bubble letters popping in over rising pastel bokeh on a dark cherry stage.',
   font: '"Baloo 2", "Fredoka", "Arial Rounded MT Bold", sans-serif',
   weight: 800,
   casing: 'none',
@@ -692,40 +737,100 @@ const bubblegumEffect: LyricRenderer = makeEffect({
   duration: 5,
   draw(scene) {
     const { ctx, width, height, t } = scene;
-    stage(scene, '#000');
+    radial(scene, [[0, '#2b1020'], [0.6, '#14060e'], [1, '#080306']], 0.5, 0.44, 0.8);
+    // Warm glow under the line, like a sweet-shop window.
+    const glow = ctx.createRadialGradient(width / 2, scene.anchor, 0, width / 2, scene.anchor, width * 0.55);
+    glow.addColorStop(0, 'rgba(255,140,190,0.13)');
+    glow.addColorStop(1, 'rgba(255,140,190,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, width, height);
+
+    // Glossy bokeh bubbles drifting up through the frame.
     ctx.save();
-    ctx.globalAlpha = 0.2;
-    for (let i = 0; i < 30; i += 1) {
-      const x = hash(i * 17) * width;
-      const y = hash(i * 29) * height;
-      const r = 2 + hash(i * 41) * 5;
-      ctx.strokeStyle = PASTEL[i % PASTEL.length] ?? '#fff';
+    for (let i = 0; i < 22; i += 1) {
+      const seed = hash(i * 17);
+      const r = (5 + seed * 16) * (width / 480);
+      const speed = 9 + seed * 20;
+      const span = height + r * 2;
+      const y = (((hash(i * 47) * span - t * speed) % span) + span) % span - r;
+      const x = hash(i * 31) * width;
+      const colour = PASTEL[i % PASTEL.length] ?? '#ffffff';
+      ctx.globalAlpha = 0.06 + seed * 0.1;
+      const bubble = ctx.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r);
+      bubble.addColorStop(0, 'rgba(255,255,255,0.95)');
+      bubble.addColorStop(0.3, withAlpha(colour, 0.8));
+      bubble.addColorStop(1, withAlpha(colour, 0.15));
+      ctx.fillStyle = bubble;
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.1 + seed * 0.12;
+      ctx.strokeStyle = withAlpha('#ffffff', 0.6);
+      ctx.lineWidth = Math.max(1, width * 0.002);
       ctx.stroke();
     }
     ctx.restore();
 
     const chars = charUnits(scene);
-    const step = 0.055;
+    const step = 0.05;
     for (const char of chars) {
       if (char.text === ' ') continue;
-      const local = clamp((t - char.index * step) / 0.25);
+      const local = clamp((t - char.index * step) / 0.26);
       if (local <= 0) continue;
-      const pop = easeOutBack(local, 1.7);
+      const pop = easeOutBack(local, 2.1);
       const fill = PASTEL[char.index % PASTEL.length] ?? '#ff9ec7';
-      drawUnit(scene, char, { alpha: local, scale: 0.5 + pop * 0.5, rotate: (hash(char.index * 3) - 0.5) * 0.08 }, () => {
-        drawLine(scene, char.text, 0, 0, {
-          fill,
-          stroke: '#101010',
-          lineWidth: scene.sizePx * 0.07,
-          shadow: { colour: 'rgba(0,0,0,0.9)', blur: scene.sizePx * 0.08, y: scene.sizePx * 0.035 },
-        });
-        drawLine(scene, char.text, 0, -scene.sizePx * 0.035, {
-          fill: withAlpha('#ffffff', 0.35),
-          alpha: 0.55,
-        });
-      });
+      const squash = (1 - easeOutCubic(local)) * 0.14;
+      drawUnit(
+        scene,
+        char,
+        {
+          alpha: Math.min(1, local * 1.8),
+          scale: 0.45 + pop * 0.55,
+          scaleX: 1 + squash,
+          scaleY: 1 - squash,
+          rotate: (hash(char.index * 3) - 0.5) * 0.1,
+        },
+        () => {
+          const grad = ctx.createLinearGradient(0, -scene.sizePx * 0.55, 0, scene.sizePx * 0.5);
+          grad.addColorStop(0, mixColour(fill, '#ffffff', 0.6));
+          grad.addColorStop(0.45, fill);
+          grad.addColorStop(1, mixColour(fill, '#40182e', 0.28));
+          drawLine(scene, char.text, 0, 0, {
+            fill: grad as unknown as string,
+            stroke: '#1d1420',
+            lineWidth: scene.sizePx * 0.045,
+            shadow: { colour: 'rgba(0,0,0,0.6)', blur: scene.sizePx * 0.08, y: scene.sizePx * 0.035 },
+          });
+          // Candy gloss: a soft white cap near the top of the letter.
+          drawLine(scene, char.text, 0, -scene.sizePx * 0.05, {
+            fill: withAlpha('#ffffff', 0.55),
+            alpha: 0.45,
+          });
+        },
+      );
+      // A twinkle the moment the letter lands.
+      const landAge = t - (char.index * step + 0.26);
+      if (landAge > 0 && landAge < 0.45) {
+        const twinkle = Math.sin((landAge / 0.45) * Math.PI);
+        const sx = char.x + char.width * 0.42;
+        const sy = char.y - scene.sizePx * 0.62;
+        const r = scene.sizePx * 0.1 * twinkle;
+        ctx.save();
+        ctx.globalAlpha *= 0.9 * twinkle;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(sx, sy - r);
+        ctx.lineTo(sx + r * 0.3, sy - r * 0.3);
+        ctx.lineTo(sx + r, sy);
+        ctx.lineTo(sx + r * 0.3, sy + r * 0.3);
+        ctx.lineTo(sx, sy + r);
+        ctx.lineTo(sx - r * 0.3, sy + r * 0.3);
+        ctx.lineTo(sx - r, sy);
+        ctx.lineTo(sx - r * 0.3, sy - r * 0.3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
     }
     vignette(scene);
   },
@@ -737,7 +842,7 @@ const stampEffect: LyricRenderer = makeEffect({
   id: 'stamp',
   name: 'Stamp',
   category: 'Signature',
-  description: 'Grain-pressed rubber-stamp typography slamming onto a saturated blue plate.',
+  description: 'A confident rubber stamp pressing in: oversized and blurred on arrival, a crisp double rule, chipped ink and one contact ring.',
   font: '"Anton", Impact, "Arial Narrow", sans-serif',
   weight: 400,
   casing: 'upper',
@@ -758,54 +863,107 @@ const stampEffect: LyricRenderer = makeEffect({
     }
     ctx.restore();
 
-    const slam = easeOutExpo(clamp(t / 0.28));
-    const alpha = clamp(t / 0.16);
-    const fade = t > 2.8 ? clamp((3.4 - t) / 0.6) : 1;
+    // The press, keyed like a real stamp: arrive oversized and blurred,
+    // overshoot on contact, then settle at a confident tilt.
+    let scale: number;
+    let rot: number;
+    let alpha: number;
+    let blur: number;
+    if (t < 0.14) {
+      const p = easeOutExpo(t / 0.14);
+      scale = 2.3 - 1.3 * p;
+      rot = (-7 + 3 * p) * (Math.PI / 180);
+      alpha = clamp(t / 0.07);
+      blur = (1 - p) * 4;
+    } else if (t < 0.21) {
+      scale = 1 - 0.04 * ((t - 0.14) / 0.07);
+      rot = (-4 * Math.PI) / 180;
+      alpha = 1;
+      blur = 0;
+    } else if (t < 0.28) {
+      scale = 0.96 + 0.08 * ((t - 0.21) / 0.07);
+      rot = (-4 * Math.PI) / 180;
+      alpha = 1;
+      blur = 0;
+    } else {
+      scale = 1.04 - 0.04 * clamp((t - 0.28) / 0.07);
+      rot = (-4 * Math.PI) / 180;
+      alpha = 1;
+      blur = 0;
+    }
+    const fade = t > 2.7 ? clamp((3.4 - t) / 0.7) : 1;
+    if (alpha * fade <= 0.001) return;
+
+    // Contact shake — a function of time only, so scrubbing replays it.
+    const shake = t >= 0.14 && t < 0.2 ? (hash(Math.floor(t * 60) * 17) - 0.5) * width * 0.008 : 0;
+
     ctx.save();
-    ctx.translate(width / 2, scene.anchor);
-    ctx.rotate((-3 * Math.PI) / 180 + (1 - slam) * 0.06);
-    ctx.scale(1.6 - 0.6 * slam, 1.6 - 0.6 * slam);
+    ctx.translate(width / 2 + shake, scene.anchor);
+    ctx.rotate(rot);
+    ctx.scale(scale, scale);
     ctx.translate(-width / 2, -scene.anchor);
     ctx.globalAlpha *= alpha * fade;
+    if (blur > 0.05) ctx.filter = `blur(${blur.toFixed(2)}px)`;
+
+    // Stamp frame: a confident double rule sized to the line block.
+    setFont(scene, scene.sizePx, scene.weight);
+    const textW = Math.max(...scene.lines.map((line) => ctx.measureText(line).width + scene.trackingPx * line.length));
+    const boxW = Math.min(width * 0.86, textW + scene.sizePx * 1.1);
+    const blockH = (scene.lines.length - 1) * scene.lineHeightPx + scene.sizePx;
+    const boxH = Math.max(scene.sizePx * 2.4, blockH + scene.sizePx * 1.7);
+    const x = width / 2 - boxW / 2;
+    const y = scene.anchor - boxH / 2;
+    ctx.strokeStyle = scene.color;
+    ctx.lineWidth = Math.max(3, scene.sizePx * 0.075);
+    roundRect(ctx, x, y, boxW, boxH, scene.sizePx * 0.18);
+    ctx.stroke();
+    ctx.lineWidth = Math.max(1.5, scene.sizePx * 0.03);
+    roundRect(ctx, x + scene.sizePx * 0.12, y + scene.sizePx * 0.12, boxW - scene.sizePx * 0.24, boxH - scene.sizePx * 0.24, scene.sizePx * 0.12);
+    ctx.stroke();
+
     scene.lines.forEach((line, index) => {
       drawLine(scene, line, width / 2, lineBaseline(scene, index), {
-        fill: '#f3f5ff',
-        shadow: { colour: 'rgba(10,20,60,0.5)', blur: scene.sizePx * 0.03, y: scene.sizePx * 0.02 },
+        fill: scene.color,
+        shadow: { colour: 'rgba(10,20,60,0.45)', blur: scene.sizePx * 0.04, y: scene.sizePx * 0.025 },
       });
     });
 
-    // Ink grain punched through the letters.
+    setFont(scene, Math.max(8, scene.sizePx * 0.17), 700, MONO);
+    ctx.fillStyle = scene.color;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.globalAlpha *= 0.8;
+    ctx.fillText('KEFE · PRESSED · APPROVED', width / 2, y + boxH - scene.sizePx * 0.28);
+    ctx.globalAlpha /= 0.8;
+
+    // Chipped ink: plate-coloured speckles sit invisibly on the plate and
+    // eat into the letters and rules, the way a worn stamp presses.
     ctx.save();
-    ctx.globalCompositeOperation = 'destination-out';
-    for (let i = 0; i < 1800; i += 1) {
-      const x = hash(i * 5 + 2) * width;
-      const y = hash(i * 9 + 4) * height;
-      ctx.fillStyle = `rgba(0,0,0,${0.25 + hash(i) * 0.7})`;
-      ctx.fillRect(x, y, 1 + hash(i * 3) * 1.6, 1);
+    const speck = Math.floor(boxW * boxH * 0.01);
+    for (let i = 0; i < speck; i += 1) {
+      const sx = x + hash(i * 5 + 2) * boxW;
+      const sy = y + hash(i * 9 + 4) * boxH;
+      ctx.fillStyle = `rgba(74,99,234,${0.35 + hash(i) * 0.6})`;
+      ctx.fillRect(sx, sy, 1 + hash(i * 3) * 1.8, 1 + hash(i * 7) * 1.6);
     }
     ctx.restore();
     ctx.restore();
 
-    // Stamp ring.
-    const ringAlpha = slam * 0.55 * fade;
-    ctx.save();
-    ctx.globalAlpha *= ringAlpha;
-    ctx.strokeStyle = '#f3f5ff';
-    ctx.lineWidth = Math.max(1, width * 0.003);
-    ctx.setLineDash([width * 0.008, width * 0.006]);
-    ctx.beginPath();
-    ctx.ellipse(width / 2, scene.anchor, width * 0.3, height * 0.24, -0.05, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-
-    setFont(scene, Math.max(8, scene.sizePx * 0.18), 700, MONO);
-    ctx.save();
-    ctx.globalAlpha *= alpha * fade * 0.75;
-    ctx.fillStyle = '#f3f5ff';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'top';
-    ctx.fillText('KEFE  ·  PRESSED  ·  APPROVED', width / 2, height * 0.08);
-    ctx.restore();
+    // Contact ring: one quick breath of the frame at the moment of press.
+    const ringAge = t - 0.14;
+    if (ringAge > 0 && ringAge < 0.35) {
+      const rp = ringAge / 0.35;
+      ctx.save();
+      ctx.globalAlpha = (1 - rp) * 0.5;
+      ctx.strokeStyle = scene.color;
+      ctx.lineWidth = Math.max(2, scene.sizePx * 0.05) * (1 - rp * 0.6);
+      const grow = 1 + rp * 0.3;
+      const rw = boxW * grow;
+      const rh = boxH * grow;
+      roundRect(ctx, width / 2 - rw / 2, scene.anchor - rh / 2, rw, rh, scene.sizePx * 0.2);
+      ctx.stroke();
+      ctx.restore();
+    }
     vignette(scene);
   },
 });
@@ -936,7 +1094,7 @@ const roundEffect: LyricRenderer = makeEffect({
   id: 'round',
   name: 'Round',
   category: 'Signature',
-  description: 'Extruded pop-in rounded lettering on blush, with a heavy ink outline and stacked depth.',
+  description: 'Candy-rounded lettering popping up with a warm 3D extrusion, ink outline and gloss on blush.',
   font: '"Fredoka", "Baloo 2", "Arial Rounded MT Bold", sans-serif',
   weight: 700,
   casing: 'none',
@@ -945,34 +1103,55 @@ const roundEffect: LyricRenderer = makeEffect({
   lineHeight: 0.98,
   duration: 4.4,
   draw(scene) {
-    const { ctx, width, height } = scene;
-    ctx.fillStyle = '#e9c7b9';
+    const { ctx, width, height, t } = scene;
+    // Blush stage with a soft window sheen, no flat fill.
+    radial(scene, [[0, '#f3d6c7'], [0.65, '#e8bfae'], [1, '#d9a893']], 0.5, 0.42, 0.85);
+    const sheen = ctx.createRadialGradient(width * 0.24, height * 0.08, 0, width * 0.24, height * 0.08, width * 0.62);
+    sheen.addColorStop(0, 'rgba(255,255,255,0.32)');
+    sheen.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = sheen;
     ctx.fillRect(0, 0, width, height);
     ctx.save();
-    for (let i = 0; i < 1600; i += 1) {
-      ctx.fillStyle = `rgba(90,50,40,${0.02 + hash(i) * 0.03})`;
+    for (let i = 0; i < 1400; i += 1) {
+      ctx.fillStyle = `rgba(90,50,40,${0.015 + hash(i) * 0.03})`;
       ctx.fillRect(hash(i * 5) * width, hash(i * 7) * height, 1, 1);
     }
     ctx.restore();
 
+    const FACE_TOP = '#fffaf3';
+    const FACE_MID = '#ffeadd';
+    const FACE_BOTTOM = '#f8d9c6';
+    const INK = '#33201a';
     const words = wordUnits(scene);
     words.forEach((word) => {
-      const local = clamp((scene.t - word.index * 0.13) / 0.55);
+      const local = clamp((t - word.index * 0.11) / 0.5);
       if (local <= 0) return;
-      const pop = easeOutBack(local, 2);
-      drawUnit(scene, word, { alpha: local, scale: 0.55 + pop * 0.45 }, () => {
-        for (let layer = 9; layer >= 1; layer -= 1) {
-          drawLine(scene, word.text, layer * scene.sizePx * 0.022, layer * scene.sizePx * 0.03, {
-            fill: mixColour('#111111', '#e9c7b9', layer / 16),
-            alpha: 0.95,
+      const pop = easeOutBack(local, 2.1);
+      const settle = easeOutCubic(local);
+      const tilt = (hash(word.index * 5) - 0.5) * 0.16 * (1 - settle);
+      drawUnit(
+        scene,
+        word,
+        { alpha: Math.min(1, local * 2), scale: 0.5 + pop * 0.5, rotate: tilt },
+        () => {
+          // Warm candy extrusion: dark at the far end, never grey.
+          for (let layer = 12; layer >= 1; layer -= 1) {
+            drawLine(scene, word.text, layer * scene.sizePx * 0.024, layer * scene.sizePx * 0.032, {
+              fill: mixColour('#4a2a20', '#a4705c', (12 - layer) / 11),
+            });
+          }
+          const grad = ctx.createLinearGradient(0, -scene.sizePx * 0.6, 0, scene.sizePx * 0.55);
+          grad.addColorStop(0, FACE_TOP);
+          grad.addColorStop(0.5, FACE_MID);
+          grad.addColorStop(1, FACE_BOTTOM);
+          drawLine(scene, word.text, 0, 0, {
+            fill: grad as unknown as string,
+            stroke: INK,
+            lineWidth: scene.sizePx * 0.055,
+            shadow: { colour: 'rgba(51,32,26,0.35)', blur: scene.sizePx * 0.06, y: scene.sizePx * 0.03 },
           });
-        }
-        drawLine(scene, word.text, 0, 0, {
-          fill: '#e9c7b9',
-          stroke: '#111',
-          lineWidth: scene.sizePx * 0.055,
-        });
-      });
+        },
+      );
     });
     vignette(scene);
   },
@@ -984,7 +1163,7 @@ const brushEffect: LyricRenderer = makeEffect({
   id: 'brush',
   name: 'Brush',
   category: 'Signature',
-  description: 'Chalk-textured script brushed onto deep green with a hand-drawn gold flourish.',
+  description: 'Calligraphic script brushed onto deep green with an ink sheen and a tapered gold swash.',
   font: '"Great Vibes", "Snell Roundhand", cursive',
   weight: 400,
   casing: 'none',
@@ -994,43 +1173,83 @@ const brushEffect: LyricRenderer = makeEffect({
   duration: 4.6,
   draw(scene) {
     const { ctx, width, height, t } = scene;
-    radial(scene, [[0, '#1f5646'], [0.75, '#0d322a']], 0.5, 0.42, 0.8);
+    radial(scene, [[0, '#1e6350'], [0.7, '#0c2f26'], [1, '#08211b']], 0.5, 0.42, 0.85);
+    // Lamp warmth falling from the top right.
+    const lamp = ctx.createRadialGradient(width * 0.86, height * 0.04, 0, width * 0.86, height * 0.04, width * 0.7);
+    lamp.addColorStop(0, 'rgba(240,220,160,0.12)');
+    lamp.addColorStop(1, 'rgba(240,220,160,0)');
+    ctx.fillStyle = lamp;
+    ctx.fillRect(0, 0, width, height);
+
     const words = wordUnits(scene);
     words.forEach((word) => {
-      const local = clamp((t - word.index * 0.35) / 0.9);
+      const local = clamp((t - word.index * 0.32) / 0.85);
       if (local <= 0) return;
+      const reveal = easeOutCubic(local);
       const x0 = word.x - word.width / 2;
       ctx.save();
       ctx.beginPath();
-      ctx.rect(x0 - scene.sizePx * 0.15, word.y - scene.sizePx, (word.width + scene.sizePx * 0.3) * easeOutCubic(local), scene.sizePx * 2);
+      ctx.rect(x0 - scene.sizePx * 0.14, word.y - scene.sizePx, (word.width + scene.sizePx * 0.28) * reveal, scene.sizePx * 2);
       ctx.clip();
+      // The word drifts into place as the brush uncovers it.
+      ctx.translate((1 - reveal) * -scene.sizePx * 0.05, 0);
+      const grad = ctx.createLinearGradient(0, word.y - scene.sizePx * 0.7, 0, word.y + scene.sizePx * 0.5);
+      grad.addColorStop(0, '#fdf3d8');
+      grad.addColorStop(0.55, '#f1e4c3');
+      grad.addColorStop(1, '#d9bf88');
       drawLine(scene, word.text, word.x, word.y, {
-        fill: '#f1e4c3',
-        shadow: { colour: 'rgba(0,0,0,0.45)', blur: scene.sizePx * 0.06, y: scene.sizePx * 0.03 },
+        fill: grad as unknown as string,
+        shadow: { colour: 'rgba(0,0,0,0.5)', blur: scene.sizePx * 0.07, y: scene.sizePx * 0.035 },
       });
+      // One ink sheen passes over the word once it is fully revealed —
+      // painted onto the glyphs themselves, never across the background.
+      const sheen = clamp((t - word.index * 0.32 - 0.55) / 0.55);
+      if (sheen > 0 && sheen < 1) {
+        const bandX = x0 - scene.sizePx * 0.3 + (word.width + scene.sizePx * 0.6) * sheen;
+        const bandW = scene.sizePx * 0.45;
+        const shine = ctx.createLinearGradient(bandX - bandW, 0, bandX + bandW, 0);
+        shine.addColorStop(0, 'rgba(255,255,255,0)');
+        shine.addColorStop(0.5, 'rgba(255,255,255,0.55)');
+        shine.addColorStop(1, 'rgba(255,255,255,0)');
+        drawLine(scene, word.text, word.x, word.y, {
+          fill: shine as unknown as string,
+          alpha: 0.85,
+        });
+      }
       ctx.restore();
     });
 
-    // Chalk grain.
-    ctx.save();
-    ctx.globalCompositeOperation = 'destination-out';
-    for (let i = 0; i < 1500; i += 1) {
-      ctx.fillStyle = `rgba(0,0,0,${0.15 + hash(i * 3) * 0.55})`;
-      ctx.fillRect(hash(i * 7) * width, hash(i * 13) * height, 1.4, 1);
+    // A tapered calligraphic swash draws itself under the line.
+    const flourish = easeOutCubic(clamp((t - 1.15) / 1.3));
+    if (flourish > 0.01) {
+      const lastY = lineBaseline(scene, scene.lines.length - 1) + scene.sizePx * 0.95;
+      const x0 = width * 0.18;
+      const span = width * 0.64;
+      const grad = ctx.createLinearGradient(x0, 0, x0 + span, 0);
+      grad.addColorStop(0, '#e9cd8a');
+      grad.addColorStop(1, '#c9a45c');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      const steps = 22;
+      for (let i = 0; i <= steps; i += 1) {
+        const u = (i / steps) * flourish;
+        const px = x0 + span * u;
+        const py = lastY + Math.sin(u * Math.PI) * scene.sizePx * 0.12;
+        const hw = scene.sizePx * (0.045 * (1 - u) ** 1.1 + 0.008);
+        if (i === 0) ctx.moveTo(px, py - hw);
+        else ctx.lineTo(px, py - hw);
+      }
+      for (let i = steps; i >= 0; i -= 1) {
+        const u = (i / steps) * flourish;
+        const px = x0 + span * u;
+        const py = lastY + Math.sin(u * Math.PI) * scene.sizePx * 0.12;
+        const hw = scene.sizePx * (0.045 * (1 - u) ** 1.1 + 0.008);
+        ctx.lineTo(px, py + hw);
+      }
+      ctx.closePath();
+      ctx.fill();
     }
-    ctx.restore();
-
-    const flourish = easeOutCubic(clamp((t - 1.2) / 1.4));
-    const lastY = lineBaseline(scene, scene.lines.length - 1) + scene.sizePx * 0.95;
-    ctx.strokeStyle = '#c9a45c';
-    ctx.lineWidth = Math.max(1.2, scene.sizePx * 0.018);
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(width * 0.2, lastY);
-    ctx.quadraticCurveTo(width * 0.5, lastY + scene.sizePx * 0.18, width * (0.2 + 0.6 * flourish), lastY);
-    ctx.stroke();
-    ctx.restore();
-    grain(scene, 900, 0.05);
+    grain(scene, 700, 0.045);
     vignette(scene);
   },
 });
@@ -1159,11 +1378,65 @@ const inkEffect: LyricRenderer = makeEffect({
 
 /* --------------------------------------------------------------- 20 dust off */
 
+/** Single-entry cache of glyph sample points for the dust formation. */
+let dustCache: { key: string; points: Array<{ x: number; y: number }> } | null = null;
+
+/**
+ * Sample the laid-out line from an offscreen render so the grains converge
+ * onto the real letterforms. Returns null where readback is unavailable
+ * (jsdom tests), in which case the box fallback keeps the effect honest.
+ */
+function sampleGlyphPoints(scene: Scene): Array<{ x: number; y: number }> | null {
+  try {
+    if (typeof document === 'undefined') return null;
+    const off = document.createElement('canvas');
+    off.width = scene.width;
+    off.height = scene.height;
+    const octx = off.getContext('2d');
+    if (!octx) return null;
+    setFont(scene);
+    octx.font = scene.ctx.font;
+    octx.textAlign = 'center';
+    octx.textBaseline = 'alphabetic';
+    octx.fillStyle = '#fff';
+    scene.lines.forEach((line, index) => octx.fillText(line, scene.width / 2, lineBaseline(scene, index)));
+    const data = octx.getImageData(0, 0, scene.width, scene.height).data;
+    const found: Array<{ x: number; y: number }> = [];
+    const stride = 3;
+    for (let y = 0; y < scene.height; y += stride) {
+      for (let x = 0; x < scene.width; x += stride) {
+        if (data[(y * scene.width + x) * 4 + 3]! > 120) found.push({ x, y });
+      }
+    }
+    if (!found.length) return null;
+    const keep = Math.max(1, Math.ceil(found.length / 700));
+    return found.filter((_, index) => index % keep === 0);
+  } catch {
+    return null;
+  }
+}
+
+function boxFallbackPoints(scene: Scene): Array<{ x: number; y: number }> {
+  const points: Array<{ x: number; y: number }> = [];
+  for (const unit of lineUnits(scene)) {
+    const cols = Math.max(6, Math.round(unit.width / Math.max(4, scene.sizePx * 0.14)));
+    for (let row = 0; row < 3; row += 1) {
+      for (let col = 0; col < cols; col += 1) {
+        points.push({
+          x: unit.x - unit.width / 2 + ((col + 0.5) / cols) * unit.width,
+          y: unit.y - scene.sizePx * 0.45 + ((row + 0.5) / 3) * scene.sizePx * 0.8,
+        });
+      }
+    }
+  }
+  return points;
+}
+
 const dustEffect: LyricRenderer = makeEffect({
   id: 'dust-off',
   name: 'Dust Off',
   category: 'Signature',
-  description: 'Words formed from wind-swept dust, gathering into the line and then drifting away.',
+  description: 'Wind-swept dust converging onto the real letterforms, solidifying into the line, then blowing away.',
   font: '"Big Shoulders Display", "Anton", Impact, sans-serif',
   weight: 800,
   casing: 'upper',
@@ -1171,42 +1444,58 @@ const dustEffect: LyricRenderer = makeEffect({
   maxWidth: 0.8,
   duration: 4.4,
   draw(scene) {
-    const { ctx, t } = scene;
-    radial(scene, [[0, '#1b1710'], [0.75, '#070605']], 0.5, 0.5, 0.8);
-    const gather = clamp(t / 2.2);
+    const { ctx, width, height, t } = scene;
+    radial(scene, [[0, '#1d1812'], [0.75, '#080706']], 0.5, 0.5, 0.85);
+    const calm = scene.reduced ? 0.35 : 1;
+    const solidify = clamp((t - 1.35) / 0.8);
     const leave = t > 3.2 ? clamp((t - 3.2) / 1.2) : 0;
-    const alpha = easeOutCubic(gather) * (1 - leave);
-    const units = lineUnits(scene);
+    const textAlpha = easeOutCubic(solidify) * (1 - leave);
 
-    units.forEach((line) => {
-      drawLine(scene, line.text, line.x, line.y, {
-        fill: 'rgba(214,192,154,0.1)',
-        alpha: 0.7 * (1 - leave * 0.5),
-      });
-    });
+    // Dust converges onto the real glyph shapes: the laid-out line is sampled
+    // once per layout, then every grain flies into its pixel.
+    const key = `${scene.lines.join('\n')}@${width}x${height}@${scene.sizePx.toFixed(2)}@${scene.stack}`;
+    let targets = dustCache && dustCache.key === key ? dustCache.points : null;
+    if (!targets) {
+      targets = sampleGlyphPoints(scene) ?? boxFallbackPoints(scene);
+      dustCache = { key, points: targets };
+    }
 
-    const particles = 420;
-    for (let i = 0; i < particles; i += 1) {
+    for (let i = 0; i < targets.length; i += 1) {
+      const target = targets[i]!;
       const seed = hash(i * 7 + 1);
-      const unit = units[i % Math.max(1, units.length)]!;
-      const spread = (1 - gather) * scene.sizePx * 4 + leave * scene.sizePx * 5;
+      const delay = hash(i * 13) * 0.6;
+      const arrive = easeOutCubic(clamp((t - delay) / 1.05));
+      const drift = (1 - arrive) * calm;
       const angle = hash(i * 11) * Math.PI * 2;
-      const targetX = unit.x + (hash(i * 17) - 0.5) * unit.width;
-      const targetY = unit.y + (hash(i * 19) - 0.5) * scene.sizePx * 0.7;
-      const x = targetX + Math.cos(angle) * spread + Math.sin(t * 0.7 + i) * scene.sizePx * 0.06;
-      const y = targetY + Math.sin(angle) * spread * 0.55 - leave * scene.sizePx * 0.8;
-      const size = 0.4 + seed * 1.8;
-      ctx.fillStyle = withAlpha(seed > 0.75 ? '#ffe1a8' : '#d6c09a', alpha * (0.2 + seed * 0.6));
+      const radius = scene.sizePx * (2.5 + hash(i * 23) * 6) * drift ** 1.3;
+      const swirl = (t * (0.5 + hash(i * 31) * 0.7) + i) * calm;
+      const burst = leave * scene.sizePx * (2 + hash(i * 41) * 3);
+      const x =
+        target.x +
+        Math.cos(angle + swirl * 0.35) * radius +
+        Math.sin(t * 0.8 + i) * scene.sizePx * 0.05 * drift +
+        leave * (hash(i * 53) - 0.5) * scene.sizePx * 6;
+      const y = target.y + Math.sin(angle + swirl * 0.35) * radius * 0.8 + burst;
+      const size = 0.6 + seed * 2;
+      const a = (0.3 + seed * 0.65) * (1 - leave) * (1 - solidify * 0.88);
+      if (a <= 0.01) continue;
+      ctx.fillStyle = withAlpha(seed > 0.75 ? '#ffe9c4' : '#d8c49a', a);
       ctx.fillRect(x, y, size, size);
     }
 
-    units.forEach((line) => {
-      drawLine(scene, line.text, line.x, line.y, {
-        fill: 'rgba(255,236,200,0.08)',
-        alpha: 0.55 * (1 - leave),
+    if (textAlpha > 0.004) {
+      const grad = ctx.createLinearGradient(0, scene.anchor - scene.sizePx, 0, scene.anchor + scene.sizePx);
+      grad.addColorStop(0, '#f6e7c2');
+      grad.addColorStop(1, '#cbb183');
+      scene.lines.forEach((line, index) => {
+        drawLine(scene, line, width / 2, lineBaseline(scene, index), {
+          fill: grad as unknown as string,
+          alpha: textAlpha,
+          shadow: { colour: 'rgba(255,220,160,0.35)', blur: scene.sizePx * 0.18 },
+        });
       });
-    });
-    dustField(scene, 70, '#d6c09a', 0.3, 9);
+    }
+    dustField(scene, 70, '#d6c09a', 0.3, scene.reduced ? 2 : 9);
     vignette(scene);
   },
 });

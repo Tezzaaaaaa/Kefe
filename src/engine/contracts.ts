@@ -106,6 +106,12 @@ export interface LyricRenderer {
   defaultConfig: LayerConfig;
   /** Loop length used by catalogue previews, in seconds. */
   previewCycle?: number;
+  /**
+   * Font stack this renderer forces instead of the project stack. Canvas
+   * drawing never triggers a webfont fetch on its own, so callers warm it
+   * through `ensureStackLoaded` before the first frame.
+   */
+  fontStack?: string;
   draw: (frame: LyricFrame) => void;
 }
 

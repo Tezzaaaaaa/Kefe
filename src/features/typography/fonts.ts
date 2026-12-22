@@ -168,3 +168,25 @@ export async function ensureFontLoaded(id: string, weight: number): Promise<void
     /* Fall back to the declared local stack. */
   }
 }
+
+const warmedStacks = new Set<string>();
+
+/**
+ * Warm the web fonts a renderer forces on top of the project stack.
+ *
+ * A canvas draw never triggers a webfont fetch on its own — the family is
+ * declared in `index.html` but only loaded when the DOM uses it — so without
+ * this call treatments like Bubblegum or Brush silently render in a system
+ * fallback. Memoised per stack; resolves fire-and-forget because every caller
+ * keeps drawing frames and picks the faces up as soon as they arrive.
+ */
+export function ensureStackLoaded(stack?: string): void {
+  if (!stack || warmedStacks.has(stack) || typeof document === 'undefined' || !document.fonts) return;
+  warmedStacks.add(stack);
+  for (const match of stack.matchAll(/"([^"]+)"/g)) {
+    const family = match[1]!;
+    for (const weight of [400, 500, 600, 700, 800, 900]) {
+      void document.fonts.load(`${weight} 64px "${family}"`).catch(() => undefined);
+    }
+  }
+}

@@ -8,7 +8,7 @@ import type { TypographySettings } from '@/domain/project';
 import type { AudioBands, BackgroundRenderer, LyricRenderer, VisualiserRenderer } from '@/engine/contracts';
 import type { LyricView } from '@/engine/contracts';
 import { defaultTypography } from '@/domain/project';
-import { fontStackFor } from '@/features/typography/fonts';
+import { ensureStackLoaded, fontStackFor } from '@/features/typography/fonts';
 import { applyStageFinish } from '@/engine/finish';
 
 const DEMO_LINE = 'Hold the light';
@@ -55,10 +55,40 @@ export function effectPreviewFrame(
   time: number,
   typography: TypographySettings = defaultTypography(),
 ) {
+  ensureStackLoaded(renderer.fontStack);
   return (ctx: CanvasRenderingContext2D, width: number, height: number, cycleTime: number) => {
-    // The black stage `renderScene` starts from. Treatments that paint no stage
-    // of their own would otherwise smear from one frame to the next.
-    ctx.fillStyle = '#000000';
+    // The demo stage: a posh, period-quiet backdrop for treatments that paint
+    // no stage of their own — deep ink, a whisper of warm sheen and a hairline
+    // frame, kept faint enough to never outweigh the lyric type itself.
+    const bg = ctx.createRadialGradient(width * 0.38, height * 0.3, 0, width * 0.5, height * 0.5, Math.hypot(width, height) * 0.72);
+    bg.addColorStop(0, '#191b22');
+    bg.addColorStop(0.55, '#101218');
+    bg.addColorStop(1, '#0a0b0f');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, width, height);
+    const inset = Math.max(6, Math.round(width * 0.022));
+    ctx.strokeStyle = 'rgba(201,164,92,0.16)';
+    ctx.lineWidth = Math.max(1, Math.round(width * 0.0016));
+    ctx.strokeRect(inset + 0.5, inset + 0.5, width - inset * 2 - 1, height - inset * 2 - 1);
+    // Corner ticks: a nod to period print framing, deliberately quiet.
+    const tick = Math.round(width * 0.014);
+    ctx.strokeStyle = 'rgba(201,164,92,0.3)';
+    ctx.beginPath();
+    for (const [cx, cy, dx, dy] of [
+      [inset, inset, 1, 1],
+      [width - inset, inset, -1, 1],
+      [inset, height - inset, 1, -1],
+      [width - inset, height - inset, -1, -1],
+    ] as const) {
+      ctx.moveTo(cx, cy + dy * tick);
+      ctx.lineTo(cx, cy);
+      ctx.lineTo(cx + dx * tick, cy);
+    }
+    ctx.stroke();
+    const sheen = ctx.createRadialGradient(width * 0.2, height * 0.08, 0, width * 0.2, height * 0.08, width * 0.55);
+    sheen.addColorStop(0, 'rgba(232,210,160,0.07)');
+    sheen.addColorStop(1, 'rgba(232,210,160,0)');
+    ctx.fillStyle = sheen;
     ctx.fillRect(0, 0, width, height);
     renderer.draw({
       ctx,
