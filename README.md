@@ -6,7 +6,7 @@ mixed in.
 
 This repository is the KEFE web application. It replaces the previous hand-rolled editor with a
 React + TypeScript Studio built in this tree: a project dashboard, a six-step editor, 111 lyric
-treatments, ten backgrounds, 35 visualisers and browser-side export. Nothing is loaded from the
+treatments, eleven backgrounds, 35 visualisers and browser-side export. Nothing is loaded from the
 old implementation at runtime; the only carried-over material is the **official KEFE brand
 artwork** (wordmark, app mark and installable-app icons), copied byte-for-byte rather than redrawn.
 See `docs/BRAND.md`.
@@ -36,7 +36,7 @@ RAM. The tested matrix, failure behaviour and limits are documented in
 | Media import (audio + video, drag-drop, validation) | Working; decoded by the browser, 250 MB cap |
 | Lyrics editor, LRC/SRT/JSON import-export, timing tools | Working |
 | Automatic synced-lyrics lookup | Working for tracks LRCLIB knows: ID3 title/artist (or `Artist - Title` filename) is queried on import, timed lines and offset are applied, and a no-match/failure state is shown with retry and undo. This is a metadata match, **not** audio transcription. Toggle in Settings |
-| 111 lyric treatments, ten backgrounds, 35 visualisers | Working, all configurable from generated inspectors; the signature suites are canvas ports of the supplied reference demos (`docs/REFERENCE-SUITES.md`), and the six in the GSAP category are choreographed with [GSAP](https://gsap.com) |
+| 111 lyric treatments, eleven backgrounds, 35 visualisers | Working, all configurable from generated inspectors; the signature suites are canvas ports of the supplied reference demos (`docs/REFERENCE-SUITES.md`), and the six in the GSAP category are choreographed with [GSAP](https://gsap.com) |
 | Live preview and playback | Working, with and without imported media |
 | Video export | Working where the browser supports `MediaRecorder` + canvas capture; formats are filtered by runtime support |
 | Poster PNG export | Working |
