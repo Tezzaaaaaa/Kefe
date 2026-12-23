@@ -723,11 +723,119 @@ export function backgroundHasVignette(frame: FrameBase): boolean {
   return readBoolean(frame.config, 'vignette', false) !== false;
 }
 
+
+/**
+ * Obscura Mesh — an original, locally rendered gradient treatment inspired by
+ * the depth, soft colour fields and restrained texture of premium gradient art.
+ * No remote assets, shaders or third-party runtime are required.
+ */
+const obscuraMesh: BackgroundRenderer = {
+  kind: 'background',
+  id: 'obscura-mesh',
+  name: 'Obscura Mesh',
+  description: 'Layered, softly blended colour fields with atmospheric depth and fine film grain.',
+  category: 'Visual assets',
+  controls: [
+    { key: 'baseColor', label: 'Base', type: 'color', default: '#09090d' },
+    { key: 'colorA', label: 'Colour one', type: 'color', default: '#65364f' },
+    { key: 'colorB', label: 'Colour two', type: 'color', default: '#24515b' },
+    { key: 'colorC', label: 'Highlight', type: 'color', default: '#c17a55' },
+    {
+      key: 'blend',
+      label: 'Blend character',
+      type: 'select',
+      default: 'soft',
+      options: [
+        { value: 'soft', label: 'Soft bloom' },
+        { value: 'veil', label: 'Atmospheric veil' },
+        { value: 'prism', label: 'Prismatic' },
+      ],
+    },
+    { ...motionControl, default: 28 },
+    { ...grainControl, default: 16 },
+    { ...vignetteControl, default: 28 },
+  ],
+  defaultConfig: {
+    baseColor: '#09090d',
+    colorA: '#65364f',
+    colorB: '#24515b',
+    colorC: '#c17a55',
+    blend: 'soft',
+    motion: 28,
+    grain: 16,
+    vignette: 28,
+  },
+  draw(frame) {
+    const { ctx, width, height, time } = frame;
+    const base = readString(frame.config, 'baseColor', '#09090d');
+    const colours = [
+      readString(frame.config, 'colorA', '#65364f'),
+      readString(frame.config, 'colorB', '#24515b'),
+      readString(frame.config, 'colorC', '#c17a55'),
+    ];
+    const blend = readString(frame.config, 'blend', 'soft');
+    const motion = motionValue(frame);
+    const phase = time * (0.035 + motion * 0.12);
+    const scale = Math.max(width, height);
+
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, width, height);
+
+    // Broad, overlapping radial fields create a smooth mesh without banding.
+    const fields = blend === 'veil'
+      ? [
+          { x: 0.18, y: 0.18, dx: 0.08, dy: 0.06, radius: 0.82, colour: colours[0]!, alpha: 0.78 },
+          { x: 0.78, y: 0.34, dx: 0.07, dy: 0.09, radius: 0.88, colour: colours[1]!, alpha: 0.62 },
+          { x: 0.48, y: 0.92, dx: 0.1, dy: 0.04, radius: 0.76, colour: colours[2]!, alpha: 0.48 },
+        ]
+      : blend === 'prism'
+        ? [
+            { x: 0.16, y: 0.55, dx: 0.11, dy: 0.08, radius: 0.72, colour: colours[0]!, alpha: 0.88 },
+            { x: 0.84, y: 0.28, dx: 0.09, dy: 0.1, radius: 0.68, colour: colours[1]!, alpha: 0.78 },
+            { x: 0.57, y: 0.92, dx: 0.12, dy: 0.05, radius: 0.7, colour: colours[2]!, alpha: 0.7 },
+          ]
+        : [
+            { x: 0.27, y: 0.3, dx: 0.09, dy: 0.07, radius: 0.76, colour: colours[0]!, alpha: 0.84 },
+            { x: 0.77, y: 0.62, dx: 0.08, dy: 0.09, radius: 0.72, colour: colours[1]!, alpha: 0.72 },
+            { x: 0.42, y: 0.94, dx: 0.1, dy: 0.05, radius: 0.68, colour: colours[2]!, alpha: 0.58 },
+          ];
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    fields.forEach((field, index) => {
+      const angle = phase * (index % 2 === 0 ? 1 : -0.82) + index * 2.2;
+      const x = width * (field.x + Math.sin(angle) * field.dx * motion);
+      const y = height * (field.y + Math.cos(angle * 0.87) * field.dy * motion);
+      const radius = scale * field.radius;
+      const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius);
+      gradient.addColorStop(0, withAlpha(field.colour, field.alpha));
+      gradient.addColorStop(0.34, withAlpha(field.colour, field.alpha * 0.58));
+      gradient.addColorStop(0.72, withAlpha(field.colour, field.alpha * 0.13));
+      gradient.addColorStop(1, withAlpha(field.colour, 0));
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, width, height);
+    });
+    ctx.restore();
+
+    // A quiet directional wash adds depth while keeping the centre readable.
+    const wash = ctx.createLinearGradient(0, 0, width, height);
+    wash.addColorStop(0, 'rgba(255,255,255,0.045)');
+    wash.addColorStop(0.48, 'rgba(255,255,255,0)');
+    wash.addColorStop(1, 'rgba(0,0,0,0.18)');
+    ctx.fillStyle = wash;
+    ctx.fillRect(0, 0, width, height);
+
+    grainOverlay(frame);
+    vignette(ctx, width, height, readNumber(frame.config, 'vignette', 28));
+  },
+};
+
 export const BACKGROUND_RENDERERS: BackgroundRenderer[] = [
   solid,
   nightGradient,
   grainField,
   prismBloom,
+  obscuraMesh,
   ambientRain,
   ambientEmbers,
   auroraBand,
