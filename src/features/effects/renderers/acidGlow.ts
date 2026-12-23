@@ -4,6 +4,8 @@
  * The line is rasterised into a small mask, blurred twice (tight and wide),
  * then each frame is warped and gradient-mapped through a palette ramp. The
  * blur is done in JS because `ctx.filter` is not available in every browser.
+ * Only the halo melts: the lettering on top is drawn crisp at full size so the
+ * words stay readable over any background.
  */
 import type { LyricFrame, LyricRenderer } from '@/engine/contracts';
 import { readNumber, readString } from '@/engine/contracts';
@@ -104,6 +106,7 @@ function buildField(
   w: number,
   h: number,
   spread: number,
+  swellRatio: number,
 ): Field {
   const { typography, width } = frame;
   const { layout } = prepared;
@@ -111,7 +114,7 @@ function buildField(
   const size = layout.sizePx * scale;
   const key = [
     layout.lines.join('\n'), prepared.stack, typography.familyId, typography.weight,
-    typography.align, typography.position, layout.trackingPx, layout.lineHeightPx, size, w, h, spread,
+    typography.align, typography.position, layout.trackingPx, layout.lineHeightPx, size, w, h, spread, swellRatio,
   ].join('|');
   if (field?.key === key) return field;
 
@@ -120,7 +123,7 @@ function buildField(
   const x = alignmentX(typography.align, width) * scale;
   const top = (prepared.anchor - layout.totalHeight / 2) * scale;
   // Stamping the fill around a small circle fattens thin faces into solid blobs.
-  const swell = size * 0.008;
+  const swell = size * swellRatio;
   layout.lines.forEach((text, index) => {
     const baseline = top + layout.lineHeightPx * scale * (index + 0.5) + size * 0.34;
     for (let i = 0; i < 8; i += 1) {
@@ -143,11 +146,26 @@ function buildField(
   return field;
 }
 
+/** The readable lettering, laid out exactly like the mask but never warped. */
+function drawFace(frame: LyricFrame, prepared: PreparedLine): void {
+  const { ctx, width, typography } = frame;
+  const { layout } = prepared;
+  const x = alignmentX(typography.align, width);
+  const top = prepared.anchor - layout.totalHeight / 2;
+  ctx.font = fontSpec(layout.sizePx, nearestWeight(typography.familyId, typography.weight), prepared.stack);
+  layout.lines.forEach((text, index) => {
+    const baseline = top + layout.lineHeightPx * (index + 0.5) + layout.sizePx * 0.34;
+    drawTrackedText(
+      ctx, text, x, baseline, layout.trackingPx + layout.sizePx * 0.05, typography.align, typography.color,
+    );
+  });
+}
+
 export const ACID_GLOW_EFFECT: LyricRenderer = {
   kind: 'lyric',
   id: 'acid-glow',
   name: 'Acid Glow',
-  description: 'Melting black lettering inside a grainy thermal halo, in six colourways.',
+  description: 'Crisp lettering inside a melting, grainy thermal halo, in six colourways.',
   category: 'Optical',
   controls: [
     {
@@ -157,17 +175,31 @@ export const ACID_GLOW_EFFECT: LyricRenderer = {
       default: 'thermal',
       options: PALETTES.map((palette) => ({ value: palette.id, label: palette.name })),
     },
+    {
+      key: 'letters',
+      label: 'Letters',
+      type: 'select',
+      default: 'bright',
+      options: [
+        { value: 'bright', label: 'Bright (text colour)' },
+        { value: 'black', label: 'Black' },
+      ],
+    },
     { key: 'spread', label: 'Glow spread', type: 'slider', min: 0, max: 1, step: 0.01, default: 0.5, format: (v: number) => `${Math.round(v * 100)}%` },
     { key: 'melt', label: 'Melt', type: 'slider', min: 0, max: 1, step: 0.01, default: 0.35, format: (v: number) => `${Math.round(v * 100)}%` },
     { key: 'flow', label: 'Flow speed', type: 'slider', min: 0, max: 1, step: 0.01, default: 0.35, format: (v: number) => `${Math.round(v * 100)}%` },
     { key: 'grain', label: 'Grain', type: 'slider', min: 0, max: 1, step: 0.01, default: 0.5, format: (v: number) => `${Math.round(v * 100)}%` },
   ],
-  defaultConfig: { palette: 'thermal', spread: 0.5, melt: 0.35, flow: 0.35, grain: 0.5 },
+  defaultConfig: { palette: 'thermal', letters: 'bright', spread: 0.5, melt: 0.35, flow: 0.35, grain: 0.5 },
   draw(frame) {
     const { ctx, width, height, audio, reduceMotion } = frame;
     const grain = readNumber(frame.config, 'grain', 0.5);
 
     ctx.fillStyle = '#060607';
+    ctx.fillRect(0, 0, width, height);
+    // Over a visualiser the stage above is dropped; this veil is translucent so
+    // it stays, and keeps a bright backdrop from swallowing the words.
+    ctx.fillStyle = 'rgba(0,0,0,0.6)';
     ctx.fillRect(0, 0, width, height);
 
     // Star-like speckle, fixed to the frame so export matches preview.
@@ -179,7 +211,7 @@ export const ACID_GLOW_EFFECT: LyricRenderer = {
     }
     ctx.globalAlpha = 1;
 
-    const prepared = prepareLine(frame, { maxWidthFraction: 0.78, maxLines: 3, sizeMultiplier: 3.3 });
+    const prepared = prepareLine(frame, { maxWidthFraction: 0.78, maxLines: 3, sizeMultiplier: 2.9 });
     if (!prepared.visible || typeof document === 'undefined') return;
 
     const bufferScale = 520 / Math.max(width, height);
@@ -195,7 +227,9 @@ export const ACID_GLOW_EFFECT: LyricRenderer = {
     if (!buffer) return;
 
     const spread = readNumber(frame.config, 'spread', 0.5);
-    const { tight, wide } = buildField(frame, prepared, buffer, w, h, spread);
+    const bright = readString(frame.config, 'letters', 'bright') !== 'black';
+    // Bright letters sit inside a fatter dark core, which outlines them.
+    const { tight, wide } = buildField(frame, prepared, buffer, w, h, spread, bright ? 0.03 : 0.008);
     const lut = paletteLut(readString(frame.config, 'palette', 'thermal'));
 
     const entrance = reduceMotion ? 1 : easeOutCubic(prepared.elapsed / 0.45);
@@ -203,7 +237,7 @@ export const ACID_GLOW_EFFECT: LyricRenderer = {
     const melt = readNumber(frame.config, 'melt', 0.35) * (1 + (1 - entrance) * 2.5);
     const t = reduceMotion ? 0 : frame.time * (0.25 + readNumber(frame.config, 'flow', 0.35) * 2.5);
     const size = prepared.layout.sizePx * bufferScale;
-    const amp = melt * size * 0.085 * (1 + audio.bass * 0.25);
+    const amp = melt * size * 0.055 * (1 + audio.bass * 0.25);
     const k = (Math.PI * 2) / Math.max(8, size * 1.25);
     const gain = 1.08 + audio.beat * 0.1;
 
@@ -239,6 +273,7 @@ export const ACID_GLOW_EFFECT: LyricRenderer = {
 
     ctx.globalAlpha = Math.min(entrance * 1.6, exit, 1);
     ctx.drawImage(surface, 0, 0, width, height);
+    if (bright) drawFace(frame, prepared);
     ctx.globalAlpha = 1;
   },
 };
