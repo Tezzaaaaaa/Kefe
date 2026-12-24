@@ -288,6 +288,160 @@ const prismBloom: BackgroundRenderer = {
   },
 };
 
+
+const vinylTurntable: BackgroundRenderer = {
+  kind: 'background',
+  id: 'vinyl-turntable',
+  name: 'Vinyl Turntable',
+  description: 'A detailed, animated record deck in a three-quarter studio view. The vinyl spins, the tonearm tracks inward and the platter responds subtly to the music.',
+  category: 'Visual assets',
+  controls: [
+    { key: 'deckColor', label: 'Deck finish', type: 'color', default: '#252a30', group: 'Appearance' },
+    { key: 'labelColor', label: 'Record label', type: 'color', default: '#d34d35', group: 'Appearance' },
+    { key: 'speed', label: 'Rotation speed', type: 'slider', min: 0, max: 100, step: 1, default: 42, format: (v: number) => `${Math.round(v)}%`, group: 'Motion' },
+    { key: 'audioResponse', label: 'Audio response', type: 'switch', default: true, group: 'Motion' },
+    { key: 'grain', label: 'Film grain', type: 'slider', min: 0, max: 100, step: 1, default: 8, group: 'Finish' },
+    { key: 'vignette', label: 'Vignette', type: 'slider', min: 0, max: 100, step: 1, default: 32, group: 'Finish' },
+  ],
+  defaultConfig: { deckColor: '#252a30', labelColor: '#d34d35', speed: 42, audioResponse: true, grain: 8, vignette: 32 },
+  draw(frame) {
+    const { ctx, width, height, time, audio } = frame;
+    const deck = readString(frame.config, 'deckColor', '#252a30');
+    const label = readString(frame.config, 'labelColor', '#d34d35');
+    const speed = readNumber(frame.config, 'speed', 42) / 100;
+    const audioOn = readBoolean(frame.config, 'audioResponse', true);
+    const pulse = audioOn ? Math.min(1, audio.bass * 0.55 + audio.beat * 0.45) : 0;
+    const motion = frame.reduceMotion ? 0 : 1;
+
+    const bg = ctx.createLinearGradient(0, 0, width, height);
+    bg.addColorStop(0, '#111820');
+    bg.addColorStop(0.55, '#202a32');
+    bg.addColorStop(1, '#080c11');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, width, height);
+
+    const halo = ctx.createRadialGradient(width * 0.5, height * 0.43, 0, width * 0.5, height * 0.43, width * 0.62);
+    halo.addColorStop(0, `rgba(170,190,205,${0.12 + pulse * 0.07})`);
+    halo.addColorStop(1, 'rgba(80,100,120,0)');
+    ctx.fillStyle = halo;
+    ctx.fillRect(0, 0, width, height);
+
+    // A low studio surface gives the deck a grounded, three-quarter view.
+    ctx.save();
+    ctx.translate(width * 0.08, height * 0.08);
+    ctx.scale(width * 0.84, height * 0.82);
+    const polygon = (points: [number, number][], fill: string, stroke?: string) => {
+      ctx.beginPath();
+      points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 0.0035; ctx.stroke(); }
+    };
+
+    const shadow = ctx.createRadialGradient(0.5, 0.65, 0.08, 0.5, 0.65, 0.58);
+    shadow.addColorStop(0, 'rgba(0,0,0,0.72)');
+    shadow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = shadow;
+    ctx.fillRect(-0.05, 0.12, 1.1, 0.9);
+
+    const table = ctx.createLinearGradient(0, 0.65, 0, 1);
+    table.addColorStop(0, '#343b40');
+    table.addColorStop(1, '#10161b');
+    polygon([[0,0.79],[1,0.79],[1,1],[0,1]], table);
+    polygon([[0.035,0.25],[0.94,0.19],[0.985,0.83],[0.075,0.91]], '#090d11');
+    polygon([[0.075,0.21],[0.94,0.16],[0.975,0.78],[0.09,0.86]], deck, 'rgba(220,230,235,0.18)');
+    polygon([[0.09,0.86],[0.975,0.78],[0.985,0.83],[0.075,0.91]], '#080b0e');
+    polygon([[0.94,0.16],[0.975,0.78],[0.985,0.83],[0.95,0.22]], '#11171c');
+
+    // Brushed-metal inset platter and rotating black vinyl.
+    ctx.save();
+    ctx.translate(0.46, 0.51);
+    ctx.rotate(-0.035);
+    ctx.fillStyle = 'rgba(0,0,0,0.55)';
+    ctx.beginPath(); ctx.ellipse(0.008, 0.018, 0.325, 0.302, 0, 0, Math.PI * 2); ctx.fill();
+    const metal = ctx.createLinearGradient(-0.3, -0.2, 0.3, 0.25);
+    metal.addColorStop(0, '#aab3b8'); metal.addColorStop(0.45, '#414a50'); metal.addColorStop(1, '#171d22');
+    ctx.fillStyle = metal;
+    ctx.beginPath(); ctx.ellipse(0, 0, 0.316, 0.292, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(235,242,245,0.45)'; ctx.lineWidth = 0.004;
+    ctx.beginPath(); ctx.ellipse(0, 0, 0.305, 0.281, 0, 0, Math.PI * 2); ctx.stroke();
+
+    const rotation = time * (0.35 + speed * 3.1) * motion;
+    ctx.save();
+    ctx.rotate(rotation);
+    const record = ctx.createRadialGradient(-0.09, -0.11, 0.01, 0, 0, 0.282);
+    record.addColorStop(0, '#34383b'); record.addColorStop(0.45, '#080a0c'); record.addColorStop(1, '#171b1f');
+    ctx.fillStyle = record;
+    ctx.beginPath(); ctx.ellipse(0, 0, 0.282, 0.26, 0, 0, Math.PI * 2); ctx.fill();
+    for (let i = 0; i < 13; i += 1) {
+      const r = 0.105 + i * 0.013;
+      ctx.strokeStyle = i % 3 === 0 ? 'rgba(205,215,220,0.17)' : 'rgba(255,255,255,0.075)';
+      ctx.lineWidth = 0.0015 + (i % 2) * 0.0007;
+      ctx.beginPath(); ctx.ellipse(0, 0, r, r * 0.922, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.fillStyle = label;
+    ctx.beginPath(); ctx.ellipse(0, 0, 0.092, 0.085, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 0.002;
+    ctx.beginPath(); ctx.ellipse(0, 0, 0.076, 0.07, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = 'rgba(20,20,20,0.75)';
+    ctx.beginPath(); ctx.ellipse(0, 0, 0.031, 0.029, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = '#c8d0d4';
+    ctx.beginPath(); ctx.ellipse(0, 0, 0.012, 0.011, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // Tonearm assembly; the stylus slowly follows the groove toward the label.
+    const track = (time * 0.008 * motion) % 1;
+    const armX = 0.785 - track * 0.035;
+    const armY = 0.355 + track * 0.07;
+    ctx.fillStyle = '#0b1014';
+    ctx.beginPath(); ctx.ellipse(0.82, 0.27, 0.073, 0.067, 0, 0, Math.PI * 2); ctx.fill();
+    const baseMetal = ctx.createRadialGradient(0.8, 0.24, 0.005, 0.82, 0.27, 0.075);
+    baseMetal.addColorStop(0, '#dce2e4'); baseMetal.addColorStop(0.5, '#69757b'); baseMetal.addColorStop(1, '#20282e');
+    ctx.fillStyle = baseMetal;
+    ctx.beginPath(); ctx.ellipse(0.82, 0.27, 0.057, 0.052, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#b9c3c8'; ctx.lineWidth = 0.018; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(0.82, 0.27); ctx.lineTo(armX, armY); ctx.stroke();
+    ctx.strokeStyle = '#252e34'; ctx.lineWidth = 0.009;
+    ctx.beginPath(); ctx.moveTo(0.82, 0.27); ctx.lineTo(armX, armY); ctx.stroke();
+    ctx.fillStyle = '#c4cdd1';
+    ctx.beginPath(); ctx.ellipse(armX, armY, 0.025, 0.018, -0.35, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#080b0e';
+    ctx.beginPath(); ctx.arc(armX - 0.018, armY + 0.014, 0.006, 0, Math.PI * 2); ctx.fill();
+
+    // Controls and status lights on the lower-right deck edge.
+    for (let i = 0; i < 3; i += 1) {
+      ctx.fillStyle = i === 1 ? '#cbd2d5' : '#69747a';
+      ctx.beginPath(); ctx.arc(0.83 + i * 0.047, 0.69, 0.012, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.lineWidth = 0.003;
+      ctx.beginPath(); ctx.arc(0.83 + i * 0.047, 0.69, 0.017, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.fillStyle = pulse > 0.08 ? `rgba(255,85,65,${0.55 + pulse * 0.4})` : '#a64a3c';
+    ctx.beginPath(); ctx.arc(0.79, 0.69, 0.006 + pulse * 0.004, 0, Math.PI * 2); ctx.fill();
+
+    // Soft reflections across the plinth keep the surfaces dimensional.
+    const sheen = ctx.createLinearGradient(0.08, 0.18, 0.8, 0.8);
+    sheen.addColorStop(0, 'rgba(255,255,255,0.14)');
+    sheen.addColorStop(0.35, 'rgba(255,255,255,0.025)');
+    sheen.addColorStop(1, 'rgba(0,0,0,0.18)');
+    polygon([[0.075,0.21],[0.94,0.16],[0.975,0.78],[0.09,0.86]], sheen);
+    ctx.restore();
+
+    // A quiet audio halo sits behind the object rather than obscuring it.
+    if (pulse > 0.01) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      ctx.strokeStyle = `rgba(224,115,92,${pulse * 0.24})`;
+      ctx.lineWidth = Math.max(1, width * 0.002);
+      ctx.beginPath(); ctx.ellipse(width * 0.47, height * 0.51, width * (0.26 + pulse * 0.012), height * (0.22 + pulse * 0.012), 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+    grainOverlay(frame);
+    vignette(ctx, width, height, readNumber(frame.config, 'vignette', 32));
+  },
+};
+
 const ambientRain: BackgroundRenderer = {
   kind: 'background',
   id: 'ambient-rain',
@@ -984,6 +1138,7 @@ export const BACKGROUND_RENDERERS: BackgroundRenderer[] = [
   prismBloom,
   obscuraMesh,
   synthwaveHorizon,
+  vinylTurntable,
   ambientRain,
   ambientEmbers,
   auroraBand,
