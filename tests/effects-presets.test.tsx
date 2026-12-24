@@ -22,7 +22,7 @@ async function openEffectsStep() {
   await screen.findByRole('heading', { name: 'Media' });
   const projectId = decodeURIComponent(window.location.hash.split('/editor/')[1]!);
   await user.click(screen.getByRole('button', { name: 'Effects' }));
-  await screen.findByText('Void settings');
+  await screen.findByText('Brat settings');
   return { user, projectId };
 }
 
@@ -35,26 +35,26 @@ describe('treatments and type presets', () => {
   it('saves, applies and deletes a preset', async () => {
     const { user, projectId } = await openEffectsStep();
 
-    await user.click(screen.getByRole('radio', { name: /^Script/ }));
-    await screen.findByText('Script settings');
+    await user.click(screen.getByRole('radio', { name: /^Scrawl/ }));
+    await screen.findByText('Scrawl settings');
 
-    await user.type(screen.getByLabelText('Preset name'), 'Script preset');
+    await user.type(screen.getByLabelText('Preset name'), 'Scrawl preset');
     await user.click(screen.getByRole('button', { name: 'Save' }));
-    expect(await screen.findByText('Script preset')).toBeInTheDocument();
+    expect(await screen.findByText('Scrawl preset')).toBeInTheDocument();
     expect(screen.queryByText(/No presets saved yet/i)).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('radio', { name: /^Void/ }));
-    await screen.findByText('Void settings');
-    await user.click(screen.getByRole('button', { name: 'Apply preset Script preset' }));
-    expect(await screen.findByText('Script settings')).toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: /^Brat/ }));
+    await screen.findByText('Brat settings');
+    await user.click(screen.getByRole('button', { name: 'Apply preset Scrawl preset' }));
+    expect(await screen.findByText('Scrawl settings')).toBeInTheDocument();
 
     const repository = makeRepository();
     await waitFor(async () => {
       const saved = await repository.get(projectId);
-      expect(saved?.effect.id).toBe('script');
+      expect(saved?.effect.id).toBe('scrawl');
     });
 
-    await user.click(screen.getByRole('button', { name: 'Delete preset Script preset' }));
+    await user.click(screen.getByRole('button', { name: 'Delete preset Scrawl preset' }));
     expect(await screen.findByText(/No presets saved yet/i)).toBeInTheDocument();
     expect(localStorage.getItem('kefe-studio:type-presets:v1')).toContain('"presets":[]');
   });
@@ -62,7 +62,7 @@ describe('treatments and type presets', () => {
   it('puts the selected treatment settings above the catalogue and keeps dark fade', async () => {
     const { user, projectId } = await openEffectsStep();
 
-    const settings = screen.getByText('Void settings');
+    const settings = screen.getByText('Brat settings');
     const picker = screen.getByRole('radiogroup', { name: 'Lyric treatment' });
     expect(settings.compareDocumentPosition(picker) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
@@ -75,18 +75,18 @@ describe('treatments and type presets', () => {
       expect(saved?.effect.config.darkFade).toBeCloseTo(0.01, 2);
     });
 
-    await user.click(screen.getByRole('radio', { name: /^Script/ }));
-    await screen.findByText('Script settings');
+    await user.click(screen.getByRole('radio', { name: /^Scrawl/ }));
+    await screen.findByText('Scrawl settings');
     await waitFor(async () => {
       const saved = await repository.get(projectId);
-      expect(saved?.effect.id).toBe('script');
+      expect(saved?.effect.id).toBe('scrawl');
       expect(saved?.effect.config.darkFade).toBeCloseTo(0.01, 2);
     });
   });
 
   it('resets a treatment to its documented defaults', async () => {
     const { user } = await openEffectsStep();
-    await user.click(screen.getByRole('radio', { name: /^Void/ }));
+    await user.click(screen.getByRole('radio', { name: /^Brat/ }));
     const speed = await screen.findByRole('slider', { name: /speed/i });
     expect(Number(speed.getAttribute('aria-valuenow'))).toBe(1);
     fireEvent.keyDown(speed, { key: 'ArrowRight' });
