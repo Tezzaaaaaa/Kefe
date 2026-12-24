@@ -53,6 +53,9 @@ function lineView(overrides: Partial<LyricView> = {}): LyricView {
 describe('renderer catalogue', () => {
   it('registers unique, complete lyric treatments', () => {
     const effects = listLyricEffects();
+    expect(effects.some((effect) => effect.id === 'void' || effect.id === 'script')).toBe(false);
+    expect(getLyricEffect('void')).toBeNull();
+    expect(getLyricEffect('script')).toBeNull();
     expect(effects.length).toBeGreaterThanOrEqual(6);
     expect(new Set(effects.map((effect) => effect.id)).size).toBe(effects.length);
     for (const effect of effects) {

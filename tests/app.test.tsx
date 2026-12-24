@@ -70,9 +70,9 @@ describe('application integration', () => {
     await screen.findByRole('heading', { name: 'Media' });
 
     await user.click(screen.getByRole('button', { name: 'Effects' }));
-    expect(await screen.findByText('Void settings')).toBeInTheDocument();
-    await user.click(screen.getByRole('radio', { name: /^Script/ }));
-    expect(await screen.findByText('Script settings')).toBeInTheDocument();
+    expect(await screen.findByText('Brat settings')).toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: /^Scrawl/ }));
+    expect(await screen.findByText('Scrawl settings')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /^Backdrop/ }));
     expect(await screen.findByRole('heading', { level: 2, name: 'Background' })).toBeInTheDocument();
