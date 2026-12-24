@@ -261,6 +261,7 @@ export const FOOTAGE_ENTRIES: FootageEntry[] = [
   procedural('assets-light-field', 'assets', 'Light & shadows', 'Night Gradient', 'Slow, drifting light fields with film grain. The workhorse procedural backdrop.', 'night-gradient'),
   procedural('assets-bloom', 'assets', 'Abstract & ambient', 'Prism Bloom', 'Saturated colour blooms with a glassy falloff. Procedural.', 'prism-bloom'),
   procedural('assets-obscura-mesh', 'assets', 'Abstract & ambient', 'Obscura Mesh', 'Layered, softly blended colour fields with atmospheric depth and fine film grain. Rendered locally.', 'obscura-mesh'),
+  procedural('assets-synthwave', 'assets', 'Retro & synthwave', 'Synthwave Horizon', 'A striped neon sunset, layered mountain silhouettes and an endless perspective grid. Audio-reactive glow, rendered locally.', 'synthwave-horizon'),
   external('assets-space', 'assets', 'Space & astronomy', 'Nebulae and star fields', 'space nebula stars galaxy', 'Nebulae, star fields and orbital imagery.', { resolution: '4K' }),
   external('assets-smoke', 'assets', 'Smoke & fog', 'Smoke on black', 'smoke fog black background', 'Smoke plumes and fog on dark backgrounds.', {}),
   external('assets-fluid', 'assets', 'Fluid motion', 'Ink in water', 'ink in water abstract', 'Ink, paint and fluid behaviour.', {}),
