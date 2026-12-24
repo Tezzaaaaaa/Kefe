@@ -343,7 +343,7 @@ const vinylTurntable: BackgroundRenderer = {
     const fillPoly = (points: [number, number][], fill: string | CanvasGradient) => {
       path(points); ctx.fillStyle = fill; ctx.fill();
     };
-    const ellipse = (x: number, y: number, rx: number, ry: number, fill: string, stroke?: string, line = 0.002) => {
+    const ellipse = (x: number, y: number, rx: number, ry: number, fill: string | CanvasGradient, stroke?: string, line = 0.002) => {
       ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
       ctx.fillStyle = fill; ctx.fill();
       if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = line; ctx.stroke(); }
