@@ -27,9 +27,9 @@ Test files:
 | `recorder.test.ts` | 5 | Real chunks → result, cancel → no file, empty output → error, missing audio track, too-short guard |
 | `transfer.test.ts` | 5 | Backup envelope, restore-as-new, raw documents, invalid/newer files, filename slugs |
 | `presets.test.ts` | 4 | Newest-first, replace-by-name, validation, corrupted storage |
-| `catalogue.test.ts` | 8 | Unique ids, honest https links/licence text, procedural preset coverage, filter semantics |
+| `catalogue.test.ts` | 12 | Unique ids, honest https links/licence text, procedural preset coverage, bundled live pages on disk, filter semantics |
 | `app.test.tsx` | 5 | Dashboard, create → edit lyrics → autosave persisted, treatment/background switching, honest export gate, project search/open |
-| `library.test.tsx` | 4 | Search/filter/reset, safe external links, create a project from a procedural background |
+| `library.test.tsx` | 9 | Search/filter/reset, safe external links, bundled live-page links, create a project from a procedural background |
 | `transport.test.tsx` | 4 | Play/pause without media, loop state, return-to-start, Space shortcut outside vs inside inputs, keyboard volume slider, timeline keyboard seek (1 s / 5 s / Home) |
 | `utils.test.ts` | 11 | Clock/byte/timecode formatting, media MIME + extension validation and limits, word wrap, casing, anchors, colour conversion, lyric view resolution |
 | `audio.test.ts` | 7 | AudioFileClock decode/metadata, decode errors, play/pause/seek/clamp, volume, analyser bands, capture stream, ended event, disposal |

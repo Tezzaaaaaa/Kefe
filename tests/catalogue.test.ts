@@ -10,6 +10,7 @@ import {
   FOOTAGE_SECTIONS,
   filterFootage,
   loopMediaUrl,
+  pageMediaUrl,
   sortFootage,
 } from '@/features/backgrounds/footageCatalog';
 import { createSilentBands } from '@/engine/contracts';
@@ -149,6 +150,33 @@ describe('footage catalogue', () => {
 
     const silent = filterFootage(FOOTAGE_ENTRIES, { ...DEFAULT_FILTERS, audioOnly: true });
     expect(silent.some((entry) => entry.kind === 'local-loop')).toBe(false);
+  });
+
+  it('ships the bundled live pages that exist on disk', () => {
+    const pages = FOOTAGE_ENTRIES.filter((entry) => entry.kind === 'page');
+    expect(pages).toHaveLength(3);
+
+    const pagesDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public', 'footage', 'pages');
+    for (const entry of pages) {
+      expect(entry.section).toBe('pages');
+      expect(entry.presetId).toBeUndefined();
+      expect(entry.loopSlug).toBeUndefined();
+      expect(entry.url).toBeNull();
+      expect(entry.source).toMatch(/Kefe/);
+      expect(entry.licence).toMatch(/Kefe/);
+
+      const slug = entry.pageSlug!;
+      expect(slug).toMatch(/^[a-z0-9-]+$/);
+      const file = path.join(pagesDir, `${slug}.html`);
+      expect(fs.existsSync(file), `${slug}.html is missing`).toBe(true);
+      const html = fs.readFileSync(file, 'utf8');
+      expect(html).toContain('<title>');
+      expect(pageMediaUrl(slug)).toMatch(/^(\/|\.\/|\/Kefe\/)footage\/pages\/[a-z0-9-]+\.html$/);
+    }
+
+    const filtered = filterFootage(FOOTAGE_ENTRIES, { ...DEFAULT_FILTERS, kind: 'page' });
+    expect(filtered).toHaveLength(3);
+    expect(filtered.every((entry) => entry.kind === 'page')).toBe(true);
   });
 
   it('uses catalogue categories and orientations consistently', () => {

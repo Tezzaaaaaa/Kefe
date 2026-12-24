@@ -28,6 +28,7 @@ import {
   FOOTAGE_SORTS,
   filterFootage,
   loopMediaUrl,
+  pageMediaUrl,
   sortFootage,
   type FootageEntry,
   type FootageFilters,
@@ -52,6 +53,7 @@ const SECTION_LABEL: Record<FootageSection, string> = {
   stock: 'Stock footage',
   ambient: 'Ambient backgrounds',
   assets: 'Visual assets',
+  pages: 'Live pages',
 };
 
 export function FootageLibraryPage() {
@@ -173,8 +175,9 @@ export function FootageLibraryPage() {
           Footage library
         </h1>
         <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)]">
-          Curated direction for real footage, plus procedural backgrounds rendered inside Kefe Studio. Stock
-          media is not bundled and is never downloaded automatically — you review and import it yourself.
+          Curated direction for real footage, procedural backgrounds rendered inside Kefe Studio, and standalone live
+          pages you can open full screen. Stock media is not bundled and is never downloaded automatically — you
+          review and import it yourself.
         </p>
       </header>
 
@@ -255,6 +258,7 @@ export function FootageLibraryPage() {
               { value: 'all', label: 'Any source' },
               { value: 'local-loop', label: 'Bundled 4K loop' },
               { value: 'procedural', label: 'Procedural (local)' },
+              { value: 'page', label: 'Live page (bundled)' },
               { value: 'external', label: 'External (Pexels)' },
             ]}
           />
@@ -343,7 +347,13 @@ export function FootageLibraryPage() {
                             </button>
                           </h3>
                           <Badge tone={entry.kind === 'external' ? 'outline' : 'success'}>
-                            {entry.kind === 'external' ? 'External' : entry.kind === 'local-loop' ? 'Bundled' : 'Local'}
+                            {entry.kind === 'external'
+                              ? 'External'
+                              : entry.kind === 'local-loop'
+                                ? 'Bundled'
+                                : entry.kind === 'page'
+                                  ? 'Live'
+                                  : 'Local'}
                           </Badge>
                         </div>
                         <p className="text-2xs leading-relaxed text-[var(--text-tertiary)]">{entry.description}</p>
@@ -401,6 +411,16 @@ export function FootageLibraryPage() {
                             <Sparkles className="size-3.5" aria-hidden="true" />
                             Start a project with this background
                           </Button>
+                        ) : entry.kind === 'page' && entry.pageSlug ? (
+                          <a
+                            href={pageMediaUrl(entry.pageSlug)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex h-[26px] items-center gap-1.5 self-start rounded-[var(--r-sm)] border border-[var(--border-strong)] px-2 text-xs text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-3)]"
+                          >
+                            Open live page
+                            <ArrowUpRight className="size-3" aria-hidden="true" />
+                          </a>
                         ) : (
                           <a
                             href={entry.url ?? '#'}
@@ -478,7 +498,8 @@ export function FootageLibraryPage() {
           this library, open at full resolution, and apply straight to a project as the Motion loop background.
           External links open Pexels in a new tab; Kefe Studio cannot verify the availability, dimensions or licensing
           of individual stock clips — check the source page before publishing. Procedural entries are rendered locally
-          by Kefe Studio's own background engine.
+          by Kefe Studio's own background engine. Live pages are standalone interactive visuals bundled with the app;
+          they open full screen in a new tab and run as their own experience rather than as an in-project background.
         </p>
       </footer>
 

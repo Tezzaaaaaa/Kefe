@@ -7,6 +7,7 @@ import {
   FOOTAGE_ENTRIES,
   FOOTAGE_SECTIONS,
   loopMediaUrl,
+  pageMediaUrl,
   type FootageEntry,
 } from '@/features/backgrounds/footageCatalog';
 import type { ProjectDocument } from '@/domain/project';
@@ -26,6 +27,7 @@ const KIND_LABEL: Record<FootageEntry['kind'], string> = {
   'local-loop': 'Bundled 4K loop',
   procedural: 'Procedural (local)',
   external: 'External search',
+  page: 'Bundled live page',
 };
 
 function Spec({ label, value }: { label: string; value: string }) {
@@ -67,7 +69,13 @@ export function FootageDetailDialog({
         <DialogHeader>
           <div className="flex flex-wrap items-center gap-2 pr-8">
             <Badge tone={entry.kind === 'external' ? 'outline' : 'success'}>
-              {entry.kind === 'external' ? 'External' : entry.kind === 'local-loop' ? 'Bundled' : 'Local'}
+              {entry.kind === 'external'
+                ? 'External'
+                : entry.kind === 'local-loop'
+                  ? 'Bundled'
+                  : entry.kind === 'page'
+                    ? 'Live'
+                    : 'Local'}
             </Badge>
             <span className="text-2xs text-[var(--text-tertiary)]">
               {section?.label} · {entry.category}
@@ -98,6 +106,13 @@ export function FootageDetailDialog({
             <p className="rounded-[var(--r-sm)] border border-[var(--border-subtle)] bg-[var(--surface-2)] p-2.5 text-2xs leading-relaxed text-[var(--text-tertiary)]">
               Kefe Studio does not bundle or download stock media. The link opens a Pexels search in a new tab —
               review each clip and its licence there, then import what you use.
+            </p>
+          ) : null}
+
+          {entry.kind === 'page' ? (
+            <p className="rounded-[var(--r-sm)] border border-[var(--border-subtle)] bg-[var(--surface-2)] p-2.5 text-2xs leading-relaxed text-[var(--text-tertiary)]">
+              Opens the bundled page full screen in a new tab. Live pages run as their own interactive experience
+              with their own controls; they do not apply as an in-project canvas background.
             </p>
           ) : null}
 
@@ -152,6 +167,16 @@ export function FootageDetailDialog({
                 <Sparkles className="size-3.5" aria-hidden="true" />
                 Start a project with this background
               </Button>
+            ) : entry.kind === 'page' && entry.pageSlug ? (
+              <a
+                href={pageMediaUrl(entry.pageSlug)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-[26px] items-center gap-1.5 rounded-[var(--r-sm)] border border-[var(--border-strong)] px-2 text-xs text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-3)]"
+              >
+                Open live page
+                <ArrowUpRight className="size-3" aria-hidden="true" />
+              </a>
             ) : (
               <a
                 href={entry.url ?? '#'}

@@ -21,14 +21,20 @@ The editor is organised into six steps: **Media, Lyrics, Effects & type, Backgro
 
 ## Footage library
 
-The current Footage library intentionally contains two Kefe-made procedural presets:
+The current Footage library intentionally contains two Kefe-made procedural presets and three bundled live pages:
 
 | Preset | Description |
 | --- | --- |
 | **Synthwave Horizon** | Neon sunset, layered mountain silhouettes and a perspective grid, with audio-reactive glow. |
 | **Vinyl Turntable** | A three-quarter studio view of a record deck, with a spinning record, tracking tonearm and audio-reactive lighting. |
 
-Both are rendered locally by Kefe; they are not downloaded video clips. The repository also contains legacy bundled loop assets and renderer code, but those are not presented as selectable entries in the current Footage library.
+| Live page | Description |
+| --- | --- |
+| **Fale night and day** | Motion wallpaper of a Samoan fale following the real clock — daylight, storms, dripping thatch and a candlelit night. |
+| **To Sua visualiser** | Full-screen audio-reactive screen saver built from a photograph of the To Sua Ocean Trench, driven by a demo track, microphone or tab audio. |
+| **KEFE Players** | Three music-player skins — Vinyl, Walkman and Neu — with drag-and-drop playback of your own audio files. |
+
+Both procedural presets are rendered locally by Kefe; they are not downloaded video clips. The live pages are standalone HTML files bundled under `public/footage/pages/`; they open full screen in a new tab and run as their own experience rather than as an in-project background. The repository also contains legacy bundled loop assets and renderer code, but those are not presented as selectable entries in the current Footage library.
 
 ## Media support
 

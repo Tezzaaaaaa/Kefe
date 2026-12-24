@@ -1,11 +1,11 @@
 /**
  * Current Footage library catalogue.
  *
- * Only the two Kefe-made procedural presets below are selectable in the
- * library. Legacy loop media may remain in the repository, but it is not
- * exposed as a Footage library entry.
+ * Selectable entries are the two Kefe-made procedural presets and the three
+ * bundled live pages below. Legacy loop media may remain in the repository,
+ * but it is not exposed as a Footage library entry.
  */
-export type FootageSection = 'loops' | 'stock' | 'ambient' | 'assets';
+export type FootageSection = 'loops' | 'stock' | 'ambient' | 'assets' | 'pages';
 
 export type Orientation = 'Landscape' | 'Portrait' | 'Both';
 export type ResolutionLabel = '4K' | '1080p' | 'Varies';
@@ -28,7 +28,9 @@ export interface FootageEntry {
   presetId?: string;
   /** Slug of a bundled original loop in `public/footage/loops/`. */
   loopSlug?: string;
-  kind: 'external' | 'procedural' | 'local-loop';
+  /** Slug of a bundled standalone page in `public/footage/pages/`. */
+  pageSlug?: string;
+  kind: 'external' | 'procedural' | 'local-loop' | 'page';
 }
 
 function procedural(
@@ -63,7 +65,38 @@ export const FOOTAGE_SECTIONS: { id: FootageSection; label: string; description:
     label: 'Footage',
     description: 'Kefe original visual presets.',
   },
+  {
+    id: 'pages',
+    label: 'Live pages',
+    description: 'Standalone interactive visuals bundled with Kefe Studio.',
+  },
 ];
+
+function livePage(
+  id: string,
+  category: string,
+  title: string,
+  description: string,
+  pageSlug: string,
+  hasAudio: boolean,
+): FootageEntry {
+  return {
+    id,
+    section: 'pages',
+    category,
+    title,
+    description,
+    orientation: 'Both',
+    resolution: 'Varies',
+    duration: 'Live, any length',
+    hasAudio,
+    source: 'Kefe live page',
+    licence: 'Part of Kefe Studio',
+    url: null,
+    pageSlug,
+    kind: 'page',
+  };
+}
 
 export const FOOTAGE_ENTRIES: FootageEntry[] = [
   procedural(
@@ -81,6 +114,30 @@ export const FOOTAGE_ENTRIES: FootageEntry[] = [
     'Vinyl Turntable',
     'A three-quarter studio view of a detailed record deck, with spinning vinyl, a tracking tonearm and subtle audio-reactive lighting. Rendered locally.',
     'vinyl-turntable',
+  ),
+  livePage(
+    'pages-fale-night-day',
+    'Wallpapers',
+    'Fale night and day',
+    'A motion wallpaper of a Samoan fale that follows the real clock: daylight, thunderstorm rain dripping off the thatch, drifting clouds and a candlelit night. Opens live with controls for rain, sky location and time preview.',
+    'fale-night-day',
+    false,
+  ),
+  livePage(
+    'pages-to-sua-visualiser',
+    'Visualisers',
+    'To Sua visualiser',
+    'A full-screen audio-reactive screen saver built from a photograph of the To Sua Ocean Trench in Samoa. Foliage sways, the pool ripples and glints, and the camera drifts in slow parallax to a built-in demo track, microphone or tab audio.',
+    'to-sua-visualiser',
+    true,
+  ),
+  livePage(
+    'pages-kefe-players',
+    'Players',
+    'KEFE Players',
+    'Three music-player skins — Vinyl, Walkman and Neu — with transport controls, volume and drag-and-drop of your own audio files. Opens live in a new tab.',
+    'kefe-players',
+    true,
   ),
 ];
 
@@ -109,6 +166,16 @@ export function loopMediaUrl(slug: string, variant: LoopVariant): string {
   return `${root}footage/loops/${slug}-${suffix}.${extension}`;
 }
 
+/**
+ * Resolve a bundled live page against the app's base path so the link works
+ * both at `/` in dev and under `/Kefe/` on GitHub Pages.
+ */
+export function pageMediaUrl(slug: string): string {
+  const base = import.meta.env.BASE_URL || '/';
+  const root = base.endsWith('/') ? base : `${base}/`;
+  return `${root}footage/pages/${slug}.html`;
+}
+
 export interface FootageFilters {
   query: string;
   section: FootageSection | 'all';
@@ -116,7 +183,7 @@ export interface FootageFilters {
   orientation: Orientation | 'all';
   resolution: ResolutionLabel | 'all';
   audioOnly: boolean;
-  kind: 'all' | 'external' | 'procedural' | 'local-loop';
+  kind: 'all' | 'external' | 'procedural' | 'local-loop' | 'page';
 }
 
 export const DEFAULT_FILTERS: FootageFilters = {
