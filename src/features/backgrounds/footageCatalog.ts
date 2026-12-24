@@ -1,17 +1,9 @@
 /**
- * Footage library catalogue.
+ * Current Footage library catalogue.
  *
- * Critical honesty rule for this file: Kefe Studio does not bundle stock media
- * and cannot download it for you. Every stock entry is a *curated external
- * search* on Pexels, opened in a new tab, where you review and download clips
- * yourself under the source's licence. Procedural entries are rendered locally
- * by Kefe Studio's own background engine.
- *
- * The one exception is the `loops` section: ten original 4K clips rendered by
- * Kefe Studio itself and committed under `public/footage/loops/`. Those entries
- * point at real bundled files (via `loopSlug`) and are described honestly as
- * seamless loops. Do not add entries with invented download URLs, fake
- * durations or claimed bundled files.
+ * Only the two Kefe-made procedural presets below are selectable in the
+ * library. Legacy loop media may remain in the repository, but it is not
+ * exposed as a Footage library entry.
  */
 export type FootageSection = 'loops' | 'stock' | 'ambient' | 'assets';
 
@@ -39,36 +31,6 @@ export interface FootageEntry {
   kind: 'external' | 'procedural' | 'local-loop';
 }
 
-function pexelsSearch(term: string): string {
-  return `https://www.pexels.com/search/videos/${encodeURIComponent(term)}/`;
-}
-
-function external(
-  id: string,
-  section: FootageSection,
-  category: string,
-  title: string,
-  searchTerm: string,
-  description: string,
-  options: Partial<Pick<FootageEntry, 'orientation' | 'resolution' | 'duration' | 'hasAudio'>> = {},
-): FootageEntry {
-  return {
-    id,
-    section,
-    category,
-    title,
-    description,
-    orientation: options.orientation ?? 'Both',
-    resolution: options.resolution ?? 'Varies',
-    duration: options.duration ?? '10–60s source dependent',
-    hasAudio: options.hasAudio ?? false,
-    source: 'Pexels',
-    licence: 'Pexels licence — review each clip',
-    url: pexelsSearch(searchTerm),
-    kind: 'external',
-  };
-}
-
 function procedural(
   id: string,
   section: FootageSection,
@@ -92,32 +54,6 @@ function procedural(
     url: null,
     presetId,
     kind: 'procedural',
-  };
-}
-
-function bundledLoop(
-  id: string,
-  category: string,
-  title: string,
-  slug: string,
-  description: string,
-): FootageEntry {
-  return {
-    id,
-    section: 'loops',
-    category,
-    title,
-    description,
-    orientation: 'Landscape',
-    resolution: '4K',
-    duration: '6s seamless loop',
-    hasAudio: false,
-    source: 'Kefe Studio render',
-    licence: 'Original loop, bundled with Kefe Studio',
-    url: null,
-    presetId: 'motion-loop',
-    loopSlug: slug,
-    kind: 'local-loop',
   };
 }
 
