@@ -1,189 +1,152 @@
 # Kefe Studio
 
-A local-first lyric-video workspace for the browser. Compose timed lyrics over typography,
-procedural backgrounds and audio-reactive visuals, then record a real video file with your track
-mixed in.
+Kefe is a local-first, browser-based lyric-video studio built with React, TypeScript and Canvas. Create timed lyric compositions, shape their typography and visual treatment, layer backgrounds and audio-reactive visualisers, then export a recorded video or a still poster.
 
-This repository is the KEFE web application. It replaces the previous hand-rolled editor with a
-React + TypeScript Studio built in this tree: a project dashboard, a six-step editor, 111 lyric
-treatments, eleven backgrounds, 35 visualisers and browser-side export. Nothing is loaded from the
-old implementation at runtime; the only carried-over material is the **official KEFE brand
-artwork** (wordmark, app mark and installable-app icons), copied byte-for-byte rather than redrawn.
-See `docs/BRAND.md`.
+The application is designed to run in the browser without an application backend. Projects and imported media stay in the current browser profile; the only optional network feature is synced-lyric lookup through LRCLIB.
 
-```
-npm install
-npm run dev          # http://localhost:5173
-npm run check        # typecheck + lint + unit/integration tests + production build
-```
+## What Kefe does
+
+- **Projects:** create, search, rename, duplicate, delete, back up and restore compositions.
+- **Media:** import an audio track or a video background. Files are validated and decoded by the browser before they are saved locally.
+- **Lyrics:** write and edit timed lines, import or export LRC, SRT and JSON, shift timing, and distribute lines across a duration.
+- **Lyric treatments:** browse visual treatments, adjust their generated controls, and save reusable typography-and-treatment presets.
+- **Typography:** configure font family, weight, size, spacing, alignment, casing, colour and position.
+- **Backgrounds:** combine procedural backgrounds with an imported project video.
+- **Visualisers:** add configurable audio-reactive graphics driven by the live audio analyser.
+- **Preview and playback:** scrub and play the composition on a shared scene renderer.
+- **Export:** record the composition through the browser's canvas capture and MediaRecorder APIs, or export a PNG poster.
+- **Settings:** change the theme, reduced-motion behaviour, review local storage usage and explicitly clear Kefe's local data.
+
+The editor is organised into six steps: **Media, Lyrics, Effects & type, Background, Visualiser and Export**.
+
+## Footage library
+
+The current Footage library intentionally contains two Kefe-made procedural presets:
+
+| Preset | Description |
+| --- | --- |
+| **Synthwave Horizon** | Neon sunset, layered mountain silhouettes and a perspective grid, with audio-reactive glow. |
+| **Vinyl Turntable** | A three-quarter studio view of a record deck, with a spinning record, tracking tonearm and audio-reactive lighting. |
+
+Both are rendered locally by Kefe; they are not downloaded video clips. The repository also contains legacy bundled loop assets and renderer code, but those are not presented as selectable entries in the current Footage library.
 
 ## Media support
 
-Audio: MP3, WAV (16/24-bit), M4A/AAC, FLAC, OGG Vorbis, Opus, AIFF, and audio tracks inside MP4 or
-WebM. Video: MP4 (H.264/AAC), WebM (VP9/Opus) and MOV as a visual background. Files are capped at
-250 MB and decoded before they are stored.
+Audio import includes MP3, WAV, M4A/AAC, FLAC, OGG Vorbis, Opus and AIFF, plus audio-only MP4 or WebM containers where the browser can decode them. Video import supports MP4, WebM and MOV as a visual background. The maximum file size is **250 MB**.
 
-Codec support follows the browser, not this project: AIFF/ALAC work in Safari but not Chromium,
-WMA is unsupported, and long compressed tracks can exhaust memory because decoded PCM is held in
-RAM. The tested matrix, failure behaviour and limits are documented in
-[`docs/MEDIA-SUPPORT.md`](docs/MEDIA-SUPPORT.md).
+Actual codec support depends on the browser and operating system. For example, Chromium may reject AIFF or ALAC that Safari can decode. Imported video is used as a visual background; its audio track is not used by the editor's playback or visualiser. Decoded audio is held in memory, so long tracks can require substantial RAM.
 
-## Honest status
+See [Media support and limitations](docs/MEDIA-SUPPORT.md) for the tested codec matrix, failure behaviour and known limits.
 
-| Area | State |
-| --- | --- |
-| Dashboard, projects, search, backups, restore | Working, persisted in IndexedDB |
-| Media import (audio + video, drag-drop, validation) | Working; decoded by the browser, 250 MB cap |
-| Lyrics editor, LRC/SRT/JSON import-export, timing tools | Working |
-| Automatic synced-lyrics lookup | Working for tracks LRCLIB knows: ID3 title/artist (or `Artist - Title` filename) is queried on import, timed lines and offset are applied, and a no-match/failure state is shown with retry and undo. This is a metadata match, **not** audio transcription. Toggle in Settings |
-| 111 lyric treatments, eleven backgrounds, 35 visualisers | Working, all configurable from generated inspectors; the signature suites are canvas ports of the supplied reference demos (`docs/REFERENCE-SUITES.md`), and the six in the GSAP category are choreographed with [GSAP](https://gsap.com) |
-| Live preview and playback | Working, with and without imported media |
-| Video export | Working where the browser supports `MediaRecorder` + canvas capture; formats are filtered by runtime support |
-| Poster PNG export | Working |
-| Footage library | **Ten bundled 4K motion loops and procedural backgrounds in-app**, plus curated external search links for stock — no automatic downloads |
-| Brand | Official KEFE wordmark and app icons, byte-for-byte from the product repo, wired into the shell, favicon, Apple touch icon and web manifest — plus the supplied light/dark animated wordmark on the home page (transparent WebP with GIF fallback) |
-| E2E in a real browser | Playwright suite provided (`e2e/`); **not executed in this environment** (no browser binary); see `docs/VERIFICATION.md` |
+## Synced lyrics and privacy
 
-Things this application deliberately does **not** do:
+When enabled, Kefe can look up synced lyrics through the public LRCLIB service. It uses track metadata read from ID3 tags or an `Artist - Title` filename; it does **not** transcribe audio. Only the lookup text is sent. The audio or video file is never uploaded. A match can be reviewed and replaced when lyrics already exist, and the lookup can be retried or undone. This feature can be disabled in Settings.
 
-- It does not bundle or download stock footage. Each stock entry is a reviewed Pexels search URL that
-  opens in a new tab; the licence line says "review each clip" because that is the actual obligation.
-- It does not fake a render. If recording is unsupported or produces no data, the export fails with a
-  message and no file is produced.
-- It never uploads audio or video. There are no accounts, no servers, no analytics. The one outbound
-  request is the optional LRCLIB lyric lookup: only the track title and artist (from ID3 tags or the
-  filename) are sent, never the media. Turn it off in Settings. It is a catalogue match, so a track
-  LRCLIB does not know gets an explicit "no synced lyrics found" state instead of invented lyrics.
-- It does not offer cloud sync, collaboration, waveform editing or automatic beat detection. "Beat"
-  in the render engine is a transient/onset pulse derived from the analyser, not musical beat tracking.
+Kefe has no account system, application server, cloud sync, collaboration service or analytics. Projects, imported media, preferences and saved presets remain in the current browser profile. Clearing browser site data can remove them.
 
-## Using the studio
+Project backups are JSON documents and deliberately exclude media blobs. Restoring a backup creates a **new** project; re-import its audio or video separately. Exported videos and posters are downloaded as files and are not stored in the project database.
 
-The application is organised around a persistent workspace shell:
+## Getting started
 
-- **Studio** is the dashboard: it shows local project totals, recent compositions and entry points into the libraries.
-- **Projects** is the searchable project manager, with sorting, project creation, duplication, rename, deletion, backup export and backup restore.
-- **Footage** combines ten bundled 4K motion loops, procedural backgrounds rendered by Kefe, and curated external Pexels searches. External footage is not hosted, downloaded or licensed by Kefe; choose and import each clip yourself.
-- **Lyric treatments** and **Visualisers** are browsable catalogues. Selecting an item can create a project with that renderer applied.
-- **Settings** controls appearance, reduced motion, local storage and keyboard help. It also reports browser storage usage and offers an explicit clear-local-data action.
+Requirements:
 
-### The editor
+- Node.js **22.12.x** (the package engine range is `>=22.12 <23`).
+- npm 10.
+- A current Chromium, Firefox or Safari browser. Available codecs and recording formats vary by browser.
 
-Open or create a project to enter the six-step composition editor:
+Install dependencies and start the development server:
 
-1. **Media** — import or replace an audio track or video background. Files are validated and decoded by the browser before they are stored locally.
-2. **Lyrics** — write, import, export and time lyric lines. LRC, SRT and JSON are supported; optional LRCLIB matching uses track metadata, not audio transcription.
-3. **Effects & type** — choose a lyric treatment, adjust its generated controls and typography, and save or apply reusable treatment presets.
-4. **Background** — select a procedural background or use an imported project video, then adjust its controls.
-5. **Visualiser** — enable an audio-reactive layer, choose a renderer and tune its controls. Without an audio track it receives an idle signal.
-6. **Export** — record the composition as a video where the browser supports canvas capture and MediaRecorder, or export the current frame as a PNG.
+```bash
+npm install
+npm run dev
+```
 
-The editor places the live composition preview, playback transport and lyric timeline alongside a composition inspector. On smaller screens these areas stack vertically; on larger screens the preview and inspector sit side by side. The project name, save state and aspect ratio are available in the editor header. The preview and export use the same scene renderer.
+Vite serves the app at [http://localhost:5173](http://localhost:5173).
 
-### Navigation and editing shortcuts
-
-- `⌘K` on macOS or `Ctrl+K` elsewhere opens the command palette.
-- `Space` toggles playback when focus is not inside a text field or dialog.
-- `Home` returns playback to the beginning.
-- `←` / `→` seek by one second; hold `Shift` to seek by five seconds.
-- `⌘S` / `Ctrl+S` saves the current project immediately.
-
-### Local storage and portability
-
-Projects, imported media, preferences and saved presets belong to the current browser profile on the current device. They do not automatically appear on another browser or device, and clearing browser site data can remove them. Use project backups to move composition documents between devices, but note that **backups do not include the imported audio or video**; media must be imported again after restoring. Exported video and PNG files are downloaded separately and are not part of the project database.
-
-## Requirements
-
-- Node **22.12–22.x** (the repo pins an engines range; npm 10 is what was used).
-- A current Chromium, Firefox or Safari. Recording quality and available containers differ by
-  browser and are detected at runtime rather than promised in advance.
-- Audio/video codecs are whatever the browser can decode. A file that fails to decode is rejected
-  with the browser's reason instead of being stored as a broken asset.
-
-## Scripts
+## Commands
 
 | Command | Purpose |
 | --- | --- |
-| `npm run dev` | Vite dev server on `0.0.0.0:5173` |
-| `npm run build` | Typecheck, then build to `dist/` |
-| `npm run preview` | Serve the production build |
-| `npm run typecheck` | `tsc --noEmit` with strict settings (`noUncheckedIndexedAccess`) |
-| `npm run lint` | ESLint 9 with TypeScript and React Hooks rules |
-| `npm test` | Vitest (jsdom) — 323 tests across 27 files |
-| `npm run test:e2e` | Playwright (real Chromium) — 5 specs; requires `npx playwright install chromium` |
-| `npm run check` | The full gate used before delivery |
+| `npm run dev` | Start the Vite development server. |
+| `npm run build` | Type-check and create the production build in `dist/`. |
+| `npm run preview` | Preview the production build locally. |
+| `npm run typecheck` | Run the strict TypeScript check. |
+| `npm run lint` | Run ESLint. |
+| `npm test` | Run the Vitest suite in jsdom. |
+| `npm run test:watch` | Run Vitest in watch mode. |
+| `npm run test:e2e` | Run the Playwright browser tests. |
+| `npm run check` | Run typecheck, lint, unit/integration tests and production build. |
 
-Latest verified results: typecheck clean, lint clean (0 warnings), production build clean and
-323/323 jsdom tests passing. The Playwright specs are not part of `npm run check` because this
-sandbox has no browser. See `docs/VERIFICATION.md` for the exact commands and what they do and do
-not prove.
+Install the Playwright browser once before running the real-browser suite:
 
-## Deployment
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
 
-The production build is a static bundle in `dist/`, served from the repository root on GitHub
-Pages. `.github/workflows/deploy.yml` builds with `VITE_BASE_PATH=/<repo>/` and publishes through
-the Pages actions; `.github/workflows/ci.yml` runs `npm run check` on every pull request and on
-`main`. Set **Settings → Pages → Source** to **GitHub Actions** once, then every push to `main`
-publishes. Local `npm run build` keeps the root base so `npm run preview` works unchanged.
-If the site is blank, see [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md): a branch-based Pages source
-serves the unbuilt shell instead of the artifact.
+The standard `npm run check` gate does not run Playwright; it runs the TypeScript check, ESLint, Vitest and production build.
 
-## How it is put together
+## Architecture
+
+Kefe is a client-side single-page application with hash-based routing, so routes work on static hosting without server rewrite rules.
 
 ```
 src/
-  app/         shell, routing, providers, error boundary
-  design/      tokens, global CSS, primitives (button, field, dialog, menu, toast, slider…)
-  domain/      project documents, defaults, schema migrations
-  data/        IndexedDB access + project repository (blobs, projects, assets)
-  engine/      render contracts, clocks, analyser, text layout, scene renderer, registries
-  features/    editor, projects, libraries, typography, backgrounds, visualisers,
-               effects, lyrics, media, export, settings
-  lib/         small framework-free utilities (ids, formatting, hooks, download)
-tests/         Vitest suites + jsdom canvas/media shims
-public/brand/  official KEFE logo, animated home-page wordmark, favicon and PWA icons
-docs/          architecture, brand guide, reference-suite map, extension guide, verification record
+  app/         application shell, routing, providers and error boundary
+  design/      design tokens, global styles and reusable UI primitives
+  domain/      project document model, defaults and schema migrations
+  data/        IndexedDB storage and project repository
+  engine/      renderer contracts, clocks, audio analysis, text and scene composition
+  features/    editor, projects, libraries, lyrics, media, export and settings
+  lib/         shared utilities
+public/
+  brand/       official KEFE wordmark, app icons and animated wordmark
+  footage/     bundled media assets, including legacy loop files
+  visualisers/ visualiser reference assets
+docs/          architecture, brand, media, extension and verification documentation
+tests/         Vitest unit, integration and accessibility suites
+e2e/           Playwright browser tests
 ```
 
-Dependencies point one way: `app → features → engine/domain/data → lib`, with `design`
-used only for presentation. The engine never imports a concrete effect, background or
-visualiser; features register renderers against the contracts in `src/engine/contracts.ts`.
-Read `docs/ARCHITECTURE.md` for the reasoning and `docs/EXTENDING.md` for recipes.
+The dependency direction is deliberate: the app wires features together; features depend on engine contracts, domain types and data services; the engine does not import concrete feature renderers. Renderers register through a central feature registry.
 
-## Real-browser tests
+The composition engine uses one `renderScene` path for the live preview, catalogue thumbnails and poster/video output. Its layer order is background, optional visualiser, then lyric treatment, followed by the stage finish. This keeps preview and export visually consistent. Audio-reactive effects read analyser data from the imported audio track; without audio, they receive a quiet idle signal.
 
-```bash
-npx playwright install chromium   # one-time download
-npm run test:e2e                  # starts the dev server on port 4173
-```
+Project documents are versioned and migrated when read. IndexedDB is accessed through the project repository, which owns project and media-blob persistence. Autosave is debounced and queued so edits made during a save are not discarded.
 
-`e2e/studio.spec.ts` covers the flows jsdom cannot: real canvas painting, real Web Audio
-decoding of an uploaded WAV, persistence across a reload, a real MediaRecorder download, poster
-download and command-palette navigation. These specs type-check with the app and are listed by
-`npx playwright test --list`, but **were not executed in this build environment** — no browser
-binary is installed and the sandbox blocks browser downloads.
+For implementation details, see:
 
-## Data, fonts and third-party material
+- [Architecture](docs/ARCHITECTURE.md)
+- [Brand assets and usage](docs/BRAND.md)
+- [Media support](docs/MEDIA-SUPPORT.md)
+- [Adding renderers and features](docs/EXTENDING.md)
+- [Reference-suite implementations](docs/REFERENCE-SUITES.md)
+- [Verification record](docs/VERIFICATION.md)
+- [Deployment](docs/DEPLOYMENT.md)
 
-- Projects, imported media and type presets live in this browser only
-  (IndexedDB + `localStorage`). Clearing site data removes them; Settings can do it explicitly.
-- Typefaces are loaded from Google Fonts at runtime with CSS fallbacks. Font files are not
-  redistributed here. Offline, the UI and canvas still run, but type falls back to system fonts.
-- Stock footage links point at Pexels search pages. Pexels' licence applies to each clip you choose
-  and review; Kefe Studio neither sublicenses nor downloads that material.
-- Backgrounds, treatments and visualisers are canvas code written for this project. Twelve
-  treatments and nine visualiser engines re-create the supplied `lyric-effect-suite.html`,
-  `lyric-effects-studio.html`, `visualiser-suite.html` and vinyl-player references; their stroke-glyph
-  tables were transcribed from the demos' inline data. Plasma Eye and Energy Wave run the
-  reference GLSL verbatim through a small WebGL pipeline (`src/features/visualisers/plasma*.ts`);
-  other shader scenes are canvas re-creations and Neon 3D is a software reproduction of its
-  three.js tube. No iframe, CSS injection, bundled three.js or image asset is used
-  (`docs/REFERENCE-SUITES.md`).
-- Six treatments are animated with GSAP, which is bundled. It is free, also for commercial use, but
-  **not** MIT: its licence rules out no-code animation tools that compete with Webflow. Read
-  [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) before building on this repository.
+## Keyboard shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| `⌘K` (macOS) / `Ctrl+K` | Open the command palette. |
+| `Space` | Toggle playback when focus is not in a text field or dialog. |
+| `Home` | Return playback to the beginning. |
+| `←` / `→` | Seek by one second. |
+| `Shift+←` / `Shift+→` | Seek by five seconds. |
+| `⌘S` (macOS) / `Ctrl+S` | Save the current project. |
+
+## Verification
+
+The repository's verification record documents a run on **22 December 2026** using Node 22.22.3 and npm 10.9.8: TypeScript and ESLint completed cleanly, the production build succeeded, and Vitest reported **1,157 passing tests across 31 files**. The record also documents a Playwright run and manual renderer checks in that environment. These are dated results, not a claim that every later change has been re-tested; see [docs/VERIFICATION.md](docs/VERIFICATION.md) for scope and detail.
+
+GitHub Actions runs the project check on pushes to `main` and pull requests. The Pages workflow builds and deploys the static app.
+
+## Third-party material and licensing
+
+The application source is licensed under the MIT License; see [LICENSE](LICENSE). Third-party dependencies and assets retain their own terms. Google Fonts are requested at runtime with local system fallbacks; font files are not vendored. GSAP is included for selected lyric treatments and is **not MIT-licensed**. Review [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) before redistributing or building on the project.
+
+The official KEFE brand artwork is retained from the previous implementation and protected by checksum tests. See [docs/BRAND.md](docs/BRAND.md).
 
 ## Licence
 
-MIT for the application source (`LICENSE`). Third-party material keeps its own terms, as described
-above.
+MIT for the application source. Third-party components and material remain subject to their respective licences.
