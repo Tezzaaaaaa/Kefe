@@ -125,6 +125,11 @@ External entries use `external(id, section, category, title, searchTerm, descrip
 must remain honest: a Pexels **search** URL, the licence line, and no invented file size, duration
 or download endpoint. Never add bundled stock media.
 
+Bundled live pages are one self-contained HTML file each in `public/footage/pages/`, listed with a
+`kind: 'page'` entry (a `pageSlug`; `pageMediaUrl(slug)` builds the base-aware link). They open
+full screen in a new tab and are honest about it — never give them a `presetId`, and keep the
+detail view's note that they do not apply as an in-project background.
+
 ## Add an editor step
 
 1. Extend `EditorStep` in `src/features/editor/EditorContext.tsx`.

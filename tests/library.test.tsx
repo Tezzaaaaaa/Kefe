@@ -99,6 +99,27 @@ describe('footage library', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
+  it('offers the bundled live pages with safe links', async () => {
+    render(<App />);
+    await screen.findByRole('heading', { level: 1, name: 'Footage library' });
+
+    const region = screen.getByRole('region', { name: 'Live pages' });
+    const links = within(region).getAllByRole('link', { name: /open live page/i });
+    expect(links).toHaveLength(3);
+    for (const link of links) {
+      expect(link.getAttribute('href')).toMatch(/\/footage\/pages\/[a-z0-9-]+\.html$/);
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(link.getAttribute('rel')).toContain('noopener');
+      expect(link.getAttribute('rel')).toContain('noreferrer');
+    }
+    // Live pages are honest bundled pages: no Pexels link and no background
+    // action that would pretend they are canvas presets.
+    expect(within(region).queryByText(/search on pexels/i)).not.toBeInTheDocument();
+    expect(
+      within(region).queryByRole('button', { name: /start a project with this background/i }),
+    ).not.toBeInTheDocument();
+  });
+
   it('applies a background to an existing project from the detail view', async () => {
     const user = userEvent.setup();
     const repository = new ProjectRepository({ defaults: { ...catalogueDefaults() } });
