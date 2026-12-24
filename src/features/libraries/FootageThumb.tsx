@@ -1,7 +1,9 @@
 import { ExternalLink, MonitorPlay } from 'lucide-react';
-import { loopMediaUrl, type FootageEntry } from '@/features/backgrounds/footageCatalog';
+import { loopMediaUrl, pageMediaUrl, type FootageEntry } from '@/features/backgrounds/footageCatalog';
 import { getBackground } from '@/engine/registries';
 import { ensureRenderersRegistered } from '@/features/registry';
+import { useMotionReduced } from '@/app/preferences';
+import { cn } from '@/lib/cn';
 import { LoopThumb } from './LoopThumb';
 import { RendererThumb } from './RendererThumb';
 import { backgroundPreviewFrame } from './previewFrames';
@@ -46,8 +48,30 @@ export function ExternalTile({ entry }: { entry: FootageEntry }) {
 }
 
 /**
- * Honest stand-in for bundled live pages: a labelled tile — the page itself
- * runs in its own tab, so a fabricated preview would misrepresent it.
+ * A live example of a bundled page, embedded straight from the HTML file that
+ * ships with the app — the card shows the page actually running. Pointer
+ * events pass through, so the card stays clickable and the "Open live page"
+ * link is where you go to interact.
+ */
+export function PageFrame({ src, label, className }: { src: string; label: string; className?: string }) {
+  return (
+    <div className={cn('group relative aspect-[16/9] w-full overflow-hidden bg-[var(--bg-stage)]', className)}>
+      <iframe
+        src={src}
+        title={label}
+        loading="lazy"
+        className="pointer-events-none absolute inset-0 h-full w-full border-0"
+      />
+      <span className="pointer-events-none absolute top-2 left-2 rounded-[var(--r-sm)] border border-white/15 bg-black/45 px-1.5 py-0.5 text-[10px] font-medium tracking-wide text-white/90 backdrop-blur-sm">
+        Live page
+      </span>
+    </div>
+  );
+}
+
+/**
+ * Static stand-in for bundled live pages, used when reduced motion is on (and
+ * as a fallback): a labelled tile — never a fabricated preview.
  */
 export function PageTile({ entry }: { entry: FootageEntry }) {
   const hue = hueFor(entry.id);
@@ -77,9 +101,10 @@ export function PageTile({ entry }: { entry: FootageEntry }) {
   );
 }
 
-/** The right preview for an entry: live loop, procedural canvas, page tile, or external tile. */
+/** The right preview for an entry: live loop, procedural canvas, live page frame, or external tile. */
 export function EntryThumb({ entry }: { entry: FootageEntry }) {
   ensureRenderersRegistered();
+  const motionReduced = useMotionReduced();
   if (entry.loopSlug) {
     return (
       <LoopThumb
@@ -99,6 +124,13 @@ export function EntryThumb({ entry }: { entry: FootageEntry }) {
       />
     );
   }
-  if (entry.kind === 'page') return <PageTile entry={entry} />;
+  if (entry.kind === 'page' && entry.pageSlug) {
+    const label = `${entry.title} live example`;
+    return motionReduced ? (
+      <PageTile entry={entry} />
+    ) : (
+      <PageFrame src={pageMediaUrl(entry.pageSlug)} label={label} />
+    );
+  }
   return <ExternalTile entry={entry} />;
 }

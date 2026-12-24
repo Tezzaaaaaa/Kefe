@@ -99,11 +99,21 @@ describe('footage library', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('offers the bundled live pages with safe links', async () => {
+  it('offers the bundled live pages with safe links and live examples', async () => {
     render(<App />);
     await screen.findByRole('heading', { level: 1, name: 'Footage library' });
 
     const region = screen.getByRole('region', { name: 'Live pages' });
+
+    // Each card embeds a live example of the page that ships with the app.
+    const frames = region.querySelectorAll('iframe');
+    expect(frames).toHaveLength(3);
+    for (const frame of frames) {
+      expect(frame.getAttribute('src')).toMatch(/\/footage\/pages\/[a-z0-9-]+\.html$/);
+      expect(frame.getAttribute('title')).toMatch(/live example/i);
+      expect(frame.getAttribute('loading')).toBe('lazy');
+    }
+
     const links = within(region).getAllByRole('link', { name: /open live page/i });
     expect(links).toHaveLength(3);
     for (const link of links) {
