@@ -16,8 +16,6 @@ function makeRepository() {
 }
 
 const EFFECT_IDS = [
-  'void',
-  'script',
   'brat',
   'scrawl',
   'bubblegum',
@@ -64,11 +62,11 @@ describe('ported effect and visualiser suites', () => {
     expect(new Set(effects.map((effect) => effect.id)).size).toBe(effects.length);
     expect(new Set(visualisers.map((visualiser) => visualiser.id)).size).toBe(visualisers.length);
 
-    // 105 ported treatments, the six built on GSAP, and Acid Glow.
-    expect(effects).toHaveLength(112);
-    expect(effects[0]?.id).toBe('void');
+    // 103 imported treatments, the six built on GSAP, and Acid Glow.
+    expect(effects).toHaveLength(110);
+    expect(effects[0]?.id).toBe('brat');
     expect(effects[0]?.category).toBe('Signature');
-    expect(effects.find((effect) => effect.id === 'script')?.category).toBe('Signature');
+    expect(effects.some((effect) => effect.id === 'void' || effect.id === 'script')).toBe(false);
     expect(effects.find((effect) => effect.id === 'cyber-hud')?.category).toBe('LyricFX');
     expect(effects.find((effect) => effect.id === 'lets-boil')?.category).toBe('Classic');
     expect(visualisers.find((visualiser) => visualiser.id === 'fluid-aurora')?.category).toBe('Gradients');
