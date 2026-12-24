@@ -48,25 +48,6 @@ function radial(scene: Scene, stops: Array<[number, string]>, x = 0.5, y = 0.5, 
   scene.ctx.fillRect(0, 0, scene.width, scene.height);
 }
 
-function glowText(
-  scene: Scene,
-  text: string,
-  x: number,
-  y: number,
-  fill: string,
-  glow: string,
-  blur: number,
-  alpha = 1,
-): void {
-  const { ctx } = scene;
-  ctx.save();
-  ctx.globalAlpha *= alpha;
-  ctx.shadowColor = glow;
-  ctx.shadowBlur = blur;
-  drawLine(scene, text, x, y, { fill });
-  ctx.restore();
-}
-
 /* ------------------------------------------------------------------ 3 brat */
 
 const bratEffect: LyricRenderer = makeEffect({
