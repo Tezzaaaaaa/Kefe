@@ -15,6 +15,11 @@ import { resetDatabase } from './helpers/db';
  */
 async function analyse(container: HTMLElement) {
   const results = await axe.run(container, {
+    // axe talks to same-origin frames over postMessage, which jsdom cannot
+    // answer, so embedded live-page previews (iframes) are not traversed here.
+    // Their `frame-title` rule still runs on the iframe element itself, and
+    // each preview carries a descriptive title in the real app.
+    iframes: false,
     runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] },
     rules: {
       'color-contrast': { enabled: false },

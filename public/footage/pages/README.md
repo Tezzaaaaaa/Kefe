@@ -12,6 +12,10 @@ through `pageMediaUrl(slug)` in `src/features/backgrounds/footageCatalog.ts`.
 
 ## Notes
 
+- Every Footage library card embeds a **live example** of its page — the real
+  HTML file, lazy-loaded and decorative (pointer events pass through); the
+  "Open live page" link is where you go to interact. With reduced motion
+  enabled, cards fall back to a static labelled tile.
 - Each page is a single self-contained HTML file: styles, scripts and imagery
   are embedded, so nothing extra is fetched at runtime. Outbound links inside
   the pages are credits or searches, opened only when you click them.

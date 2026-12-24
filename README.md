@@ -34,7 +34,7 @@ The current Footage library intentionally contains two Kefe-made procedural pres
 | **To Sua visualiser** | Full-screen audio-reactive screen saver built from a photograph of the To Sua Ocean Trench, driven by a demo track, microphone or tab audio. |
 | **KEFE Players** | Three music-player skins — Vinyl, Walkman and Neu — with drag-and-drop playback of your own audio files. |
 
-Both procedural presets are rendered locally by Kefe; they are not downloaded video clips. The live pages are standalone HTML files bundled under `public/footage/pages/`; they open full screen in a new tab and run as their own experience rather than as an in-project background. The repository also contains legacy bundled loop assets and renderer code, but those are not presented as selectable entries in the current Footage library.
+Both procedural presets are rendered locally by Kefe; they are not downloaded video clips. The live pages are standalone HTML files bundled under `public/footage/pages/` — each library card embeds a live example of the page running, and the link opens it full screen in a new tab rather than as an in-project background. The repository also contains legacy bundled loop assets and renderer code, but those are not presented as selectable entries in the current Footage library.
 
 ## Media support
 

@@ -498,8 +498,9 @@ export function FootageLibraryPage() {
           this library, open at full resolution, and apply straight to a project as the Motion loop background.
           External links open Pexels in a new tab; Kefe Studio cannot verify the availability, dimensions or licensing
           of individual stock clips — check the source page before publishing. Procedural entries are rendered locally
-          by Kefe Studio's own background engine. Live pages are standalone interactive visuals bundled with the app;
-          they open full screen in a new tab and run as their own experience rather than as an in-project background.
+          by Kefe Studio's own background engine. Live pages are standalone interactive visuals bundled with the
+          app: each card embeds a live example of the page running, and the link opens it full screen in a new tab
+          — they run as their own experience rather than as an in-project background.
         </p>
       </footer>
 
