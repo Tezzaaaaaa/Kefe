@@ -330,7 +330,7 @@ const vinylTurntable: BackgroundRenderer = {
     ctx.save();
     ctx.translate(width * 0.08, height * 0.08);
     ctx.scale(width * 0.84, height * 0.82);
-    const polygon = (points: [number, number][], fill: string, stroke?: string) => {
+    const polygon = (points: [number, number][], fill: string | CanvasGradient | CanvasPattern, stroke?: string) => {
       ctx.beginPath();
       points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
       ctx.closePath();
