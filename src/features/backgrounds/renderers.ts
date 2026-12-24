@@ -830,12 +830,160 @@ const obscuraMesh: BackgroundRenderer = {
   },
 };
 
+
+
+/**
+ * Synthwave Horizon — an original, deterministic outrun landscape.
+ * The grid scrolls in a seamless cycle; mountain silhouettes and sun remain
+ * compositionally fixed. Audio energy gently drives the horizon glow.
+ */
+const synthwaveHorizon: BackgroundRenderer = {
+  kind: 'background',
+  id: 'synthwave-horizon',
+  name: 'Synthwave Horizon',
+  description: 'A retro-futurist sunset, layered mountain silhouettes and an endless neon perspective grid. Rendered locally.',
+  category: 'Visual assets',
+  controls: [
+    { key: 'skyColor', label: 'Sky', type: 'color', default: '#09051f' },
+    { key: 'pinkColor', label: 'Neon pink', type: 'color', default: '#ff3ca6' },
+    { key: 'blueColor', label: 'Neon blue', type: 'color', default: '#36d9ff' },
+    { key: 'gridIntensity', label: 'Grid intensity', type: 'slider', min: 0, max: 100, step: 1, default: 72, format: (v: number) => Math.round(v) + '%' },
+    { key: 'motion', label: 'Grid speed', type: 'slider', min: 0, max: 100, step: 1, default: 42, format: (v: number) => Math.round(v) + '%' },
+    { key: 'audio', label: 'Audio response', type: 'switch', default: true },
+    { ...grainControl, default: 5 },
+    { ...vignetteControl, default: 24 },
+  ],
+  defaultConfig: {
+    skyColor: '#09051f',
+    pinkColor: '#ff3ca6',
+    blueColor: '#36d9ff',
+    gridIntensity: 72,
+    motion: 42,
+    audio: true,
+    grain: 5,
+    vignette: 24,
+  },
+  draw(frame) {
+    const { ctx, width, height, time, audio } = frame;
+    const sky = readString(frame.config, 'skyColor', '#09051f');
+    const pink = readString(frame.config, 'pinkColor', '#ff3ca6');
+    const blue = readString(frame.config, 'blueColor', '#36d9ff');
+    const intensity = readNumber(frame.config, 'gridIntensity', 72) / 100;
+    const motion = frame.reduceMotion ? 0 : readNumber(frame.config, 'motion', 42) / 100;
+    const audioOn = readBoolean(frame.config, 'audio', true);
+    const beat = audioOn ? Math.max(0, Math.min(1, audio.level * 0.65 + audio.beat * 0.35)) : 0;
+    const horizon = height * 0.59;
+
+    const skyGradient = ctx.createLinearGradient(0, 0, 0, height);
+    skyGradient.addColorStop(0, sky);
+    skyGradient.addColorStop(0.58, '#241044');
+    skyGradient.addColorStop(1, '#10091f');
+    ctx.fillStyle = skyGradient;
+    ctx.fillRect(0, 0, width, height);
+
+    const halo = ctx.createRadialGradient(width * 0.5, horizon * 0.82, 0, width * 0.5, horizon * 0.82, width * 0.58);
+    halo.addColorStop(0, withAlpha(pink, 0.34 + beat * 0.18));
+    halo.addColorStop(0.42, withAlpha(pink, 0.12 + beat * 0.08));
+    halo.addColorStop(1, withAlpha(pink, 0));
+    ctx.fillStyle = halo;
+    ctx.fillRect(0, 0, width, horizon + height * 0.12);
+
+    const sunRadius = Math.min(width * 0.145, height * 0.235);
+    const sunX = width * 0.5;
+    const sunY = horizon * 0.69;
+    ctx.save();
+    ctx.shadowColor = pink;
+    ctx.shadowBlur = Math.min(width, height) * (0.035 + beat * 0.025);
+    const sun = ctx.createLinearGradient(0, sunY - sunRadius, 0, sunY + sunRadius);
+    sun.addColorStop(0, '#ffe0a8');
+    sun.addColorStop(0.34, '#ff9b9e');
+    sun.addColorStop(1, pink);
+    ctx.fillStyle = sun;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, sunRadius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.globalCompositeOperation = 'destination-out';
+    const stripeGap = Math.max(2, sunRadius * 0.075);
+    for (let y = sunY + sunRadius * 0.12; y < sunY + sunRadius; y += stripeGap * 1.7) {
+      const thickness = Math.max(2, (y - sunY) / sunRadius * stripeGap);
+      ctx.fillRect(sunX - sunRadius - 2, y, sunRadius * 2 + 4, thickness);
+    }
+    ctx.restore();
+
+    const mountain = (seed: number, amplitude: number, colour: string, offset: number) => {
+      const random = mulberry32(seed);
+      ctx.fillStyle = colour;
+      ctx.beginPath();
+      ctx.moveTo(0, horizon);
+      const steps = 18;
+      for (let i = 0; i <= steps; i += 1) {
+        const x = (i / steps) * width;
+        const peak = horizon * 0.91 - random() * amplitude;
+        ctx.lineTo(x, peak + offset);
+      }
+      ctx.lineTo(width, horizon + height * 0.04);
+      ctx.closePath();
+      ctx.fill();
+    };
+    mountain(0x71a1, height * 0.13, '#17102f', 0);
+    mountain(0x92b3, height * 0.09, '#100b25', height * 0.035);
+
+    const horizonGlow = ctx.createLinearGradient(0, horizon - height * 0.025, 0, horizon + height * 0.12);
+    horizonGlow.addColorStop(0, withAlpha(pink, 0));
+    horizonGlow.addColorStop(0.22, withAlpha(pink, intensity * (0.62 + beat * 0.28)));
+    horizonGlow.addColorStop(1, withAlpha(blue, 0));
+    ctx.fillStyle = horizonGlow;
+    ctx.fillRect(0, horizon - height * 0.025, width, height * 0.14);
+
+    const phase = ((time * (0.12 + motion * 0.72)) % 1 + 1) % 1;
+    ctx.save();
+    ctx.lineWidth = Math.max(1, width * 0.0011);
+    ctx.shadowColor = blue;
+    ctx.shadowBlur = Math.min(width, height) * 0.012 * intensity;
+    ctx.strokeStyle = withAlpha(blue, 0.42 * intensity);
+    const vanishingX = width * 0.5;
+    const bottom = height * 1.04;
+    for (let i = -12; i <= 12; i += 1) {
+      const bottomX = vanishingX + (i / 12) * width * 1.25;
+      ctx.beginPath();
+      ctx.moveTo(vanishingX, horizon);
+      ctx.lineTo(bottomX, bottom);
+      ctx.stroke();
+    }
+    ctx.shadowColor = pink;
+    ctx.shadowBlur = Math.min(width, height) * 0.009 * intensity;
+    ctx.strokeStyle = withAlpha(pink, 0.52 * intensity);
+    for (let i = 0; i <= 22; i += 1) {
+      const depth = ((i / 22 + phase) % 1);
+      const eased = depth * depth;
+      const y = horizon + eased * (height - horizon) * 1.08;
+      ctx.globalAlpha = 0.22 + depth * 0.78;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(width, y);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    const groundShade = ctx.createLinearGradient(0, horizon, 0, height);
+    groundShade.addColorStop(0, 'rgba(8,4,25,0.05)');
+    groundShade.addColorStop(1, 'rgba(5,3,18,0.48)');
+    ctx.fillStyle = groundShade;
+    ctx.fillRect(0, horizon, width, height - horizon);
+
+    grainOverlay(frame);
+    vignette(ctx, width, height, readNumber(frame.config, 'vignette', 24));
+  },
+};
+
 export const BACKGROUND_RENDERERS: BackgroundRenderer[] = [
   solid,
   nightGradient,
   grainField,
   prismBloom,
   obscuraMesh,
+  synthwaveHorizon,
   ambientRain,
   ambientEmbers,
   auroraBand,
