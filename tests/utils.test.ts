@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { formatBytes, formatClock, formatTimecode, pluralize, clamp } from '@/lib/format';
 import { validateMediaFile, MEDIA_ACCEPT, mediaKindLabel } from '@/features/media/validation';
-import { anchorY, applyCasing, limitVisibleWords, resolveLyricView, withAlpha, wrapText } from '@/engine/text';
+import { anchorY, applyCasing, limitVisibleWords, resolveLyricView, visibleWordCount, withAlpha, wrapText } from '@/engine/text';
 import { createMockContext } from './helpers/canvas';
 
 const ctx = createMockContext();
@@ -109,9 +109,19 @@ describe('text engine', () => {
     const text = 'One two three four five six';
     expect(limitVisibleWords(text, 6, 0.5)).toBe(text);
     expect(limitVisibleWords(text, 2, 0)).toBe('One two');
-    expect(limitVisibleWords(text, 2, 0.5)).toBe('Three four');
+    expect(limitVisibleWords(text, 2, 0.5)).toBe('three four');
     expect(limitVisibleWords(text, 2, 1)).toBe('five six');
     expect(limitVisibleWords(text, 0, 0)).toBe('One');
+    expect(limitVisibleWords(text, -3, 0)).toBe('One');
+    expect(limitVisibleWords(text, 2, Number.NaN)).toBe('One two');
+    expect(limitVisibleWords(text, 2, 2)).toBe('five six');
+    expect(limitVisibleWords('  One   two  three ', 2, 0)).toBe('One two');
+    expect(limitVisibleWords('   ', 2, 0.5)).toBe('');
+    expect(visibleWordCount({})).toBe(40);
+    expect(visibleWordCount({ visibleWords: 3 })).toBe(3);
+    expect(visibleWordCount({ visibleWords: 0 })).toBe(1);
+    expect(visibleWordCount({ visibleWords: 999 })).toBe(40);
+    expect(visibleWordCount({ visibleWords: '3' })).toBe(40);
   });
 
   it('resolves the active lyric line and progress', () => {

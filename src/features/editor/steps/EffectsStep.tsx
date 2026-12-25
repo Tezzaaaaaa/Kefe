@@ -11,6 +11,7 @@ import {
   useToast,
 } from '@/design/primitives';
 import { readNumber } from '@/engine/contracts';
+import { MAX_VISIBLE_WORDS, visibleWordCount } from '@/engine/text';
 import { listLyricEffects } from '@/engine/registries';
 import { ensureRenderersRegistered } from '@/features/registry';
 import { getLyricEffect } from '@/engine/registries';
@@ -28,7 +29,7 @@ export function EffectsStep() {
   const [presets, setPresets] = React.useState<TypePreset[]>(() => loadPresets());
   const [presetName, setPresetName] = React.useState('');
   const darkFade = readNumber(project.effect.config, 'darkFade', 0);
-  const visibleWords = readNumber(project.effect.config, 'visibleWords', 40);
+  const visibleWords = visibleWordCount(project.effect.config);
 
   const patchConfig = (key: string, value: number | string | boolean) =>
     patch({ effect: { ...project.effect, config: { ...project.effect.config, [key]: value } } });
@@ -92,7 +93,7 @@ export function EffectsStep() {
               tone="mint"
               value={visibleWords}
               min={1}
-              max={40}
+              max={MAX_VISIBLE_WORDS}
               step={1}
               format={(value: number) => `${Math.round(value)} ${Math.round(value) === 1 ? 'word' : 'words'}`}
               hint="Controls how many words from the current lyric line appear at once across every treatment."

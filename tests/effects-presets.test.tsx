@@ -84,6 +84,34 @@ describe('treatments and type presets', () => {
     });
   });
 
+  it('keeps the words-on-screen slider value across treatments and reset', async () => {
+    const { user, projectId } = await openEffectsStep();
+
+    const words = screen.getByRole('slider', { name: 'Words on screen' });
+    expect(Number(words.getAttribute('aria-valuenow'))).toBe(40);
+    fireEvent.keyDown(words, { key: 'ArrowLeft' });
+    const repository = makeRepository();
+    await waitFor(async () => {
+      const saved = await repository.get(projectId);
+      expect(saved?.effect.config.visibleWords).toBe(39);
+    });
+
+    await user.click(screen.getByRole('radio', { name: /^Scrawl/ }));
+    await screen.findByText('Scrawl settings');
+    await waitFor(async () => {
+      const saved = await repository.get(projectId);
+      expect(saved?.effect.id).toBe('scrawl');
+      expect(saved?.effect.config.visibleWords).toBe(39);
+    });
+    expect(Number(screen.getByRole('slider', { name: 'Words on screen' }).getAttribute('aria-valuenow'))).toBe(39);
+
+    await user.click(screen.getByRole('button', { name: 'Reset' }));
+    await waitFor(async () => {
+      const saved = await repository.get(projectId);
+      expect(saved?.effect.config.visibleWords).toBe(39);
+    });
+  });
+
   it('resets a treatment to its documented defaults', async () => {
     const { user } = await openEffectsStep();
     await user.click(screen.getByRole('radio', { name: /^Brat/ }));
