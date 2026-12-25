@@ -28,6 +28,7 @@ export function EffectsStep() {
   const [presets, setPresets] = React.useState<TypePreset[]>(() => loadPresets());
   const [presetName, setPresetName] = React.useState('');
   const darkFade = readNumber(project.effect.config, 'darkFade', 0);
+  const visibleWords = readNumber(project.effect.config, 'visibleWords', 40);
 
   const patchConfig = (key: string, value: number | string | boolean) =>
     patch({ effect: { ...project.effect, config: { ...project.effect.config, [key]: value } } });
@@ -63,7 +64,7 @@ export function EffectsStep() {
                   size="sm"
                   variant="ghost"
                   onClick={() =>
-                    patch({ effect: { id: renderer.id, config: { ...renderer.defaultConfig, darkFade } } })
+                    patch({ effect: { id: renderer.id, config: { ...renderer.defaultConfig, darkFade, visibleWords } } })
                   }
                 >
                   <RotateCcw className="size-3.5" aria-hidden="true" />
@@ -84,6 +85,18 @@ export function EffectsStep() {
               format={(value: number) => `${Math.round(value * 100)}%`}
               hint="Dims the stage behind this treatment, so its type reads clearly over a visualiser."
               onValueChange={(value) => patchConfig('darkFade', value)}
+            />
+            <Slider
+              id="effect-visible-words"
+              label="Words on screen"
+              tone="mint"
+              value={visibleWords}
+              min={1}
+              max={40}
+              step={1}
+              format={(value: number) => `${Math.round(value)} ${Math.round(value) === 1 ? 'word' : 'words'}`}
+              hint="Controls how many words from the current lyric line appear at once across every treatment."
+              onValueChange={(value) => patchConfig('visibleWords', value)}
             />
             <RendererControls
               idPrefix={`effect-${renderer.id}`}
@@ -114,7 +127,7 @@ export function EffectsStep() {
           onSelect={(id) => {
             const next = getLyricEffect(id);
             if (!next) return;
-            patch({ effect: { id: next.id, config: { ...next.defaultConfig, darkFade } } });
+            patch({ effect: { id: next.id, config: { ...next.defaultConfig, darkFade, visibleWords } } });
           }}
         />
       </section>
