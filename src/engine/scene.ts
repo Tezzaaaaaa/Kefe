@@ -7,7 +7,7 @@
 import type { ProjectDocument } from '@/domain/project';
 import type { AudioBands, FrameBase } from './contracts';
 import { getBackground, getLyricEffect, getVisualiser } from './registries';
-import { resolveLyricView } from './text';
+import { limitVisibleWords, resolveLyricView } from './text';
 import { applyStageFinish } from './finish';
 import { overVisualiser } from './backdrop';
 import { applyDarkFade, darkFade } from './fade';
@@ -76,6 +76,7 @@ export function renderScene(
       state.timeSeconds * 1000,
       state.durationSeconds * 1000,
     );
+    line.text = limitVisibleWords(line.text, project.effect.config.visibleWords, line.progress);
     // A treatment's own dark fade dims whatever sits beneath it (backdrop or
     // visualiser) before its type is painted on top.
     applyDarkFade(ctx, width, height, darkFade(project.effect.config));
