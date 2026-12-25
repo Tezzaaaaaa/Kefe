@@ -162,6 +162,17 @@ export function withAlpha(color: string, alpha: number): string {
   return color;
 }
 
+/** Select a moving window of words from the active lyric line. */
+export function limitVisibleWords(text: string, requestedCount: number, progress: number): string {
+  const words = text.trim().split(/\\s+/).filter(Boolean);
+  if (words.length === 0) return '';
+  const count = Math.max(1, Math.min(words.length, Math.round(Number.isFinite(requestedCount) ? requestedCount : 40)));
+  if (count >= words.length) return text;
+  const lastStart = words.length - count;
+  const start = Math.min(lastStart, Math.max(0, Math.floor(Math.max(0, Math.min(1, progress)) * (lastStart + 1))));
+  return words.slice(start, start + count).join(' ');
+}
+
 /** Resolve which line is showing and how far through it playback is. */
 export function resolveLyricView(
   lines: LyricLine[],
