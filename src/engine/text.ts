@@ -5,8 +5,8 @@
  * `ctx.letterSpacing`) so spacing is identical across browsers, including
  * engines used for recording.
  */
-import type { LyricLine, TypographySettings } from '@/domain/project';
-import type { LyricView } from './contracts';
+import type { LayerConfig, LyricLine, TypographySettings } from '@/domain/project';
+import { readNumber, type LyricView } from './contracts';
 
 export function applyCasing(text: string, casing: TypographySettings['casing']): string {
   switch (casing) {
@@ -162,14 +162,31 @@ export function withAlpha(color: string, alpha: number): string {
   return color;
 }
 
+/** Stored config key for the words-on-screen slider. */
+export const VISIBLE_WORDS_KEY = 'visibleWords';
+/** Words shown at once when a saved project has no slider value yet. */
+export const DEFAULT_VISIBLE_WORDS = 40;
+/** Most words the slider offers at once. */
+export const MAX_VISIBLE_WORDS = 40;
+
+/** Clamped whole-word count stored on an effect config (1..MAX_VISIBLE_WORDS). */
+export function visibleWordCount(config: LayerConfig): number {
+  const raw = readNumber(config, VISIBLE_WORDS_KEY, DEFAULT_VISIBLE_WORDS);
+  return Math.max(1, Math.min(MAX_VISIBLE_WORDS, Math.round(raw)));
+}
+
 /** Select a moving window of words from the active lyric line. */
 export function limitVisibleWords(text: string, requestedCount: number, progress: number): string {
-  const words = text.trim().split(/\\s+/).filter(Boolean);
+  const words = text.trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) return '';
-  const count = Math.max(1, Math.min(words.length, Math.round(Number.isFinite(requestedCount) ? requestedCount : 40)));
+  const count = Math.max(
+    1,
+    Math.min(words.length, Math.round(Number.isFinite(requestedCount) ? requestedCount : DEFAULT_VISIBLE_WORDS)),
+  );
   if (count >= words.length) return text;
+  const clampedProgress = Number.isFinite(progress) ? Math.max(0, Math.min(1, progress)) : 0;
   const lastStart = words.length - count;
-  const start = Math.min(lastStart, Math.max(0, Math.floor(Math.max(0, Math.min(1, progress)) * (lastStart + 1))));
+  const start = Math.min(lastStart, Math.floor(clampedProgress * (lastStart + 1)));
   return words.slice(start, start + count).join(' ');
 }
 
