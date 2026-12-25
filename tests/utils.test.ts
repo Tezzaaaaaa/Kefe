@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { formatBytes, formatClock, formatTimecode, pluralize, clamp } from '@/lib/format';
 import { validateMediaFile, MEDIA_ACCEPT, mediaKindLabel } from '@/features/media/validation';
-import { anchorY, applyCasing, resolveLyricView, withAlpha, wrapText } from '@/engine/text';
+import { anchorY, applyCasing, limitVisibleWords, resolveLyricView, withAlpha, wrapText } from '@/engine/text';
 import { createMockContext } from './helpers/canvas';
 
 const ctx = createMockContext();
@@ -103,6 +103,15 @@ describe('text engine', () => {
     expect(withAlpha('#f00', 2)).toBe('rgba(255, 0, 0, 1)');
     expect(withAlpha('rgb(10, 20, 30)', 0.25)).toBe('rgba(10, 20, 30, 0.25)');
     expect(withAlpha('currentColor', 0.5)).toBe('currentColor');
+  });
+
+  it('limits the active lyric to a moving window of the requested word count', () => {
+    const text = 'One two three four five six';
+    expect(limitVisibleWords(text, 6, 0.5)).toBe(text);
+    expect(limitVisibleWords(text, 2, 0)).toBe('One two');
+    expect(limitVisibleWords(text, 2, 0.5)).toBe('Three four');
+    expect(limitVisibleWords(text, 2, 1)).toBe('five six');
+    expect(limitVisibleWords(text, 0, 0)).toBe('One');
   });
 
   it('resolves the active lyric line and progress', () => {
