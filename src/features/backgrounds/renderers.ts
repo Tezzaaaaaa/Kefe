@@ -813,7 +813,7 @@ const motionLoop: BackgroundRenderer = {
   kind: 'background',
   id: 'motion-loop',
   name: 'Motion loop',
-  description: 'A bundled original 4K loop playing as the backdrop — silent, seamless and exported with the composition.',
+  description: 'A bundled video loop playing as the backdrop — silent, seamless and exported with the composition.',
   category: 'Motion loops',
   controls: [
     {
@@ -822,7 +822,7 @@ const motionLoop: BackgroundRenderer = {
       type: 'select',
       default: LOOP_OPTIONS[0]?.value ?? 'aurora-veil',
       options: LOOP_OPTIONS,
-      hint: 'Ten original loops ship with Kefe Studio; none need a download.',
+      hint: 'Bundled clips; none need a download.',
     },
     {
       key: 'fit',

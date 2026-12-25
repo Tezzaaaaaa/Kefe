@@ -1,9 +1,9 @@
 /**
  * Current Footage library catalogue.
  *
- * Selectable entries are the two Kefe-made procedural presets and the three
- * bundled live pages below. Legacy loop media may remain in the repository,
- * but it is not exposed as a Footage library entry.
+ * Selectable entries are the two Kefe-made procedural presets, three supplied
+ * video clips and three bundled live pages. Legacy loop media may remain in the
+ * repository, but it is not exposed as a Footage library entry.
  */
 export type FootageSection = 'loops' | 'stock' | 'ambient' | 'assets' | 'pages';
 
@@ -98,6 +98,33 @@ function livePage(
   };
 }
 
+/** Landscape 1080p clips supplied by the project owner; masters are `<slug>-1080p.webm`. */
+function suppliedClip(
+  slug: string,
+  category: string,
+  title: string,
+  description: string,
+  duration: string,
+): FootageEntry {
+  return {
+    id: `assets-${slug}`,
+    section: 'assets',
+    category,
+    title,
+    description,
+    orientation: 'Landscape',
+    resolution: '1080p',
+    duration,
+    hasAudio: false,
+    source: 'Supplied clip',
+    licence: 'Supplied by the project owner; rights not verified',
+    url: null,
+    presetId: 'motion-loop',
+    loopSlug: slug,
+    kind: 'local-loop',
+  };
+}
+
 export const FOOTAGE_ENTRIES: FootageEntry[] = [
   procedural(
     'assets-synthwave',
@@ -139,11 +166,14 @@ export const FOOTAGE_ENTRIES: FootageEntry[] = [
     'kefe-players',
     true,
   ),
+  suppliedClip('ocean-sunset', 'Ocean', 'Ocean Sunset', 'Surf rolling in under a heavy golden sunset sky.', '13s loop'),
+  suppliedClip('waterfall-rapids', 'Waterfall', 'Waterfall Rapids', 'A tall waterfall pouring into mossy rocks and white water.', '8s loop'),
+  suppliedClip('rainforest-rain', 'Rain', 'Rainforest Rain', 'Steady rain falling past deep green cedar branches.', '8s loop'),
 ];
 
 export const FOOTAGE_CATEGORIES = [...new Set(FOOTAGE_ENTRIES.map((entry) => entry.category))].sort();
 
-/** Bundled 4K clips that live in `public/footage/loops/`. */
+/** Bundled clips that live in `public/footage/loops/`. */
 export const FOOTAGE_LOOPS = FOOTAGE_ENTRIES.filter((entry) => entry.kind === 'local-loop');
 
 /** Select options for the `motion-loop` background's clip control, in catalogue order. */
@@ -161,7 +191,8 @@ export type LoopVariant = 'master' | 'preview' | 'poster';
 export function loopMediaUrl(slug: string, variant: LoopVariant): string {
   const base = import.meta.env.BASE_URL || '/';
   const root = base.endsWith('/') ? base : `${base}/`;
-  const suffix = variant === 'master' ? '4k' : variant;
+  const supplied = FOOTAGE_LOOPS.some((entry) => entry.loopSlug === slug);
+  const suffix = variant === 'master' ? (supplied ? '1080p' : '4k') : variant;
   const extension = variant === 'poster' ? 'jpg' : 'webm';
   return `${root}footage/loops/${slug}-${suffix}.${extension}`;
 }

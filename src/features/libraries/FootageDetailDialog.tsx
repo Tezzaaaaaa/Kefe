@@ -24,7 +24,7 @@ interface FootageDetailDialogProps {
 }
 
 const KIND_LABEL: Record<FootageEntry['kind'], string> = {
-  'local-loop': 'Bundled 4K loop',
+  'local-loop': 'Bundled loop',
   procedural: 'Procedural (local)',
   external: 'External search',
   page: 'Bundled live page',
@@ -158,7 +158,7 @@ export function FootageDetailDialog({
                   rel="noopener noreferrer"
                   className="inline-flex h-[26px] items-center gap-1.5 rounded-[var(--r-sm)] border border-[var(--border-strong)] px-2 text-xs text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-3)]"
                 >
-                  Open 4K loop
+                  Open loop
                   <ArrowUpRight className="size-3" aria-hidden="true" />
                 </a>
               </>

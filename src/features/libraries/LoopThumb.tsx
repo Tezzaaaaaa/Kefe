@@ -77,7 +77,7 @@ export function LoopThumb({ src, poster, label, className }: LoopThumbProps) {
         className="absolute inset-0 h-full w-full object-cover"
       />
       <span className="pointer-events-none absolute top-2 left-2 rounded-[var(--r-sm)] border border-white/15 bg-black/45 px-1.5 py-0.5 text-[10px] font-medium tracking-wide text-white/90 backdrop-blur-sm">
-        4K loop
+        Loop
       </span>
       <button
         type="button"

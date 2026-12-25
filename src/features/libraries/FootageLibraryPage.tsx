@@ -108,6 +108,8 @@ export function FootageLibraryPage() {
     try {
       const doc = await repository.create({ name: `${entry.title} study` });
       const updated = await repository.update(doc.id, {
+        // A visualiser would paint over the clip, so footage starts without one.
+        ...(entry.loopSlug ? { visualiser: { ...doc.visualiser, enabled: false } } : {}),
         background: {
           id: preset.id,
           config: { ...preset.defaultConfig, ...(entry.loopSlug ? { loop: entry.loopSlug } : {}) },
@@ -135,7 +137,9 @@ export function FootageLibraryPage() {
     if (!preset) return;
     setCreating(entry.id);
     try {
+      const existing = entry.loopSlug ? await repository.get(projectId) : null;
       await repository.update(projectId, {
+        ...(existing ? { visualiser: { ...existing.visualiser, enabled: false } } : {}),
         background: {
           id: preset.id,
           config: { ...preset.defaultConfig, ...(entry.loopSlug ? { loop: entry.loopSlug } : {}) },
@@ -256,7 +260,7 @@ export function FootageLibraryPage() {
             onValueChange={(value) => update('kind', value as FootageFilters['kind'])}
             options={[
               { value: 'all', label: 'Any source' },
-              { value: 'local-loop', label: 'Bundled 4K loop' },
+              { value: 'local-loop', label: 'Bundled loop' },
               { value: 'procedural', label: 'Procedural (local)' },
               { value: 'page', label: 'Live page (bundled)' },
               { value: 'external', label: 'External (Pexels)' },
@@ -387,7 +391,7 @@ export function FootageLibraryPage() {
                               rel="noopener noreferrer"
                               className="inline-flex h-[26px] items-center gap-1.5 rounded-[var(--r-sm)] border border-[var(--border-strong)] px-2 text-xs text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-3)]"
                             >
-                              Open 4K loop
+                              Open loop
                               <ArrowUpRight className="size-3" aria-hidden="true" />
                             </a>
                             <Button
@@ -494,7 +498,7 @@ export function FootageLibraryPage() {
       <footer className="mt-8 flex items-start gap-2 rounded-[var(--r-md)] border border-[var(--border-subtle)] bg-[var(--surface-2)] p-3">
         <Info className="mt-0.5 size-3.5 shrink-0 text-[var(--text-tertiary)]" aria-hidden="true" />
         <p className="text-2xs leading-relaxed text-[var(--text-tertiary)]">
-          Motion loops are original 4K clips rendered by Kefe Studio and bundled with the app: they autoplay muted in
+          Bundled loops autoplay muted in
           this library, open at full resolution, and apply straight to a project as the Motion loop background.
           External links open Pexels in a new tab; Kefe Studio cannot verify the availability, dimensions or licensing
           of individual stock clips — check the source page before publishing. Procedural entries are rendered locally
