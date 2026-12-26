@@ -149,8 +149,8 @@ export function drawGL(
   const stage = getSurface();
   if (!stage) return false;
   const { gl, canvas } = stage;
-  const width = Math.max(2, Math.min(1920, Math.round(frame.width)));
-  const height = Math.max(2, Math.min(1080, Math.round(frame.height)));
+  const width = Math.max(2, Math.min(maxWidth, Math.round(frame.width)));
+  const height = Math.max(2, Math.min(maxHeight, Math.round(frame.height)));
   if (canvas.width !== width || canvas.height !== height) {
     canvas.width = width;
     canvas.height = height;
