@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { FrameBase } from '@/engine/contracts';
 import { SILENT_BANDS } from '@/engine/contracts';
-import { drawMojiWebGL } from '@/features/visualisers/mojiGL';
+import { drawMojiWebGL, splitMojiGlyphs } from '@/features/visualisers/mojiGL';
 import { createMockContext } from './helpers/canvas';
 
 const originalGetContext = HTMLCanvasElement.prototype.getContext;
@@ -62,6 +62,10 @@ function makeFrame(ctx: CanvasRenderingContext2D): FrameBase {
 }
 
 describe('Moji Dance WebGL renderer', () => {
+  it('keeps Samoan macrons and combining marks together as one glyph', () => {
+    expect(splitMojiGlyphs('FA‘ASAMOA ā A\\u0304')).toEqual(['F', 'A', '‘', 'A', 'S', 'A', 'M', 'O', 'A', ' ', 'ā', ' ', 'A\\u0304']);
+  });
+
   afterEach(() => {
     HTMLCanvasElement.prototype.getContext = originalGetContext;
   });
