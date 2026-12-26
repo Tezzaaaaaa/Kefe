@@ -38,6 +38,7 @@ export const MOJI_VISUALISER: VisualiserRenderer = {
     camera: 1,
   },
   draw(frame) {
+    if (drawMojiWebGL(frame)) return;
     const { ctx, width, height, audio, time, reduceMotion } = frame;
     const rawText = readString(frame.config, 'word', 'MOJI').trim().slice(0, 16);
     const text = rawText || 'MOJI';
