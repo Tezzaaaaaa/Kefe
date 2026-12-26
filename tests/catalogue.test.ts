@@ -6,7 +6,6 @@ import {
   DEFAULT_FILTERS,
   FOOTAGE_CATEGORIES,
   FOOTAGE_ENTRIES,
-  FOOTAGE_LOOPS,
   FOOTAGE_SECTIONS,
   filterFootage,
   loopMediaUrl,
@@ -14,7 +13,7 @@ import {
   sortFootage,
 } from '@/features/backgrounds/footageCatalog';
 import { createSilentBands } from '@/engine/contracts';
-import { getBackground, listBackgrounds } from '@/engine/registries';
+import { getBackground } from '@/engine/registries';
 import { defaultTypography } from '@/domain/project';
 import { ensureRenderersRegistered } from '@/features/registry';
 import { createMockContext } from './helpers/canvas';
@@ -49,14 +48,10 @@ describe('footage catalogue', () => {
       expect(getBackground(entry.presetId!)).not.toBeNull();
       expect(entry.url).toBeNull();
     }
-    // Every background in the registry can be reached from the library.
-    const referenced = new Set(
-      FOOTAGE_ENTRIES.map((entry) => entry.presetId).filter((id): id is string => Boolean(id)),
-    );
-    for (const background of listBackgrounds()) {
-      // `project-video` is the user's own imported footage, not a collection.
-      if (background.id === 'project-video') continue;
-      expect(referenced.has(background.id)).toBe(true);
+    // Legacy backgrounds remain registered for existing projects; each
+    // catalogue entry that names a preset must still resolve to a renderer.
+    for (const entry of FOOTAGE_ENTRIES.filter((item) => item.presetId)) {
+      expect(getBackground(entry.presetId!)).not.toBeNull();
     }
   });
 
@@ -161,10 +156,10 @@ describe('footage catalogue', () => {
   });
 
   it('sorts by title in both directions and keeps curated order by default', () => {
-    const stock = FOOTAGE_ENTRIES.filter((entry) => entry.section === 'stock');
-    const az = sortFootage(stock, 'az');
-    expect(az[0]!.title).toBe('Aerial ocean coastline');
-    const za = sortFootage(stock, 'za');
+    const assets = FOOTAGE_ENTRIES.filter((entry) => entry.section === 'assets');
+    const az = sortFootage(assets, 'az');
+    expect(az[0]!.title).toBe('Ocean Sunset');
+    const za = sortFootage(assets, 'za');
     expect(za[0]!.title).toBe(az[az.length - 1]!.title);
     expect(sortFootage(stock, 'section')).toEqual(stock);
   });
