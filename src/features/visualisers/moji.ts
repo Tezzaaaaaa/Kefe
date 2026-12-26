@@ -5,7 +5,7 @@
 import type { VisualiserRenderer } from '@/engine/contracts';
 import { readNumber, readString } from '@/engine/contracts';
 import { withAlpha } from '@/engine/text';
-import { drawMojiWebGL } from './mojiGL';
+import { drawMojiWebGL, splitMojiGlyphs } from './mojiGL';
 
 export const MOJI_VISUALISER: VisualiserRenderer = {
   kind: 'visualiser',
@@ -57,7 +57,8 @@ export const MOJI_VISUALISER: VisualiserRenderer = {
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.font = font;
-    const widths = [...text].map((char) => {
+    const glyphs = splitMojiGlyphs(text);
+    const widths = glyphs.map((char) => {
       const measured = ctx.measureText(char).width;
       return (Number.isFinite(measured) && measured > 0 ? measured : fontSize * 0.62) * spacing;
     });
@@ -77,7 +78,7 @@ export const MOJI_VISUALISER: VisualiserRenderer = {
     gradient.addColorStop(1, withAlpha(side, 0.96));
     ctx.globalCompositeOperation = 'source-over';
 
-    [...text].forEach((char, index) => {
+    glyphs.forEach((char, index) => {
       const charWidth = fittedWidths[index] ?? scaledSize * 0.6;
       const centreX = cursor + charWidth / 2;
       const band = audio.spectrum.length ? (audio.spectrum[index % audio.spectrum.length] ?? 0) : 0;
