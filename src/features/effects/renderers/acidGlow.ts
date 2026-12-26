@@ -61,7 +61,7 @@ function paletteLut(id: string): Uint8ClampedArray {
 }
 
 /** Three-pass running-sum box blur, a close stand-in for a Gaussian. */
-function blur(source: Float32Array, w: number, h: number, radius: number): Float32Array {
+export function blur(source: Float32Array, w: number, h: number, radius: number): Float32Array {
   const out = Float32Array.from(source);
   const line = new Float32Array(Math.max(w, h));
   const r = Math.max(1, Math.round(radius));
