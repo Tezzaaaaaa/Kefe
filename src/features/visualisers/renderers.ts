@@ -6,6 +6,7 @@
  * attached). Nothing here fakes a signal.
  */
 import type { VisualiserRenderer } from '@/engine/contracts';
+import { MOJI_VISUALISER } from './moji';
 import {
   drawPremiumBloom,
   drawPremiumLattice,
@@ -267,4 +268,5 @@ export const VISUALISER_RENDERERS: VisualiserRenderer[] = [
   particles,
   waveform,
   bloomRings,
+  MOJI_VISUALISER,
 ];
