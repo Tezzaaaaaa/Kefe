@@ -86,6 +86,7 @@ describe('renderer catalogue', () => {
       }
     }
     const visualisers = listVisualisers();
+    expect(visualisers.some((visualiser) => visualiser.id === 'moji-dance')).toBe(true);
     expect(visualisers.length).toBeGreaterThanOrEqual(4);
     for (const visualiser of visualisers) {
       expect(getVisualiser(visualiser.id)?.id).toBe(visualiser.id);
