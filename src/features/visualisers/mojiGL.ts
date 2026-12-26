@@ -105,6 +105,15 @@ function getPipeline(gl: GL): Pipeline | null {
   return pipeline;
 }
 
+function splitGlyphs(value: string): string[] {
+  const IntlWithSegmenter = Intl as typeof Intl & { Segmenter?: new (locale?: string, options?: { granularity: 'grapheme' }) => { segment(input: string): Iterable<{ segment: string }> } };
+  if (IntlWithSegmenter.Segmenter) {
+    const segmenter = new IntlWithSegmenter.Segmenter(undefined, { granularity: 'grapheme' });
+    return Array.from(segmenter.segment(value), (part) => part.segment);
+  }
+  return [...value];
+}
+
 function colour(hex: string): [number, number, number] {
   const raw = hex.replace('#', '');
   const full = raw.length === 3 ? raw.split('').map((c) => c + c).join('') : raw;
@@ -200,7 +209,7 @@ export function drawMojiWebGL(frame: FrameBase): boolean {
     gl.disable(gl.DEPTH_TEST);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    const chars = [...text];
+    const chars = splitGlyphs(text);
     const glyphs = chars.map((char) => glyphTexture(gl, p, char, font));
     const valid = glyphs.map((glyph) => glyph ?? { texture: null, width: 0.5 });
     const widths = valid.map((glyph) => glyph.width * spacing);
@@ -229,7 +238,9 @@ export function drawMojiWebGL(frame: FrameBase): boolean {
       const scale = 1.5 * fit * camera * (1 + energy * 0.025);
       for (let layer = layers; layer >= 1; layer -= 1) {
         const shade = 0.48 + (1 - layer / layers) * 0.36;
-        drawGlyph(gl, p, glyph, x, y, scale * stretch, squash, rx, ry, rz,
+        // A tiny diagonal offset exposes the extruded side wall at each depth slice.
+        const extrude = layer * 0.0018;
+        drawGlyph(gl, p, glyph, x + extrude, y - extrude, scale * stretch, squash, rx, ry, rz,
           layer * 0.014, [side[0] * shade, side[1] * shade, side[2] * shade],
           1, 0, aspect);
       }
