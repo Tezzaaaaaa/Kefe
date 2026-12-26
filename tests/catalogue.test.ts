@@ -110,7 +110,7 @@ describe('footage catalogue', () => {
 
   it('ships the bundled live pages that exist on disk', () => {
     const pages = FOOTAGE_ENTRIES.filter((entry) => entry.kind === 'page');
-    expect(pages).toHaveLength(3);
+    expect(pages).toHaveLength(4);
 
     const pagesDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public', 'footage', 'pages');
     for (const entry of pages) {
@@ -131,8 +131,23 @@ describe('footage catalogue', () => {
     }
 
     const filtered = filterFootage(FOOTAGE_ENTRIES, { ...DEFAULT_FILTERS, kind: 'page' });
-    expect(filtered).toHaveLength(3);
+    expect(filtered).toHaveLength(4);
     expect(filtered.every((entry) => entry.kind === 'page')).toBe(true);
+  });
+
+  it('replaces the vinyl turntable with the TC-90 live page', () => {
+    expect(FOOTAGE_ENTRIES.some((entry) => entry.id === 'assets-vinyl-turntable')).toBe(false);
+    expect(FOOTAGE_ENTRIES.some((entry) => entry.presetId === 'vinyl-turntable')).toBe(false);
+
+    const replacement = FOOTAGE_ENTRIES.find((entry) => entry.pageSlug === 'tc-90-hi-fi');
+    expect(replacement).toMatchObject({
+      id: 'pages-tc-90-hi-fi',
+      title: 'TC-90 Hi-Fi',
+      section: 'pages',
+      kind: 'page',
+      hasAudio: true,
+    });
+    expect(replacement?.presetId).toBeUndefined();
   });
 
   it('uses catalogue categories and orientations consistently', () => {

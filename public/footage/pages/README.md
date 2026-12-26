@@ -1,11 +1,12 @@
 # Bundled live pages
 
-Three standalone interactive visuals that ship with Kefe Studio. They appear in
+Four standalone interactive visuals that ship with Kefe Studio. They appear in
 the Footage library's **Live pages** section and open full screen in a new tab
 through `pageMediaUrl(slug)` in `src/features/backgrounds/footageCatalog.ts`.
 
 | Page | Slug | What it is |
 | --- | --- | --- |
+| TC-90 Hi-Fi | `tc-90-hi-fi` | Vintage hi-fi music player and audio visualiser with a working turntable, album art, spectrum and VU meters. Upload audio or use the built-in demo groove. |
 | Fale night and day | `fale-night-day` | WebGL motion wallpaper of a Samoan fale that follows the real clock — daylight, thunderstorm rain, drifting clouds and a candlelit night. Silent, with on-page controls for rain, sky location and time preview. |
 | To Sua visualiser | `to-sua-visualiser` | Full-screen audio-reactive screen saver built from a photograph of the To Sua Ocean Trench in Samoa. Foliage sways, the pool ripples, and the camera drifts to a built-in demo track, microphone or tab audio. |
 | KEFE Players | `kefe-players` | Three music-player skins — Vinyl, Walkman and Neu — with transport controls, volume and drag-and-drop playback of audio files you provide. |

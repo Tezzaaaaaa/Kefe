@@ -1,9 +1,9 @@
 /**
  * Current Footage library catalogue.
  *
- * Selectable entries are the two Kefe-made procedural presets, three supplied
- * video clips and three bundled live pages. Legacy loop media may remain in the
- * repository, but it is not exposed as a Footage library entry.
+ * Selectable entries are one Kefe-made procedural preset, three supplied
+ * video clips and four bundled live pages. Legacy loop media and renderers may
+ * remain in the repository, but they are not exposed as Footage library entries.
  */
 export type FootageSection = 'loops' | 'stock' | 'ambient' | 'assets' | 'pages';
 
@@ -134,13 +134,13 @@ export const FOOTAGE_ENTRIES: FootageEntry[] = [
     'A striped neon sunset, layered mountain silhouettes and an endless perspective grid. Audio-reactive glow, rendered locally.',
     'synthwave-horizon',
   ),
-  procedural(
-    'assets-vinyl-turntable',
-    'assets',
-    'Record players',
-    'Vinyl Turntable',
-    'A three-quarter studio view of a detailed record deck, with spinning vinyl, a tracking tonearm and subtle audio-reactive lighting. Rendered locally.',
-    'vinyl-turntable',
+  livePage(
+    'pages-tc-90-hi-fi',
+    'Players',
+    'TC-90 Hi-Fi',
+    'A vintage hi-fi music player and audio visualiser with a working turntable, album art, spectrum and VU meters. Upload your own songs or play the built-in demo groove.',
+    'tc-90-hi-fi',
+    true,
   ),
   livePage(
     'pages-fale-night-day',
