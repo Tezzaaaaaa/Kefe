@@ -5,6 +5,7 @@
 import type { VisualiserRenderer } from '@/engine/contracts';
 import { readNumber, readString } from '@/engine/contracts';
 import { withAlpha } from '@/engine/text';
+import { drawMojiWebGL } from './mojiGL';
 
 export const MOJI_VISUALISER: VisualiserRenderer = {
   kind: 'visualiser',
@@ -21,6 +22,8 @@ export const MOJI_VISUALISER: VisualiserRenderer = {
     { key: 'wobble', label: 'Wobble', type: 'slider', min: 0, max: 1.5, step: 0.05, default: 0.7, format: (v: number) => `${Math.round(v * 100)}%` },
     { key: 'spacing', label: 'Spacing', type: 'slider', min: 0.75, max: 1.4, step: 0.01, default: 1, format: (v: number) => `${Math.round(v * 100)}%` },
     { key: 'glow', label: 'Glow', type: 'slider', min: 0, max: 1, step: 0.01, default: 0.35, format: (v: number) => `${Math.round(v * 100)}%` },
+    { key: 'tilt', label: '3D Motion', type: 'slider', min: 0, max: 0.65, step: 0.01, default: 0.18, format: (v: number) => `${Math.round(v * 100)}%` },
+    { key: 'camera', label: 'Camera', type: 'slider', min: 0.7, max: 1.3, step: 0.01, default: 1, format: (v: number) => `${Math.round(v * 100)}%` },
   ],
   defaultConfig: {
     word: 'MOJI',
