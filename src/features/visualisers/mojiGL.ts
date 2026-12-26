@@ -206,7 +206,6 @@ export function drawMojiWebGL(frame: FrameBase): boolean {
     const totalFit = total * fit;
     let cursor = -totalFit / 2;
     const aspect = width / Math.max(1, height);
-    const min = Math.min(width, height);
     const energy = Math.min(1, audio.level * 0.55 + audio.bass * 0.65);
     const pulse = audio.beat * bounce;
     const side = sideColour;
