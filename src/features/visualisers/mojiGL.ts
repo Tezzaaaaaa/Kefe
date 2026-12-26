@@ -239,7 +239,7 @@ export function drawMojiWebGL(frame: FrameBase): boolean {
       // A restrained audio halo is composited by the 2D stage behind the type.
       gl.flush();
     }
-  }, 1, 3840, 2160);
+  }, 1, 3840, 2160, [0, 0, 0, 0]);
   if (!rendered) return false;
 
   if (glow > 0) {
