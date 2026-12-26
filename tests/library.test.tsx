@@ -107,7 +107,7 @@ describe('footage library', () => {
 
     // Each card embeds a live example of the page that ships with the app.
     const frames = region.querySelectorAll('iframe');
-    expect(frames).toHaveLength(3);
+    expect(frames).toHaveLength(4);
     for (const frame of frames) {
       expect(frame.getAttribute('src')).toMatch(/\/footage\/pages\/[a-z0-9-]+\.html$/);
       expect(frame.getAttribute('title')).toMatch(/live example/i);
@@ -115,7 +115,7 @@ describe('footage library', () => {
     }
 
     const links = within(region).getAllByRole('link', { name: /open live page/i });
-    expect(links).toHaveLength(3);
+    expect(links).toHaveLength(4);
     for (const link of links) {
       expect(link.getAttribute('href')).toMatch(/\/footage\/pages\/[a-z0-9-]+\.html$/);
       expect(link).toHaveAttribute('target', '_blank');
