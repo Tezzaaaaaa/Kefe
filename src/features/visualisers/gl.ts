@@ -145,6 +145,9 @@ export function drawGL(
   frame: FrameBase,
   render: (gl: GL, width: number, height: number) => void,
   opacity = 1,
+  maxWidth = 1920,
+  maxHeight = 1080,
+  clearColour: [number, number, number, number] = [0, 0, 0, 1],
 ): boolean {
   const stage = getSurface();
   if (!stage) return false;
