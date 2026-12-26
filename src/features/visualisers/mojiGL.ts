@@ -25,6 +25,7 @@ attribute vec3 aPosition;
 attribute vec2 aUv;
 uniform float uAspect;
 uniform float uScale;
+uniform float uSquash;
 uniform float uX;
 uniform float uY;
 uniform float uRotX;
@@ -43,6 +44,7 @@ void main() {
   p.xz = mat2(cy, sy, -sy, cy) * p.xz;
   p.z += uLayer;
   p.xy *= uScale;
+  p.y *= uSquash;
   p.x += uX;
   p.y += uY;
   float perspective = 2.8 / (2.8 + p.z);
@@ -91,7 +93,7 @@ function getPipeline(gl: GL): Pipeline | null {
   }
   const buffer = gl.createBuffer();
   if (!buffer) return null;
-  const names = ['uAspect','uScale','uX','uY','uRotX','uRotY','uRotZ','uLayer','uGlyph','uColor','uAlpha','uFace'];
+  const names = ['uAspect','uScale','uSquash','uX','uY','uRotX','uRotY','uRotZ','uLayer','uGlyph','uColor','uAlpha','uFace'];
   const uniforms: Pipeline['uniforms'] = {};
   for (const name of names) uniforms[name] = gl.getUniformLocation(program, name);
   pipeline = {
@@ -145,7 +147,7 @@ function glyphTexture(gl: GL, p: Pipeline, char: string, font: string): Glyph | 
 }
 
 function drawGlyph(gl: GL, p: Pipeline, glyph: Glyph, x: number, y: number,
-  scale: number, rx: number, ry: number, rz: number, layer: number,
+  scale: number, squash: number, rx: number, ry: number, rz: number, layer: number,
   tint: [number, number, number], alpha: number, face: number, aspect: number) {
   const halfW = glyph.width * 0.5, halfH = 0.5;
   const vertices = new Float32Array([
@@ -159,14 +161,15 @@ function drawGlyph(gl: GL, p: Pipeline, glyph: Glyph, x: number, y: number,
   gl.enableVertexAttribArray(p.uv);
   gl.vertexAttribPointer(p.uv, 2, gl.FLOAT, false, 20, 12);
   const u = p.uniforms;
-  gl.uniform1f(u.uAspect, aspect); gl.uniform1f(u.uScale, scale);
-  gl.uniform1f(u.uX, x); gl.uniform1f(u.uY, y);
-  gl.uniform1f(u.uRotX, rx); gl.uniform1f(u.uRotY, ry); gl.uniform1f(u.uRotZ, rz);
-  gl.uniform1f(u.uLayer, layer);
-  gl.uniform3f(u.uColor, tint[0], tint[1], tint[2]);
-  gl.uniform1f(u.uAlpha, alpha); gl.uniform1f(u.uFace, face);
+  gl.uniform1f(u.uAspect ?? null, aspect); gl.uniform1f(u.uScale ?? null, scale);
+  gl.uniform1f(u.uSquash ?? null, squash);
+  gl.uniform1f(u.uX ?? null, x); gl.uniform1f(u.uY ?? null, y);
+  gl.uniform1f(u.uRotX ?? null, rx); gl.uniform1f(u.uRotY ?? null, ry); gl.uniform1f(u.uRotZ ?? null, rz);
+  gl.uniform1f(u.uLayer ?? null, layer);
+  gl.uniform3f(u.uColor ?? null, tint[0], tint[1], tint[2]);
+  gl.uniform1f(u.uAlpha ?? null, alpha); gl.uniform1f(u.uFace ?? null, face);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, glyph.texture);
-  gl.uniform1i(u.uGlyph, 0);
+  gl.uniform1i(u.uGlyph ?? null, 0);
   gl.drawArrays(gl.TRIANGLES, 0, 6);
 }
 
@@ -226,7 +229,7 @@ export function drawMojiWebGL(frame: FrameBase): boolean {
       const scale = 1.5 * fit * camera * (1 + energy * 0.025);
       for (let layer = layers; layer >= 1; layer -= 1) {
         const shade = 0.48 + (1 - layer / layers) * 0.36;
-        drawGlyph(gl, p, glyph, x, y, scale * stretch, rx, ry, rz,
+        drawGlyph(gl, p, glyph, x, y, scale * stretch, squash, rx, ry, rz,
           layer * 0.014, [side[0] * shade, side[1] * shade, side[2] * shade],
           1, 0, aspect);
       }
