@@ -6,6 +6,7 @@ import {
   DEFAULT_FILTERS,
   FOOTAGE_CATEGORIES,
   FOOTAGE_ENTRIES,
+  FOOTAGE_LOOPS,
   FOOTAGE_SECTIONS,
   filterFootage,
   loopMediaUrl,
@@ -161,7 +162,7 @@ describe('footage catalogue', () => {
     expect(az[0]!.title).toBe('Ocean Sunset');
     const za = sortFootage(assets, 'za');
     expect(za[0]!.title).toBe(az[az.length - 1]!.title);
-    expect(sortFootage(stock, 'section')).toEqual(stock);
+    expect(sortFootage(assets, 'section')).toEqual(assets);
   });
 
   it('filters by query, section, category, orientation, audio and source', () => {
@@ -175,8 +176,9 @@ describe('footage catalogue', () => {
       ),
     ).toBe(true);
 
-    const stock = filterFootage(FOOTAGE_ENTRIES, { ...DEFAULT_FILTERS, section: 'stock' });
-    expect(stock.every((entry) => entry.section === 'stock')).toBe(true);
+    const assets = filterFootage(FOOTAGE_ENTRIES, { ...DEFAULT_FILTERS, section: 'assets' });
+    expect(assets.length).toBeGreaterThan(0);
+    expect(assets.every((entry) => entry.section === 'assets')).toBe(true);
 
     const local = filterFootage(FOOTAGE_ENTRIES, { ...DEFAULT_FILTERS, kind: 'procedural' });
     expect(local.every((entry) => entry.kind === 'procedural')).toBe(true);
