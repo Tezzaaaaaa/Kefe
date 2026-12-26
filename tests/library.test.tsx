@@ -21,15 +21,15 @@ describe('footage library', () => {
     const search = screen.getByLabelText('Search footage collections');
     await user.type(search, 'rain');
     expect(await screen.findByRole('heading', { name: 'Live pages' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Footage' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Visual assets' })).toBeInTheDocument();
 
     const reset = screen.getAllByRole('button', { name: 'Reset filters' })[0]!;
     await user.click(reset);
-    expect(await screen.findByRole('heading', { name: 'Footage' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Visual assets' })).toBeInTheDocument();
     expect(search).toHaveValue('');
 
-    await user.click(screen.getByRole('button', { name: 'Footage' }));
-    expect(screen.getByRole('button', { name: 'Footage' })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(screen.getAllByRole('button', { name: 'Footage' })[0]!);
+    expect(screen.getAllByRole('button', { name: 'Footage' })[0]!).toHaveAttribute('aria-pressed', 'true');
     expect(screen.queryByRole('heading', { name: 'Live pages' })).not.toBeInTheDocument();
   });
 
@@ -47,7 +47,7 @@ describe('footage library', () => {
     render(<App />);
     await screen.findByRole('heading', { level: 1, name: 'Footage library' });
 
-    const region = screen.getByRole('region', { name: 'Footage' });
+    const region = screen.getByRole('region', { name: 'Visual assets' });
     const videos = [...region.querySelectorAll('video')];
     expect(videos).toHaveLength(3);
     for (const video of videos) {
@@ -150,8 +150,8 @@ describe('footage library', () => {
     render(<App />);
     await screen.findByRole('heading', { level: 1, name: 'Footage library' });
 
-    await user.click(screen.getByRole('button', { name: 'Footage' }));
-    const region = screen.getByRole('region', { name: 'Footage' });
+    await user.click(screen.getAllByRole('button', { name: 'Footage' })[0]!);
+    const region = screen.getByRole('region', { name: 'Visual assets' });
     expect(within(region).getAllByRole('heading', { level: 3 })[0]).toHaveTextContent('Synthwave Horizon');
 
     await user.click(screen.getByRole('combobox', { name: 'Sort collections' }));
@@ -164,7 +164,7 @@ describe('footage library', () => {
     render(<App />);
     await screen.findByRole('heading', { level: 1, name: 'Footage library' });
 
-    const region = screen.getByRole('region', { name: 'Footage' });
+    const region = screen.getByRole('region', { name: 'Visual assets' });
     const useButtons = within(region).getAllByRole('button', { name: /use in a project/i });
     expect(useButtons).toHaveLength(3);
     await user.click(useButtons[0]!);
@@ -186,8 +186,8 @@ describe('footage library', () => {
     render(<App />);
     await screen.findByRole('heading', { level: 1, name: 'Footage library' });
 
-    await user.click(screen.getByRole('button', { name: 'Footage' }));
-    const region = screen.getByRole('region', { name: 'Footage' });
+    await user.click(screen.getAllByRole('button', { name: 'Footage' })[0]!);
+    const region = screen.getByRole('region', { name: 'Visual assets' });
     const startButtons = within(region).getAllByRole('button', { name: /start a project with this background/i });
     expect(startButtons).toHaveLength(1);
     await user.click(startButtons[0]!);
