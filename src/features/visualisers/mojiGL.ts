@@ -117,14 +117,14 @@ function glyphTexture(gl: GL, p: Pipeline, char: string, font: string): Glyph | 
   if (cached) return cached;
   if (typeof document === 'undefined') return null;
   const canvas = document.createElement('canvas');
-  canvas.width = 384; canvas.height = 384;
+  canvas.width = 768; canvas.height = 768;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
-  ctx.clearRect(0, 0, 384, 384);
+  ctx.clearRect(0, 0, 768, 768);
   ctx.font = font;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillStyle = '#ffffff';
-  ctx.fillText(char, 192, 192, 350);
+  ctx.fillText(char, 384, 384, 700);
   const measured = ctx.measureText(char).width;
   const texture = gl.createTexture();
   if (!texture) return null;
@@ -135,9 +135,9 @@ function glyphTexture(gl: GL, p: Pipeline, char: string, font: string): Glyph | 
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-  const glyph = { texture, width: Math.max(0.25, measured / 384) };
+  const glyph = { texture, width: Math.max(0.25, measured / 768) };
   p.glyphs.set(key, glyph);
-  if (p.glyphs.size > 96) {
+  if (p.glyphs.size > 32) {
     const oldest = p.glyphs.entries().next().value as [string, Glyph] | undefined;
     if (oldest) { gl.deleteTexture(oldest[1].texture); p.glyphs.delete(oldest[0]); }
   }
@@ -182,7 +182,7 @@ export function drawMojiWebGL(frame: FrameBase): boolean {
   const glow = readNumber(config, 'glow', 0.35);
   const tilt = readNumber(config, 'tilt', 0.18);
   const camera = readNumber(config, 'camera', 1);
-  const fontSize = Math.min(220, Math.max(100, Math.round(Math.min(frame.height * 0.42, frame.width * 0.16))));
+  const fontSize = 560;
   const font = `900 ${fontSize}px ${frame.fontStack || 'Arial, sans-serif'}`;
   const time = frame.reduceMotion ? 0 : frame.time;
   const { audio } = frame;
@@ -223,15 +223,15 @@ export function drawMojiWebGL(frame: FrameBase): boolean {
       const rz = frame.reduceMotion ? 0 : Math.sin(phase * 0.8) * wobble * 0.045;
       const x = cursor + (widths[index]! * fit) / 2;
       const y = lift + kick;
-      const scale = 0.78 * fit * camera * (1 + energy * 0.025);
+      const scale = 1.5 * fit * camera * (1 + energy * 0.025);
       for (let layer = layers; layer >= 1; layer -= 1) {
         const shade = 0.48 + (1 - layer / layers) * 0.36;
         drawGlyph(gl, p, glyph, x, y, scale * stretch, rx, ry, rz,
-          layer * 0.008, [side[0] * shade, side[1] * shade, side[2] * shade],
+          layer * 0.014, [side[0] * shade, side[1] * shade, side[2] * shade],
           1, 0, aspect);
       }
       drawGlyph(gl, p, glyph, x, y, scale * stretch, rx, ry, rz,
-        (layers + 1) * 0.008, faceColour, 1, 1, aspect);
+        (layers + 1) * 0.014, faceColour, 1, 1, aspect);
       cursor += widths[index]! * fit;
     });
     if (glow > 0) {
