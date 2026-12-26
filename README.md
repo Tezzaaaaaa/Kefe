@@ -12,7 +12,7 @@ The application is designed to run in the browser without an application backend
 - **Lyric treatments:** browse visual treatments, adjust their generated controls, and save reusable typography-and-treatment presets.
 - **Typography:** configure font family, weight, size, spacing, alignment, casing, colour and position.
 - **Backgrounds:** combine procedural backgrounds with an imported project video.
-- **Visualisers:** add configurable audio-reactive graphics driven by the live audio analyser. **Moji Dance** adds elastic, extruded typography that responds to bass, beats and frequency bands.
+- **Visualisers:** add configurable audio-reactive graphics driven by the live audio analyser. **Moji Dance** adds WebGL-rendered, perspective typography with per-letter rotation, depth, squash and beat response, plus a 4K offscreen render path and a Canvas fallback.
 - **Preview and playback:** scrub and play the composition on a shared scene renderer.
 - **Export:** record the composition through the browser's canvas capture and MediaRecorder APIs, or export a PNG poster.
 - **Settings:** change the theme, reduced-motion behaviour, review local storage usage and explicitly clear Kefe's local data.
