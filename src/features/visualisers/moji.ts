@@ -34,6 +34,8 @@ export const MOJI_VISUALISER: VisualiserRenderer = {
     wobble: 0.7,
     spacing: 1,
     glow: 0.35,
+    tilt: 0.18,
+    camera: 1,
   },
   draw(frame) {
     const { ctx, width, height, audio, time, reduceMotion } = frame;
