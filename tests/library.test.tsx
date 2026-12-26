@@ -28,8 +28,9 @@ describe('footage library', () => {
     expect(await screen.findByRole('heading', { name: 'Visual assets' })).toBeInTheDocument();
     expect(search).toHaveValue('');
 
-    await user.click(screen.getAllByRole('button', { name: 'Footage' })[0]!);
-    expect(screen.getAllByRole('button', { name: 'Footage' })[0]!).toHaveAttribute('aria-pressed', 'true');
+    const sectionFilters = within(screen.getByRole('group', { name: 'Section' }));
+    await user.click(sectionFilters.getByRole('button', { name: 'Footage' }));
+    expect(sectionFilters.getByRole('button', { name: 'Footage' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.queryByRole('heading', { name: 'Live pages' })).not.toBeInTheDocument();
   });
 
@@ -72,7 +73,7 @@ describe('footage library', () => {
     expect(within(region).queryByText(/search on pexels/i)).not.toBeInTheDocument();
   });
 
-  it('opens a detailed view with specs, honest links and related entries', async () => {
+  it('opens a detailed view with specs and honest links', async () => {
     const user = userEvent.setup();
     render(<App />);
     await screen.findByRole('heading', { level: 1, name: 'Footage library' });
