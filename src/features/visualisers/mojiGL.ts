@@ -105,13 +105,13 @@ function getPipeline(gl: GL): Pipeline | null {
   return pipeline;
 }
 
-function splitGlyphs(value: string): string[] {
+export function splitMojiGlyphs(value: string): string[] {
   const IntlWithSegmenter = Intl as typeof Intl & { Segmenter?: new (locale?: string, options?: { granularity: 'grapheme' }) => { segment(input: string): Iterable<{ segment: string }> } };
   if (IntlWithSegmenter.Segmenter) {
     const segmenter = new IntlWithSegmenter.Segmenter(undefined, { granularity: 'grapheme' });
     return Array.from(segmenter.segment(value), (part) => part.segment);
   }
-  return [...value];
+  return value.match(/\P{M}\p{M}*|\p{M}+/gu) ?? [...value];
 }
 
 function colour(hex: string): [number, number, number] {
@@ -209,7 +209,7 @@ export function drawMojiWebGL(frame: FrameBase): boolean {
     gl.disable(gl.DEPTH_TEST);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    const chars = splitGlyphs(text);
+    const chars = splitMojiGlyphs(text);
     const glyphs = chars.map((char) => glyphTexture(gl, p, char, font));
     const valid = glyphs.map((glyph) => glyph ?? { texture: null, width: 0.5 });
     const widths = valid.map((glyph) => glyph.width * spacing);
