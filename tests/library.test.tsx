@@ -21,7 +21,7 @@ describe('footage library', () => {
     const search = screen.getByLabelText('Search footage collections');
     await user.type(search, 'rain');
     expect(await screen.findByRole('heading', { name: 'Live pages' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Footage' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Footage' })).toBeInTheDocument();
 
     const reset = screen.getAllByRole('button', { name: 'Reset filters' })[0]!;
     await user.click(reset);
@@ -77,7 +77,7 @@ describe('footage library', () => {
     render(<App />);
     await screen.findByRole('heading', { level: 1, name: 'Footage library' });
 
-    await user.click(screen.getByRole('button', { name: 'View details about Rainforest Rainforest Rain' }));
+    await user.click(screen.getByRole('button', { name: 'View details about Rainforest Rain' }));
     const dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByRole('heading', { name: 'Rainforest Rain' })).toBeInTheDocument();
     expect(within(dialog).getByText('8s loop')).toBeInTheDocument();
@@ -140,7 +140,8 @@ describe('footage library', () => {
 
     await waitFor(async () => {
       const saved = await repository.get(existing.id);
-      expect(saved?.background.id).toBe('synthwave-horizon');
+      expect(saved?.background.id).toBe('motion-loop');
+      expect(saved?.background.config.loop).toBe('rainforest-rain');
     });
   });
 
@@ -185,8 +186,8 @@ describe('footage library', () => {
     render(<App />);
     await screen.findByRole('heading', { level: 1, name: 'Footage library' });
 
-    await user.click(screen.getByRole('button', { name: 'Live pages' }));
-    const region = screen.getByRole('region', { name: 'Live pages' });
+    await user.click(screen.getByRole('button', { name: 'Footage' }));
+    const region = screen.getByRole('region', { name: 'Footage' });
     const startButtons = within(region).getAllByRole('button', { name: /start a project with this background/i });
     expect(startButtons).toHaveLength(1);
     await user.click(startButtons[0]!);
