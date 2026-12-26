@@ -233,7 +233,7 @@ export function drawMojiWebGL(frame: FrameBase): boolean {
           layer * 0.014, [side[0] * shade, side[1] * shade, side[2] * shade],
           1, 0, aspect);
       }
-      drawGlyph(gl, p, glyph, x, y, scale * stretch, rx, ry, rz,
+      drawGlyph(gl, p, glyph, x, y, scale * stretch, squash, rx, ry, rz,
         (layers + 1) * 0.014, faceColour, 1, 1, aspect);
       cursor += widths[index]! * fit;
     });
