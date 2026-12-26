@@ -40,7 +40,10 @@ export function ensureRenderersRegistered(): void {
   for (const renderer of BACKGROUND_RENDERERS) registerBackground(renderer);
   for (const renderer of IMPORTED_VISUALISERS) registerVisualiser(renderer);
   for (const renderer of [...VISUALISER_RENDERERS, ...SUITE_VISUALISERS]) {
-    if (!getVisualiser(renderer.id)) registerVisualiser(renderer, true);
+    if (getVisualiser(renderer.id)) continue;
+    // Moji Dance is a supported, user-selectable visualiser; the remaining
+    // catalogue renderers stay hidden until their library entries are ready.
+    registerVisualiser(renderer, renderer.id !== 'moji-dance');
   }
   done = true;
 }
