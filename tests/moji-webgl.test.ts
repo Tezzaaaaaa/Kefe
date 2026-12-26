@@ -63,7 +63,10 @@ function makeFrame(ctx: CanvasRenderingContext2D): FrameBase {
 
 describe('Moji Dance WebGL renderer', () => {
   it('keeps Samoan macrons and combining marks together as one glyph', () => {
-    expect(splitMojiGlyphs('FA‘ASAMOA ā A\\u0304')).toEqual(['F', 'A', '‘', 'A', 'S', 'A', 'M', 'O', 'A', ' ', 'ā', ' ', 'A\\u0304']);
+    const decomposedMacron = `A${String.fromCharCode(0x0304)}`;
+    expect(splitMojiGlyphs(`FA‘ASAMOA ā ${decomposedMacron}`)).toEqual([
+      'F', 'A', '‘', 'A', 'S', 'A', 'M', 'O', 'A', ' ', 'ā', ' ', decomposedMacron,
+    ]);
   });
 
   afterEach(() => {
