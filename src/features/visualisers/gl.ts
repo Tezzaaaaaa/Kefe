@@ -25,7 +25,7 @@ function getSurface(): Surface | null {
     canvas.width = 640;
     canvas.height = 360;
     const gl = (canvas.getContext('webgl', {
-      alpha: false,
+      alpha: true,
       antialias: false,
       depth: true,
       preserveDrawingBuffer: true,
@@ -145,12 +145,15 @@ export function drawGL(
   frame: FrameBase,
   render: (gl: GL, width: number, height: number) => void,
   opacity = 1,
+  maxWidth = 1920,
+  maxHeight = 1080,
+  clearColour: [number, number, number, number] = [0, 0, 0, 1],
 ): boolean {
   const stage = getSurface();
   if (!stage) return false;
   const { gl, canvas } = stage;
-  const width = Math.max(2, Math.min(1920, Math.round(frame.width)));
-  const height = Math.max(2, Math.min(1080, Math.round(frame.height)));
+  const width = Math.max(2, Math.min(maxWidth, Math.round(frame.width)));
+  const height = Math.max(2, Math.min(maxHeight, Math.round(frame.height)));
   if (canvas.width !== width || canvas.height !== height) {
     canvas.width = width;
     canvas.height = height;
@@ -158,7 +161,7 @@ export function drawGL(
   try {
     gl.viewport(0, 0, width, height);
     gl.disable(gl.BLEND);
-    gl.clearColor(0, 0, 0, 1);
+    gl.clearColor(clearColour[0], clearColour[1], clearColour[2], clearColour[3]);
     gl.clear(gl.COLOR_BUFFER_BIT);
     render(gl, width, height);
     gl.flush();

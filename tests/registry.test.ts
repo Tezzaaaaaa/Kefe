@@ -95,6 +95,27 @@ describe('renderer catalogue', () => {
     }
   });
 
+
+  it('registers Moji Dance with its complete 3D typography controls', () => {
+    const moji = getVisualiser('moji-dance');
+    expect(moji).not.toBeNull();
+    expect(moji?.name).toBe('Moji Dance');
+    expect(moji?.category).toBe('Typography');
+    expect(moji?.controls.map((control) => control.key)).toEqual([
+      'word', 'baseColor', 'accentColor', 'depth', 'bounce', 'wobble',
+      'spacing', 'glow', 'tilt', 'camera',
+    ]);
+    for (const control of moji!.controls) {
+      expect(moji!.defaultConfig[control.key]).toEqual(control.default);
+    }
+    const audio = createSilentBands();
+    audio.bass = 0.9;
+    audio.beat = 1;
+    audio.level = 0.8;
+    expect(() => moji!.draw(baseFrame({ config: { ...moji!.defaultConfig, word: 'FA‘ASAMOA' }, audio }))).not.toThrow();
+    expect(() => moji!.draw(baseFrame({ config: { ...moji!.defaultConfig }, reduceMotion: true }))).not.toThrow();
+  });
+
   it('returns null for unknown ids rather than throwing', () => {
     expect(getLyricEffect('nope')).toBeNull();
     expect(getBackground('nope')).toBeNull();
