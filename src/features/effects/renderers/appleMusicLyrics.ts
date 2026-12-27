@@ -145,20 +145,26 @@ export const APPLE_MUSIC_LYRICS_EFFECT: LyricRenderer = {
     const size = Math.max(24, Math.min(height * 0.052, (frame.typography.sizePct / 100) * height));
     const lineGap = size * 1.65;
     const focusY = height * 0.235;
-    const elapsed = Math.max(0, time - line.startMs / 1000);
-
-    // Keep the focused lyric in the upper reading position while the full
-    // nearby lyric stack moves upward into place on each line transition.
-    const settle = reduceMotion ? 0 : sampleAppleSpring(elapsed) * lineGap * 0.72;
     const previousLines = line.previousLines ?? (line.previousText ? [line.previousText] : []);
     const nextLines = line.nextLines ?? (line.nextText ? [line.nextText] : []);
+    const lineStart = line.startMs / 1000;
+    const lineEnd = line.endMs / 1000;
+    const transitionStart = Math.max(lineStart, lineEnd - 0.42);
+    const transitionElapsed = time - transitionStart;
+
+    // Predictively scroll the whole lyric stack before the next line begins,
+    // using the same damped spring response as the line-synced reference.
+    const scrollProgress = reduceMotion || !nextLines.length || transitionElapsed <= 0
+      ? 0
+      : Math.max(0, Math.min(1, 1 - sampleAppleSpring(transitionElapsed)));
+    const scrollOffset = scrollProgress * lineGap;
 
     previousLines.slice(0, 5).forEach((text, index) => {
       const distance = index + 1;
       drawAppleLine(
         frame,
         text,
-        focusY - lineGap * distance + settle,
+        focusY - lineGap * distance - scrollOffset,
         size,
         0.5,
         3,
@@ -169,7 +175,7 @@ export const APPLE_MUSIC_LYRICS_EFFECT: LyricRenderer = {
     drawAppleLine(
       frame,
       line.text,
-      focusY + settle,
+      focusY - scrollOffset,
       size,
       1,
       0,
@@ -184,7 +190,7 @@ export const APPLE_MUSIC_LYRICS_EFFECT: LyricRenderer = {
       drawAppleLine(
         frame,
         text,
-        focusY + lineGap * distance + settle,
+        focusY + lineGap * distance - scrollOffset,
         size,
         opacity,
         blur,
