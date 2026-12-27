@@ -213,6 +213,7 @@ export function resolveLyricView(
     history: [],
     previousLines: [],
     nextLines: lines.slice(0, 5).map((entry) => entry.text),
+    nextStartMs: (lines[0]?.startMs ?? 0) + offsetMs,
   };
   if (lines.length === 0) return empty;
 
@@ -223,13 +224,18 @@ export function resolveLyricView(
     else break;
   }
   if (index === -1) {
-    return { ...empty, nextText: lines[0]?.text ?? '' };
+    return { ...empty, nextText: lines[0]?.text ?? '', nextStartMs: starts[0] ?? 0 };
   }
 
   const start = starts[index] ?? 0;
+  const previousLine = lines[index - 1];
   const nextLine = lines[index + 1];
   const naturalEnd = nextLine ? (starts[index + 1] ?? start + 4000) : start + 4000;
   const end = durationMs > start ? Math.min(naturalEnd, Math.max(start + 250, durationMs)) : naturalEnd;
+  const currentWordEndMs = lines[index]?.words?.at(-1)?.endMs;
+  const previousWordEndMs = previousLine?.words?.at(-1)?.endMs;
+  const lineEndMs = currentWordEndMs !== undefined ? currentWordEndMs + offsetMs : end;
+  const previousEndMs = previousWordEndMs !== undefined ? previousWordEndMs + offsetMs : start;
   const span = Math.max(1, end - start);
   const progress = Math.max(0, Math.min(1, (timeMs - start) / span));
 
@@ -248,7 +254,12 @@ export function resolveLyricView(
     previousLines: lines.slice(Math.max(0, index - 5), index).reverse().map((entry) => entry.text),
     nextLines: lines.slice(index + 1, index + 6).map((entry) => entry.text),
     wordProgress: lines[index]?.words?.map((word) => Math.max(0, Math.min(1, (timeMs - (word.startMs + offsetMs)) / Math.max(1, word.endMs - word.startMs)))),
+    wordElapsedMs: lines[index]?.words?.map((word) => timeMs - (word.startMs + offsetMs)),
+    wordDurationMs: lines[index]?.words?.map((word) => Math.max(0, word.endMs - word.startMs)),
     wordTexts: lines[index]?.words?.map((word) => word.text),
+    previousEndMs,
+    lineEndMs,
+    nextStartMs: starts[index + 1] ?? lineEndMs,
     index,
     progress,
     startMs: start,
