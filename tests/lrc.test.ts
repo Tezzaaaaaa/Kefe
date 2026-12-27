@@ -93,7 +93,7 @@ describe('serialisation', () => {
         { text: 'Hello ', startMs: 1_000, endMs: 1_500 },
         { text: 'world!', startMs: 1_500, endMs: 3_000 },
       ],
-    }];
+    }, { id: 'next', text: 'Next', startMs: 3_000 }];
     const parsed = parseLrc(serialiseLrc(timed));
     expect(parsed.lines[0]?.words).toEqual(timed[0]?.words);
   });
