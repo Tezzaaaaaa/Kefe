@@ -5,10 +5,12 @@ import { SIGNATURE_BASE_EFFECTS } from './signature';
 import { SIGNATURE_PREMIUM_EFFECTS } from './premium';
 import { LYRICFX_EFFECTS } from './lyricfx';
 import { CLASSIC_EFFECTS } from './classic';
+import { MARGIN_NOTE_EFFECT } from './marginNote';
 
 /**
  * The complete imported catalogue, in the reference studio's order:
- * Brat, Signature, LyricFX, then Classic.
+ * Brat, Signature, LyricFX, then Classic, plus the treatments rebuilt from
+ * supplied film references.
  */
 export const IMPORTED_EFFECTS: LyricRenderer[] = [
   BRAT_EFFECT,
@@ -17,4 +19,5 @@ export const IMPORTED_EFFECTS: LyricRenderer[] = [
   ...SIGNATURE_PREMIUM_EFFECTS,
   ...LYRICFX_EFFECTS,
   ...CLASSIC_EFFECTS,
+  MARGIN_NOTE_EFFECT,
 ];

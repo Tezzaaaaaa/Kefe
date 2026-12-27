@@ -190,6 +190,9 @@ export function limitVisibleWords(text: string, requestedCount: number, progress
   return words.slice(start, start + count).join(' ');
 }
 
+/** How many past lines a treatment may inspect through `LyricView.history`. */
+const HISTORY_WINDOW = 8;
+
 /** Resolve which line is showing and how far through it playback is. */
 export function resolveLyricView(
   lines: LyricLine[],
@@ -207,6 +210,7 @@ export function resolveLyricView(
     endMs: 0,
     hasLyrics: lines.length > 0,
     upcoming: true,
+    history: [],
   };
   if (lines.length === 0) return empty;
 
@@ -227,10 +231,18 @@ export function resolveLyricView(
   const span = Math.max(1, end - start);
   const progress = Math.max(0, Math.min(1, (timeMs - start) / span));
 
+  const firstHistory = Math.max(0, index - HISTORY_WINDOW);
+  const history = lines.slice(firstHistory, index).map((entry, offset) => ({
+    text: entry.text,
+    startMs: entry.startMs + offsetMs,
+    endMs: (lines[firstHistory + offset + 1]?.startMs ?? entry.startMs + 4000) + offsetMs,
+  }));
+
   return {
     text: lines[index]?.text ?? '',
     previousText: lines[index - 1]?.text ?? '',
     nextText: nextLine?.text ?? '',
+    history,
     index,
     progress,
     startMs: start,

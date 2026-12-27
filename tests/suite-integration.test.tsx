@@ -27,6 +27,7 @@ const EFFECT_IDS = [
   'cyber-hud',
   'anamorphic-streak',
   'lets-boil',
+  'margin-note',
 ];
 
 const VISUALISER_IDS = [
@@ -63,8 +64,8 @@ describe('ported effect and visualiser suites', () => {
     expect(new Set(effects.map((effect) => effect.id)).size).toBe(effects.length);
     expect(new Set(visualisers.map((visualiser) => visualiser.id)).size).toBe(visualisers.length);
 
-    // 103 imported treatments, the six built on GSAP, Acid Glow, Jelly and Ink Bleed.
-    expect(effects).toHaveLength(113);
+    // 104 imported treatments, the six built on GSAP, Acid Glow, Jelly and Ink Bleed.
+    expect(effects).toHaveLength(114);
     expect(effects[0]?.id).toBe('brat');
     expect(effects[0]?.category).toBe('Signature');
     expect(effects.some((effect) => effect.id === 'void' || effect.id === 'script')).toBe(false);

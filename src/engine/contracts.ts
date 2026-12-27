@@ -75,10 +75,23 @@ export interface FrameBase {
   reduceMotion: boolean;
 }
 
+/** One lyric line that has already been sung, as a treatment may need it. */
+export interface LyricHistoryLine {
+  text: string;
+  startMs: number;
+  endMs: number;
+}
+
 export interface LyricView {
   text: string;
   previousText: string;
   nextText: string;
+  /**
+   * Timed text of the lines before the active one, oldest first, capped at a
+   * short window. Treatments that accumulate notes across lines read this;
+   * frames built by hand may leave it out.
+   */
+  history?: LyricHistoryLine[];
   /** Index of the active line, or -1 before the first line. */
   index: number;
   /** Progress through the active line, 0..1. */
