@@ -124,17 +124,8 @@ function drawAppleLine(
     } else {
       // Ordinary LRC is line-synced in am-lyrics, so the complete active
       // phrase changes to primary ink instead of inventing word timestamps.
-      const gradientStart = Math.max(0, drawMetrics.width - drawSize * 0.75);
-      const gradient = ctx.createLinearGradient(drawLeft, 0, drawLeft + drawMetrics.width, 0);
-      gradient.addColorStop(0, typography.color);
-      gradient.addColorStop(Math.min(1, gradientStart / Math.max(1, drawMetrics.width)), typography.color);
-      gradient.addColorStop(1, withAlpha(typography.color, 0));
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(drawLeft, y - drawSize * 0.8, drawMetrics.width, drawSize * 1.4);
-      ctx.clip();
-      drawAppleTrackedText(ctx, fullText, x, baseline, tracking * scale, typography.align, gradient);
-      ctx.restore();
+      ctx.globalAlpha = alpha * easeOutCubic((frame.time - frame.line.startMs / 1000) / 0.7);
+      drawAppleTrackedText(ctx, fullText, x, baseline, tracking * scale, typography.align, typography.color);
     }
   }
 
