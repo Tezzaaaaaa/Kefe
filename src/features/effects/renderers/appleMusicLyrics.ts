@@ -15,6 +15,8 @@ const ACTIVE_ALPHA = 0.85;
 const UPCOMING_ALPHA = 0.3;
 const INACTIVE_ALPHA = 0.175;
 const WORD_FADE_HEIGHT = 0.4;
+const ROW_STAGGER_SECONDS = 0.05;
+const OPACITY_SPRING = { frequency: 10, decay: 5 };
 
 interface SpringParameters {
   frequency: number;
@@ -86,12 +88,12 @@ function drawAppleLine(
 
   const baseline = size * 0.36;
   if (active && frame.line.wordProgress?.length && frame.line.wordTexts?.length === frame.line.wordProgress.length) {
-    // The unsung portion remains visible at the reference's upcoming-word
-    // contrast; a single soft frontier advances across independently timed
-    // segments without resetting at each word boundary.
-    drawTrackedText(ctx, text, 0, baseline, withAlpha(typography.color, UPCOMING_ALPHA / ACTIVE_ALPHA));
+    // The unsung portion remains visible at upcoming-word contrast. Each timed
+    // segment advances the same visual frontier, which pauses cleanly in gaps.
+    const dimRatio = Math.min(opacity, UPCOMING_ALPHA) / Math.max(0.001, opacity);
+    drawTrackedText(ctx, text, 0, baseline, withAlpha(typography.color, dimRatio));
     ctx.filter = 'none';
-    ctx.globalAlpha = ACTIVE_ALPHA;
+    ctx.globalAlpha = opacity;
     let cursor = 0;
     const feather = size * LINE_HEIGHT * WORD_FADE_HEIGHT;
     frame.line.wordTexts.forEach((segment, index) => {
@@ -105,7 +107,7 @@ function drawAppleLine(
         const gradient = ctx.createLinearGradient(cursor, 0, cursor + revealWidth, 0);
         gradient.addColorStop(0, typography.color);
         gradient.addColorStop(Math.min(1, featherStart / Math.max(0.001, revealWidth)), typography.color);
-        gradient.addColorStop(1, withAlpha(typography.color, UPCOMING_ALPHA / ACTIVE_ALPHA));
+        gradient.addColorStop(1, withAlpha(typography.color, dimRatio));
         ctx.save();
         ctx.beginPath();
         ctx.rect(cursor, -size, revealWidth, size * 1.6);
@@ -142,49 +144,51 @@ export const APPLE_MUSIC_LYRICS_EFFECT: LyricRenderer = {
     const focusY = height * 0.3815;
     const previousLines = line.previousLines ?? (line.previousText ? [line.previousText] : []);
     const nextLines = line.nextLines ?? (line.nextText ? [line.nextText] : []);
+
+    // Before the first timestamp the first upcoming row occupies the focus
+    // position, just as the player keeps its first lyric anchored in place.
+    if (line.index < 0) {
+      nextLines.slice(0, 5).forEach((text, index) => {
+        const distance = index;
+        const blur = Math.min(6, (distance + 0.75) * 1.25);
+        drawAppleLine(frame, text, focusY + rowPitch * distance, size,
+          INACTIVE_ALPHA, blur, 0.98);
+      });
+      return;
+    }
+
+    const elapsed = Math.max(0, time - line.startMs / 1000);
     const gapMs = Math.max(0, line.startMs - (line.previousEndMs ?? line.startMs));
     const spring = lineSpringParams(gapMs);
-    const handoffProgress = reduceMotion || line.index <= 0
+    const handoff = (delay: number) => reduceMotion || line.index === 0
       ? 1
-      : springProgress(Math.max(0, time - line.startMs / 1000), spring);
+      : springProgress(elapsed - delay, spring);
+    const opacityProgress = reduceMotion || line.index === 0
+      ? 1
+      : springProgress(elapsed, OPACITY_SPRING);
+    const activeOpacity = INACTIVE_ALPHA + (ACTIVE_ALPHA - INACTIVE_ALPHA) * opacityProgress;
+    const previousOpacity = ACTIVE_ALPHA + (INACTIVE_ALPHA - ACTIVE_ALPHA) * opacityProgress;
 
     previousLines.slice(0, 5).forEach((text, index) => {
       const distance = index + 1;
+      const progress = handoff((previousLines.length - distance) * ROW_STAGGER_SECONDS);
       const blur = Math.min(6, (distance + 0.75) * 1.25);
-      drawAppleLine(
-        frame,
-        text,
-        focusY - rowPitch * (distance - 1 + handoffProgress),
-        size,
-        INACTIVE_ALPHA,
-        blur,
-        0.98,
-      );
+      drawAppleLine(frame, text,
+        focusY - rowPitch * (distance - 1 + progress), size,
+        distance === 1 ? previousOpacity : INACTIVE_ALPHA, blur, 0.98);
     });
 
-    drawAppleLine(
-      frame,
-      line.text,
-      focusY + rowPitch * (1 - handoffProgress),
-      size,
-      ACTIVE_ALPHA,
-      0,
-      1,
-      true,
-    );
+    drawAppleLine(frame, line.text,
+      focusY + rowPitch * (1 - handoff(previousLines.length * ROW_STAGGER_SECONDS)),
+      size, activeOpacity, 0, 1, true);
 
     nextLines.slice(0, 5).forEach((text, index) => {
       const distance = index + 1;
+      const progress = handoff((previousLines.length + distance) * ROW_STAGGER_SECONDS);
       const blur = Math.min(6, (distance + 0.75) * 1.25);
-      drawAppleLine(
-        frame,
-        text,
-        focusY + rowPitch * (distance + 1 - handoffProgress),
-        size,
-        INACTIVE_ALPHA,
-        blur,
-        0.98,
-      );
+      drawAppleLine(frame, text,
+        focusY + rowPitch * (distance + 1 - progress), size,
+        INACTIVE_ALPHA, blur, 0.98);
     });
   },
 };
