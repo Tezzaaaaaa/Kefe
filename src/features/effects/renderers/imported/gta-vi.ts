@@ -1,6 +1,5 @@
 /**
- * Vice City lyric treatment — an original neon-soaked open-world title-card
- * aesthetic inspired by the broad visual language of GTA VI's reveal art.
+ * Neon Glow lyric treatment — animated neon typography on a transparent background.
  * Built entirely in Canvas2D so preview, poster and video export share it.
  */
 import { readNumber, type LyricRenderer } from '@/engine/contracts';
@@ -19,9 +18,9 @@ function gradient(ctx: CanvasRenderingContext2D, width: number, height: number):
 
 const gtaViEffect: LyricRenderer = makeEffect({
   id: 'gta-vi',
-  name: 'Vice City',
+  name: 'Neon Glow',
   category: 'Signature',
-  description: 'Animated lyric typography with a bold white face, layered dark and pink-purple outline, and neon glow on a transparent background.',
+  description: 'Animated neon-sign lyric typography with a breathing pink-purple glow and subtle electrical flicker on a transparent background.',
   font: DISPLAY,
   weight: 900,
   casing: 'lower',
