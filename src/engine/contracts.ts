@@ -103,6 +103,8 @@ export interface LyricView {
   previousEndMs?: number;
   /** End of this vocal, distinct from the next row's start when timed. */
   lineEndMs?: number;
+  /** Start of the following row, when one exists. */
+  nextStartMs?: number;
   /** Index of the active line, or -1 before the first line. */
   index: number;
   /** Progress through the active line, 0..1. */
