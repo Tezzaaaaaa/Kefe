@@ -116,11 +116,21 @@ const bratEffect: LyricRenderer = makeEffect({
       frames.push(words.slice(index, index + wordsPerFrame).join(' '));
     }
 
+    let frameMap: Record<string, Array<{ colour?: string; weight?: number }>> = {};
+    try {
+      const parsed: unknown = JSON.parse(readString(scene.frame.config, 'bratFrameMap', '{}'));
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        frameMap = parsed as Record<string, Array<{ colour?: string; weight?: number }>>;
+      }
+    } catch {
+      frameMap = {};
+    }
+    const lineFrames = Array.isArray(frameMap[String(scene.frame.line.index)]) ? frameMap[String(scene.frame.line.index)]! : [];
     const configuredWeights = sequence(readString(scene.frame.config, 'bratFrameWeights', '1'), '1')
       .map((entry) => Number(entry));
-    const weights = frames.map((_, index) => configuredWeights[index] ?? configuredWeights[configuredWeights.length - 1] ?? 1);
+    const weights = frames.map((_, index) => lineFrames[index]?.weight ?? configuredWeights[index] ?? configuredWeights[configuredWeights.length - 1] ?? 1);
     const { index: frameIndex } = frameAt(scene.frame.line.progress, weights);
-    const paletteName = paletteNames[frameIndex] ?? paletteNames[paletteNames.length - 1] ?? defaultPalette;
+    const paletteName = lineFrames[frameIndex]?.colour ?? paletteNames[frameIndex] ?? paletteNames[paletteNames.length - 1] ?? defaultPalette;
     const palette = PALETTES[paletteName] ?? PALETTES[defaultPalette] ?? PALETTES.green!;
     const text = frames[frameIndex] ?? frames[0] ?? '';
 
