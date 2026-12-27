@@ -18,11 +18,12 @@ import { getLyricEffect } from '@/engine/registries';
 import { TypographyControls } from '@/features/typography/TypographyControls';
 import { createPreset, loadPresets, removePreset, type TypePreset } from '@/features/typography/presets';
 import { RendererControls, TreatmentPicker } from '../Controls';
+import { BratFrameEditor } from '../BratFrameEditor';
 import { useEditor } from '../EditorContext';
 
 export function EffectsStep() {
   ensureRenderersRegistered();
-  const { project, patch } = useEditor();
+  const { project, patch, clock, seek } = useEditor();
   const { toast } = useToast();
   const effects = listLyricEffects();
   const renderer = getLyricEffect(project.effect.id);
@@ -105,6 +106,23 @@ export function EffectsStep() {
               config={project.effect.config}
               onChange={patchConfig}
             />
+            {renderer.id === 'brat' ? (
+              <>
+                <Divider />
+                <BratFrameEditor
+                  lines={project.lyrics.lines}
+                  value={String(project.effect.config.bratFrameMap ?? '{}')}
+                  wordsPerFrame={project.effect.config.bratWordsPerFrame === 'all'
+                    ? Math.max(1, ...project.lyrics.lines.map((line) => line.text.trim().split(/\s+/).filter(Boolean).length))
+                    : Math.max(1, Number(project.effect.config.bratWordsPerFrame ?? 1) || 1)}
+                  defaultColour={String(project.effect.config.bratPalette ?? 'green')}
+                  peaks={clock.peaks}
+                  durationSeconds={clock.duration}
+                  onSeek={seek}
+                  onChange={(value) => patchConfig('bratFrameMap', value)}
+                />
+              </>
+            ) : null}
           </section>
         </>
       ) : null}
