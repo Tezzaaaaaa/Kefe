@@ -99,6 +99,10 @@ export interface LyricView {
   wordProgress?: number[];
   /** Exact text segments paired with wordProgress, including source spacing. */
   wordTexts?: string[];
+  /** End of the previous vocal, used to match the line-handoff spring. */
+  previousEndMs?: number;
+  /** End of this vocal, distinct from the next row's start when timed. */
+  lineEndMs?: number;
   /** Index of the active line, or -1 before the first line. */
   index: number;
   /** Progress through the active line, 0..1. */
