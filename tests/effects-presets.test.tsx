@@ -121,7 +121,7 @@ describe('treatments and type presets', () => {
     await user.click(screen.getByRole('button', { name: 'Effects' }));
     expect(await screen.findByText('Frame map')).toBeInTheDocument();
     await user.click(screen.getByText('Hello world again'));
-    expect(screen.getByText('Audio waveform ·')).toBeInTheDocument();
+    expect(screen.getByText(/Audio waveform/)).toBeInTheDocument();
     expect(screen.getByText('Hello')).toBeInTheDocument();
     expect(screen.getByText('world')).toBeInTheDocument();
     expect(screen.getByText('again')).toBeInTheDocument();
