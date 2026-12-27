@@ -2,9 +2,9 @@
  * Apple Music-style lyric treatment, based on the visual and motion behaviour
  * documented by binimum/am-lyrics (MPL-2.0).
  *
- * Kefe currently stores line-level LRC timestamps only. The progressive wipe
- * therefore uses a proportional word estimate until word-timed lyric data is
- * available; the visual treatment and line focus model remain deterministic.
+ * Supports both line-synced LRC and enhanced LRC with individual word timing.
+ * Line-synced sources highlight the complete active line; timed sources wipe
+ * each word using its own playback interval.
  */
 import type { LyricFrame, LyricRenderer } from '@/engine/contracts';
 import { fontSpec, measureTracked, withAlpha } from '@/engine/text';
