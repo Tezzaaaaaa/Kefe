@@ -68,7 +68,9 @@ describe('ported effect and visualiser suites', () => {
     expect(effects[0]?.id).toBe('brat');
     expect(effects[0]?.category).toBe('Signature');
     expect(effects.some((effect) => effect.id === 'void' || effect.id === 'script')).toBe(false);
-    expect(effects.find((effect) => effect.id === 'cyber-hud')?.category).toBe('LyricFX');
+    expect(effects.find((effect) => effect.id === 'crossfade')?.category).toBe('LyricFX');
+    expect(effects.find((effect) => effect.id === 'typewriter')?.category).toBe('LyricFX');
+    expect(effects.find((effect) => effect.id === 'cyber-hud')?.category).toBe('Signature');
     expect(effects.find((effect) => effect.id === 'lets-boil')?.category).toBe('Classic');
     expect(visualisers.find((visualiser) => visualiser.id === 'fluid-aurora')?.category).toBe('Gradients');
     expect(visualisers.find((visualiser) => visualiser.id === 'plasma-eye')?.category).toBe('Light & Spectrum');
@@ -87,7 +89,7 @@ describe('ported effect and visualiser suites', () => {
 
     await user.clear(screen.getByLabelText('Filter treatments'));
     await user.click(screen.getByRole('button', { name: 'LyricFX' }));
-    expect(await screen.findByText(`34 of ${total} treatments`)).toBeInTheDocument();
+    expect(await screen.findByText(`57 of ${total} treatments`)).toBeInTheDocument();
   });
 
   it('creates a project from a ported visualiser', async () => {
