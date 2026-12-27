@@ -1243,10 +1243,12 @@ const typewriterFill: LyricRenderer = {
     const typeDuration = Math.max(0.35, prepared.lineDuration * 0.82 / Math.max(0.1, speed));
     const progress = frame.reduceMotion ? 1 : clamp01(prepared.elapsed / typeDuration);
     const typedCount = Math.min(totalChars, Math.floor(progress * totalChars));
-    let remaining = typedCount;
+    const alpha = lineAlpha(prepared);
+    let charsBefore = 0;
     let cursor: { x: number; y: number; h: number } | null = null;
 
     ctx.save();
+    ctx.globalAlpha *= alpha;
     // The template is a black vertical poster; this renderer owns that plate.
     ctx.fillStyle = '#080706';
     ctx.fillRect(0, 0, width, height);
@@ -1254,7 +1256,8 @@ const typewriterFill: LyricRenderer = {
     // Low-contrast square pixel grid, matching the template's pixel shader.
     if (pixelGrid > 0.001) {
       const cell = Math.max(5, Math.min(width, height) * 0.012);
-      ctx.globalAlpha = pixelGrid * 0.22;
+      ctx.save();
+      ctx.globalAlpha *= pixelGrid * 0.22;
       ctx.strokeStyle = colour;
       ctx.lineWidth = Math.max(0.5, width * 0.00045);
       for (let x = 0; x <= width; x += cell) {
@@ -1263,13 +1266,12 @@ const typewriterFill: LyricRenderer = {
       for (let y = 0; y <= height; y += cell) {
         ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
       }
-      ctx.globalAlpha = 1;
+      ctx.restore();
     }
 
     lines.forEach((line, index) => {
       const chars = Array.from(line);
-      const visibleCount = Math.max(0, Math.min(chars.length, remaining));
-      remaining -= chars.length;
+      const visibleCount = Math.max(0, Math.min(chars.length, typedCount - charsBefore));
       const visibleText = chars.slice(0, visibleCount).join('');
       const baseline = insetY + rowHeight * (index + 0.5) + fontSize * 0.34;
       const scaleX = scales[index] ?? 1;
@@ -1289,13 +1291,12 @@ const typewriterFill: LyricRenderer = {
         ctx.restore();
       }
 
-      if (remaining <= 0 && visibleCount < chars.length) {
+      if (typedCount <= charsBefore + chars.length) {
         ctx.font = fontSpec(fontSize, weight, stack);
         const typedWidth = measureTracked(ctx, visibleText, tracking).width * scaleX;
         cursor = { x: originX + typedWidth, y: baseline - fontSize * 0.82, h: rowHeight * 0.82 };
-      } else if (remaining <= 0 && index === lines.length - 1 && visibleCount === chars.length) {
-        cursor = null;
       }
+      charsBefore += chars.length;
     });
 
     // A block cursor sits immediately after the last typed glyph.
@@ -1311,7 +1312,7 @@ const typewriterFill: LyricRenderer = {
     if (glow > 0.001 && typedCount > 0) {
       ctx.save();
       ctx.globalCompositeOperation = 'screen';
-      ctx.globalAlpha = Math.min(0.22, glow * 0.12);
+      ctx.globalAlpha *= Math.min(0.22, glow * 0.12) * alpha;
       ctx.shadowColor = colour;
       ctx.shadowBlur = fontSize * glow * 0.5;
       ctx.fillStyle = colour;
