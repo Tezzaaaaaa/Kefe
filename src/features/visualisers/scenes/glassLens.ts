@@ -134,7 +134,7 @@ export const glassLens = makeEffect({
       gl.uniform1f(uni('uGrn'), value('grain'));
       gl.uniform1f(uni('uTim'), time + energy * 0.6);
       gl.uniform1f(uni('uMot'), 1 + energy * 0.9);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
     });
   },
 });
