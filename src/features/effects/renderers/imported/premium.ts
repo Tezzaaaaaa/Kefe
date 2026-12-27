@@ -86,7 +86,7 @@ function drawAll(
 const typewriter: LyricRenderer = makeEffect({
   id: 'typewriter',
   name: 'Typewriter',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Character-by-character premium typing with a blinking caret.',
   font: DISPLAY,
   weight: 700,
@@ -118,7 +118,7 @@ const typewriter: LyricRenderer = makeEffect({
 const liquidMask: LyricRenderer = makeEffect({
   id: 'liquid-mask',
   name: 'Liquid Mask',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Vertical clip-path wipe that rises and un-squashes the line into place.',
   font: DISPLAY,
   weight: 700,
@@ -147,7 +147,7 @@ const liquidMask: LyricRenderer = makeEffect({
 const editorial: LyricRenderer = makeEffect({
   id: 'editorial',
   name: 'Editorial',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Word-by-word editorial stagger with a soft upward slide.',
   font: DISPLAY,
   weight: 700,
@@ -174,7 +174,7 @@ const editorial: LyricRenderer = makeEffect({
 const cinematic3d: LyricRenderer = makeEffect({
   id: 'cinematic-3d',
   name: 'Cinematic 3D',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Rotating isometric 3D type with an extruded silver shadow and cinematic settle.',
   font: DISPLAY,
   weight: 700,
@@ -221,7 +221,7 @@ const cinematic3d: LyricRenderer = makeEffect({
 const flip: LyricRenderer = makeEffect({
   id: 'flip',
   name: 'Flip',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Per-line 3D flip reveal around the horizontal axis.',
   font: DISPLAY,
   weight: 700,
@@ -252,7 +252,7 @@ const flip: LyricRenderer = makeEffect({
 const lineSlide: LyricRenderer = makeEffect({
   id: 'line-slide',
   name: 'Line Slide',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Broadcast-style lines sliding up out of individual masks.',
   font: DISPLAY,
   weight: 700,
@@ -285,7 +285,7 @@ const lineSlide: LyricRenderer = makeEffect({
 const lightSweep: LyricRenderer = makeEffect({
   id: 'light-sweep',
   name: 'Light Sweep',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Continuous horizontal light sweep across brushed-silver type.',
   font: DISPLAY,
   weight: 700,
@@ -316,7 +316,7 @@ const lightSweep: LyricRenderer = makeEffect({
 const elastic: LyricRenderer = makeEffect({
   id: 'elastic',
   name: 'Elastic',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Bouncing word entry with a spring overshoot from above.',
   font: DISPLAY,
   weight: 700,
@@ -343,7 +343,7 @@ const elastic: LyricRenderer = makeEffect({
 const bloom: LyricRenderer = makeEffect({
   id: 'bloom',
   name: 'Bloom',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Radial scale with a defocus bloom resolving into sharp atmosphere.',
   font: DISPLAY,
   weight: 700,
@@ -373,7 +373,7 @@ const bloom: LyricRenderer = makeEffect({
 const curtain: LyricRenderer = makeEffect({
   id: 'curtain',
   name: 'Curtain',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Two-panel curtain sliding open from the centre.',
   font: DISPLAY,
   weight: 700,
@@ -401,7 +401,7 @@ const curtain: LyricRenderer = makeEffect({
 const blinds: LyricRenderer = makeEffect({
   id: 'blinds',
   name: 'Blinds',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Venetian slat reveal; each line opens vertically from its top edge.',
   font: DISPLAY,
   weight: 700,
@@ -432,7 +432,7 @@ const blinds: LyricRenderer = makeEffect({
 const iris: LyricRenderer = makeEffect({
   id: 'iris',
   name: 'Iris',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Circular iris wipe that opens from the centre of the line.',
   font: DISPLAY,
   weight: 700,
@@ -459,7 +459,7 @@ const iris: LyricRenderer = makeEffect({
 const diagonal: LyricRenderer = makeEffect({
   id: 'diagonal-wipe',
   name: 'Diagonal Wipe',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Angled polygon clip reveal that travels across the frame.',
   font: DISPLAY,
   weight: 700,
@@ -491,7 +491,7 @@ const diagonal: LyricRenderer = makeEffect({
 const windowPane: LyricRenderer = makeEffect({
   id: 'window-pane',
   name: 'Window Pane',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Rectangular aperture opening from a narrow letterbox to full frame.',
   font: DISPLAY,
   weight: 700,
@@ -520,7 +520,7 @@ const windowPane: LyricRenderer = makeEffect({
 const rollUp: LyricRenderer = makeEffect({
   id: 'roll-up',
   name: 'Roll-Up',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Bottom-to-top roll entrance inside a tight mask.',
   font: DISPLAY,
   weight: 700,
@@ -544,7 +544,7 @@ const rollUp: LyricRenderer = makeEffect({
 const peel: LyricRenderer = makeEffect({
   id: 'peel',
   name: 'Peel',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'A dark cover peels away from the top-left like a sticker.',
   font: DISPLAY,
   weight: 700,
@@ -574,7 +574,7 @@ const peel: LyricRenderer = makeEffect({
 const sliceOpen: LyricRenderer = makeEffect({
   id: 'slice-open',
   name: 'Slice Open',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Per-line horizontal scale reveal from the left edge.',
   font: DISPLAY,
   weight: 700,
@@ -600,7 +600,7 @@ const sliceOpen: LyricRenderer = makeEffect({
 const glide: LyricRenderer = makeEffect({
   id: 'glide-mask',
   name: 'Glide Mask',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Clipped side-glide entrance from the left.',
   font: DISPLAY,
   weight: 700,
@@ -629,7 +629,7 @@ const glide: LyricRenderer = makeEffect({
 const blurResolve: LyricRenderer = makeEffect({
   id: 'blur-resolve',
   name: 'Blur Resolve',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Defocus-to-focus with a tracking collapse from wide to tight.',
   font: DISPLAY,
   weight: 700,
@@ -656,7 +656,7 @@ const blurResolve: LyricRenderer = makeEffect({
 const wave: LyricRenderer = makeEffect({
   id: 'wave',
   name: 'Wave',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Continuous per-character sine wave that never settles.',
   font: DISPLAY,
   weight: 700,
@@ -680,7 +680,7 @@ const wave: LyricRenderer = makeEffect({
 const scramble: LyricRenderer = makeEffect({
   id: 'scramble',
   name: 'Scramble',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Glyph swap that locks left to right from a field of noise characters.',
   font: MONO,
   weight: 700,
@@ -722,7 +722,7 @@ const scramble: LyricRenderer = makeEffect({
 const tracking: LyricRenderer = makeEffect({
   id: 'tracking',
   name: 'Tracking',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Wide-to-tight letter spacing landing on the final line.',
   font: DISPLAY,
   weight: 700,
@@ -744,7 +744,7 @@ const tracking: LyricRenderer = makeEffect({
 const kerning: LyricRenderer = makeEffect({
   id: 'kerning-breath',
   name: 'Kerning Breath',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Continuous weight and tracking breath that makes the word feel alive.',
   font: DISPLAY,
   weight: 700,
@@ -769,7 +769,7 @@ const kerning: LyricRenderer = makeEffect({
 const centerStagger: LyricRenderer = makeEffect({
   id: 'center-stagger',
   name: 'Center Stagger',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Per-character rise that travels outward from the centre.',
   font: DISPLAY,
   weight: 700,
@@ -798,7 +798,7 @@ const centerStagger: LyricRenderer = makeEffect({
 const fallDown: LyricRenderer = makeEffect({
   id: 'fall-down',
   name: 'Fall Down',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Gravity drop with a slight rotation, landing character by character.',
   font: DISPLAY,
   weight: 700,
@@ -825,7 +825,7 @@ const fallDown: LyricRenderer = makeEffect({
 const riseUp: LyricRenderer = makeEffect({
   id: 'rise-up',
   name: 'Rise Up',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Floating rise from below with a staggered, weightless settle.',
   font: DISPLAY,
   weight: 700,
@@ -852,7 +852,7 @@ const riseUp: LyricRenderer = makeEffect({
 const scatter: LyricRenderer = makeEffect({
   id: 'scatter',
   name: 'Scatter',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Random per-word scatter-in with rotation and scale, resolving into a line.',
   font: DISPLAY,
   weight: 700,
@@ -891,7 +891,7 @@ const scatter: LyricRenderer = makeEffect({
 const cylinder: LyricRenderer = makeEffect({
   id: 'cylinder',
   name: 'Cylinder',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Per-character rotation on a cylinder axis, opening from the centre.',
   font: DISPLAY,
   weight: 700,
@@ -918,7 +918,7 @@ const cylinder: LyricRenderer = makeEffect({
 const depthEcho: LyricRenderer = makeEffect({
   id: 'depth-echo',
   name: 'Depth Echo',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Receding blur-trail copies that expand and dissolve behind the lyric.',
   font: DISPLAY,
   weight: 700,
@@ -947,7 +947,7 @@ const depthEcho: LyricRenderer = makeEffect({
 const converge: LyricRenderer = makeEffect({
   id: 'converge',
   name: 'Converge',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Words arriving from opposing edges and meeting on the centre line.',
   font: DISPLAY,
   weight: 700,
@@ -974,7 +974,7 @@ const converge: LyricRenderer = makeEffect({
 const tumble: LyricRenderer = makeEffect({
   id: '3d-tumble',
   name: '3D Tumble',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Multi-axis 3D tumble-in with a scale and rotation settle.',
   font: DISPLAY,
   weight: 700,
@@ -1001,7 +1001,7 @@ const tumble: LyricRenderer = makeEffect({
 const parallax: LyricRenderer = makeEffect({
   id: 'parallax',
   name: 'Parallax',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Layered depth drift; copies separate and fade to create parallax.',
   font: DISPLAY,
   weight: 700,
@@ -1029,7 +1029,7 @@ const parallax: LyricRenderer = makeEffect({
 const holographic: LyricRenderer = makeEffect({
   id: 'holographic',
   name: 'Holographic',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Iridescent multi-stop gradient sweeping across the glyphs.',
   font: DISPLAY,
   weight: 700,
@@ -1135,7 +1135,7 @@ const neonGlow: LyricRenderer = makeEffect({
 const liquidFill: LyricRenderer = makeEffect({
   id: 'liquid-fill',
   name: 'Liquid Fill',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'White liquid rising through the glyphs from baseline to cap height.',
   font: DISPLAY,
   weight: 700,
@@ -1176,7 +1176,7 @@ const liquidFill: LyricRenderer = makeEffect({
 const goldFoil: LyricRenderer = makeEffect({
   id: 'gold-foil',
   name: 'Gold Foil',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Metallic gold gradient sweeping across deep, high-contrast glyphs.',
   font: SERIF,
   weight: 700,
@@ -1211,7 +1211,7 @@ const goldFoil: LyricRenderer = makeEffect({
 const aurora: LyricRenderer = makeEffect({
   id: 'aurora',
   name: 'Aurora',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Slow four-colour gradient drift, green through violet and rose.',
   font: DISPLAY,
   weight: 700,
@@ -1243,7 +1243,7 @@ const aurora: LyricRenderer = makeEffect({
 const spotlight: LyricRenderer = makeEffect({
   id: 'spotlight',
   name: 'Spotlight',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'A roaming radial light that ignites the glyphs as it passes.',
   font: DISPLAY,
   weight: 700,
@@ -1276,7 +1276,7 @@ const spotlight: LyricRenderer = makeEffect({
 const splitFlap: LyricRenderer = makeEffect({
   id: 'split-flap',
   name: 'Split-Flap',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Airport-board flap letters rotating down into place with overshoot.',
   font: DISPLAY,
   weight: 700,
@@ -1304,7 +1304,7 @@ const splitFlap: LyricRenderer = makeEffect({
 const marquee: LyricRenderer = makeEffect({
   id: 'marquee',
   name: 'Marquee',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Infinite horizontal ticker of the lyric, scrolling at a constant rate.',
   font: DISPLAY,
   weight: 700,
@@ -1336,7 +1336,7 @@ const marquee: LyricRenderer = makeEffect({
 const splitReveal: LyricRenderer = makeEffect({
   id: 'split-reveal',
   name: 'Split Reveal',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Opposing scaleX split from the centre, each half opening outward.',
   font: DISPLAY,
   weight: 700,
@@ -1367,7 +1367,7 @@ const splitReveal: LyricRenderer = makeEffect({
 const scalePunch: LyricRenderer = makeEffect({
   id: 'scale-punch',
   name: 'Scale Punch',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Impact snap from 150% to full size with a short recoil.',
   font: DISPLAY,
   weight: 700,
@@ -1389,7 +1389,7 @@ const scalePunch: LyricRenderer = makeEffect({
 const beatPulse: LyricRenderer = makeEffect({
   id: 'beat-pulse',
   name: 'Beat Pulse',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Rhythmic scale pulse on the musical beat with a soft glow.',
   font: DISPLAY,
   weight: 700,
@@ -1415,7 +1415,7 @@ const beatPulse: LyricRenderer = makeEffect({
 const skewSlide: LyricRenderer = makeEffect({
   id: 'skew-slide',
   name: 'Skew Slide',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Angled skew-slide entrance that straightens as it lands.',
   font: DISPLAY,
   weight: 700,
@@ -1440,7 +1440,7 @@ const skewSlide: LyricRenderer = makeEffect({
 const odometer: LyricRenderer = makeEffect({
   id: 'odometer',
   name: 'Odometer',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Mechanical digit roll, each wheel locking into the lyric character.',
   font: MONO,
   weight: 700,
@@ -1478,7 +1478,7 @@ const odometer: LyricRenderer = makeEffect({
 const spiral: LyricRenderer = makeEffect({
   id: 'spiral',
   name: 'Spiral',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Per-character spiral entrance with rotation, translation and scale.',
   font: DISPLAY,
   weight: 700,
