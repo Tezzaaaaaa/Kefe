@@ -70,7 +70,7 @@ function drawAppleLine(
   scale: number,
   active = false,
 ): void {
-  const { ctx, width, height, typography } = frame;
+  const { ctx, width, typography } = frame;
   if (!text) return;
 
   ctx.save();
