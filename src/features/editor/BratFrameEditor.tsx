@@ -125,7 +125,7 @@ export function BratFrameEditor({
                       const colour = setting.colour ?? defaultColour;
                       const swatch = ({ green: "#8ace00", black: "#000000", white: "#ffffff", pink: "#ff006e", pumpkin: "#ff6b35" } as Record<string, string>)[colour] ?? "#8ace00";
                       return (
-                        <button key={frameIndex} type="button" title={`${frame} · ${((weights[frameIndex] ?? 1) / totalWeight * (endSeconds - startSeconds)).toFixed(2)}s`} onClick={() => onSeek(startSeconds + weights.slice(0, frameIndex).reduce((sum, weight) => sum + weight, 0) / totalWeight * (endSeconds - startSeconds))} className="min-w-0 border-r border-black/15 px-1 text-[9px] font-semibold text-black/80 last:border-r-0" style={{ flex: `${weights[frameIndex] ?? 1} 1 0%`, backgroundColor: swatch }}>
+                        <button key={frameIndex} type="button" title={`${frame} · ${((weights[frameIndex] ?? 1) / totalWeight * (endSeconds - startSeconds)).toFixed(2)}s`} onClick={() => onSeek(startSeconds + weights.slice(0, frameIndex).reduce((sum, weight) => sum + weight, 0) / totalWeight * (endSeconds - startSeconds))} className="min-w-0 border-r border-black/15 px-1 text-[9px] font-semibold text-black/80 last:border-r-0" style={{ flex: `${weights[frameIndex] ?? 1} 1 0%`, backgroundColor: swatch, color: colour === "black" ? "#ffffff" : "#000000" }}>
                           <span className="block truncate">{frame}</span>
                         </button>
                       );
