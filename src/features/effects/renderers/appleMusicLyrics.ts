@@ -169,7 +169,7 @@ export const APPLE_MUSIC_LYRICS_EFFECT: LyricRenderer = {
         const distance = index;
         const blur = Math.min(6, (distance + 0.75) * 1.25);
         drawAppleLine(frame, text, focusY + rowPitch * distance, size,
-          INACTIVE_ALPHA, blur, 0.98);
+          INACTIVE_ALPHA, blur, 1);
       });
       return;
     }
