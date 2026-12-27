@@ -92,25 +92,21 @@ function drawAppleLine(
   drawAppleTrackedText(ctx, fullText, x, baseline, tracking * scale, typography.align, withAlpha(colour, 0.35));
 
   if (active) {
-    // Apple Music's active syllables wipe from secondary ink to primary ink.
-    // The source project has per-word timestamps; line-only LRC is distributed
-    // evenly here rather than pretending those word timestamps exist.
-    const progress = Math.max(0, Math.min(1, frame.line.progress));
-    const targetWords = progress * words.length;
-    const completeWords = Math.floor(targetWords);
-    const partialWord = targetWords - completeWords;
-    const activeText = words.slice(0, completeWords).join(' ');
-    let activeWidth = 0;
-    if (activeText) activeWidth = measureTracked(ctx, activeText, tracking * scale).width;
-    if (completeWords > 0 && completeWords < words.length) {
-      const separator = measureTracked(ctx, ' ', tracking * scale).width;
-      const currentWord = words[completeWords] ?? '';
-      const currentWidth = measureTracked(ctx, currentWord, tracking * scale).width;
-      activeWidth += separator + currentWidth * easeOutCubic(partialWord);
-    } else if (completeWords === words.length) {
-      activeWidth = drawMetrics.width;
+    // Word-timed sources wipe each syllable independently. Ordinary LRC is
+    // line-synced in am-lyrics, so its active line is fully highlighted.
+    const wordProgress = frame.line.wordProgress;
+    let activeWidth = drawMetrics.width;
+    if (wordProgress?.length === words.length) {
+      activeWidth = 0;
+      for (let index = 0; index < words.length; index += 1) {
+        const prefix = words.slice(0, index).join(' ');
+        const prefixWidth = prefix ? measureTracked(ctx, `${prefix} `, tracking * scale).width : 0;
+        const wordWidth = measureTracked(ctx, words[index] ?? '', tracking * scale).width;
+        const progress = Math.max(0, Math.min(1, wordProgress[index] ?? 0));
+        if (progress >= 1) activeWidth = Math.max(activeWidth, prefixWidth + wordWidth);
+        else if (progress > 0) activeWidth = Math.max(activeWidth, prefixWidth + wordWidth * easeOutCubic(progress));
+      }
     }
-
     if (activeWidth > 0.25) {
       const gradientStart = Math.max(0, activeWidth - drawSize * 0.75);
       const gradient = ctx.createLinearGradient(drawLeft, 0, drawLeft + activeWidth, 0);
