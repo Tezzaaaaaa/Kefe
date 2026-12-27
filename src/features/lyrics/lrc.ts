@@ -106,7 +106,7 @@ export function parseLrc(source: string): ParsedLrc {
       const lineEnd = collected[index + 1]?.startMs ?? entry.startMs + 4000;
       const words = entry.words?.map((word, wordIndex, all) => ({
         ...word,
-        endMs: all[wordIndex + 1]?.startMs ?? lineEnd,
+        endMs: all[wordIndex + 1]?.startMs ?? (word.endMs > word.startMs + 1 ? word.endMs : lineEnd),
       }));
       return {
         id: createId('line'),
@@ -124,7 +124,7 @@ export function serialiseLrc(lines: LyricLine[], options: { offsetMs?: number; t
   const header = options.title ? `[ti:${options.title}]\n` : '';
   const offset = options.offsetMs ? `[offset:${Math.round(options.offsetMs)}]\n` : '';
   const body = lines
-    .map((line) => `[${lrcTime(line.startMs)}]${line.words?.length ? line.words.map((word) => `<${lrcTime(word.startMs)}>${word.text}`).join('') : line.text}`)
+    .map((line) => `[${lrcTime(line.startMs)}]${line.words?.length ? line.words.map((word) => `<${lrcTime(word.startMs)}>${word.text}`).join('') + `<${lrcTime(line.words[line.words.length - 1]?.endMs ?? line.startMs)}>` : line.text}`)
     .join('\n');
   return `${header}${offset}${body}\n`;
 }
