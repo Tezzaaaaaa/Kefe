@@ -1290,7 +1290,7 @@ const typewriterFill: LyricRenderer = {
     const progress = frame.reduceMotion ? 1 : clamp01(prepared.elapsed / typeDuration);
     const typedCount = Math.min(totalChars, Math.floor(progress * totalChars));
     let charsBefore = 0;
-    let cursor: { x: number; y: number; h: number } | null = null;
+    const cursor: { current: { x: number; y: number; h: number } | null } = { current: null };
 
     lines.forEach((line, index) => {
       const chars = Array.from(line);
@@ -1314,14 +1314,15 @@ const typewriterFill: LyricRenderer = {
       if (typedCount <= charsBefore + chars.length) {
         paint.font = fontSpec(fontSize, weight, stack);
         const typedWidth = measureTracked(paint, visibleText, tracking).width * scaleX;
-        cursor = { x: insetX + typedWidth, y: baseline - fontSize * 0.82, h: rowHeight * 0.82 };
+        cursor.current = { x: insetX + typedWidth, y: baseline - fontSize * 0.82, h: rowHeight * 0.82 };
       }
       charsBefore += chars.length;
     });
 
-    if (showCursor && cursor && (frame.reduceMotion || (frame.time % 0.8) < 0.4)) {
+    const activeCursor = cursor.current;
+    if (showCursor && activeCursor && (frame.reduceMotion || (frame.time % 0.8) < 0.4)) {
       paint.fillStyle = colour;
-      paint.fillRect(Math.min(width - insetX, cursor.x), cursor.y, Math.max(2, fontSize * 0.075), cursor.h);
+      paint.fillRect(Math.min(width - insetX, activeCursor.x), activeCursor.y, Math.max(2, fontSize * 0.075), activeCursor.h);
     }
     paint.restore();
 
