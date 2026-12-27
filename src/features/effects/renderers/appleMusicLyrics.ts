@@ -152,7 +152,7 @@ export const APPLE_MUSIC_LYRICS_EFFECT: LyricRenderer = {
     const { height, line, time, reduceMotion } = frame;
     if (!line.hasLyrics) return;
 
-    const size = Math.max(24, Math.min(height * 0.052, (frame.typography.sizePct / 100) * height));
+    const size = Math.max(24, Math.min(height * 0.0486, (frame.typography.sizePct / 100) * height));
     const lineGap = size * 1.94;
     const focusY = height * 0.12 + size * 0.44;
     const previousLines = line.previousLines ?? (line.previousText ? [line.previousText] : []);
