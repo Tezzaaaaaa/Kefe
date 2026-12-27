@@ -37,10 +37,9 @@ export function ensureRenderersRegistered(): void {
   for (const renderer of [...IMPORTED_EFFECTS, ...GSAP_EFFECTS, ACID_GLOW_EFFECT, JELLY_EFFECT, INK_BLEED_EFFECT]) registerLyricEffect(renderer);
   // Register the full lyric-treatment catalogue in the Effects Library.
   // Existing registrations keep their original renderer and visibility.
-  for (const renderer of [...CORE_EFFECTS.filter((item) => item.id !== 'apple'), ...EDITORIAL_EFFECTS, ...SIGNATURE_EFFECTS]) {
+  for (const renderer of [...CORE_EFFECTS.map((item) => item.id === 'apple' ? APPLE_MUSIC_LYRICS_EFFECT : item), ...EDITORIAL_EFFECTS, ...SIGNATURE_EFFECTS]) {
     if (!getLyricEffect(renderer.id)) registerLyricEffect(renderer);
   }
-  registerLyricEffect(APPLE_MUSIC_LYRICS_EFFECT);
   for (const renderer of BACKGROUND_RENDERERS) registerBackground(renderer);
   for (const renderer of IMPORTED_VISUALISERS) registerVisualiser(renderer);
   // Register the complete visualiser catalogue in the Visualisers Library.
