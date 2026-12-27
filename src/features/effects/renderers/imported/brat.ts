@@ -1,7 +1,9 @@
 /**
- * Brat lyric treatment — a clean Canvas2D recreation of Bratify's frame-based
- * generator: flat preset colour, lowercase Arial, soft type blur and hard
- * word/phrase cuts timed across the active lyric region.
+ * Brat lyric treatment — frame-based Bratify recreation.
+ *
+ * Each lyric line is split into discrete text frames. Frame boundaries are
+ * deterministic and shared by preview and export; optional weight and colour
+ * sequences let each word/phrase have its own timing and palette.
  */
 import type { LyricRenderer } from '@/engine/contracts';
 import { clamp, drawLine, makeEffect, readNumber, readString, type Scene } from './runtime';
@@ -14,34 +16,58 @@ const PALETTES: Record<string, { background: string; foreground: string }> = {
   pumpkin: { background: '#ff6b35', foreground: '#000000' },
 };
 
+const PRESETS = Object.keys(PALETTES);
+
+function sequence(value: string, fallback: string): string[] {
+  const entries = value.split(/[,,\n]+/).map((entry) => entry.trim().toLowerCase()).filter(Boolean);
+  return entries.length ? entries : [fallback];
+}
+
+function frameAt(progress: number, weights: number[]): { index: number; local: number } {
+  const safe = weights.map((weight) => (Number.isFinite(weight) && weight > 0 ? weight : 1));
+  const total = safe.reduce((sum, weight) => sum + weight, 0);
+  let cursor = clamp(progress) * total;
+  for (let index = 0; index < safe.length; index += 1) {
+    const weight = safe[index] ?? 1;
+    if (cursor < weight || index === safe.length - 1) {
+      return { index, local: clamp(cursor / weight) };
+    }
+    cursor -= weight;
+  }
+  return { index: safe.length - 1, local: 1 };
+}
+
 const bratEffect: LyricRenderer = makeEffect({
   id: 'brat',
   name: 'Brat',
   category: 'Signature',
   description:
-    'The Bratify-style lyric treatment: solid colour fields, lowercase Arial, soft-focus type and word-by-word hard cuts synced to each lyric region.',
+    'Bratify-inspired word-frame lyrics: lowercase soft-focus type, flat colour presets and individually weighted frame timing.',
   font: 'Arial, Helvetica, sans-serif',
   weight: 700,
   casing: 'lower',
   size: 0.19,
-  maxWidth: 0.92,
+  maxWidth: 0.94,
   maxLines: 4,
-  lineHeight: 1.02,
-  tracking: -0.035,
+  lineHeight: 1,
+  tracking: -0.045,
   duration: 4.2,
   controls: [
     {
       key: 'bratPalette',
-      label: 'Colour preset',
+      label: 'Default colour',
       type: 'select',
       default: 'green',
-      options: [
-        { value: 'green', label: 'Classic green' },
-        { value: 'black', label: 'Black' },
-        { value: 'white', label: 'White' },
-        { value: 'pink', label: 'Pink' },
-        { value: 'pumpkin', label: 'Pumpkin' },
-      ],
+      options: PRESETS.map((value) => ({ value, label: value[0]!.toUpperCase() + value.slice(1) })),
+      group: 'Frame styling',
+    },
+    {
+      key: 'bratFrameColours',
+      label: 'Colours per frame',
+      type: 'text',
+      default: 'green',
+      hint: 'Comma-separated presets, in frame order. Example: green, pink, green, black. The last colour repeats.',
+      group: 'Frame styling',
     },
     {
       key: 'bratWordsPerFrame',
@@ -49,54 +75,68 @@ const bratEffect: LyricRenderer = makeEffect({
       type: 'select',
       default: '1',
       options: [
-        { value: '1', label: 'One word' },
+        { value: '1', label: 'One word (Bratify default)' },
         { value: '2', label: 'Two words' },
         { value: '3', label: 'Three words' },
         { value: 'all', label: 'Full line' },
       ],
-      hint: 'Each frame is timed evenly across the active lyric line.',
+      group: 'Frame timing',
+    },
+    {
+      key: 'bratFrameWeights',
+      label: 'Frame timing weights',
+      type: 'text',
+      default: '1',
+      hint: 'Optional comma-separated duration weights. Example: 1, 1.5, 0.75 gives the second frame 50% longer.',
+      group: 'Frame timing',
     },
     {
       key: 'bratBlur',
       label: 'Text blur',
       type: 'slider',
       min: 0,
-      max: 4,
+      max: 5,
       step: 0.1,
-      default: 1.2,
+      default: 1.25,
       format: (value: number) => `${value.toFixed(1)} px`,
+      group: 'Frame styling',
     },
   ],
   draw(scene: Scene) {
     const { ctx, width, height } = scene;
-    const palette = PALETTES[readString(scene.frame.config, 'bratPalette', 'green')] ?? PALETTES.green!;
+    const defaultPalette = readString(scene.frame.config, 'bratPalette', 'green');
+    const paletteNames = sequence(readString(scene.frame.config, 'bratFrameColours', defaultPalette), defaultPalette);
+    const setting = readString(scene.frame.config, 'bratWordsPerFrame', '1');
+    const words = scene.frame.line.text.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length) return;
+
+    const wordsPerFrame = setting === 'all' ? words.length : Math.max(1, Math.min(3, Number(setting) || 1));
+    const frames: string[] = [];
+    for (let index = 0; index < words.length; index += wordsPerFrame) {
+      frames.push(words.slice(index, index + wordsPerFrame).join(' '));
+    }
+
+    const configuredWeights = sequence(readString(scene.frame.config, 'bratFrameWeights', '1'), '1')
+      .map((entry) => Number(entry));
+    const weights = frames.map((_, index) => configuredWeights[index] ?? configuredWeights[configuredWeights.length - 1] ?? 1);
+    const { index: frameIndex } = frameAt(scene.frame.line.progress, weights);
+    const paletteName = paletteNames[frameIndex] ?? paletteNames[paletteNames.length - 1] ?? defaultPalette;
+    const palette = PALETTES[paletteName] ?? PALETTES[defaultPalette] ?? PALETTES.green!;
+    const text = frames[frameIndex] ?? frames[0] ?? '';
+
     ctx.fillStyle = palette.background;
     ctx.fillRect(0, 0, width, height);
 
-    // Bratify uses discrete lyric frames rather than an animated entrance.
-    // Kefe's active lyric progress supplies the timing, so playback and export
-    // stay locked to the composition's existing lyric/audio timeline.
-    const words = scene.lines.join(' ').trim().split(/\s+/).filter(Boolean);
-    if (!words.length) return;
-
-    const setting = readString(scene.frame.config, 'bratWordsPerFrame', '1');
-    const wordsPerFrame = setting === 'all' ? words.length : Math.max(1, Math.min(3, Number(setting) || 1));
-    const frameCount = Math.ceil(words.length / wordsPerFrame);
-    const lineDuration = Math.max(0.3, (scene.frame.line.endMs - scene.frame.line.startMs) / 1000);
-    const holdShare = Math.min(0.75, readNumber(scene.frame.config, 'hold', 0.8) / lineDuration);
-    const activeProgress = clamp(scene.frame.line.progress / Math.max(0.25, 1 - holdShare));
-    const speed = Math.max(0.35, readNumber(scene.frame.config, 'speed', 1));
-    const progress = clamp(activeProgress ** (1 / speed));
-    const frameIndex = Math.min(frameCount - 1, Math.floor(progress * frameCount));
-    const visible = words.slice(frameIndex * wordsPerFrame, (frameIndex + 1) * wordsPerFrame);
-    const text = visible.join(' ');
-    const blur = readNumber(scene.frame.config, 'bratBlur', 1.2);
+    const blur = readNumber(scene.frame.config, 'bratBlur', 1.25);
+    const measured = ctx.measureText(text).width;
+    const fit = measured > width * 0.92 ? (width * 0.92) / measured : 1;
+    const fittedScene = fit < 1 ? { ...scene, sizePx: scene.sizePx * fit, trackingPx: scene.trackingPx * fit } : scene;
 
     ctx.save();
     ctx.filter = blur > 0 ? `blur(${blur.toFixed(2)}px)` : 'none';
-    drawLine(scene, text, width / 2, scene.anchor + scene.sizePx * 0.34, {
+    drawLine(fittedScene, text, width / 2, height / 2 + fittedScene.sizePx * 0.34, {
       fill: palette.foreground,
-      tracking: scene.trackingPx,
+      tracking: fittedScene.trackingPx,
       align: 'center',
     });
     ctx.restore();
