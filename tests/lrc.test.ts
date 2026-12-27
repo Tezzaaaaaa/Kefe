@@ -52,6 +52,17 @@ describe('parseLrc', () => {
     expect(parsed.lines.filter((line) => line.text === 'Chorus')).toHaveLength(2);
   });
 
+  it('parses enhanced LRC word timestamps and assigns word end times', () => {
+    const parsed = parseLrc('[00:01.00]<00:01.00>Hello <00:01.50>world!\\n[00:03.00]Next line');
+    expect(parsed.lines[0]).toMatchObject({
+      text: 'Hello world!',
+      words: [
+        { text: 'Hello ', startMs: 1_000, endMs: 1_500 },
+        { text: 'world!', startMs: 1_500, endMs: 3_000 },
+      ],
+    });
+  });
+
   it('keeps untimed text separate', () => {
     const parsed = parseLrc('A plain line\n[00:01.00]Timed');
     expect(parsed.plain).toEqual(['A plain line']);
@@ -71,6 +82,20 @@ describe('serialisation', () => {
     expect(parsed.lines.map((line) => line.text)).toEqual(['One', 'Two']);
     expect(parsed.lines[0]?.startMs).toBeCloseTo(1_000, -1);
     expect(parsed.lines[1]?.startMs).toBeCloseTo(61_500, -1);
+  });
+
+  it('round-trips enhanced LRC word timings', () => {
+    const timed: LyricLine[] = [{
+      id: 'word-timed',
+      text: 'Hello world!',
+      startMs: 1_000,
+      words: [
+        { text: 'Hello ', startMs: 1_000, endMs: 1_500 },
+        { text: 'world!', startMs: 1_500, endMs: 3_000 },
+      ],
+    }];
+    const parsed = parseLrc(serialiseLrc(timed));
+    expect(parsed.lines[0]?.words).toEqual(timed[0]?.words);
   });
 
   it('writes SRT cues with bounded ends', () => {
@@ -112,6 +137,14 @@ describe('timing operations', () => {
     expect(next[2]?.startMs).toBe(9_000);
     expect(next[1]!.startMs).toBeGreaterThan(2_000);
     expect(next[1]!.startMs).toBeLessThan(9_000);
+  });
+
+  it('shifts word timing with its parent lyric line', () => {
+    const shifted = shiftLyrics([{
+      id: 'timed', text: 'hello', startMs: 1_000,
+      words: [{ text: 'hello', startMs: 1_000, endMs: 1_500 }],
+    }], 250);
+    expect(shifted[0]?.words?.[0]).toEqual({ text: 'hello', startMs: 1_250, endMs: 1_750 });
   });
 
   it('shifts lines without going negative', () => {
