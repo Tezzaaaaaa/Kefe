@@ -79,10 +79,31 @@ const gtaViEffect: LyricRenderer = makeEffect({
       ctx.lineJoin = 'round';
       ctx.miterLimit = 2;
 
-      if (glow > 0) {
-        ctx.shadowColor = `rgba(255,105,173,${0.7 * glow})`;
-        ctx.shadowBlur = scene.sizePx * 0.45 * glow;
+      // Animate the existing Vice City neon treatment like a lit sign:
+      // a slow electrical pulse with a restrained, irregular light flicker.
+      const pulse = scene.reduced ? 1 : 0.82 + 0.18 * (0.5 + 0.5 * Math.sin(scene.t * 2.2));
+      const flicker = scene.reduced ? 1 : 0.94 + 0.06 * Math.sin(scene.t * 17.3) * Math.sin(scene.t * 3.7);
+      const neon = glow * pulse * flicker;
+
+      if (neon > 0) {
+        ctx.save();
+        ctx.globalAlpha *= 0.72 + neon * 0.28;
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = scene.sizePx * 0.235 * outline;
+        ctx.strokeStyle = titleGradient;
+        ctx.shadowColor = `rgba(255, 78, 166, ${0.82 * neon})`;
+        ctx.shadowBlur = scene.sizePx * 1.05 * neon;
+        ctx.strokeText(line, width / 2, baseline);
+
+        ctx.lineWidth = scene.sizePx * 0.15 * outline;
+        ctx.shadowColor = `rgba(255, 151, 211, ${0.9 * neon})`;
+        ctx.shadowBlur = scene.sizePx * 0.42 * neon;
+        ctx.strokeStyle = 'rgba(255, 126, 194, 0.72)';
+        ctx.strokeText(line, width / 2, baseline);
+        ctx.restore();
       }
+
+      ctx.shadowBlur = 0;
       ctx.lineWidth = scene.sizePx * 0.19 * outline;
       ctx.strokeStyle = '#100d22';
       ctx.strokeText(line, width / 2, baseline);
