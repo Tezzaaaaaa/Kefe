@@ -112,6 +112,21 @@ describe('treatments and type presets', () => {
     });
   });
 
+  it('shows the Brat frame map for timed lyrics', async () => {
+    const { user } = await openEffectsStep();
+    await user.click(screen.getByRole('button', { name: 'Lyrics' }));
+    const lyrics = screen.getByLabelText('Lyric text, one line per phrase');
+    await user.type(lyrics, 'Hello world again');
+    await user.click(screen.getByRole('button', { name: 'Apply lyrics' }));
+    await user.click(screen.getByRole('button', { name: 'Effects' }));
+    expect(await screen.findByText('Frame map')).toBeInTheDocument();
+    await user.click(screen.getByText('Hello world again'));
+    expect(screen.getByText('Audio waveform ·')).toBeInTheDocument();
+    expect(screen.getByText('Hello')).toBeInTheDocument();
+    expect(screen.getByText('world')).toBeInTheDocument();
+    expect(screen.getByText('again')).toBeInTheDocument();
+  });
+
   it('resets a treatment to its documented defaults', async () => {
     const { user } = await openEffectsStep();
     await user.click(screen.getByRole('radio', { name: /^Brat/ }));
