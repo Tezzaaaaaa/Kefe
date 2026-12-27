@@ -1181,6 +1181,76 @@ const typewriter: LyricRenderer = {
 };
 
 
+
+/* ---------------------------------------------------------- typewriter fill */
+
+/**
+ * A clean kinetic fill: the complete lyric stays visible as a quiet colour,
+ * while the project text colour writes across it from left to right. The
+ * moving edge is a restrained accent caret; no terminal plate or cursor UI.
+ */
+const typewriterFill: LyricRenderer = {
+  kind: 'lyric',
+  id: 'typewriter-fill',
+  name: 'Typewriter Fill',
+  description:
+    'A smooth left-to-right type fill: muted accent lettering brightens into the project text colour, followed by a fine moving highlight.',
+  category: 'Kinetic',
+  controls: [
+    { key: 'speed', label: 'Fill speed', type: 'slider', min: 0.35, max: 2, step: 0.05, default: 1, format: (v: number) => `${v.toFixed(2)}×` },
+    { key: 'trail', label: 'Edge glow', type: 'slider', min: 0, max: 1, step: 0.01, default: 0.45, format: (v: number) => `${Math.round(v * 100)}%` },
+    { key: 'cursor', label: 'Moving highlight', type: 'switch', default: true },
+  ],
+  defaultConfig: { speed: 1, trail: 0.45, cursor: true },
+  draw(frame) {
+    const prepared = prepareLine(frame, { maxWidthFraction: 0.88, maxLines: 3 });
+    if (!prepared.visible) return;
+    const { ctx, width, typography } = frame;
+    const speed = readNumber(frame.config, 'speed', 1);
+    const trail = readNumber(frame.config, 'trail', 0.45);
+    const cursor = readBoolean(frame.config, 'cursor', true);
+    const alpha = lineAlpha(prepared);
+    const textWidth = blockWidth(frame, prepared);
+    const anchorX = alignmentX(typography.align, width);
+    const left = typography.align === 'center'
+      ? anchorX - textWidth / 2
+      : typography.align === 'right' ? anchorX - textWidth : anchorX;
+    const progress = frame.reduceMotion
+      ? 1
+      : easeOutCubic(clamp01(prepared.elapsed / Math.max(0.3, prepared.lineDuration * 0.78 / Math.max(0.1, speed))));
+    const edgeX = left + textWidth * progress;
+
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+    // The unfilled glyph remains visible, so the animation reads as a fill,
+    // not as text appearing from nothing.
+    drawBlock(frame, prepared, { fill: withAlpha(typography.accentColor, 0.34) });
+
+    if (progress > 0) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(left - 2, prepared.anchor - prepared.layout.totalHeight, Math.max(0, textWidth * progress + 4), prepared.layout.totalHeight * 2);
+      ctx.clip();
+      drawBlock(frame, prepared, {
+        fill: typography.color,
+        glow: trail > 0 ? { colour: withAlpha(typography.accentColor, 0.65), blur: prepared.layout.sizePx * 0.22 * trail } : undefined,
+      });
+      ctx.restore();
+    }
+
+    if (cursor && !frame.reduceMotion && progress > 0 && progress < 1) {
+      const y = prepared.anchor - prepared.layout.totalHeight * 0.56;
+      const h = prepared.layout.totalHeight * 1.12;
+      ctx.globalAlpha *= 0.9;
+      ctx.fillStyle = typography.color;
+      ctx.shadowColor = typography.accentColor;
+      ctx.shadowBlur = prepared.layout.sizePx * 0.3 * trail;
+      ctx.fillRect(edgeX - Math.max(1, prepared.layout.sizePx * 0.012), y, Math.max(1.5, prepared.layout.sizePx * 0.018), h);
+    }
+    ctx.restore();
+  },
+};
+
 /* ------------------------------------------------------------- velvet shadow */
 
 const velvet: LyricRenderer = {
@@ -1259,5 +1329,6 @@ export const SIGNATURE_EFFECTS: LyricRenderer[] = [
   aurora,
   kineticPop,
   typewriter,
+  typewriterFill,
   velvet,
 ];
