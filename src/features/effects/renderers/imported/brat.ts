@@ -5,8 +5,8 @@
  * deterministic and shared by preview and export; optional weight and colour
  * sequences let each word/phrase have its own timing and palette.
  */
-import type { LyricRenderer } from '@/engine/contracts';
-import { clamp, drawLine, makeEffect, readNumber, readString, type Scene } from './runtime';
+import { readNumber, readString, type LyricRenderer } from '@/engine/contracts';
+import { clamp, drawLine, makeEffect, type Scene } from './runtime';
 
 const PALETTES: Record<string, { background: string; foreground: string }> = {
   green: { background: '#8ace00', foreground: '#000000' },
