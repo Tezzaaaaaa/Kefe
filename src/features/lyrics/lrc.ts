@@ -72,7 +72,9 @@ export function parseLrc(source: string): ParsedLrc {
       if (!/^\[[a-z]+:.*\]$/i.test(line)) plain.push(line);
       continue;
     }
+    wordTimestamp.lastIndex = 0;
     const text = rawText.replace(wordTimestamp, '').trim();
+    wordTimestamp.lastIndex = 0;
     if (!text) continue;
 
     const markers = [...rawText.matchAll(wordTimestamp)];
