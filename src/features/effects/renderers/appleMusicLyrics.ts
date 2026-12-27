@@ -11,10 +11,24 @@ import { fontSpec, measureTracked, withAlpha } from '@/engine/text';
 import { nearestWeight } from '@/features/typography/fonts';
 import { easeOutCubic } from '../shared';
 
-function sampleAppleSpring(time: number): number {
+function appleSpringParams(gapSec: number, wordSynced: boolean): { frequency: number; damping: number; lookAheadSec: number } {
+  let frequency = 10;
+  let damping = 9;
+  if (wordSynced) {
+    const clamped = Math.min(0.75, Math.max(0.2, gapSec));
+    const normalised = (clamped - 0.2) / 0.55;
+    const dampingRatio = 0.82 + (1 - normalised) * 0.1;
+    const response = 0.58 + normalised * 0.17;
+    frequency = (2 * Math.PI) / response;
+    damping = dampingRatio * frequency;
+  }
+  const dampingRatio = damping / frequency;
+  const settlingSec = Math.log(1000 / Math.sqrt(1 - dampingRatio * dampingRatio)) / damping;
+  return { frequency, damping, lookAheadSec: settlingSec * 0.58 };
+}
+
+function sampleAppleSpring(time: number, frequency: number, damping: number): number {
   if (time <= 0) return 1;
-  const frequency = 10;
-  const damping = 9;
   const omega = Math.sqrt(frequency * frequency - damping * damping);
   const decay = Math.exp(-damping * time);
   return decay * (Math.cos(omega * time) + (damping / omega) * Math.sin(omega * time));
@@ -152,14 +166,15 @@ export const APPLE_MUSIC_LYRICS_EFFECT: LyricRenderer = {
     const nextLines = line.nextLines ?? (line.nextText ? [line.nextText] : []);
     const lineStart = line.startMs / 1000;
     const lineEnd = line.endMs / 1000;
-    const transitionStart = Math.max(lineStart, lineEnd - 0.42);
+    const spring = appleSpringParams((line.endMs - line.startMs) / 1000, Boolean(line.wordProgress?.length));
+    const transitionStart = Math.max(lineStart, lineEnd - spring.lookAheadSec);
     const transitionElapsed = time - transitionStart;
 
     // Predictively scroll the whole lyric stack before the next line begins,
     // using the same damped spring response as the line-synced reference.
     const scrollProgress = reduceMotion || !nextLines.length || transitionElapsed <= 0
       ? 0
-      : Math.max(0, Math.min(1, 1 - sampleAppleSpring(transitionElapsed)));
+      : Math.max(0, Math.min(1, 1 - sampleAppleSpring(transitionElapsed, spring.frequency, spring.damping)));
     const scrollOffset = scrollProgress * lineGap;
 
     previousLines.slice(0, 5).forEach((text, index) => {
