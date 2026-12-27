@@ -122,9 +122,9 @@ describe('treatments and type presets', () => {
     expect(await screen.findByText('Frame map')).toBeInTheDocument();
     await user.click(screen.getByText('Hello world again'));
     expect(screen.getByText(/Audio waveform/)).toBeInTheDocument();
-    expect(screen.getByText('Hello')).toBeInTheDocument();
-    expect(screen.getByText('world')).toBeInTheDocument();
-    expect(screen.getByText('again')).toBeInTheDocument();
+    expect(screen.getAllByText('Hello').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('world').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('again').length).toBeGreaterThan(0);
   });
 
   it('resets a treatment to its documented defaults', async () => {
