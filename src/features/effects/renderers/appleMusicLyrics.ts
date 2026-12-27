@@ -7,12 +7,33 @@
  * available; the visual treatment and line focus model remain deterministic.
  */
 import type { LyricFrame, LyricRenderer } from '@/engine/contracts';
-import { drawTrackedText, fontSpec, measureTracked, withAlpha } from '@/engine/text';
+import { fontSpec, measureTracked, withAlpha } from '@/engine/text';
 import { nearestWeight } from '@/features/typography/fonts';
 import { easeOutCubic } from './shared';
 
 const APPLE_SYSTEM_STACK =
   '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif';
+
+
+function drawAppleTrackedText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  tracking: number,
+  align: 'left' | 'center' | 'right',
+  fill: string | CanvasGradient,
+): void {
+  const { width, glyphs } = measureTracked(ctx, text, tracking);
+  let cursor = align === 'center' ? x - width / 2 : align === 'right' ? x - width : x;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = fill;
+  for (const glyph of glyphs) {
+    ctx.fillText(glyph, cursor, y);
+    cursor += ctx.measureText(glyph).width + tracking;
+  }
+}
 
 function drawAppleLine(
   frame: LyricFrame,
@@ -41,11 +62,6 @@ function drawAppleLine(
     : typography.align === 'right'
       ? width * 0.88
       : width / 2;
-  const left = typography.align === 'center'
-    ? x - metrics.width / 2
-    : typography.align === 'right'
-      ? x - metrics.width
-      : x;
 
   // Keep the same simple single-line geometry as the native lyric stack.
   // Shrink long phrases rather than introducing title-card line breaks.
@@ -64,15 +80,7 @@ function drawAppleLine(
   if (blur > 0) ctx.filter = `blur(${blur}px)`;
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
-  drawTrackedText(
-    ctx,
-    fullText,
-    typography.align === 'center' ? x : typography.align === 'right' ? x : drawLeft,
-    baseline,
-    tracking * scale,
-    typography.align,
-    withAlpha(colour, 0.36),
-  );
+  drawAppleTrackedText(ctx, fullText, x, baseline, tracking * scale, typography.align, withAlpha(colour, 0.35));
 
   if (active) {
     // Apple Music's active syllables wipe from secondary ink to primary ink.
@@ -106,7 +114,7 @@ function drawAppleLine(
       ctx.clip();
       ctx.globalAlpha = alpha;
       ctx.filter = 'none';
-      drawTrackedText(ctx, fullText, x, baseline, tracking * scale, typography.align, gradient as unknown as string);
+      drawAppleTrackedText(ctx, fullText, x, baseline, tracking * scale, typography.align, gradient);
       ctx.restore();
     }
   }
@@ -143,7 +151,7 @@ export const APPLE_MUSIC_LYRICS_EFFECT: LyricRenderer = {
         line.previousText,
         focusY - lineGap + settle,
         size,
-        0.35,
+        0.5,
         3,
         frame.typography.color,
       );
