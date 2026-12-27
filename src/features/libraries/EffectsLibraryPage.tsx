@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Plus, SlidersHorizontal, Type } from 'lucide-react';
+import { Plus, SlidersHorizontal, Type, GripVertical } from 'lucide-react';
 import { Badge, Button, Card, EmptyState, Input } from '@/design/primitives';
 import { listLyricEffects } from '@/engine/registries';
 import { ensureRenderersRegistered } from '@/features/registry';
@@ -8,25 +8,22 @@ import { RendererThumb } from './RendererThumb';
 import { effectPreviewFrame } from './previewFrames';
 import { useCreateCatalogueProject } from './useCreateCatalogueProject';
 import { CategoryFilter } from './CategoryFilter';
+import { useCatalogueOrder } from './useCatalogueOrder';
 
 const PREVIEW_TYPOGRAPHY = { ...defaultTypography(), sizePct: 7.2, weight: 600 };
 
 export function EffectsLibraryPage() {
   ensureRenderersRegistered();
   const effects = listLyricEffects();
+  const { ordered, move } = useCatalogueOrder(effects, 'kefe.lyric-effects.order.v1');
+  const [draggedId, setDraggedId] = React.useState<string | null>(null);
   const [query, setQuery] = React.useState('');
   const [category, setCategory] = React.useState('all');
   const { create, pending } = useCreateCatalogueProject();
 
-  const categories = React.useMemo(
-    () => [...new Set(effects.map((effect) => effect.category))].sort(),
-    [effects],
-  );
-
-  const visible = effects.filter((effect) => {
-    const matchesQuery = `${effect.name} ${effect.description} ${effect.category}`
-      .toLowerCase()
-      .includes(query.trim().toLowerCase());
+  const categories = React.useMemo(() => [...new Set(effects.map((effect) => effect.category))].sort(), [effects]);
+  const visible = ordered.filter((effect) => {
+    const matchesQuery = `${effect.name} ${effect.description} ${effect.category}`.toLowerCase().includes(query.trim().toLowerCase());
     return matchesQuery && (category === 'all' || effect.category === category);
   });
 
@@ -35,98 +32,38 @@ export function EffectsLibraryPage() {
       <header className="flex flex-col gap-4 border-b border-[var(--border-subtle)] pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="eyebrow">Library</p>
-          <h1 className="mt-1.5 text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
-            Lyric treatments
-          </h1>
+          <h1 className="mt-1.5 text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">Lyric treatments</h1>
           <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)]">
-            Each card is rendered live by the same engine that records your export. Previews use a demo line and
-            default settings — every control is adjustable inside a project. In a project the treatment sits over
-            your visualiser, so both animate together.
+            Each card is rendered live by the same engine that records your export. Previews use a demo line and default settings — every control is adjustable inside a project. In a project the treatment sits over your visualiser, so both animate together.
           </p>
         </div>
-        <div className="relative w-full sm:w-64">
-          <Input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Filter treatments…"
-            aria-label="Filter treatments"
-          />
-        </div>
+        <div className="relative w-full sm:w-64"><Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Filter treatments…" aria-label="Filter treatments" /></div>
       </header>
-
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <CategoryFilter
-          label="Filter treatments by category"
-          categories={categories}
-          value={category}
-          onChange={setCategory}
-        />
-        <p className="text-2xs text-[var(--text-tertiary)]" aria-live="polite">
-          {visible.length} of {effects.length} treatments
-        </p>
+        <CategoryFilter label="Filter treatments by category" categories={categories} value={category} onChange={setCategory} />
+        <p className="text-2xs text-[var(--text-tertiary)]" aria-live="polite">{visible.length} of {effects.length} treatments</p>
       </div>
-
+      <p className="mt-3 flex items-center gap-1.5 text-2xs text-[var(--text-tertiary)]"><GripVertical className="size-3.5" aria-hidden="true" /> Drag cards to set your permanent order. Changes save automatically on this device.</p>
       {visible.length === 0 ? (
-        <EmptyState
-          className="mt-6"
-          icon={<Type className="size-4" aria-hidden="true" />}
-          title="No treatments match"
-          description={`Nothing matches “${query}”. Try another word or category.`}
-          action={
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setQuery('');
-                setCategory('all');
-              }}
-            >
-              Clear filters
-            </Button>
-          }
-        />
+        <EmptyState className="mt-6" icon={<Type className="size-4" aria-hidden="true" />} title="No treatments match" description={`Nothing matches “${query}”. Try another word or category.`} action={<Button variant="secondary" onClick={() => { setQuery(''); setCategory('all'); }}>Clear filters</Button>} />
       ) : (
         <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {visible.map((effect) => (
-            <Card key={effect.id} className="flex min-w-0 flex-col overflow-hidden">
-              <RendererThumb
-                draw={effectPreviewFrame(effect, 0, PREVIEW_TYPOGRAPHY)}
-                label={`${effect.name} treatment preview`}
-                cycle={effect.previewCycle ?? 4}
-              />
-              <div className="flex flex-1 flex-col gap-2 border-t border-[var(--border-subtle)] p-3.5">
-                <div className="flex items-center gap-2">
-                  <h2 className="text-sm font-semibold text-[var(--text-primary)]">{effect.name}</h2>
-                  <Badge tone="outline">{effect.category}</Badge>
+            <div key={effect.id} draggable onDragStart={(event) => { setDraggedId(effect.id); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', effect.id); }} onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; }} onDrop={(event) => { event.preventDefault(); move(draggedId ?? event.dataTransfer.getData('text/plain'), effect.id); setDraggedId(null); }} onDragEnd={() => setDraggedId(null)} className={`min-w-0 cursor-grab active:cursor-grabbing ${draggedId === effect.id ? 'opacity-40' : ''}`}>
+              <Card className="flex min-w-0 flex-col overflow-hidden">
+                <RendererThumb draw={effectPreviewFrame(effect, 0, PREVIEW_TYPOGRAPHY)} label={`${effect.name} treatment preview`} cycle={effect.previewCycle ?? 4} />
+                <div className="flex flex-1 flex-col gap-2 border-t border-[var(--border-subtle)] p-3.5">
+                  <div className="flex items-center gap-2"><GripVertical className="size-3.5 shrink-0 text-[var(--text-tertiary)]" aria-hidden="true" /><h2 className="text-sm font-semibold text-[var(--text-primary)]">{effect.name}</h2><Badge tone="outline">{effect.category}</Badge></div>
+                  <p className="text-xs leading-relaxed text-[var(--text-secondary)]">{effect.description}</p>
+                  <p className="flex items-center gap-1.5 text-2xs text-[var(--text-tertiary)]"><SlidersHorizontal className="size-3" aria-hidden="true" />{effect.controls.length} controls · shared typography</p>
+                  <Button size="sm" variant="secondary" className="mt-auto justify-start" loading={pending === effect.id} onClick={() => void create(effect.id, `${effect.name} study`, { effect: { id: effect.id, config: { ...effect.defaultConfig } } })}><Plus className="size-3.5" aria-hidden="true" />Start a project with this treatment</Button>
                 </div>
-                <p className="text-xs leading-relaxed text-[var(--text-secondary)]">{effect.description}</p>
-                <p className="flex items-center gap-1.5 text-2xs text-[var(--text-tertiary)]">
-                  <SlidersHorizontal className="size-3" aria-hidden="true" />
-                  {effect.controls.length} controls · shared typography
-                </p>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  className="mt-auto justify-start"
-                  loading={pending === effect.id}
-                  onClick={() =>
-                    void create(effect.id, `${effect.name} study`, {
-                      effect: { id: effect.id, config: { ...effect.defaultConfig } },
-                    })
-                  }
-                >
-                  <Plus className="size-3.5" aria-hidden="true" />
-                  Start a project with this treatment
-                </Button>
-              </div>
-            </Card>
+              </Card>
+            </div>
           ))}
         </div>
       )}
-
-      <p className="mt-6 text-2xs leading-relaxed text-[var(--text-tertiary)]">
-        Previews animate on an idle demo signal. In a project, treatments react to the imported track through a
-        live Web Audio analyser.
-      </p>
+      <p className="mt-6 text-2xs leading-relaxed text-[var(--text-tertiary)]">Previews animate on an idle demo signal. In a project, treatments react to the imported track through a live Web Audio analyser.</p>
     </div>
   );
 }
