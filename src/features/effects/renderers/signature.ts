@@ -1245,7 +1245,7 @@ const typewriterFill: LyricRenderer = {
     const typedCount = Math.min(totalChars, Math.floor(progress * totalChars));
     const alpha = lineAlpha(prepared);
     let charsBefore = 0;
-    let cursor: { x: number; y: number; h: number } | null = null;
+    const cursor: { current: { x: number; y: number; h: number } | null } = { current: null };
 
     ctx.save();
     ctx.globalAlpha *= alpha;
@@ -1294,17 +1294,17 @@ const typewriterFill: LyricRenderer = {
       if (typedCount <= charsBefore + chars.length) {
         ctx.font = fontSpec(fontSize, weight, stack);
         const typedWidth = measureTracked(ctx, visibleText, tracking).width * scaleX;
-        cursor = { x: originX + typedWidth, y: baseline - fontSize * 0.82, h: rowHeight * 0.82 };
+        cursor.current = { x: originX + typedWidth, y: baseline - fontSize * 0.82, h: rowHeight * 0.82 };
       }
       charsBefore += chars.length;
     });
 
     // A block cursor sits immediately after the last typed glyph.
-    if (showCursor && cursor && (frame.time % 0.8) < 0.4) {
+    if (showCursor && cursor.current && (frame.time % 0.8) < 0.4) {
       ctx.fillStyle = colour;
       ctx.shadowColor = colour;
       ctx.shadowBlur = glow * fontSize * 0.3;
-      ctx.fillRect(Math.min(width - insetX, cursor.x), cursor.y, Math.max(2, fontSize * 0.075), cursor.h);
+      ctx.fillRect(Math.min(width - insetX, cursor.current.x), cursor.current.y, Math.max(2, fontSize * 0.075), cursor.current.h);
     }
 
     // A final soft bloom around the orange type, without blurring the grid.
