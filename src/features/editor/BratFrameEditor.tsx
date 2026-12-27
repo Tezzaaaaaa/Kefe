@@ -96,8 +96,8 @@ export function BratFrameEditor({
     const right = drag.pairTotal - left;
     const next: FrameMap = { ...frameMap };
     const current = [...(next[String(lineIndex)] ?? [])];
-    current[frameIndex] = { colour: defaultColour, weight: 1, ...current[frameIndex], weight: left };
-    current[frameIndex + 1] = { colour: defaultColour, weight: 1, ...current[frameIndex + 1], weight: right };
+    current[frameIndex] = { colour: defaultColour, ...current[frameIndex], weight: left };
+    current[frameIndex + 1] = { colour: defaultColour, ...current[frameIndex + 1], weight: right };
     next[String(lineIndex)] = current;
     onChange(JSON.stringify(next));
   };
