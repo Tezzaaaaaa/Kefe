@@ -44,6 +44,24 @@ function springProgress(time: number, spring: SpringParameters): number {
   return Math.max(0, Math.min(1, 1 - springPosition(time, spring.frequency, spring.decay)));
 }
 
+function sustainedWordProgress(time: number, response: number): number {
+  if (time <= 0) return 0;
+  const phase = (2 * Math.PI * time) / Math.max(0.001, response);
+  return 1 - (1 + phase) * Math.exp(-phase);
+}
+
+function syllableProgress(time: number): number {
+  if (time <= 0) return 0;
+  if (time >= 2) return 1;
+  return 1 - springPosition(time, Math.sqrt(14), 3.5);
+}
+
+function wordRiseOffset(elapsedMs: number): number {
+  if (elapsedMs <= 0) return 0;
+  if (elapsedMs >= 2000) return -3;
+  return -3 * syllableProgress(elapsedMs / 1000);
+}
+
 function blurEase(time: number): number {
   const progress = Math.max(0, Math.min(1, time / 0.12));
   let low = 0;
