@@ -92,6 +92,9 @@ export interface LyricView {
    * frames built by hand may leave it out.
    */
   history?: LyricHistoryLine[];
+  /** Nearby lyric rows for scroll-stack treatments (nearest first). */
+  previousLines?: string[];
+  nextLines?: string[];
   /** Index of the active line, or -1 before the first line. */
   index: number;
   /** Progress through the active line, 0..1. */
