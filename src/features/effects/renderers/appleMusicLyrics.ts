@@ -59,7 +59,9 @@ function drawAppleLine(
   const stack = frame.fontStack || APPLE_SYSTEM_STACK;
   const tracking = Math.min(0, typography.tracking * size);
   const maxWidth = width * 0.78;
-  const words = text.trim().split(/\s+/).filter(Boolean);
+  const words = active && frame.line.wordTexts?.length
+    ? frame.line.wordTexts
+    : (text.match(/\S+\s*/g) ?? []);
   if (!words.length) return;
 
   ctx.save();
@@ -99,8 +101,8 @@ function drawAppleLine(
     if (wordProgress?.length === words.length) {
       activeWidth = 0;
       for (let index = 0; index < words.length; index += 1) {
-        const prefix = words.slice(0, index).join(' ');
-        const prefixWidth = prefix ? measureTracked(ctx, `${prefix} `, tracking * scale).width : 0;
+        const prefix = words.slice(0, index).join('');
+        const prefixWidth = prefix ? measureTracked(ctx, prefix, tracking * scale).width : 0;
         const wordWidth = measureTracked(ctx, words[index] ?? '', tracking * scale).width;
         const progress = Math.max(0, Math.min(1, wordProgress[index] ?? 0));
         if (progress >= 1) activeWidth = Math.max(activeWidth, prefixWidth + wordWidth);
