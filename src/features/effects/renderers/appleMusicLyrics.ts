@@ -8,7 +8,6 @@
  */
 import type { LyricFrame, LyricRenderer } from '@/engine/contracts';
 import { fontSpec, measureTracked, withAlpha } from '@/engine/text';
-import { nearestWeight } from '@/features/typography/fonts';
 import { easeOutCubic } from '../shared';
 
 function appleSpringParams(gapSec: number, wordSynced: boolean): { frequency: number; damping: number; lookAheadSec: number } {
@@ -35,7 +34,7 @@ function sampleAppleSpring(time: number, frequency: number, damping: number): nu
 }
 
 const APPLE_SYSTEM_STACK =
-  '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif';
+  '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif';
 
 
 function drawAppleTrackedText(
@@ -69,10 +68,10 @@ function drawAppleLine(
   active = false,
 ): void {
   const { ctx, width, height, typography } = frame;
-  const weight = active ? Math.max(600, nearestWeight(typography.familyId, typography.weight)) : 650;
+  const weight = 700;
   const stack = APPLE_SYSTEM_STACK;
   const tracking = Math.min(0, typography.tracking * size);
-  const maxWidth = width * 0.9;
+  const maxWidth = width * 0.7;
   const words = active && frame.line.wordTexts?.length
     ? frame.line.wordTexts
     : (text.match(/\S+\s*/g) ?? []);
@@ -161,7 +160,7 @@ export const APPLE_MUSIC_LYRICS_EFFECT: LyricRenderer = {
 
     const size = Math.max(24, Math.min(height * 0.052, (frame.typography.sizePct / 100) * height));
     const lineGap = size * 1.94;
-    const focusY = height * 0.235;
+    const focusY = height * 0.12 + size * 0.44;
     const previousLines = line.previousLines ?? (line.previousText ? [line.previousText] : []);
     const nextLines = line.nextLines ?? (line.nextText ? [line.nextText] : []);
     const lineStart = line.startMs / 1000;
