@@ -19,7 +19,7 @@ const PALETTES: Record<string, { background: string; foreground: string }> = {
 const PRESETS = Object.keys(PALETTES);
 
 function sequence(value: string, fallback: string): string[] {
-  const entries = value.split(/[,,\n]+/).map((entry) => entry.trim().toLowerCase()).filter(Boolean);
+  const entries = value.split(/[,\n]+/).map((entry) => entry.trim().toLowerCase()).filter(Boolean);
   return entries.length ? entries : [fallback];
 }
 
