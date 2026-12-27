@@ -213,7 +213,7 @@ export function resolveLyricView(
     history: [],
     previousLines: [],
     nextLines: lines.slice(0, 5).map((entry) => entry.text),
-    nextStartMs: starts[0] ?? 0,
+    nextStartMs: (lines[0]?.startMs ?? 0) + offsetMs,
   };
   if (lines.length === 0) return empty;
 
