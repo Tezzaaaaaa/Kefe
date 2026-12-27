@@ -39,4 +39,15 @@ describe('lyric history', () => {
     expect(view.index).toBe(2);
     expect(view.history?.map((entry) => entry.startMs)).toEqual([1500, 2500]);
   });
+
+  it('exposes vocal end and previous vocal end for spring handoffs', () => {
+    const timed: LyricLine[] = [
+      { id: 'a', text: 'first', startMs: 0, words: [{ text: 'first', startMs: 0, endMs: 700 }] },
+      { id: 'b', text: 'second', startMs: 1200, words: [{ text: 'second', startMs: 1200, endMs: 1900 }] },
+    ];
+    const view = resolveLyricView(timed, 100, 1400, 10_000);
+    expect(view.previousEndMs).toBe(800);
+    expect(view.lineEndMs).toBe(2000);
+    expect(view.nextStartMs).toBe(2000);
+  });
 });
