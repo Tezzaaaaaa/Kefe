@@ -254,6 +254,8 @@ export function resolveLyricView(
     previousLines: lines.slice(Math.max(0, index - 5), index).reverse().map((entry) => entry.text),
     nextLines: lines.slice(index + 1, index + 6).map((entry) => entry.text),
     wordProgress: lines[index]?.words?.map((word) => Math.max(0, Math.min(1, (timeMs - (word.startMs + offsetMs)) / Math.max(1, word.endMs - word.startMs)))),
+    wordElapsedMs: lines[index]?.words?.map((word) => timeMs - (word.startMs + offsetMs)),
+    wordDurationMs: lines[index]?.words?.map((word) => Math.max(0, word.endMs - word.startMs)),
     wordTexts: lines[index]?.words?.map((word) => word.text),
     previousEndMs,
     lineEndMs,
