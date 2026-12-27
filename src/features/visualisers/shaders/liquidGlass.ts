@@ -41,4 +41,4 @@ void main(){
  col+=vec3(.68,.88,1.)*(spec*.45+edge)+vec3(.38,.12,.72)*fres*.12;
  col+=vec3(.8,.94,1.)*clamp(length(ripple)*2.,0.,.25)*(.2+treble*.3);
  gl_FragColor=vec4(clamp(col,0.,1.),opacity);
-}
+}`;
