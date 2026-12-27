@@ -97,6 +97,10 @@ export interface LyricView {
   nextLines?: string[];
   /** Per-word progress (0..1), populated only when source timing exists. */
   wordProgress?: number[];
+  /** Elapsed playback time for each timed word, in milliseconds. */
+  wordElapsedMs?: number[];
+  /** Duration of each timed word, in milliseconds. */
+  wordDurationMs?: number[];
   /** Exact text segments paired with wordProgress, including source spacing. */
   wordTexts?: string[];
   /** End of the previous vocal, used to match the line-handoff spring. */
