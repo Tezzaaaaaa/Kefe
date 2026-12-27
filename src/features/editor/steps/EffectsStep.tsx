@@ -20,12 +20,14 @@ import { createPreset, loadPresets, removePreset, type TypePreset } from '@/feat
 import { RendererControls, TreatmentPicker } from '../Controls';
 import { BratFrameEditor } from '../BratFrameEditor';
 import { useEditor } from '../EditorContext';
+import { useCatalogueOrder } from '@/features/libraries/useCatalogueOrder';
 
 export function EffectsStep() {
   ensureRenderersRegistered();
   const { project, patch, clock, seek } = useEditor();
   const { toast } = useToast();
   const effects = listLyricEffects();
+  const { ordered: orderedEffects } = useCatalogueOrder(effects, 'kefe.lyric-effects.order.v1');
   const renderer = getLyricEffect(project.effect.id);
   const [presets, setPresets] = React.useState<TypePreset[]>(() => loadPresets());
   const [presetName, setPresetName] = React.useState('');
@@ -137,7 +139,7 @@ export function EffectsStep() {
         <TreatmentPicker
           label="Lyric treatment"
           value={project.effect.id}
-          items={effects.map((effect) => ({
+          items={orderedEffects.map((effect) => ({
             id: effect.id,
             name: effect.name,
             description: effect.description,
