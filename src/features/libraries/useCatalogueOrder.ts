@@ -27,14 +27,16 @@ export function useCatalogueOrder<T extends Identified>(items: readonly T[], sto
       .concat(items.filter((item) => !savedOrder.includes(item.id)));
   }, [items, savedOrder]);
 
-  const move = React.useCallback((activeId: string, overId: string) => {
+  const move = React.useCallback((activeId: string, overId: string, after = false) => {
     if (!activeId || !overId || activeId === overId) return;
     setSavedOrder((current) => {
       const next = [...current];
       const from = next.indexOf(activeId);
-      const to = next.indexOf(overId);
-      if (from < 0 || to < 0) return current;
-      next.splice(to, 0, ...next.splice(from, 1));
+      if (from < 0 || !next.includes(overId)) return current;
+      next.splice(from, 1);
+      const target = next.indexOf(overId);
+      if (target < 0) return current;
+      next.splice(target + (after ? 1 : 0), 0, activeId);
       localStorage.setItem(storageKey, JSON.stringify(next));
       return next;
     });
