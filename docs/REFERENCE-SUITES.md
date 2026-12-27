@@ -27,6 +27,7 @@ The two source modules are `src/features/effects/renderers/signature.ts` and
 | Title Sequence | Signature | `lyric-effect-suite` · Title sequence | 4.5 s cinematic build with six themes (golden, ice, noir, emerald, crimson, mono): per-letter blur/scale in, RGB split, 380 px rule, sweep flare and grain |
 | Kinetic Pop | Kinetic | `lyric-effects-studio` · #06 | Spring pop per word, nudged by the beat |
 | Typewriter | Kinetic | `lyric-effects-studio` · #07 | Character reveal with a blinking block cursor |
+| Typewriter Fill | Kinetic | Swash Motion · Typewriter Fill | Sequential letter-by-letter writing; each line stretches to full width and lines share the frame height, followed by a nearest-neighbour pixelation pass and a separate bloom pass |
 | Chromatic Split | Optical | `lyric-effects-studio` · #11 | Warm/cool channel passes offset around clean type; separation widens on the beat |
 | Anamorphic Streak | Optical | `lyric-effects-studio` · #31 | Horizontal lens streak with a travelling hot spot and a soft bloom behind the type |
 | Liquid Ink | Atmospheric | `lyric-effects-studio` · #13 | Radial ink clouds drift behind a per-word liquid wobble |
