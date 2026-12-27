@@ -351,8 +351,8 @@ export function LyricsStep() {
             </ul>
             <p className="flex items-start gap-1.5 text-2xs text-[var(--text-tertiary)]">
               <Info className="mt-px size-3 shrink-0" aria-hidden="true" />
-              Click a line to move the playhead. Synced lyrics can be matched automatically through LRCLIB;
-              word-level timing and audio transcription are not part of this build.
+              Click a line to move the playhead. LRCLIB provides line timing; enhanced LRC files can include
+              per-word timestamps for Apple-style highlighting. Audio transcription is not included.
             </p>
           </section>
         </>
