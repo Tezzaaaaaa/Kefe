@@ -4,7 +4,7 @@
  * word/phrase cuts timed across the active lyric region.
  */
 import type { LyricRenderer } from '@/engine/contracts';
-import { clamp, createScene, drawLine, makeEffect, readNumber, readString, type Scene } from './runtime';
+import { clamp, drawLine, makeEffect, readNumber, readString, type Scene } from './runtime';
 
 const PALETTES: Record<string, { background: string; foreground: string }> = {
   green: { background: '#8ace00', foreground: '#000000' },
@@ -68,7 +68,7 @@ const bratEffect: LyricRenderer = makeEffect({
     },
   ],
   draw(scene: Scene) {
-    const { ctx, width, height } = scene;
+    const { ctx, width } = scene;
     const palette = PALETTES[readString(scene.frame.config, 'bratPalette', 'green')] ?? PALETTES.green!;
     ctx.fillStyle = palette.background;
     ctx.fillRect(0, 0, width, height);
