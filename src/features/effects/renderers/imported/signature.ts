@@ -249,7 +249,7 @@ const slamEffect: LyricRenderer = makeEffect({
 const flyEffect: LyricRenderer = makeEffect({
   id: 'fly-through',
   name: 'Fly Through',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Perspective transitions that carry each line through the camera plane with motion blur.',
   font: SURFACE,
   weight: 800,
@@ -302,7 +302,7 @@ const flyEffect: LyricRenderer = makeEffect({
 const crossfadeEffect: LyricRenderer = makeEffect({
   id: 'crossfade',
   name: 'Crossfade',
-  category: 'Signature',
+  category: 'LyricFX',
   description: 'Word-by-word dissolve, with the previous line breathing out beneath the new one.',
   font: SURFACE,
   weight: 800,
