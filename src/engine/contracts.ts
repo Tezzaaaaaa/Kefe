@@ -95,6 +95,8 @@ export interface LyricView {
   /** Nearby lyric rows for scroll-stack treatments (nearest first). */
   previousLines?: string[];
   nextLines?: string[];
+  /** Per-word progress (0..1), populated only when source timing exists. */
+  wordProgress?: number[];
   /** Index of the active line, or -1 before the first line. */
   index: number;
   /** Progress through the active line, 0..1. */
