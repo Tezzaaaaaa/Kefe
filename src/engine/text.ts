@@ -232,12 +232,10 @@ export function resolveLyricView(
   const nextLine = lines[index + 1];
   const naturalEnd = nextLine ? (starts[index + 1] ?? start + 4000) : start + 4000;
   const end = durationMs > start ? Math.min(naturalEnd, Math.max(start + 250, durationMs)) : naturalEnd;
-  const lineEndMs = lines[index]?.words?.at(-1)?.endMs !== undefined
-    ? (lines[index]?.words?.at(-1)?.endMs ?? end) + offsetMs
-    : end;
-  const previousEndMs = previousLine?.words?.at(-1)?.endMs !== undefined
-    ? (previousLine.words.at(-1)?.endMs ?? start - offsetMs) + offsetMs
-    : start;
+  const currentWordEndMs = lines[index]?.words?.at(-1)?.endMs;
+  const previousWordEndMs = previousLine?.words?.at(-1)?.endMs;
+  const lineEndMs = currentWordEndMs !== undefined ? currentWordEndMs + offsetMs : end;
+  const previousEndMs = previousWordEndMs !== undefined ? previousWordEndMs + offsetMs : start;
   const span = Math.max(1, end - start);
   const progress = Math.max(0, Math.min(1, (timeMs - start) / span));
 
