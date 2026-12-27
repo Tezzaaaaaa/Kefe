@@ -119,7 +119,8 @@ const bratEffect: LyricRenderer = makeEffect({
     const defaultPalette = readString(scene.frame.config, 'bratPalette', 'green');
     const paletteNames = sequence(readString(scene.frame.config, 'bratFrameColours', defaultPalette), defaultPalette);
     const setting = readString(scene.frame.config, 'bratWordsPerFrame', '1');
-    const words = scene.frame.line.text.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const casing = readString(scene.frame.config, 'bratCasing', 'lower');
+    const words = scene.frame.line.text.trim().split(/\s+/).filter(Boolean);
     if (!words.length) return;
 
     const wordsPerFrame = setting === 'all' ? words.length : Math.max(1, Math.min(3, Number(setting) || 1));
