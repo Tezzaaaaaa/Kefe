@@ -66,6 +66,7 @@ function drawAppleLine(
   blur: number,
   colour: string,
   active = false,
+  focusProgress = 0,
 ): void {
   const { ctx, width, height, typography } = frame;
   const weight = 700;
@@ -89,7 +90,7 @@ function drawAppleLine(
   if (blur > 0) ctx.filter = `blur(${(blur * height) / 1080}px)`;
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
-  drawAppleTrackedText(ctx, fullText, x, baseline, tracking * scale, 'left', withAlpha(colour, 0.35));
+  drawAppleTrackedText(ctx, fullText, x, baseline, tracking * scale, 'left', withAlpha(colour, 0.35 * (1 - focusProgress)));
 
   if (active) {
     const wordProgress = frame.line.wordProgress;
@@ -125,6 +126,10 @@ function drawAppleLine(
       ctx.globalAlpha = alpha * easeOutCubic((frame.time - frame.line.startMs / 1000) / 0.7);
       drawAppleTrackedText(ctx, fullText, x, baseline, tracking * scale, 'left', typography.color);
     }
+  } else if (focusProgress > 0) {
+    ctx.globalAlpha = alpha * focusProgress;
+    ctx.filter = 'none';
+    drawAppleTrackedText(ctx, fullText, x, baseline, tracking * scale, 'left', typography.color);
   }
 
   ctx.restore();
@@ -187,7 +192,8 @@ export const APPLE_MUSIC_LYRICS_EFFECT: LyricRenderer = {
 
     nextLines.slice(0, 5).forEach((text, index) => {
       const distance = index + 1;
-      const opacity = distance === 1 ? 0.55 : distance === 2 ? 0.5 : distance === 3 ? 0.45 : 0.4;
+      const focusProgress = distance === 1 ? scrollProgress : 0;
+      const opacity = distance === 1 ? 0.55 + 0.45 * scrollProgress : distance === 2 ? 0.5 : distance === 3 ? 0.45 : 0.4;
       const blur = Math.min(4, distance + 1);
       drawAppleLine(
         frame,
@@ -197,6 +203,8 @@ export const APPLE_MUSIC_LYRICS_EFFECT: LyricRenderer = {
         opacity,
         blur,
         frame.typography.color,
+        false,
+        focusProgress,
       );
     });
   },
