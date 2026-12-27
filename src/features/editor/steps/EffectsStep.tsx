@@ -113,7 +113,7 @@ export function EffectsStep() {
                   lines={project.lyrics.lines}
                   value={String(project.effect.config.bratFrameMap ?? '{}')}
                   wordsPerFrame={project.effect.config.bratWordsPerFrame === 'all'
-                    ? Math.max(1, ...project.lyrics.lines.map((line) => line.text.trim().split(/\\s+/).filter(Boolean).length))
+                    ? Math.max(1, ...project.lyrics.lines.map((line) => line.text.trim().split(/\s+/).filter(Boolean).length))
                     : Math.max(1, Number(project.effect.config.bratWordsPerFrame ?? 1) || 1)}
                   defaultColour={String(project.effect.config.bratPalette ?? 'green')}
                   peaks={clock.peaks}
