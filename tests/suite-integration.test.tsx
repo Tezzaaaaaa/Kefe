@@ -17,6 +17,7 @@ function makeRepository() {
 
 const EFFECT_IDS = [
   'brat',
+  'gta-vi',
   'scrawl',
   'bubblegum',
   'spin',
@@ -63,7 +64,7 @@ describe('ported effect and visualiser suites', () => {
     expect(new Set(visualisers.map((visualiser) => visualiser.id)).size).toBe(visualisers.length);
 
     // 103 imported treatments, the six built on GSAP, Acid Glow, Jelly and Ink Bleed.
-    expect(effects).toHaveLength(112);
+    expect(effects).toHaveLength(113);
     expect(effects[0]?.id).toBe('brat');
     expect(effects[0]?.category).toBe('Signature');
     expect(effects.some((effect) => effect.id === 'void' || effect.id === 'script')).toBe(false);
