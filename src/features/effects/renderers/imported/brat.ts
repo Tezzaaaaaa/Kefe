@@ -82,7 +82,11 @@ const bratEffect: LyricRenderer = makeEffect({
     const setting = readString(scene.frame.config, 'bratWordsPerFrame', '1');
     const wordsPerFrame = setting === 'all' ? words.length : Math.max(1, Math.min(3, Number(setting) || 1));
     const frameCount = Math.ceil(words.length / wordsPerFrame);
-    const progress = clamp(scene.frame.line.progress);
+    const lineDuration = Math.max(0.3, (scene.frame.line.endMs - scene.frame.line.startMs) / 1000);
+    const holdShare = Math.min(0.75, readNumber(scene.frame.config, 'hold', 0.8) / lineDuration);
+    const activeProgress = clamp(scene.frame.line.progress / Math.max(0.25, 1 - holdShare));
+    const speed = Math.max(0.35, readNumber(scene.frame.config, 'speed', 1));
+    const progress = clamp(activeProgress ** (1 / speed));
     const frameIndex = Math.min(frameCount - 1, Math.floor(progress * frameCount));
     const visible = words.slice(frameIndex * wordsPerFrame, (frameIndex + 1) * wordsPerFrame);
     const text = visible.join(' ');
