@@ -64,6 +64,7 @@ export function BratFrameEditor({
     trackWidth: number;
     startLeft: number;
     pairTotal: number;
+    totalWeight: number;
   } | null>(null);
 
   const beginBoundaryDrag = (
@@ -83,6 +84,7 @@ export function BratFrameEditor({
       trackWidth,
       startLeft,
       pairTotal: startLeft + startRight,
+      totalWeight: weights.reduce((sum, weight) => sum + weight, 0),
     };
     event.currentTarget.setPointerCapture(event.pointerId);
     event.preventDefault();
@@ -91,7 +93,7 @@ export function BratFrameEditor({
   const moveBoundaryDrag = (event: React.PointerEvent<HTMLButtonElement>, lineIndex: number, frameIndex: number) => {
     const drag = dragRef.current;
     if (!drag || drag.lineIndex !== lineIndex || drag.frameIndex !== frameIndex) return;
-    const delta = ((event.clientX - drag.startX) / drag.trackWidth) * drag.pairTotal;
+    const delta = ((event.clientX - drag.startX) / drag.trackWidth) * drag.totalWeight;
     const left = Math.max(0.25, Math.min(drag.pairTotal - 0.25, drag.startLeft + delta));
     const right = drag.pairTotal - left;
     const next: FrameMap = { ...frameMap };
