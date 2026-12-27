@@ -1273,7 +1273,6 @@ const typewriterFill: LyricRenderer = {
       const visibleText = chars.slice(0, visibleCount).join('');
       const baseline = insetY + rowHeight * (index + 0.5) + fontSize * 0.34;
       const scaleX = scales[index] ?? 1;
-      const lineWidth = availableWidth;
       const originX = insetX;
 
       if (visibleText) {
@@ -1292,7 +1291,7 @@ const typewriterFill: LyricRenderer = {
 
       if (remaining <= 0 && visibleCount < chars.length) {
         ctx.font = fontSpec(fontSize, weight, stack);
-        const typedWidth = measureTracked(ctx, visibleText, tracking) * scaleX;
+        const typedWidth = measureTracked(ctx, visibleText, tracking).width * scaleX;
         cursor = { x: originX + typedWidth, y: baseline - fontSize * 0.82, h: rowHeight * 0.82 };
       } else if (remaining <= 0 && index === lines.length - 1 && visibleCount === chars.length) {
         cursor = null;
