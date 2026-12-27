@@ -94,3 +94,23 @@ Aurora and can be exposed by appending to `auroraPresets`.
   from Google Fonts, with local fallbacks) because the demo's hand-cut look depends on a marker
   face; it also offers "Project typography" to opt out. The demos' other bespoke font families
   were not added.
+
+## Film reference: Margin Note
+
+One treatment was rebuilt from a supplied clip (`ari.gif`, a 44-second excerpt of a lyric video)
+rather than from one of the HTML demos. The reference shows a small monospaced sleeve line —
+`10 we can't be friends (wait for your love)` — pinned in the top-left, and lyrics hand-written
+underneath in a thin warm-white marker: lines accumulate down the frame, each one wiped in from the
+left by a soft pen head, and a retired block breaks up into dust instead of fading out.
+
+| Studio name | Category | Source | Port notes |
+| --- | --- | --- | --- |
+| Margin Note | Signature | `ari.gif` (supplied clip) | `src/features/effects/renderers/imported/marginNote.ts`. Waiting for the Sunrise (Google Fonts, with Caveat and system script fallbacks) is condensed to 86% to match the reference hand's narrow letterforms; the caption is JetBrains Mono at 2.5% of stage height with the reference's tracking. The pen head is a soft `destination-in` gradient sweeping left to right; the dust is a built-in noise-tile set painted with `destination-out`, stepped in eighths, so the dissolve is deterministic and repeated playthroughs match |
+
+The reference's own timing was measured from the GIF frames: rows sit 6.5% of the stage height
+apart, the first row's baseline is a little above centre, the caption sits 2.35 rows above it, and a
+line writes on in roughly 0.9 s. Kefe cannot know where a song's verse ends, so the pad fills to the
+`Notes kept` limit and then scrolls the oldest note off the top as it dusts away, rather than
+clearing a whole block the way the reference does between sections.
+
+The clip itself is not bundled: the effect runs over whatever background the project supplies.

@@ -13,6 +13,12 @@ import { applyStageFinish } from '@/engine/finish';
 
 const DEMO_LINE = 'Hold the light';
 const DEMO_NEXT = 'until it answers';
+/** Prior lines the demo stage shows stack-aware treatments, as on a real pad. */
+const DEMO_HISTORY = ['a note in the margin', 'some static hum', 'the room goes quiet', 'and the tape runs on'].map((text, index) => ({
+  text,
+  startMs: index * -2000,
+  endMs: (index + 1) * -2000,
+}));
 
 function demoBands(time: number): AudioBands {
   const pulse = 0.35 + 0.35 * Math.sin(time * 2.2);
@@ -41,6 +47,7 @@ function demoLine(time: number, cycle: number): LyricView {
     text: DEMO_LINE,
     previousText: 'Static hum',
     nextText: DEMO_NEXT,
+    history: DEMO_HISTORY,
     index: 1,
     progress,
     startMs: 0,
