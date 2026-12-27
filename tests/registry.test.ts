@@ -58,6 +58,10 @@ describe('renderer catalogue', () => {
     expect(getLyricEffect('script')).toBeNull();
     expect(effects.length).toBeGreaterThanOrEqual(6);
     expect(getLyricEffect('typewriter-fill')?.name).toBe('Typewriter Fill');
+    expect(getLyricEffect('typewriter-fill')?.fontStack).toContain('Big Shoulders Display');
+    expect(getLyricEffect('typewriter-fill')?.controls.map((control) => control.key)).toEqual([
+      'speed', 'padding', 'gap', 'glow', 'pixelGrid', 'colour', 'cursor',
+    ]);
     expect(new Set(effects.map((effect) => effect.id)).size).toBe(effects.length);
     for (const effect of effects) {
       expect(effect.kind).toBe('lyric');
