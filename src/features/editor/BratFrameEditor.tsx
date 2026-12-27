@@ -28,7 +28,7 @@ function parseMap(value: string): FrameMap {
 }
 
 function splitFrames(text: string, wordsPerFrame: number): string[] {
-  const words = text.trim().split(/\\s+/).filter(Boolean);
+  const words = text.trim().split(/\s+/).filter(Boolean);
   const size = Math.max(1, wordsPerFrame);
   const result: string[] = [];
   for (let index = 0; index < words.length; index += size) {
