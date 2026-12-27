@@ -57,6 +57,50 @@ export function BratFrameEditor({
   onChange: (value: string) => void;
 }) {
   const frameMap = React.useMemo(() => parseMap(value), [value]);
+  const dragRef = React.useRef<{
+    lineIndex: number;
+    frameIndex: number;
+    startX: number;
+    trackWidth: number;
+    startLeft: number;
+    pairTotal: number;
+  } | null>(null);
+
+  const beginBoundaryDrag = (
+    event: React.PointerEvent<HTMLButtonElement>,
+    lineIndex: number,
+    frameIndex: number,
+    weights: number[],
+  ) => {
+    const trackWidth = event.currentTarget.parentElement?.getBoundingClientRect().width ?? 0;
+    if (trackWidth <= 0) return;
+    const startLeft = weights[frameIndex] ?? 1;
+    const startRight = weights[frameIndex + 1] ?? 1;
+    dragRef.current = {
+      lineIndex,
+      frameIndex,
+      startX: event.clientX,
+      trackWidth,
+      startLeft,
+      pairTotal: startLeft + startRight,
+    };
+    event.currentTarget.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  };
+
+  const moveBoundaryDrag = (event: React.PointerEvent<HTMLButtonElement>, lineIndex: number, frameIndex: number) => {
+    const drag = dragRef.current;
+    if (!drag || drag.lineIndex !== lineIndex || drag.frameIndex !== frameIndex) return;
+    const delta = ((event.clientX - drag.startX) / drag.trackWidth) * drag.pairTotal;
+    const left = Math.max(0.25, Math.min(drag.pairTotal - 0.25, drag.startLeft + delta));
+    const right = drag.pairTotal - left;
+    const next: FrameMap = { ...frameMap };
+    const current = [...(next[String(lineIndex)] ?? [])];
+    current[frameIndex] = { colour: defaultColour, weight: 1, ...current[frameIndex], weight: left };
+    current[frameIndex + 1] = { colour: defaultColour, weight: 1, ...current[frameIndex + 1], weight: right };
+    next[String(lineIndex)] = current;
+    onChange(JSON.stringify(next));
+  };
 
   const updateFrame = (lineIndex: number, frameIndex: number, patch: FrameSetting) => {
     const next: FrameMap = { ...frameMap };
@@ -125,9 +169,25 @@ export function BratFrameEditor({
                       const colour = setting.colour ?? defaultColour;
                       const swatch = ({ green: "#8ace00", black: "#000000", white: "#ffffff", pink: "#ff006e", pumpkin: "#ff6b35" } as Record<string, string>)[colour] ?? "#8ace00";
                       return (
-                        <button key={frameIndex} type="button" title={`${frame} · ${((weights[frameIndex] ?? 1) / totalWeight * (endSeconds - startSeconds)).toFixed(2)}s`} onClick={() => onSeek(startSeconds + weights.slice(0, frameIndex).reduce((sum, weight) => sum + weight, 0) / totalWeight * (endSeconds - startSeconds))} className="min-w-0 border-r border-black/15 px-1 text-[9px] font-semibold text-black/80 last:border-r-0" style={{ flex: `${weights[frameIndex] ?? 1} 1 0%`, backgroundColor: swatch, color: colour === "black" ? "#ffffff" : "#000000" }}>
-                          <span className="block truncate">{frame}</span>
-                        </button>
+                        <React.Fragment key={frameIndex}>
+                          <button type="button" title={`${frame} · ${((weights[frameIndex] ?? 1) / totalWeight * (endSeconds - startSeconds)).toFixed(2)}s`} onClick={() => onSeek(startSeconds + weights.slice(0, frameIndex).reduce((sum, weight) => sum + weight, 0) / totalWeight * (endSeconds - startSeconds))} className="min-w-0 border-r border-black/15 px-1 text-[9px] font-semibold text-black/80" style={{ flex: `${weights[frameIndex] ?? 1} 1 0%`, backgroundColor: swatch, color: colour === "black" ? "#ffffff" : "#000000" }}>
+                            <span className="block truncate">{frame}</span>
+                          </button>
+                          {frameIndex < frames.length - 1 ? (
+                            <button
+                              type="button"
+                              aria-label={`Resize timing between ${frame} and ${frames[frameIndex + 1]}`}
+                              title="Drag to adjust this frame boundary"
+                              onPointerDown={(event) => beginBoundaryDrag(event, lineIndex, frameIndex, weights)}
+                              onPointerMove={(event) => moveBoundaryDrag(event, lineIndex, frameIndex)}
+                              onPointerUp={() => { dragRef.current = null; }}
+                              onPointerCancel={() => { dragRef.current = null; }}
+                              className="z-10 flex w-2 shrink-0 cursor-col-resize touch-none items-center justify-center bg-[var(--surface-3)]"
+                            >
+                              <span className="h-3 w-px bg-[var(--text-tertiary)]" />
+                            </button>
+                          ) : null}
+                        </React.Fragment>
                       );
                     })}
                   </div>
