@@ -97,6 +97,8 @@ export interface LyricView {
   nextLines?: string[];
   /** Per-word progress (0..1), populated only when source timing exists. */
   wordProgress?: number[];
+  /** Exact text segments paired with wordProgress, including source spacing. */
+  wordTexts?: string[];
   /** Index of the active line, or -1 before the first line. */
   index: number;
   /** Progress through the active line, 0..1. */
