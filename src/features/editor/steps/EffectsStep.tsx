@@ -23,7 +23,7 @@ import { useEditor } from '../EditorContext';
 
 export function EffectsStep() {
   ensureRenderersRegistered();
-  const { project, patch } = useEditor();
+  const { project, patch, clock, seek } = useEditor();
   const { toast } = useToast();
   const effects = listLyricEffects();
   const renderer = getLyricEffect(project.effect.id);
@@ -116,6 +116,9 @@ export function EffectsStep() {
                     ? Math.max(1, ...project.lyrics.lines.map((line) => line.text.trim().split(/\\s+/).filter(Boolean).length))
                     : Math.max(1, Number(project.effect.config.bratWordsPerFrame ?? 1) || 1)}
                   defaultColour={String(project.effect.config.bratPalette ?? 'green')}
+                  peaks={clock.peaks}
+                  durationSeconds={clock.duration}
+                  onSeek={seek}
                   onChange={(value) => patchConfig('bratFrameMap', value)}
                 />
               </>
