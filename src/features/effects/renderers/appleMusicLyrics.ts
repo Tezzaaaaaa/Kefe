@@ -87,7 +87,9 @@ function drawAppleLine(
   ctx.filter = blur > 0 ? `blur(${blur}px)` : 'none';
 
   const baseline = size * 0.36;
-  if (active && frame.line.wordProgress?.length && frame.line.wordTexts?.length === frame.line.wordProgress.length) {
+  const wordProgress = frame.line.wordProgress;
+  const wordTexts = frame.line.wordTexts;
+  if (active && wordProgress?.length && wordTexts?.length === wordProgress.length) {
     // The unsung portion remains visible at upcoming-word contrast. Each timed
     // segment advances the same visual frontier, which pauses cleanly in gaps.
     const dimRatio = Math.min(opacity, UPCOMING_ALPHA) / Math.max(0.001, opacity);
@@ -96,9 +98,9 @@ function drawAppleLine(
     ctx.globalAlpha = opacity;
     let cursor = 0;
     const feather = size * LINE_HEIGHT * WORD_FADE_HEIGHT;
-    frame.line.wordTexts.forEach((segment, index) => {
+    wordTexts.forEach((segment, index) => {
       const segmentWidth = measureTracked(ctx, segment, 0).width;
-      const progress = Math.max(0, Math.min(1, frame.line.wordProgress?.[index] ?? 0));
+      const progress = Math.max(0, Math.min(1, wordProgress[index] ?? 0));
       if (progress >= 1) {
         drawTrackedText(ctx, segment, cursor, baseline, typography.color);
       } else if (progress > 0) {
