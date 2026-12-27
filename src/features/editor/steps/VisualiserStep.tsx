@@ -1,14 +1,17 @@
+import * as React from 'react';
 import { Badge, Divider, SectionLabel, Slider, Switch } from '@/design/primitives';
 import { readNumber } from '@/engine/contracts';
 import { getVisualiser, listVisualisers } from '@/engine/registries';
 import { ensureRenderersRegistered } from '@/features/registry';
 import { RendererControls, TreatmentPicker } from '../Controls';
 import { useEditor } from '../EditorContext';
+import { useCatalogueOrder } from '@/features/libraries/useCatalogueOrder';
 
 export function VisualiserStep() {
   ensureRenderersRegistered();
   const { project, patch } = useEditor();
   const visualisers = listVisualisers();
+  const { ordered: orderedVisualisers } = useCatalogueOrder(visualisers, 'kefe.visualisers.order.v1');
   const renderer = getVisualiser(project.visualiser.id);
   const hasAudio = project.media?.kind === 'audio';
   const darkFade = readNumber(project.visualiser.config, 'darkFade', 0);
@@ -82,7 +85,7 @@ export function VisualiserStep() {
         <TreatmentPicker
           label="Visualiser"
           value={project.visualiser.id}
-          items={visualisers.map((visualiser) => ({
+          items={orderedVisualisers.map((visualiser) => ({
             id: visualiser.id,
             name: visualiser.name,
             description: visualiser.description,
