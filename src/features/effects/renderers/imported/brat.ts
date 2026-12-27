@@ -68,7 +68,7 @@ const bratEffect: LyricRenderer = makeEffect({
     },
   ],
   draw(scene: Scene) {
-    const { ctx, width } = scene;
+    const { ctx, width, height } = scene;
     const palette = PALETTES[readString(scene.frame.config, 'bratPalette', 'green')] ?? PALETTES.green!;
     ctx.fillStyle = palette.background;
     ctx.fillRect(0, 0, width, height);
