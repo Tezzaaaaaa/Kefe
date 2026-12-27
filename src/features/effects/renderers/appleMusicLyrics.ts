@@ -9,7 +9,7 @@
 import type { LyricFrame, LyricRenderer } from '@/engine/contracts';
 import { fontSpec, measureTracked, withAlpha } from '@/engine/text';
 import { nearestWeight } from '@/features/typography/fonts';
-import { easeOutCubic } from './shared';
+import { easeOutCubic } from '../shared';
 
 function sampleAppleSpring(time: number): number {
   if (time <= 0) return 1;
@@ -139,7 +139,7 @@ export const APPLE_MUSIC_LYRICS_EFFECT: LyricRenderer = {
   defaultConfig: {},
   fontStack: APPLE_SYSTEM_STACK,
   draw(frame) {
-    const { width, height, line, time, reduceMotion } = frame;
+    const { height, line, time, reduceMotion } = frame;
     if (!line.hasLyrics) return;
 
     const size = Math.max(24, Math.min(height * 0.052, (frame.typography.sizePct / 100) * height));
