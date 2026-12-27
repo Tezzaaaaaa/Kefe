@@ -1,4 +1,3 @@
-import * as React from 'react';
 import { Badge, Divider, SectionLabel, Slider, Switch } from '@/design/primitives';
 import { readNumber } from '@/engine/contracts';
 import { getVisualiser, listVisualisers } from '@/engine/registries';
