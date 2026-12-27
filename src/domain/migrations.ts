@@ -71,7 +71,21 @@ function normaliseLines(value: unknown): LyricLine[] {
     const text = str(raw.text, '');
     const startMs = Math.max(0, num(raw.startMs, 0));
     if (text.trim().length === 0) continue;
-    lines.push({ id: str(raw.id, createId('line')), text, startMs });
+    const words = Array.isArray(raw.words)
+      ? raw.words.flatMap((entry) => {
+          if (!isRecord(entry)) return [];
+          const wordText = str(entry.text, '');
+          const wordStartMs = Math.max(0, num(entry.startMs, startMs));
+          const wordEndMs = Math.max(wordStartMs + 1, num(entry.endMs, wordStartMs + 1));
+          return wordText ? [{ text: wordText, startMs: wordStartMs, endMs: wordEndMs }] : [];
+        })
+      : [];
+    lines.push({
+      id: str(raw.id, createId('line')),
+      text,
+      startMs,
+      ...(words.length ? { words } : {}),
+    });
   }
   return lines.sort((a, b) => a.startMs - b.startMs);
 }

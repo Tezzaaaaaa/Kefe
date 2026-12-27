@@ -22,6 +22,7 @@ import { ACID_GLOW_EFFECT } from './effects/renderers/acidGlow';
 import { INK_BLEED_EFFECT } from './effects/renderers/inkBleed';
 import { JELLY_EFFECT } from './effects/renderers/jelly';
 import { CORE_EFFECTS } from './effects/renderers/core';
+import { APPLE_MUSIC_LYRICS_EFFECT } from './effects/renderers/appleMusicLyrics';
 import { EDITORIAL_EFFECTS } from './effects/renderers/editorial';
 import { SIGNATURE_EFFECTS } from './effects/renderers/signature';
 import { BACKGROUND_RENDERERS } from './backgrounds/renderers';
@@ -36,7 +37,7 @@ export function ensureRenderersRegistered(): void {
   for (const renderer of [...IMPORTED_EFFECTS, ...GSAP_EFFECTS, ACID_GLOW_EFFECT, JELLY_EFFECT, INK_BLEED_EFFECT]) registerLyricEffect(renderer);
   // Register the full lyric-treatment catalogue in the Effects Library.
   // Existing registrations keep their original renderer and visibility.
-  for (const renderer of [...CORE_EFFECTS, ...EDITORIAL_EFFECTS, ...SIGNATURE_EFFECTS]) {
+  for (const renderer of [...CORE_EFFECTS.map((item) => item.id === 'apple' ? APPLE_MUSIC_LYRICS_EFFECT : item), ...EDITORIAL_EFFECTS, ...SIGNATURE_EFFECTS]) {
     if (!getLyricEffect(renderer.id)) registerLyricEffect(renderer);
   }
   for (const renderer of BACKGROUND_RENDERERS) registerBackground(renderer);

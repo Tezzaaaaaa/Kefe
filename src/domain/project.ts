@@ -32,11 +32,21 @@ export interface MediaReference {
   importedAt: number;
 }
 
+export interface LyricWord {
+  text: string;
+  /** Word/syllable start time in milliseconds relative to the composition. */
+  startMs: number;
+  /** Word/syllable end time in milliseconds relative to the composition. */
+  endMs: number;
+}
+
 export interface LyricLine {
   id: string;
   text: string;
   /** Start time in milliseconds relative to the start of the composition. */
   startMs: number;
+  /** Optional word/syllable timing from enhanced LRC or another word-synced source. */
+  words?: LyricWord[];
 }
 
 export interface TypographySettings {

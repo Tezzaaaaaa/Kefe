@@ -45,8 +45,9 @@ export interface ParsedLrc {
 /** Parse LRC content. Supports multiple timestamps per line and an `[offset:]` tag. */
 export function parseLrc(source: string): ParsedLrc {
   const plain: string[] = [];
-  const collected: { startMs: number; text: string }[] = [];
+  const collected: { startMs: number; text: string; words?: { text: string; startMs: number; endMs: number }[] }[] = [];
   let offsetMs = 0;
+  const wordTimestamp = /<(\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?)>/g;
 
   for (const rawLine of source.split(/\r?\n/)) {
     const line = rawLine.trim();
@@ -66,19 +67,54 @@ export function parseLrc(source: string): ParsedLrc {
       const fraction = Number(fractionRaw.padEnd(3, '0').slice(0, 3));
       stamps.push(minutes * 60_000 + seconds * 1000 + fraction);
     }
-    const text = line.replace(TIMESTAMP, '').trim();
+    const rawText = line.replace(TIMESTAMP, '').trim();
     if (stamps.length === 0) {
-      // A metadata tag such as [ar:Artist] is not lyric content.
       if (!/^\[[a-z]+:.*\]$/i.test(line)) plain.push(line);
       continue;
     }
+    wordTimestamp.lastIndex = 0;
+    const text = rawText.replace(wordTimestamp, '').trim();
+    wordTimestamp.lastIndex = 0;
     if (!text) continue;
-    stamps.forEach((startMs) => collected.push({ startMs: Math.max(0, startMs), text }));
+
+    const markers = [...rawText.matchAll(wordTimestamp)];
+    const words = markers.flatMap((marker, index) => {
+      const markerIndex = marker.index ?? 0;
+      const segmentStart = markerIndex + marker[0].length;
+      const nextMarker = markers[index + 1];
+      const segmentEnd = nextMarker?.index ?? rawText.length;
+      const segment = rawText.slice(segmentStart, segmentEnd);
+      const startMs = parseTimestamp(marker[1] ?? '') ?? stamps[0] ?? 0;
+      const endMs = nextMarker
+        ? (parseTimestamp(nextMarker[1] ?? '') ?? startMs + 1)
+        : startMs + 1;
+      return segment.trim()
+        ? [{ text: segment, startMs, endMs }]
+        : [];
+    });
+
+    stamps.forEach((startMs) => collected.push({
+      startMs: Math.max(0, startMs),
+      text,
+      ...(words.length ? { words } : {}),
+    }));
   }
 
   collected.sort((a, b) => a.startMs - b.startMs);
   return {
-    lines: collected.map((entry) => ({ id: createId('line'), text: entry.text, startMs: entry.startMs })),
+    lines: collected.map((entry, index) => {
+      const lineEnd = collected[index + 1]?.startMs ?? entry.startMs + 4000;
+      const words = entry.words?.map((word, wordIndex, all) => ({
+        ...word,
+        endMs: all[wordIndex + 1]?.startMs ?? (word.endMs > word.startMs + 1 ? word.endMs : lineEnd),
+      }));
+      return {
+        id: createId('line'),
+        text: entry.text,
+        startMs: entry.startMs,
+        ...(words?.length ? { words } : {}),
+      };
+    }),
     plain,
     offsetMs,
   };
@@ -88,7 +124,7 @@ export function serialiseLrc(lines: LyricLine[], options: { offsetMs?: number; t
   const header = options.title ? `[ti:${options.title}]\n` : '';
   const offset = options.offsetMs ? `[offset:${Math.round(options.offsetMs)}]\n` : '';
   const body = lines
-    .map((line) => `[${lrcTime(line.startMs)}]${line.text}`)
+    .map((line) => `[${lrcTime(line.startMs)}]${line.words?.length ? line.words.map((word) => `<${lrcTime(word.startMs)}>${word.text}`).join('') + `<${lrcTime(line.words[line.words.length - 1]?.endMs ?? line.startMs)}>` : line.text}`)
     .join('\n');
   return `${header}${offset}${body}\n`;
 }
@@ -202,11 +238,20 @@ export function distributeTimings(
       id: match?.id ?? createId('line'),
       text,
       startMs: Math.round(leadIn + step * index),
+      ...(match?.words ? { words: match.words } : {}),
     };
   });
 }
 
 /** Add or subtract a fixed offset from every line, clamped at zero. */
 export function shiftLyrics(lines: LyricLine[], deltaMs: number): LyricLine[] {
-  return lines.map((line) => ({ ...line, startMs: Math.max(0, Math.round(line.startMs + deltaMs)) }));
+  return lines.map((line) => ({
+    ...line,
+    startMs: Math.max(0, Math.round(line.startMs + deltaMs)),
+    ...(line.words ? { words: line.words.map((word) => ({
+      ...word,
+      startMs: Math.max(0, Math.round(word.startMs + deltaMs)),
+      endMs: Math.max(0, Math.round(word.endMs + deltaMs)),
+    })) } : {}),
+  }));
 }

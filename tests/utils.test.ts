@@ -124,6 +124,22 @@ describe('text engine', () => {
     expect(visibleWordCount({ visibleWords: '3' })).toBe(40);
   });
 
+  it('resolves word-level progress and neighbouring lyric rows', () => {
+    const lines = [
+      { id: 'a', text: 'First', startMs: 0, words: [{ text: 'First', startMs: 0, endMs: 1000 }] },
+      { id: 'b', text: 'Second line', startMs: 1000, words: [
+        { text: 'Second ', startMs: 1000, endMs: 1500 },
+        { text: 'line', startMs: 1500, endMs: 2500 },
+      ] },
+      { id: 'c', text: 'Third', startMs: 3000 },
+    ];
+    const view = resolveLyricView(lines, 0, 1750, 5000);
+    expect(view.previousLines).toEqual(['First']);
+    expect(view.nextLines).toEqual(['Third']);
+    expect(view.wordProgress).toEqual([1, 0.25]);
+    expect(view.wordTexts).toEqual(['Second ', 'line']);
+  });
+
   it('resolves the active lyric line and progress', () => {
     const lines = [
       { id: 'a', text: 'First', startMs: 1000 },

@@ -211,6 +211,8 @@ export function resolveLyricView(
     hasLyrics: lines.length > 0,
     upcoming: true,
     history: [],
+    previousLines: [],
+    nextLines: lines.slice(0, 5).map((entry) => entry.text),
   };
   if (lines.length === 0) return empty;
 
@@ -243,6 +245,10 @@ export function resolveLyricView(
     previousText: lines[index - 1]?.text ?? '',
     nextText: nextLine?.text ?? '',
     history,
+    previousLines: lines.slice(Math.max(0, index - 5), index).reverse().map((entry) => entry.text),
+    nextLines: lines.slice(index + 1, index + 6).map((entry) => entry.text),
+    wordProgress: lines[index]?.words?.map((word) => Math.max(0, Math.min(1, (timeMs - (word.startMs + offsetMs)) / Math.max(1, word.endMs - word.startMs)))),
+    wordTexts: lines[index]?.words?.map((word) => word.text),
     index,
     progress,
     startMs: start,
