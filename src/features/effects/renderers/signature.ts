@@ -1185,71 +1185,154 @@ const typewriter: LyricRenderer = {
 /* ---------------------------------------------------------- typewriter fill */
 
 /**
- * A clean kinetic fill: the complete lyric stays visible as a quiet colour,
- * while the project text colour writes across it from left to right. The
- * moving edge is a restrained accent caret; no terminal plate or cursor UI.
+ * Swash-style Typewriter Fill: every line shares the available frame height
+ * and is horizontally fitted to the frame width. Characters are written in
+ * reading order; the final line layout therefore fills the canvas, rather
+ * than revealing a normally-sized lyric block.
  */
 const typewriterFill: LyricRenderer = {
   kind: 'lyric',
   id: 'typewriter-fill',
   name: 'Typewriter Fill',
   description:
-    'A smooth left-to-right type fill: muted accent lettering brightens into the project text colour, followed by a fine moving highlight.',
+    'Letters type in sequentially while each line expands to fill the canvas width and the lines share its height. Includes the reference orange-on-black pixel-grid and bloom treatment.',
   category: 'Kinetic',
+  fontStack: '"Big Shoulders Display", Impact, "Arial Narrow", sans-serif',
   controls: [
-    { key: 'speed', label: 'Fill speed', type: 'slider', min: 0.35, max: 2, step: 0.05, default: 1, format: (v: number) => `${v.toFixed(2)}×` },
-    { key: 'trail', label: 'Edge glow', type: 'slider', min: 0, max: 1, step: 0.01, default: 0.45, format: (v: number) => `${Math.round(v * 100)}%` },
-    { key: 'cursor', label: 'Moving highlight', type: 'switch', default: true },
+    { key: 'speed', label: 'Typing speed', type: 'slider', min: 0.35, max: 2.5, step: 0.05, default: 1, format: (v: number) => `${v.toFixed(2)}×` },
+    { key: 'padding', label: 'Frame padding', type: 'slider', min: 0, max: 0.18, step: 0.005, default: 0.055, format: (v: number) => `${Math.round(v * 100)}%` },
+    { key: 'gap', label: 'Line gap', type: 'slider', min: 0, max: 0.12, step: 0.005, default: 0.018, format: (v: number) => `${Math.round(v * 100)}%` },
+    { key: 'glow', label: 'Bloom', type: 'slider', min: 0, max: 1.5, step: 0.05, default: 0.8, format: (v: number) => `${Math.round(v * 100)}%` },
+    { key: 'pixelGrid', label: 'Pixel grid', type: 'slider', min: 0, max: 1, step: 0.01, default: 0.22, format: (v: number) => `${Math.round(v * 100)}%` },
+    { key: 'colour', label: 'Type colour', type: 'color', default: '#ff6a00' },
+    { key: 'cursor', label: 'Block cursor', type: 'switch', default: true },
   ],
-  defaultConfig: { speed: 1, trail: 0.45, cursor: true },
+  defaultConfig: { speed: 1, padding: 0.055, gap: 0.018, glow: 0.8, pixelGrid: 0.22, colour: '#ff6a00', cursor: true },
   draw(frame) {
-    const prepared = prepareLine(frame, { maxWidthFraction: 0.88, maxLines: 3 });
+    const prepared = prepareLine(frame, {
+      maxWidthFraction: 0.96,
+      maxLines: 6,
+      fontStack: '"Big Shoulders Display", Impact, "Arial Narrow", sans-serif',
+    });
     if (!prepared.visible) return;
-    const { ctx, width, typography } = frame;
+    const { ctx, width, height } = frame;
     const speed = readNumber(frame.config, 'speed', 1);
-    const trail = readNumber(frame.config, 'trail', 0.45);
-    const cursor = readBoolean(frame.config, 'cursor', true);
-    const alpha = lineAlpha(prepared);
-    const textWidth = blockWidth(frame, prepared);
-    const anchorX = alignmentX(typography.align, width);
-    const left = typography.align === 'center'
-      ? anchorX - textWidth / 2
-      : typography.align === 'right' ? anchorX - textWidth : anchorX;
-    const progress = frame.reduceMotion
-      ? 1
-      : easeOutCubic(clamp01(prepared.elapsed / Math.max(0.3, prepared.lineDuration * 0.78 / Math.max(0.1, speed))));
-    const edgeX = left + textWidth * progress;
+    const padding = Math.max(0, Math.min(0.18, readNumber(frame.config, 'padding', 0.055)));
+    const gap = Math.max(0, Math.min(0.12, readNumber(frame.config, 'gap', 0.018)));
+    const glow = Math.max(0, readNumber(frame.config, 'glow', 0.8));
+    const pixelGrid = Math.max(0, readNumber(frame.config, 'pixelGrid', 0.22));
+    const colour = readString(frame.config, 'colour', '#ff6a00');
+    const showCursor = readBoolean(frame.config, 'cursor', true);
+    const lines = prepared.layout.lines.filter((line) => line.length > 0);
+    if (lines.length === 0) return;
+
+    const insetX = width * padding;
+    const insetY = height * padding;
+    const availableWidth = Math.max(1, width - insetX * 2);
+    const availableHeight = Math.max(1, height - insetY * 2 - height * gap * (lines.length - 1));
+    const rowHeight = availableHeight / lines.length;
+    const fontSize = rowHeight * 0.82;
+    const weight = 900;
+    const stack = '"Big Shoulders Display", Impact, "Arial Narrow", sans-serif';
+    ctx.font = fontSpec(fontSize, weight, stack);
+    const tracking = Math.max(0, prepared.layout.trackingPx * (fontSize / Math.max(1, prepared.layout.sizePx)));
+    const widths = lines.map((line) => Math.max(1, measureTracked(ctx, line, tracking).width));
+    const scales = widths.map((lineWidth) => availableWidth / lineWidth);
+    const charCounts = lines.map((line) => Array.from(line).length);
+    const totalChars = charCounts.reduce((sum, count) => sum + count, 0);
+    const typeDuration = Math.max(0.35, prepared.lineDuration * 0.82 / Math.max(0.1, speed));
+    const progress = frame.reduceMotion ? 1 : clamp01(prepared.elapsed / typeDuration);
+    const typedCount = Math.min(totalChars, Math.floor(progress * totalChars));
+    let remaining = typedCount;
+    let cursor: { x: number; y: number; h: number } | null = null;
 
     ctx.save();
-    ctx.globalAlpha *= alpha;
-    // The unfilled glyph remains visible, so the animation reads as a fill,
-    // not as text appearing from nothing.
-    drawBlock(frame, prepared, { fill: withAlpha(typography.accentColor, 0.34) });
+    // The template is a black vertical poster; this renderer owns that plate.
+    ctx.fillStyle = '#080706';
+    ctx.fillRect(0, 0, width, height);
 
-    if (progress > 0) {
+    // Low-contrast square pixel grid, matching the template's pixel shader.
+    if (pixelGrid > 0.001) {
+      const cell = Math.max(5, Math.min(width, height) * 0.012);
+      ctx.globalAlpha = pixelGrid * 0.22;
+      ctx.strokeStyle = colour;
+      ctx.lineWidth = Math.max(0.5, width * 0.00045);
+      for (let x = 0; x <= width; x += cell) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
+      }
+      for (let y = 0; y <= height; y += cell) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    lines.forEach((line, index) => {
+      const chars = Array.from(line);
+      const visibleCount = Math.max(0, Math.min(chars.length, remaining));
+      remaining -= chars.length;
+      const visibleText = chars.slice(0, visibleCount).join('');
+      const baseline = insetY + rowHeight * (index + 0.5) + fontSize * 0.34;
+      const scaleX = scales[index] ?? 1;
+      const lineWidth = availableWidth;
+      const originX = insetX;
+
+      if (visibleText) {
+        ctx.save();
+        ctx.translate(originX, baseline);
+        ctx.scale(scaleX, 1);
+        ctx.font = fontSpec(fontSize, weight, stack);
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = colour;
+        ctx.shadowColor = colour;
+        ctx.shadowBlur = glow * fontSize * 0.24;
+        drawTrackedText(ctx, visibleText, 0, 0, tracking, 'left', colour);
+        ctx.restore();
+      }
+
+      if (remaining <= 0 && visibleCount < chars.length) {
+        ctx.font = fontSpec(fontSize, weight, stack);
+        const typedWidth = measureTracked(ctx, visibleText, tracking) * scaleX;
+        cursor = { x: originX + typedWidth, y: baseline - fontSize * 0.82, h: rowHeight * 0.82 };
+      } else if (remaining <= 0 && index === lines.length - 1 && visibleCount === chars.length) {
+        cursor = null;
+      }
+    });
+
+    // A block cursor sits immediately after the last typed glyph.
+    if (showCursor && cursor && (frame.time % 0.8) < 0.4) {
+      ctx.fillStyle = colour;
+      ctx.shadowColor = colour;
+      ctx.shadowBlur = glow * fontSize * 0.3;
+      ctx.fillRect(Math.min(width - insetX, cursor.x), cursor.y, Math.max(2, fontSize * 0.075), cursor.h);
+    }
+
+    // A final soft bloom around the orange type, without blurring the grid.
+    ctx.restore();
+    if (glow > 0.001 && typedCount > 0) {
       ctx.save();
-      ctx.beginPath();
-      ctx.rect(left - 2, prepared.anchor - prepared.layout.totalHeight, Math.max(0, textWidth * progress + 4), prepared.layout.totalHeight * 2);
-      ctx.clip();
-      drawBlock(frame, prepared, {
-        fill: typography.color,
-        glow: trail > 0 ? { colour: withAlpha(typography.accentColor, 0.65), blur: prepared.layout.sizePx * 0.22 * trail } : undefined,
+      ctx.globalCompositeOperation = 'screen';
+      ctx.globalAlpha = Math.min(0.22, glow * 0.12);
+      ctx.shadowColor = colour;
+      ctx.shadowBlur = fontSize * glow * 0.5;
+      ctx.fillStyle = colour;
+      ctx.font = fontSpec(fontSize, weight, stack);
+      lines.forEach((line, index) => {
+        const countBefore = charCounts.slice(0, index).reduce((sum, count) => sum + count, 0);
+        const count = Math.max(0, Math.min(charCounts[index] ?? 0, typedCount - countBefore));
+        if (!count) return;
+        const baseline = insetY + rowHeight * (index + 0.5) + fontSize * 0.34;
+        ctx.save();
+        ctx.translate(insetX, baseline);
+        ctx.scale(scales[index] ?? 1, 1);
+        drawTrackedText(ctx, Array.from(line).slice(0, count).join(''), 0, 0, tracking, 'left', colour);
+        ctx.restore();
       });
       ctx.restore();
     }
-
-    if (cursor && !frame.reduceMotion && progress > 0 && progress < 1) {
-      const y = prepared.anchor - prepared.layout.totalHeight * 0.56;
-      const h = prepared.layout.totalHeight * 1.12;
-      ctx.globalAlpha *= 0.9;
-      ctx.fillStyle = typography.color;
-      ctx.shadowColor = typography.accentColor;
-      ctx.shadowBlur = prepared.layout.sizePx * 0.3 * trail;
-      ctx.fillRect(edgeX - Math.max(1, prepared.layout.sizePx * 0.012), y, Math.max(1.5, prepared.layout.sizePx * 0.018), h);
-    }
-    ctx.restore();
   },
 };
+
 
 /* ------------------------------------------------------------- velvet shadow */
 
