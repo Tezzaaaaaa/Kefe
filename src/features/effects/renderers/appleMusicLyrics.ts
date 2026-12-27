@@ -56,7 +56,7 @@ function drawAppleLine(
 ): void {
   const { ctx, width, typography } = frame;
   const weight = active ? Math.max(600, nearestWeight(typography.familyId, typography.weight)) : 650;
-  const stack = frame.fontStack || APPLE_SYSTEM_STACK;
+  const stack = APPLE_SYSTEM_STACK;
   const tracking = Math.min(0, typography.tracking * size);
   const maxWidth = width * 0.9;
   const words = active && frame.line.wordTexts?.length
