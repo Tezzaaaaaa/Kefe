@@ -140,22 +140,24 @@ export const APPLE_MUSIC_LYRICS_EFFECT: LyricRenderer = {
     const focusY = height * 0.235;
     const elapsed = Math.max(0, time - line.startMs / 1000);
 
-    // The native component settles the selected row into a stable upper
-    // reading position; adjacent rows remain visible above and below it.
-    const spring = reduceMotion ? 1 : easeOutCubic(elapsed / 0.24);
-    const settle = (1 - spring) * size * 0.11;
+    // Keep the focused lyric in the upper reading position while the full
+    // nearby lyric stack moves upward into place on each line transition.
+    const settle = reduceMotion ? 0 : (1 - easeOutCubic(elapsed / 0.42)) * lineGap * 0.72;
+    const previousLines = line.previousLines ?? (line.previousText ? [line.previousText] : []);
+    const nextLines = line.nextLines ?? (line.nextText ? [line.nextText] : []);
 
-    if (line.previousText) {
+    previousLines.slice(0, 5).forEach((text, index) => {
+      const distance = index + 1;
       drawAppleLine(
         frame,
-        line.previousText,
-        focusY - lineGap + settle,
+        text,
+        focusY - lineGap * distance + settle,
         size,
         0.5,
         3,
         frame.typography.color,
       );
-    }
+    });
 
     drawAppleLine(
       frame,
@@ -168,16 +170,19 @@ export const APPLE_MUSIC_LYRICS_EFFECT: LyricRenderer = {
       true,
     );
 
-    if (line.nextText) {
+    nextLines.slice(0, 5).forEach((text, index) => {
+      const distance = index + 1;
+      const opacity = distance === 1 ? 0.55 : distance === 2 ? 0.5 : distance === 3 ? 0.45 : 0.4;
+      const blur = Math.min(4, distance + 1);
       drawAppleLine(
         frame,
-        line.nextText,
-        focusY + lineGap + settle,
+        text,
+        focusY + lineGap * distance + settle,
         size,
-        0.5,
-        2,
+        opacity,
+        blur,
         frame.typography.color,
       );
-    }
+    });
   },
 };
