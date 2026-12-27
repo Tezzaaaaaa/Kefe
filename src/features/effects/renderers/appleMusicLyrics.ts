@@ -70,8 +70,8 @@ function drawAppleLine(
   const { ctx, width, height, typography } = frame;
   const weight = 700;
   const stack = APPLE_SYSTEM_STACK;
-  const tracking = Math.min(0, typography.tracking * size);
-  const maxWidth = width * 0.7;
+  const tracking = 0;
+  const maxWidth = width * 0.96;
   const words = active && frame.line.wordTexts?.length
     ? frame.line.wordTexts
     : (text.match(/\S+\s*/g) ?? []);
@@ -81,30 +81,15 @@ function drawAppleLine(
   ctx.font = fontSpec(size, weight, stack);
   const fullText = text;
   const metrics = measureTracked(ctx, fullText, tracking);
-  const x = typography.align === 'left'
-    ? width * 0.12
-    : typography.align === 'right'
-      ? width * 0.88
-      : width / 2;
-
-  // Keep the same simple single-line geometry as the native lyric stack.
-  // Shrink long phrases rather than introducing title-card line breaks.
-  const scale = Math.min(1, maxWidth / Math.max(1, metrics.width));
-  const drawSize = size * scale;
-  ctx.font = fontSpec(drawSize, weight, stack);
-  const drawMetrics = measureTracked(ctx, fullText, tracking * scale);
-  const drawLeft = typography.align === 'center'
-    ? x - drawMetrics.width / 2
-    : typography.align === 'right'
-      ? x - drawMetrics.width
-      : x;
+  const x = width * 0.02;
+  const drawLeft = x;
   const baseline = y + drawSize * 0.36;
 
   ctx.globalAlpha = alpha;
   if (blur > 0) ctx.filter = `blur(${(blur * height) / 1080}px)`;
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
-  drawAppleTrackedText(ctx, fullText, x, baseline, tracking * scale, typography.align, withAlpha(colour, 0.35));
+  drawAppleTrackedText(ctx, fullText, x, baseline, tracking * scale, 'left', withAlpha(colour, 0.35));
 
   if (active) {
     const wordProgress = frame.line.wordProgress;
@@ -138,7 +123,7 @@ function drawAppleLine(
       // Ordinary LRC is line-synced in am-lyrics, so the complete active
       // phrase changes to primary ink instead of inventing word timestamps.
       ctx.globalAlpha = alpha * easeOutCubic((frame.time - frame.line.startMs / 1000) / 0.7);
-      drawAppleTrackedText(ctx, fullText, x, baseline, tracking * scale, typography.align, typography.color);
+      drawAppleTrackedText(ctx, fullText, x, baseline, tracking * scale, 'left', typography.color);
     }
   }
 
