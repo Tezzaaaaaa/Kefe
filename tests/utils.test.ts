@@ -137,6 +137,7 @@ describe('text engine', () => {
     expect(view.previousLines).toEqual(['First']);
     expect(view.nextLines).toEqual(['Third']);
     expect(view.wordProgress).toEqual([1, 0.25]);
+    expect(view.wordTexts).toEqual(['Second ', 'line']);
   });
 
   it('resolves the active lyric line and progress', () => {
