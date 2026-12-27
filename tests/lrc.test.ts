@@ -53,7 +53,7 @@ describe('parseLrc', () => {
   });
 
   it('parses enhanced LRC word timestamps and assigns word end times', () => {
-    const parsed = parseLrc('[00:01.00]<00:01.00>Hello <00:01.50>world!\\n[00:03.00]Next line');
+    const parsed = parseLrc('[00:01.00]<00:01.00>Hello <00:01.50>world!\n[00:03.00]Next line');
     expect(parsed.lines[0]).toMatchObject({
       text: 'Hello world!',
       words: [
