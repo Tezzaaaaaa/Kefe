@@ -70,6 +70,18 @@ const bratEffect: LyricRenderer = makeEffect({
       group: 'Frame styling',
     },
     {
+      key: 'bratCasing',
+      label: 'Letter case',
+      type: 'select',
+      default: 'lower',
+      options: [
+        { value: 'lower', label: 'Lowercase' },
+        { value: 'keep', label: 'Keep typed case' },
+        { value: 'upper', label: 'Uppercase' },
+      ],
+      group: 'Frame styling',
+    },
+    {
       key: 'bratWordsPerFrame',
       label: 'Words per frame',
       type: 'select',
@@ -132,7 +144,8 @@ const bratEffect: LyricRenderer = makeEffect({
     const { index: frameIndex } = frameAt(scene.frame.line.progress, weights);
     const paletteName = lineFrames[frameIndex]?.colour ?? paletteNames[frameIndex] ?? paletteNames[paletteNames.length - 1] ?? defaultPalette;
     const palette = PALETTES[paletteName] ?? PALETTES[defaultPalette] ?? PALETTES.green!;
-    const text = frames[frameIndex] ?? frames[0] ?? '';
+    const rawText = frames[frameIndex] ?? frames[0] ?? '';
+    const text = casing === 'upper' ? rawText.toUpperCase() : casing === 'keep' ? rawText : rawText.toLowerCase();
 
     ctx.fillStyle = palette.background;
     ctx.fillRect(0, 0, width, height);
