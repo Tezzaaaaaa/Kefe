@@ -6,7 +6,7 @@
 import { readNumber, type LyricRenderer } from '@/engine/contracts';
 import { clamp, easeOutBack, easeOutCubic, lineBaseline, makeEffect, setFont, type Scene } from './runtime';
 
-const DISPLAY = 'Impact, Haettenschweiler, "Arial Narrow", "Arial Black", sans-serif';
+const DISPLAY = '"Pricedown", "Rammetto One", "Bowlby One", sans-serif';
 
 function gradient(ctx: CanvasRenderingContext2D, width: number, height: number): CanvasGradient {
   const value = ctx.createLinearGradient(0, 0, width * 0.9, height);
