@@ -44,6 +44,21 @@ function springProgress(time: number, spring: SpringParameters): number {
   return Math.max(0, Math.min(1, 1 - springPosition(time, spring.frequency, spring.decay)));
 }
 
+function blurEase(time: number): number {
+  const progress = Math.max(0, Math.min(1, time / 0.12));
+  let low = 0;
+  let high = 1;
+  for (let i = 0; i < 20; i += 1) {
+    const t = (low + high) / 2;
+    const inverse = 1 - t;
+    const x = 3 * inverse * inverse * t * 0.33 + 3 * inverse * t * t * 0.2 + t * t * t;
+    if (x < progress) low = t;
+    else high = t;
+  }
+  const t = (low + high) / 2;
+  return 3 * (1 - t) * t * t * 0.1 + t * t * t;
+}
+
 function drawTrackedText(
   ctx: CanvasRenderingContext2D,
   text: string,
@@ -168,29 +183,35 @@ export const APPLE_MUSIC_LYRICS_EFFECT: LyricRenderer = {
     const opacityProgress = reduceMotion || line.index === 0
       ? 1
       : springProgress(elapsed, OPACITY_SPRING);
+    const blurProgress = reduceMotion ? 1 : blurEase(elapsed);
     const activeOpacity = INACTIVE_ALPHA + (ACTIVE_ALPHA - INACTIVE_ALPHA) * opacityProgress;
     const previousOpacity = ACTIVE_ALPHA + (INACTIVE_ALPHA - ACTIVE_ALPHA) * opacityProgress;
 
     previousLines.slice(0, 5).forEach((text, index) => {
       const distance = index + 1;
       const progress = handoff((previousLines.length - distance) * ROW_STAGGER_SECONDS);
-      const blur = Math.min(6, (distance + 0.75) * 1.25);
+      const targetBlur = Math.min(6, (distance + 0.75) * 1.25);
+      const startBlur = distance === 1 ? 0 : Math.min(6, (distance - 0.25) * 1.25);
+      const blur = startBlur + (targetBlur - startBlur) * blurProgress;
       drawAppleLine(frame, text,
         focusY - rowPitch * (distance - 1 + progress), size,
-        distance === 1 ? previousOpacity : INACTIVE_ALPHA, blur, 0.98);
+        distance === 1 ? previousOpacity : INACTIVE_ALPHA, blur, 1);
     });
 
+    const activeStartBlur = line.index === 0 ? 0.9375 : 2.1875;
     drawAppleLine(frame, line.text,
       focusY + rowPitch * (1 - handoff(previousLines.length * ROW_STAGGER_SECONDS)),
-      size, activeOpacity, 0, 1, true);
+      size, activeOpacity, activeStartBlur * (1 - blurProgress), 1, true);
 
     nextLines.slice(0, 5).forEach((text, index) => {
       const distance = index + 1;
       const progress = handoff((previousLines.length + distance) * ROW_STAGGER_SECONDS);
-      const blur = Math.min(6, (distance + 0.75) * 1.25);
+      const targetBlur = Math.min(6, (distance + 0.75) * 1.25);
+      const startBlur = Math.min(6, (distance + 1.75) * 1.25);
+      const blur = startBlur + (targetBlur - startBlur) * blurProgress;
       drawAppleLine(frame, text,
         focusY + rowPitch * (distance + 1 - progress), size,
-        INACTIVE_ALPHA, blur, 0.98);
+        INACTIVE_ALPHA, blur, 1);
     });
   },
 };
