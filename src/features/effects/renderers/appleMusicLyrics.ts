@@ -11,6 +11,15 @@ import { fontSpec, measureTracked, withAlpha } from '@/engine/text';
 import { nearestWeight } from '@/features/typography/fonts';
 import { easeOutCubic } from './shared';
 
+function sampleAppleSpring(time: number): number {
+  if (time <= 0) return 1;
+  const frequency = 10;
+  const damping = 9;
+  const omega = Math.sqrt(frequency * frequency - damping * damping);
+  const decay = Math.exp(-damping * time);
+  return decay * (Math.cos(omega * time) + (damping / omega) * Math.sin(omega * time));
+}
+
 const APPLE_SYSTEM_STACK =
   '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif';
 
@@ -142,7 +151,7 @@ export const APPLE_MUSIC_LYRICS_EFFECT: LyricRenderer = {
 
     // Keep the focused lyric in the upper reading position while the full
     // nearby lyric stack moves upward into place on each line transition.
-    const settle = reduceMotion ? 0 : (1 - easeOutCubic(elapsed / 0.42)) * lineGap * 0.72;
+    const settle = reduceMotion ? 0 : sampleAppleSpring(elapsed) * lineGap * 0.72;
     const previousLines = line.previousLines ?? (line.previousText ? [line.previousText] : []);
     const nextLines = line.nextLines ?? (line.nextText ? [line.nextText] : []);
 
