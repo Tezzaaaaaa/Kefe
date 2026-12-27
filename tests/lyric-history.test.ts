@@ -49,5 +49,7 @@ describe('lyric history', () => {
     expect(view.previousEndMs).toBe(800);
     expect(view.lineEndMs).toBe(2000);
     expect(view.nextStartMs).toBe(2000);
+    expect(view.wordElapsedMs).toEqual([100]);
+    expect(view.wordDurationMs).toEqual([700]);
   });
 });
