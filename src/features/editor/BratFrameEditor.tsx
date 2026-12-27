@@ -1,6 +1,7 @@
 import * as React from 'react';
 import type { LyricLine } from '@/domain/project';
 import { Field, Select, Slider } from '@/design/primitives';
+import { formatClock } from '@/lib/format';
 
 const PALETTE_OPTIONS = [
   { value: 'green', label: 'Green' },
@@ -41,12 +42,18 @@ export function BratFrameEditor({
   value,
   wordsPerFrame,
   defaultColour,
+  peaks,
+  durationSeconds,
+  onSeek,
   onChange,
 }: {
   lines: LyricLine[];
   value: string;
   wordsPerFrame: number;
   defaultColour: string;
+  peaks: Float32Array | null;
+  durationSeconds: number;
+  onSeek: (seconds: number) => void;
   onChange: (value: string) => void;
 }) {
   const frameMap = React.useMemo(() => parseMap(value), [value]);
@@ -79,6 +86,16 @@ export function BratFrameEditor({
         {lines.map((line, lineIndex) => {
           const frames = splitFrames(line.text, wordsPerFrame);
           const settings = frameMap[String(lineIndex)] ?? [];
+          const startSeconds = line.startMs / 1000;
+          const endSeconds = Math.max(startSeconds + 0.1, (lines[lineIndex + 1]?.startMs ?? durationSeconds * 1000) / 1000);
+          const fromPeak = Math.max(0, Math.min(peaks?.length ?? 0, Math.floor((startSeconds / Math.max(0.1, durationSeconds)) * (peaks?.length ?? 0))));
+          const toPeak = Math.max(fromPeak + 1, Math.min(peaks?.length ?? 0, Math.ceil((endSeconds / Math.max(0.1, durationSeconds)) * (peaks?.length ?? 0))));
+          const waveform = peaks && peaks.length ? Array.from({ length: 96 }, (_, sample) => {
+            const index = Math.min(peaks.length - 1, fromPeak + Math.floor((sample / 96) * (toPeak - fromPeak)));
+            return peaks[index] ?? 0;
+          }) : [];
+          const weights = frames.map((_, index) => settings[index]?.weight ?? 1);
+          const totalWeight = weights.reduce((sum, weight) => sum + weight, 0) || 1;
           return (
             <details key={line.id} className="group rounded-[var(--r-sm)] border border-[var(--border-subtle)] bg-[var(--surface-2)]">
               <summary className="flex cursor-pointer list-none items-center gap-2 px-2.5 py-2 [&::-webkit-details-marker]:hidden">
@@ -88,6 +105,33 @@ export function BratFrameEditor({
                 <span className="text-2xs text-[var(--text-tertiary)] group-open:rotate-90">›</span>
               </summary>
               <div className="grid gap-3 border-t border-[var(--border-subtle)] p-2.5">
+                <div className="grid gap-1.5">
+                  <div className="flex items-center justify-between text-2xs text-[var(--text-tertiary)]">
+                    <span>Audio waveform · {formatClock(startSeconds)}–{formatClock(endSeconds)}</span>
+                    <button type="button" className="underline underline-offset-2 hover:text-[var(--text-primary)]" onClick={() => onSeek(startSeconds)}>Preview line</button>
+                  </div>
+                  {waveform.length ? (
+                    <svg viewBox="0 0 192 28" preserveAspectRatio="none" className="h-7 w-full overflow-hidden rounded-[var(--r-xs)] bg-[var(--surface-1)]" role="img" aria-label={`Audio waveform for lyric line ${lineIndex + 1}`}>
+                      {waveform.map((peak, sample) => (
+                        <rect key={sample} x={sample * 2} y={14 - Math.max(1, peak * 13)} width="1.35" height={Math.max(2, peak * 26)} rx="0.5" fill="currentColor" opacity="0.65" />
+                      ))}
+                    </svg>
+                  ) : (
+                    <p className="rounded-[var(--r-xs)] bg-[var(--surface-1)] px-2 py-2 text-2xs text-[var(--text-tertiary)]">Import audio to display its waveform.</p>
+                  )}
+                  <div className="flex h-7 overflow-hidden rounded-[var(--r-xs)] border border-[var(--border-subtle)]">
+                    {frames.map((frame, frameIndex) => {
+                      const setting = settings[frameIndex] ?? {};
+                      const colour = setting.colour ?? defaultColour;
+                      const swatch = ({ green: "#8ace00", black: "#000000", white: "#ffffff", pink: "#ff006e", pumpkin: "#ff6b35" } as Record<string, string>)[colour] ?? "#8ace00";
+                      return (
+                        <button key={frameIndex} type="button" title={`${frame} · ${((weights[frameIndex] ?? 1) / totalWeight * (endSeconds - startSeconds)).toFixed(2)}s`} onClick={() => onSeek(startSeconds + weights.slice(0, frameIndex).reduce((sum, weight) => sum + weight, 0) / totalWeight * (endSeconds - startSeconds))} className="min-w-0 border-r border-black/15 px-1 text-[9px] font-semibold text-black/80 last:border-r-0" style={{ flex: `${weights[frameIndex] ?? 1} 1 0%`, backgroundColor: swatch }}>
+                          <span className="block truncate">{frame}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
                 {frames.map((frame, frameIndex) => {
                   const setting = settings[frameIndex] ?? {};
                   return (
