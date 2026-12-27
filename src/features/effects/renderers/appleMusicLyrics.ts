@@ -85,7 +85,6 @@ function drawAppleLine(
   const scale = Math.min(1, maxWidth / Math.max(1, metrics.width));
   const drawSize = size * scale;
   ctx.font = fontSpec(drawSize, weight, stack);
-  const drawMetrics = measureTracked(ctx, fullText, tracking * scale);
   const x = width * 0.02;
   const drawLeft = x;
   const baseline = y + drawSize * 0.36;
