@@ -49,7 +49,7 @@ export function EffectsLibraryPage() {
       ) : (
         <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {visible.map((effect) => (
-            <div key={effect.id} draggable onDragStart={(event) => { setDraggedId(effect.id); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', effect.id); }} onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; }} onDrop={(event) => { event.preventDefault(); move(draggedId ?? event.dataTransfer.getData('text/plain'), effect.id); setDraggedId(null); }} onDragEnd={() => setDraggedId(null)} className={`min-w-0 cursor-grab active:cursor-grabbing ${draggedId === effect.id ? 'opacity-40' : ''}`}>
+            <div key={effect.id} draggable onDragStart={(event) => { setDraggedId(effect.id); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', effect.id); }} onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; }} onDrop={(event) => { event.preventDefault(); const rect = event.currentTarget.getBoundingClientRect(); const after = event.clientY >= rect.top + rect.height / 2; move(draggedId ?? event.dataTransfer.getData('text/plain'), effect.id, after); setDraggedId(null); }} onDragEnd={() => setDraggedId(null)} className={`min-w-0 cursor-grab active:cursor-grabbing ${draggedId === effect.id ? 'opacity-40' : ''}`}>
               <Card className="flex min-w-0 flex-col overflow-hidden">
                 <RendererThumb draw={effectPreviewFrame(effect, 0, PREVIEW_TYPOGRAPHY)} label={`${effect.name} treatment preview`} cycle={effect.previewCycle ?? 4} />
                 <div className="flex flex-1 flex-col gap-2 border-t border-[var(--border-subtle)] p-3.5">
