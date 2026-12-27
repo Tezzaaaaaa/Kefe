@@ -74,6 +74,13 @@ function drawBackdrop(scene: Scene, label: string, palms: boolean): void {
   ctx.fillRect(0, height * 0.79, width, height * 0.21);
 
   const text = label.trim().slice(0, 10) || 'VI';
+  if (palms) {
+    ctx.save();
+    ctx.globalAlpha = 0.58;
+    palm(ctx, width * 0.13, height * 0.88, height / 500, t);
+    palm(ctx, width * 0.88, height * 0.9, height / 590, -t);
+    ctx.restore();
+  }
   const fontSize = height * 0.63;
   ctx.save();
   ctx.font = `900 ${fontSize}px ${DISPLAY}`;
@@ -103,13 +110,6 @@ function drawBackdrop(scene: Scene, label: string, palms: boolean): void {
   ctx.fillStyle = gradient(ctx, width, height);
   ctx.fillText(text, width / 2, y);
 
-  if (palms) {
-    // source-atop confines the vector palm artwork to the large letterforms.
-    ctx.globalCompositeOperation = 'source-atop';
-    ctx.globalAlpha = 0.78;
-    palm(ctx, width * 0.34, height * 0.77, height / 500, t);
-    palm(ctx, width * 0.67, height * 0.78, height / 590, -t);
-  }
   ctx.restore();
 
   // A soft, warm flare and subtle horizon glow.
@@ -124,7 +124,7 @@ const gtaViEffect: LyricRenderer = makeEffect({
   id: 'gta-vi',
   name: 'Vice City',
   category: 'Signature',
-  description: 'Neon sunset lyric lettering with a bold white face, continuous dark and pink-purple outline, and oversized palm-filled backdrop type.',
+  description: 'Neon sunset lyric lettering with a bold white face, continuous dark and pink-purple outline, and oversized backdrop type with silhouetted palms.',
   font: DISPLAY,
   weight: 900,
   casing: 'lower',
