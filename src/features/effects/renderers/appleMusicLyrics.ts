@@ -58,7 +58,7 @@ function drawAppleLine(
   const weight = active ? Math.max(600, nearestWeight(typography.familyId, typography.weight)) : 650;
   const stack = frame.fontStack || APPLE_SYSTEM_STACK;
   const tracking = Math.min(0, typography.tracking * size);
-  const maxWidth = width * 0.78;
+  const maxWidth = width * 0.9;
   const words = active && frame.line.wordTexts?.length
     ? frame.line.wordTexts
     : (text.match(/\S+\s*/g) ?? []);
@@ -146,7 +146,7 @@ export const APPLE_MUSIC_LYRICS_EFFECT: LyricRenderer = {
     if (!line.hasLyrics) return;
 
     const size = Math.max(24, Math.min(height * 0.052, (frame.typography.sizePct / 100) * height));
-    const lineGap = size * 1.65;
+    const lineGap = size * 1.94;
     const focusY = height * 0.235;
     const previousLines = line.previousLines ?? (line.previousText ? [line.previousText] : []);
     const nextLines = line.nextLines ?? (line.nextText ? [line.nextText] : []);
