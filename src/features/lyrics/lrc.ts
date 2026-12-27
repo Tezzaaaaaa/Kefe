@@ -47,12 +47,12 @@ export function parseLrc(source: string): ParsedLrc {
   const plain: string[] = [];
   const collected: { startMs: number; text: string; words?: { text: string; startMs: number; endMs: number }[] }[] = [];
   let offsetMs = 0;
-  const wordTimestamp = /<(\\d{1,3}:\\d{1,2}(?:[.:]\\d{1,3})?)>/g;
+  const wordTimestamp = /<(\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?)>/g;
 
-  for (const rawLine of source.split(/\\r?\\n/)) {
+  for (const rawLine of source.split(/\r?\n/)) {
     const line = rawLine.trim();
     if (!line) continue;
-    const offsetTag = line.match(/^\\[offset:\\s*([+-]?\\d+)\\s*\\]$/i);
+    const offsetTag = line.match(/^\[offset:\s*([+-]?\d+)\s*\]$/i);
     if (offsetTag) {
       offsetMs = Number(offsetTag[1] ?? 0);
       continue;
@@ -69,7 +69,7 @@ export function parseLrc(source: string): ParsedLrc {
     }
     const rawText = line.replace(TIMESTAMP, '').trim();
     if (stamps.length === 0) {
-      if (!/^\\[[a-z]+:.*\\]$/i.test(line)) plain.push(line);
+      if (!/^\[[a-z]+:.*\]$/i.test(line)) plain.push(line);
       continue;
     }
     const text = rawText.replace(wordTimestamp, '').trim();
