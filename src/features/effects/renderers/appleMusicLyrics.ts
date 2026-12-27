@@ -68,7 +68,7 @@ function drawAppleLine(
   colour: string,
   active = false,
 ): void {
-  const { ctx, width, typography } = frame;
+  const { ctx, width, height, typography } = frame;
   const weight = active ? Math.max(600, nearestWeight(typography.familyId, typography.weight)) : 650;
   const stack = APPLE_SYSTEM_STACK;
   const tracking = Math.min(0, typography.tracking * size);
@@ -102,7 +102,7 @@ function drawAppleLine(
   const baseline = y + drawSize * 0.36;
 
   ctx.globalAlpha = alpha;
-  if (blur > 0) ctx.filter = `blur(${blur}px)`;
+  if (blur > 0) ctx.filter = `blur(${(blur * height) / 1080}px)`;
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
   drawAppleTrackedText(ctx, fullText, x, baseline, tracking * scale, typography.align, withAlpha(colour, 0.35));
