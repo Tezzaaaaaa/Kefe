@@ -1,4 +1,5 @@
 import type { LyricRenderer } from '@/engine/contracts';
+import { BRAT_EFFECT } from './brat';
 import { SIGNATURE_BASE_EFFECTS } from './signature';
 import { SIGNATURE_PREMIUM_EFFECTS } from './premium';
 import { LYRICFX_EFFECTS } from './lyricfx';
@@ -6,10 +7,11 @@ import { CLASSIC_EFFECTS } from './classic';
 
 /**
  * The complete imported catalogue, in the reference studio's order:
- * 67 Signature, 34 LyricFX, 4 Classic.
+ * Brat, Signature, LyricFX, then Classic.
  */
 export const IMPORTED_EFFECTS: LyricRenderer[] = [
-  ...SIGNATURE_BASE_EFFECTS,
+  BRAT_EFFECT,
+  ...SIGNATURE_BASE_EFFECTS.filter((effect) => effect.id !== 'brat'),
   ...SIGNATURE_PREMIUM_EFFECTS,
   ...LYRICFX_EFFECTS,
   ...CLASSIC_EFFECTS,
