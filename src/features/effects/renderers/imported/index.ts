@@ -1,5 +1,6 @@
 import type { LyricRenderer } from '@/engine/contracts';
 import { BRAT_EFFECT } from './brat';
+import { GTA_VI_EFFECT } from './gta-vi';
 import { SIGNATURE_BASE_EFFECTS } from './signature';
 import { SIGNATURE_PREMIUM_EFFECTS } from './premium';
 import { LYRICFX_EFFECTS } from './lyricfx';
@@ -11,6 +12,7 @@ import { CLASSIC_EFFECTS } from './classic';
  */
 export const IMPORTED_EFFECTS: LyricRenderer[] = [
   BRAT_EFFECT,
+  GTA_VI_EFFECT,
   ...SIGNATURE_BASE_EFFECTS.filter((effect) => effect.id !== 'brat'),
   ...SIGNATURE_PREMIUM_EFFECTS,
   ...LYRICFX_EFFECTS,
