@@ -37,7 +37,11 @@ export function ensureRenderersRegistered(): void {
   // Keep the previous catalogue resolvable for projects that already reference
   // it, without cluttering the new library. New ids win on collision.
   for (const renderer of [...CORE_EFFECTS, ...EDITORIAL_EFFECTS, ...SIGNATURE_EFFECTS]) {
-    if (!getLyricEffect(renderer.id)) registerLyricEffect(renderer, true);
+    if (!getLyricEffect(renderer.id)) {
+      // Typewriter Fill is a finished, user-selectable treatment; keep the
+      // remaining legacy signature entries hidden until their library work is ready.
+      registerLyricEffect(renderer, renderer.id !== 'typewriter-fill');
+    }
   }
   for (const renderer of BACKGROUND_RENDERERS) registerBackground(renderer);
   for (const renderer of IMPORTED_VISUALISERS) registerVisualiser(renderer);
