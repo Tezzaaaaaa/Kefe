@@ -122,20 +122,46 @@ function drawAppleLine(
   const baseline = size * 0.36;
   const wordProgress = frame.line.wordProgress;
   const wordTexts = frame.line.wordTexts;
+  const wordElapsedMs = frame.line.wordElapsedMs ?? [];
+  const wordDurationMs = frame.line.wordDurationMs ?? [];
   if (active && wordProgress?.length && wordTexts?.length === wordProgress.length) {
-    // The unsung portion remains visible at upcoming-word contrast. Each timed
-    // segment advances the same visual frontier, which pauses cleanly in gaps.
+    // Timed words lift on their own spring. Sustained short Latin words also
+    // receive a restrained glow while their independent fill advances.
     const dimRatio = Math.min(opacity, UPCOMING_ALPHA) / Math.max(0.001, opacity);
-    drawTrackedText(ctx, text, 0, baseline, withAlpha(typography.color, dimRatio));
-    ctx.filter = 'none';
-    ctx.globalAlpha = opacity;
     let cursor = 0;
     const feather = size * LINE_HEIGHT * WORD_FADE_HEIGHT;
+    ctx.filter = 'none';
     wordTexts.forEach((segment, index) => {
       const segmentWidth = measureTracked(ctx, segment, 0).width;
-      const progress = Math.max(0, Math.min(1, wordProgress[index] ?? 0));
+      const elapsedMs = (wordElapsedMs[index] ?? 0) + 100;
+      const durationMs = wordDurationMs[index] ?? 0;
+      const elapsedSec = elapsedMs / 1000;
+      const durationSec = durationMs / 1000;
+      const rise = wordRiseOffset(elapsedMs);
+      const progress = durationMs > 0
+        ? Math.max(0, Math.min(1, elapsedMs / durationMs))
+        : Math.max(0, Math.min(1, wordProgress[index] ?? 0));
+      const glyphCount = Array.from(segment).filter((glyph) => glyph.trim().length > 0).length;
+      const latin = segment.toLowerCase() !== segment.toUpperCase();
+      const ramp = durationSec >= 1 && latin && glyphCount >= 2 && glyphCount <= 7
+        ? Math.min(2, durationSec) - 1
+        : 0;
+      const response = Math.min(3, Math.max(0.001, durationSec));
+      const glow = ramp > 0
+        ? 0.4 * ramp * Math.max(0, sustainedWordProgress(elapsedSec, response) - syllableProgress(elapsedSec - durationSec))
+        : 0;
+      ctx.globalAlpha = opacity;
+      drawTrackedText(ctx, segment, cursor, baseline + rise, withAlpha(typography.color, dimRatio));
+      if (glow > 0.001) {
+        ctx.save();
+        ctx.shadowColor = withAlpha(typography.color, glow);
+        ctx.shadowBlur = size * 0.22 * glow;
+        drawTrackedText(ctx, segment, cursor, baseline + rise, typography.color);
+        ctx.restore();
+      }
+      ctx.globalAlpha = opacity;
       if (progress >= 1) {
-        drawTrackedText(ctx, segment, cursor, baseline, typography.color);
+        drawTrackedText(ctx, segment, cursor, baseline + rise, typography.color);
       } else if (progress > 0) {
         const revealWidth = segmentWidth * progress;
         const featherStart = Math.max(0, revealWidth - feather);
@@ -147,7 +173,7 @@ function drawAppleLine(
         ctx.beginPath();
         ctx.rect(cursor, -size, revealWidth, size * 1.6);
         ctx.clip();
-        drawTrackedText(ctx, segment, cursor, baseline, gradient);
+        drawTrackedText(ctx, segment, cursor, baseline + rise, gradient);
         ctx.restore();
       }
       cursor += segmentWidth;
