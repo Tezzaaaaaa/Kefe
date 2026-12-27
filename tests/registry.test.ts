@@ -57,6 +57,7 @@ describe('renderer catalogue', () => {
     expect(getLyricEffect('void')).toBeNull();
     expect(getLyricEffect('script')).toBeNull();
     expect(effects.length).toBeGreaterThanOrEqual(6);
+    expect(getLyricEffect('typewriter-fill')?.name).toBe('Typewriter Fill');
     expect(new Set(effects.map((effect) => effect.id)).size).toBe(effects.length);
     for (const effect of effects) {
       expect(effect.kind).toBe('lyric');
