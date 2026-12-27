@@ -1300,11 +1300,12 @@ const typewriterFill: LyricRenderer = {
     });
 
     // A block cursor sits immediately after the last typed glyph.
-    if (showCursor && cursor.current && (frame.time % 0.8) < 0.4) {
+    const activeCursor = cursor.current;
+    if (showCursor && activeCursor && (frame.time % 0.8) < 0.4) {
       ctx.fillStyle = colour;
       ctx.shadowColor = colour;
       ctx.shadowBlur = glow * fontSize * 0.3;
-      ctx.fillRect(Math.min(width - insetX, cursor.current.x), cursor.current.y, Math.max(2, fontSize * 0.075), cursor.current.h);
+      ctx.fillRect(Math.min(width - insetX, activeCursor.x), activeCursor.y, Math.max(2, fontSize * 0.075), activeCursor.h);
     }
 
     // A final soft bloom around the orange type, without blurring the grid.
