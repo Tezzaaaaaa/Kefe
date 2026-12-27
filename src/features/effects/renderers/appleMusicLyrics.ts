@@ -94,33 +94,45 @@ function drawAppleLine(
   drawAppleTrackedText(ctx, fullText, x, baseline, tracking * scale, typography.align, withAlpha(colour, 0.35));
 
   if (active) {
-    // Word-timed sources wipe each syllable independently. Ordinary LRC is
-    // line-synced in am-lyrics, so its active line is fully highlighted.
     const wordProgress = frame.line.wordProgress;
-    let activeWidth = drawMetrics.width;
+    ctx.globalAlpha = alpha;
+    ctx.filter = 'none';
+
     if (wordProgress?.length === words.length) {
-      activeWidth = 0;
-      for (let index = 0; index < words.length; index += 1) {
-        const prefix = words.slice(0, index).join('');
-        const prefixWidth = prefix ? measureTracked(ctx, prefix, tracking * scale).width : 0;
-        const wordWidth = measureTracked(ctx, words[index] ?? '', tracking * scale).width;
+      // Each source-timed word/syllable owns its own wipe, so overlapping
+      // syllable timings do not incorrectly advance the following segment.
+      let cursor = drawLeft;
+      words.forEach((segment, index) => {
+        const segmentWidth = measureTracked(ctx, segment, tracking * scale).width;
         const progress = Math.max(0, Math.min(1, wordProgress[index] ?? 0));
-        if (progress >= 1) activeWidth = Math.max(activeWidth, prefixWidth + wordWidth);
-        else if (progress > 0) activeWidth = Math.max(activeWidth, prefixWidth + wordWidth * easeOutCubic(progress));
-      }
-    }
-    if (activeWidth > 0.25) {
-      const gradientStart = Math.max(0, activeWidth - drawSize * 0.75);
-      const gradient = ctx.createLinearGradient(drawLeft, 0, drawLeft + activeWidth, 0);
+        const revealWidth = segmentWidth * easeOutCubic(progress);
+        if (revealWidth > 0.25) {
+          const featherStart = Math.max(0, revealWidth - drawSize * 0.75);
+          const gradient = ctx.createLinearGradient(cursor, 0, cursor + revealWidth, 0);
+          gradient.addColorStop(0, typography.color);
+          gradient.addColorStop(Math.min(1, featherStart / revealWidth), typography.color);
+          gradient.addColorStop(1, withAlpha(typography.color, 0));
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(cursor, y - drawSize * 0.8, revealWidth, drawSize * 1.4);
+          ctx.clip();
+          drawAppleTrackedText(ctx, segment, cursor, baseline, tracking * scale, 'left', gradient);
+          ctx.restore();
+        }
+        cursor += segmentWidth;
+      });
+    } else {
+      // Ordinary LRC is line-synced in am-lyrics, so the complete active
+      // phrase changes to primary ink instead of inventing word timestamps.
+      const gradientStart = Math.max(0, drawMetrics.width - drawSize * 0.75);
+      const gradient = ctx.createLinearGradient(drawLeft, 0, drawLeft + drawMetrics.width, 0);
       gradient.addColorStop(0, typography.color);
-      gradient.addColorStop(Math.min(1, gradientStart / activeWidth), typography.color);
+      gradient.addColorStop(Math.min(1, gradientStart / Math.max(1, drawMetrics.width)), typography.color);
       gradient.addColorStop(1, withAlpha(typography.color, 0));
       ctx.save();
       ctx.beginPath();
-      ctx.rect(drawLeft, y - drawSize * 0.8, activeWidth, drawSize * 1.4);
+      ctx.rect(drawLeft, y - drawSize * 0.8, drawMetrics.width, drawSize * 1.4);
       ctx.clip();
-      ctx.globalAlpha = alpha;
-      ctx.filter = 'none';
       drawAppleTrackedText(ctx, fullText, x, baseline, tracking * scale, typography.align, gradient);
       ctx.restore();
     }
