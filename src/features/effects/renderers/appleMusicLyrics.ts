@@ -82,6 +82,10 @@ function drawAppleLine(
   ctx.font = fontSpec(size, weight, stack);
   const fullText = text;
   const metrics = measureTracked(ctx, fullText, tracking);
+  const scale = Math.min(1, maxWidth / Math.max(1, metrics.width));
+  const drawSize = size * scale;
+  ctx.font = fontSpec(drawSize, weight, stack);
+  const drawMetrics = measureTracked(ctx, fullText, tracking * scale);
   const x = width * 0.02;
   const drawLeft = x;
   const baseline = y + drawSize * 0.36;
@@ -106,7 +110,7 @@ function drawAppleLine(
         const progress = Math.max(0, Math.min(1, wordProgress[index] ?? 0));
         const revealWidth = segmentWidth * easeOutCubic(progress);
         if (revealWidth > 0.25) {
-          const featherStart = Math.max(0, revealWidth - drawSize * 0.75);
+          const featherStart = Math.max(0, revealWidth - drawSize * 0.88);
           const gradient = ctx.createLinearGradient(cursor, 0, cursor + revealWidth, 0);
           gradient.addColorStop(0, typography.color);
           gradient.addColorStop(Math.min(1, featherStart / revealWidth), typography.color);
