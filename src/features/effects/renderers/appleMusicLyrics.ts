@@ -156,7 +156,7 @@ function drawAppleLine(
         ctx.save();
         ctx.shadowColor = withAlpha(typography.color, glow);
         ctx.shadowBlur = size * 0.22 * glow;
-        drawTrackedText(ctx, segment, cursor, baseline + rise, typography.color);
+        drawTrackedText(ctx, segment, cursor, baseline + rise, withAlpha(typography.color, dimRatio));
         ctx.restore();
       }
       ctx.globalAlpha = opacity;
