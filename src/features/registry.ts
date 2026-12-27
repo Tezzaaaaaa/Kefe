@@ -34,22 +34,17 @@ let done = false;
 export function ensureRenderersRegistered(): void {
   if (done) return;
   for (const renderer of [...IMPORTED_EFFECTS, ...GSAP_EFFECTS, ACID_GLOW_EFFECT, JELLY_EFFECT, INK_BLEED_EFFECT]) registerLyricEffect(renderer);
-  // Keep the previous catalogue resolvable for projects that already reference
-  // it, without cluttering the new library. New ids win on collision.
+  // Register the full lyric-treatment catalogue in the Effects Library.
+  // Existing registrations keep their original renderer and visibility.
   for (const renderer of [...CORE_EFFECTS, ...EDITORIAL_EFFECTS, ...SIGNATURE_EFFECTS]) {
-    if (!getLyricEffect(renderer.id)) {
-      // Typewriter Fill is a finished, user-selectable treatment; keep the
-      // remaining legacy signature entries hidden until their library work is ready.
-      registerLyricEffect(renderer, renderer.id !== 'typewriter-fill');
-    }
+    if (!getLyricEffect(renderer.id)) registerLyricEffect(renderer);
   }
   for (const renderer of BACKGROUND_RENDERERS) registerBackground(renderer);
   for (const renderer of IMPORTED_VISUALISERS) registerVisualiser(renderer);
+  // Register the complete visualiser catalogue in the Visualisers Library.
   for (const renderer of [...VISUALISER_RENDERERS, ...SUITE_VISUALISERS]) {
     if (getVisualiser(renderer.id)) continue;
-    // Moji Dance is a supported, user-selectable visualiser; the remaining
-    // catalogue renderers stay hidden until their library entries are ready.
-    registerVisualiser(renderer, renderer.id !== 'moji-dance');
+    registerVisualiser(renderer);
   }
   done = true;
 }
