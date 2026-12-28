@@ -15,11 +15,15 @@ interface RendererThumbProps {
  *
  * Animation only runs while the card is on screen and the tab is visible, keeps
  * a low pixel budget, and stops completely when unmounted — no background
- * renderers accumulate as the catalogue grows.
+ * renderers accumulate as the catalogue grows. Once a frame has been painted,
+ * keep that canvas frame visible while off-screen instead of replacing it with
+ * the loading placeholder during scroll.
  */
 export function RendererThumb({ draw, label, className, cycle = 4 }: RendererThumbProps) {
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
   const [visible, setVisible] = React.useState(false);
+  const [hasRendered, setHasRendered] = React.useState(false);
+  const hasRenderedRef = React.useRef(false);
   const drawRef = React.useRef(draw);
   drawRef.current = draw;
 
@@ -60,6 +64,10 @@ export function RendererThumb({ draw, label, className, cycle = 4 }: RendererThu
       lastDraw = now;
       const time = ((now - start) / 1000) % cycle;
       drawRef.current(ctx, canvas.width, canvas.height, time);
+      if (!hasRenderedRef.current) {
+        hasRenderedRef.current = true;
+        setHasRendered(true);
+      }
     };
     frame = requestAnimationFrame(loop);
     return () => {
@@ -78,11 +86,11 @@ export function RendererThumb({ draw, label, className, cycle = 4 }: RendererThu
         role="img"
         aria-label={label}
       />
-      {visible ? null : (
+      {!hasRendered ? (
         <span className="absolute inset-0 flex items-center justify-center text-2xs text-[var(--text-tertiary)]">
           Preview
         </span>
-      )}
+      ) : null}
     </div>
   );
 }
