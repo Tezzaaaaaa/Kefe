@@ -1,0 +1,62 @@
+name: Dependency security repair
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tests/**'
+      - 'src/features/editor/Controls.tsx'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dependency-security-repair
+  cancel-in-progress: false
+
+jobs:
+  repair:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: true
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - name: Apply safe dependency security updates and report remaining advisories
+        run: |
+          npm audit fix || true
+          npm audit --json > /tmp/npm-audit.json || true
+          node --input-type=commonjs -e '
+            const fs = require("node:fs");
+            const audit = JSON.parse(fs.readFileSync("/tmp/npm-audit.json", "utf8"));
+            console.log("Dependency audit summary:", JSON.stringify(audit.metadata?.vulnerabilities ?? {}, null, 2));
+            for (const [name, item] of Object.entries(audit.vulnerabilities ?? {})) {
+              console.log(JSON.stringify({ package: name, severity: item.severity, direct: item.isDirect, range: item.range, fixAvailable: item.fixAvailable, via: item.via.map(v => typeof v === "string" ? v : { title: v.title, url: v.url, range: v.range }) }));
+            }
+          '
+      - name: Verify typecheck, lint, tests and production build
+        run: npm run check
+      - name: Commit safe lockfile updates
+        run: |
+          if ! git diff --quiet -- package-lock.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package-lock.json
+            git commit -m "fix: apply safe npm security updates"
+            git push origin HEAD:main
+          else
+            echo "No lockfile changes were needed."
+          fi
+      - name: Preserve audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-security-audit
+          path: /tmp/npm-audit.json
+          if-no-files-found: ignore

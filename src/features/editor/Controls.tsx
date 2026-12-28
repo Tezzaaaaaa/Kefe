@@ -94,7 +94,7 @@ export function RendererControls({ controls, config, onChange, idPrefix }: Rende
   return (
     <div className="grid gap-4">
       {groups.map((section, sectionIndex) => (
-        <div key={section.group ?? `section-${sectionIndex}`} className="grid gap-3">
+        <div key={`${section.group ?? 'section'}-${sectionIndex}`} className="grid gap-3">
           {section.group ? <p className="eyebrow">{section.group}</p> : null}
           {section.controls.map((control) => {
             const id = `${idPrefix}-${control.key}`;
