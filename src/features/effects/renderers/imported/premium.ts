@@ -1099,34 +1099,83 @@ const neonGlow: LyricRenderer = makeEffect({
   id: 'neon-glow',
   name: 'Neon Glow',
   category: 'Neon & Light',
-  description: 'Flickering filled neon with layered cyan bloom.',
+  description: 'Precision-built glass neon tubing with dimensional colour, a white-hot filament, rich atmospheric bloom and a travelling specular reflection.',
   font: DISPLAY,
   weight: 700,
   casing: 'upper',
-  size: 0.17,
-  maxWidth: 0.84,
-  duration: 3,
+  size: 0.16,
+  maxWidth: 0.86,
+  duration: 4.2,
   draw(scene) {
-    stage(scene, '#000');
     const { ctx, width } = scene;
-    const flickerPhase = scene.t % 2.6;
-    const alpha = [0, 0.18, 0.22, 0.25, 0.53, 0.57, 1].some((at) => Math.abs(flickerPhase - at) < 0.025) ? 0.35 : 1;
-    ctx.save();
-    ctx.globalAlpha *= alpha;
-    for (const layer of [
-      { blur: scene.sizePx * 0.9, colour: 'rgba(0,255,255,0.18)' },
-      { blur: scene.sizePx * 0.35, colour: 'rgba(0,255,255,0.45)' },
-      { blur: scene.sizePx * 0.12, colour: 'rgba(0,255,255,0.75)' },
-    ]) {
-      scene.lines.forEach((line, index) => {
-        drawLine(scene, line, width / 2, lineBaseline(scene, index), {
-          fill: '#e0ffff',
-          shadow: { colour: layer.colour, blur: layer.blur },
-        });
+    const reduced = scene.reduced;
+    const phase = reduced ? 0.5 : (scene.t % 4.2) / 4.2;
+    const pulse = reduced ? 1 : 0.88 + 0.12 * (0.5 + 0.5 * Math.sin(scene.t * 1.65));
+    const flicker = reduced ? 1 : (scene.t % 7.3 < 0.055 ? 0.78 : 1);
+    const intensity = pulse * flicker;
+    const tube = ctx.createLinearGradient(width * 0.12, 0, width * 0.88, scene.height);
+    tube.addColorStop(0, '#a9ffff');
+    tube.addColorStop(0.28, '#46eaff');
+    tube.addColorStop(0.58, '#8b8cff');
+    tube.addColorStop(0.82, '#d6a0ff');
+    tube.addColorStop(1, '#ffb6ed');
+
+    scene.lines.forEach((line, index) => {
+      const baseline = lineBaseline(scene, index);
+      const reveal = reduced ? 1 : easeOutCubic(clamp((scene.t - index * 0.11) / 0.62));
+      if (reveal <= 0) return;
+      ctx.save();
+      ctx.globalAlpha *= reveal * intensity;
+
+      // Dark glass edge keeps the tubing crisp over any footage.
+      drawLine(scene, line, width / 2, baseline, {
+        fill: 'rgba(0,0,0,0)',
+        stroke: 'rgba(5,12,32,0.92)',
+        lineWidth: scene.sizePx * 0.19,
       });
-    }
-    ctx.restore();
-    vignette(scene);
+
+      // Layered bloom creates depth without obscuring the letterforms.
+      for (const bloom of [
+        { blur: 1.25, colour: 'rgba(39,220,255,0.52)', width: 0.2 },
+        { blur: 0.66, colour: 'rgba(103,103,255,0.72)', width: 0.12 },
+        { blur: 0.28, colour: 'rgba(192,132,255,0.9)', width: 0.065 },
+      ]) {
+        drawLine(scene, line, width / 2, baseline, {
+          fill: 'rgba(0,0,0,0)',
+          stroke: tube as unknown as string,
+          lineWidth: scene.sizePx * bloom.width,
+          shadow: { colour: bloom.colour, blur: scene.sizePx * bloom.blur },
+        });
+      }
+
+      // Coloured glass wall and the bright inner filament.
+      drawLine(scene, line, width / 2, baseline, {
+        fill: 'rgba(0,0,0,0)',
+        stroke: tube as unknown as string,
+        lineWidth: scene.sizePx * 0.075,
+        shadow: { colour: '#71efff', blur: scene.sizePx * 0.22 },
+      });
+      drawLine(scene, line, width / 2, baseline, {
+        fill: 'rgba(0,0,0,0)',
+        stroke: 'rgba(255,255,255,0.92)',
+        lineWidth: scene.sizePx * 0.022,
+        shadow: { colour: '#ffffff', blur: scene.sizePx * 0.12 },
+      });
+
+      // A narrow moving reflection gives the glass a polished finish.
+      const sweepX = width * (-0.35 + phase * 1.7);
+      const reflection = ctx.createLinearGradient(sweepX - width * 0.12, 0, sweepX + width * 0.12, 0);
+      reflection.addColorStop(0, 'rgba(255,255,255,0)');
+      reflection.addColorStop(0.48, 'rgba(255,255,255,0.52)');
+      reflection.addColorStop(0.56, 'rgba(255,255,255,0.12)');
+      reflection.addColorStop(1, 'rgba(255,255,255,0)');
+      drawLine(scene, line, width / 2, baseline, {
+        fill: 'rgba(0,0,0,0)',
+        stroke: reflection as unknown as string,
+        lineWidth: scene.sizePx * 0.035,
+      });
+      ctx.restore();
+    });
   },
 });
 
