@@ -3,6 +3,7 @@
  * reference studio, rebuilt on Canvas2D.
  */
 import type { LyricRenderer } from '@/engine/contracts';
+import { SCRAWL_EFFECT } from './scrawl';
 import { withAlpha } from '@/engine/text';
 import {
   charUnits,
@@ -32,7 +33,6 @@ import {
 const SURFACE = '"Inter", ui-sans-serif, system-ui, sans-serif';
 const MONO = '"JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace';
 const DISPLAY = '"Space Grotesk", "Inter", ui-sans-serif, sans-serif';
-const HAND = '"Indie Flower", "Segoe Print", "Bradley Hand", "Chalkboard SE", cursive';
 
 function radial(scene: Scene, stops: Array<[number, string]>, x = 0.5, y = 0.5, radius = 0.7): void {
   const gradient = scene.ctx.createRadialGradient(
@@ -102,8 +102,6 @@ const bratEffect: LyricRenderer = makeEffect({
 });
 
 /* ---------------------------------------------------------------- 4 scrawl */
-
-import { SCRAWL_EFFECT } from './scrawl';
 
 /* ------------------------------------------------------------- 5 slam type */
 
@@ -1244,7 +1242,7 @@ const dustEffect: LyricRenderer = makeEffect({
 
 export const SIGNATURE_BASE_EFFECTS: LyricRenderer[] = [
   bratEffect,
-  scrawlEffect,
+  SCRAWL_EFFECT,
   slamEffect,
   flyEffect,
   crossfadeEffect,
