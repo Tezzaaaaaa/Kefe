@@ -21,7 +21,7 @@ The editor is organised into six steps: **Media, Lyrics, Effects & type, Backgro
 
 ## Footage library
 
-The current Footage library intentionally contains one Kefe-made procedural preset and four bundled live pages:
+The current Footage library intentionally contains one Kefe-made procedural preset and two bundled live pages:
 
 | Preset | Description |
 | --- | --- |
@@ -29,12 +29,10 @@ The current Footage library intentionally contains one Kefe-made procedural pres
 
 | Live page | Description |
 | --- | --- |
-| **TC-90 Hi-Fi** | A vintage hi-fi music player and audio visualiser with a working turntable, album art, spectrum and VU meters. Upload your own songs or play the built-in demo groove. |
 | **Fale night and day** | Motion wallpaper of a Samoan fale following the real clock — daylight, storms, dripping thatch and a candlelit night. |
 | **To Sua visualiser** | Full-screen audio-reactive screen saver built from a photograph of the To Sua Ocean Trench, driven by a demo track, microphone or tab audio. |
-| **KEFE Players** | Three music-player skins — Vinyl, Walkman and Neu — with drag-and-drop playback of your own audio files. |
 
-The procedural preset is rendered locally by Kefe; it is not a downloaded video clip. The live pages are standalone HTML files bundled under `public/footage/pages/` — each library card embeds a live example of the page running, and the link opens it full screen in a new tab rather than as an in-project background. The repository also contains legacy bundled loop assets and renderer code, but those are not presented as selectable entries in the current Footage library.
+The procedural preset is rendered locally by Kefe; it is not a downloaded video clip. The remaining live pages are standalone HTML files bundled under `public/footage/pages/`; each library card embeds a live example and opens it full screen in a new tab rather than as an in-project background. Music players are listed separately in MiniPlayers. The repository also contains legacy bundled loop assets and renderer code, but those are not presented as selectable entries in the current Footage library.
 
 ## Media support
 
