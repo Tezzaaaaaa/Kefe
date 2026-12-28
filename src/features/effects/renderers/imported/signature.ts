@@ -461,114 +461,101 @@ const sparkEffect: LyricRenderer = makeEffect({
 
 /* -------------------------------------------------------------- 12 bubblegum */
 
-const PASTEL = ['#ff9ec7', '#ffd36e', '#7df2d0', '#a8c7ff', '#d5a6ff', '#ffb38a'];
+const PASTEL = ['#ff8fbd', '#ffc875', '#80e5d0', '#9dbdff', '#c5a0ff'];
 
 const bubblegumEffect: LyricRenderer = makeEffect({
   id: 'bubblegum',
   name: 'Bubblegum',
   category: 'Typography',
-  description: 'Glossy candy bubble letters popping in over rising pastel bokeh on a dark cherry stage.',
-  font: '"Baloo 2", "Fredoka", "Arial Rounded MT Bold", sans-serif',
-  weight: 800,
+  description: 'Polished candy-enamel lettering with rounded dimensional faces, pearlescent highlights and a restrained pastel glow.',
+  font: '"Fredoka", "Baloo 2", "Arial Rounded MT Bold", sans-serif',
+  weight: 700,
   casing: 'none',
   size: 0.19,
-  maxWidth: 0.8,
-  lineHeight: 1.08,
+  maxWidth: 0.84,
+  lineHeight: 1.1,
   duration: 5,
   draw(scene) {
     const { ctx, width, height, t } = scene;
-    radial(scene, [[0, '#2b1020'], [0.6, '#14060e'], [1, '#080306']], 0.5, 0.44, 0.8);
-    // Warm glow under the line, like a sweet-shop window.
-    const glow = ctx.createRadialGradient(width / 2, scene.anchor, 0, width / 2, scene.anchor, width * 0.55);
-    glow.addColorStop(0, 'rgba(255,140,190,0.13)');
-    glow.addColorStop(1, 'rgba(255,140,190,0)');
-    ctx.fillStyle = glow;
+    radial(scene, [[0, '#30152c'], [0.56, '#170b1b'], [1, '#08070e']], 0.5, 0.46, 0.82);
+
+    const halo = ctx.createRadialGradient(width * 0.5, scene.anchor, 0, width * 0.5, scene.anchor, width * 0.48);
+    halo.addColorStop(0, 'rgba(255,151,205,0.16)');
+    halo.addColorStop(0.52, 'rgba(174,126,255,0.055)');
+    halo.addColorStop(1, 'rgba(174,126,255,0)');
+    ctx.fillStyle = halo;
     ctx.fillRect(0, 0, width, height);
 
-    // Glossy bokeh bubbles drifting up through the frame.
-    ctx.save();
-    for (let i = 0; i < 22; i += 1) {
-      const seed = hash(i * 17);
-      const r = (5 + seed * 16) * (width / 480);
-      const speed = 9 + seed * 20;
-      const span = height + r * 2;
-      const y = (((hash(i * 47) * span - t * speed) % span) + span) % span - r;
-      const x = hash(i * 31) * width;
-      const colour = PASTEL[i % PASTEL.length] ?? '#ffffff';
-      ctx.globalAlpha = 0.06 + seed * 0.1;
-      const bubble = ctx.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r);
-      bubble.addColorStop(0, 'rgba(255,255,255,0.95)');
-      bubble.addColorStop(0.3, withAlpha(colour, 0.8));
-      bubble.addColorStop(1, withAlpha(colour, 0.15));
-      ctx.fillStyle = bubble;
+    // A few large, softly defocused pearls give the type depth without clutter.
+    for (let i = 0; i < 12; i += 1) {
+      const seed = hash(i * 23 + 7);
+      const radius = width * (0.009 + seed * 0.018);
+      const x = width * (0.08 + hash(i * 31) * 0.84);
+      const y = (((hash(i * 47) * (height + radius * 3) - t * (8 + seed * 12)) % (height + radius * 3)) + height + radius * 3) % (height + radius * 3) - radius;
+      ctx.save();
+      ctx.globalAlpha *= 0.16 + seed * 0.12;
+      ctx.filter = `blur(${Math.max(1, radius * 0.12).toFixed(1)}px)`;
+      const pearl = ctx.createRadialGradient(x - radius * 0.3, y - radius * 0.35, 0, x, y, radius);
+      pearl.addColorStop(0, 'rgba(255,255,255,0.9)');
+      pearl.addColorStop(0.3, withAlpha(PASTEL[i % PASTEL.length]!, 0.72));
+      pearl.addColorStop(1, withAlpha(PASTEL[i % PASTEL.length]!, 0));
+      ctx.fillStyle = pearl;
       ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
       ctx.fill();
-      ctx.globalAlpha = 0.1 + seed * 0.12;
-      ctx.strokeStyle = withAlpha('#ffffff', 0.6);
-      ctx.lineWidth = Math.max(1, width * 0.002);
-      ctx.stroke();
+      ctx.restore();
     }
-    ctx.restore();
 
-    const chars = charUnits(scene);
-    const step = 0.05;
-    for (const char of chars) {
-      if (char.text === ' ') continue;
-      const local = clamp((t - char.index * step) / 0.26);
+    for (const word of wordUnits(scene)) {
+      const local = clamp((t - word.index * 0.085) / 0.48);
       if (local <= 0) continue;
-      const pop = easeOutBack(local, 2.1);
-      const fill = PASTEL[char.index % PASTEL.length] ?? '#ff9ec7';
-      const squash = (1 - easeOutCubic(local)) * 0.14;
-      drawUnit(
-        scene,
-        char,
-        {
-          alpha: Math.min(1, local * 1.8),
-          scale: 0.45 + pop * 0.55,
-          scaleX: 1 + squash,
-          scaleY: 1 - squash,
-          rotate: (hash(char.index * 3) - 0.5) * 0.1,
-        },
-        () => {
-          const grad = ctx.createLinearGradient(0, -scene.sizePx * 0.55, 0, scene.sizePx * 0.5);
-          grad.addColorStop(0, mixColour(fill, '#ffffff', 0.6));
-          grad.addColorStop(0.45, fill);
-          grad.addColorStop(1, mixColour(fill, '#40182e', 0.28));
-          drawLine(scene, char.text, 0, 0, {
-            fill: grad as unknown as string,
-            stroke: '#1d1420',
-            lineWidth: scene.sizePx * 0.045,
-            shadow: { colour: 'rgba(0,0,0,0.6)', blur: scene.sizePx * 0.08, y: scene.sizePx * 0.035 },
+      const settle = easeOutBack(local, 1.35);
+      const colour = PASTEL[word.index % PASTEL.length]!;
+      drawUnit(scene, word, {
+        alpha: Math.min(1, local * 1.8),
+        scale: 0.72 + settle * 0.28,
+        scaleY: 0.92 + settle * 0.08,
+        rotate: (hash(word.index * 13) - 0.5) * 0.045 * (1 - easeOutCubic(local)),
+      }, () => {
+        // Deep coloured sidewall, with a tight bevel rather than a stack of flat offsets.
+        for (let layer = 9; layer >= 1; layer -= 1) {
+          drawLine(scene, word.text, layer * scene.sizePx * 0.014, layer * scene.sizePx * 0.022, {
+            fill: mixColour('#28102a', colour, 0.18 + (9 - layer) * 0.045),
           });
-          // Candy gloss: a soft white cap near the top of the letter.
-          drawLine(scene, char.text, 0, -scene.sizePx * 0.05, {
-            fill: withAlpha('#ffffff', 0.55),
-            alpha: 0.45,
-          });
-        },
-      );
-      // A twinkle the moment the letter lands.
-      const landAge = t - (char.index * step + 0.26);
-      if (landAge > 0 && landAge < 0.45) {
-        const twinkle = Math.sin((landAge / 0.45) * Math.PI);
-        const sx = char.x + char.width * 0.42;
-        const sy = char.y - scene.sizePx * 0.62;
-        const r = scene.sizePx * 0.1 * twinkle;
+        }
+        const face = ctx.createLinearGradient(0, -scene.sizePx * 0.62, 0, scene.sizePx * 0.48);
+        face.addColorStop(0, '#fffaff');
+        face.addColorStop(0.16, mixColour(colour, '#ffffff', 0.76));
+        face.addColorStop(0.48, mixColour(colour, '#ffffff', 0.2));
+        face.addColorStop(0.82, colour);
+        face.addColorStop(1, mixColour(colour, '#421b45', 0.3));
+        drawLine(scene, word.text, 0, 0, {
+          fill: face as unknown as string,
+          stroke: '#35152f',
+          lineWidth: scene.sizePx * 0.035,
+          shadow: { colour: 'rgba(0,0,0,0.52)', blur: scene.sizePx * 0.18, y: scene.sizePx * 0.075 },
+        });
+        // A narrow specular crescent follows the upper contours of the glyphs.
+        drawLine(scene, word.text, -scene.sizePx * 0.006, -scene.sizePx * 0.018, {
+          fill: 'rgba(255,255,255,0.32)',
+          alpha: 0.72,
+        });
+      });
+      const landed = t - (word.index * 0.085 + 0.48);
+      if (landed > 0 && landed < 0.32) {
+        const sparkle = Math.sin((landed / 0.32) * Math.PI);
+        const x = word.x + word.width * 0.42;
+        const y = word.y - scene.sizePx * 0.58;
         ctx.save();
-        ctx.globalAlpha *= 0.9 * twinkle;
-        ctx.fillStyle = '#ffffff';
+        ctx.globalAlpha *= sparkle * 0.55;
+        ctx.strokeStyle = '#fff8ff';
+        ctx.lineWidth = Math.max(1, scene.sizePx * 0.012);
         ctx.beginPath();
-        ctx.moveTo(sx, sy - r);
-        ctx.lineTo(sx + r * 0.3, sy - r * 0.3);
-        ctx.lineTo(sx + r, sy);
-        ctx.lineTo(sx + r * 0.3, sy + r * 0.3);
-        ctx.lineTo(sx, sy + r);
-        ctx.lineTo(sx - r * 0.3, sy + r * 0.3);
-        ctx.lineTo(sx - r, sy);
-        ctx.lineTo(sx - r * 0.3, sy - r * 0.3);
-        ctx.closePath();
-        ctx.fill();
+        ctx.moveTo(x - scene.sizePx * 0.07, y);
+        ctx.lineTo(x + scene.sizePx * 0.07, y);
+        ctx.moveTo(x, y - scene.sizePx * 0.07);
+        ctx.lineTo(x, y + scene.sizePx * 0.07);
+        ctx.stroke();
         ctx.restore();
       }
     }
@@ -834,65 +821,73 @@ const roundEffect: LyricRenderer = makeEffect({
   id: 'round',
   name: 'Round',
   category: 'Typography',
-  description: 'Candy-rounded lettering popping up with a warm 3D extrusion, ink outline and gloss on blush.',
+  description: 'Sculpted rounded display type in satin coral resin, with precise bevel lighting and a deep dimensional shadow.',
   font: '"Fredoka", "Baloo 2", "Arial Rounded MT Bold", sans-serif',
   weight: 700,
   casing: 'none',
-  size: 0.18,
-  maxWidth: 0.8,
-  lineHeight: 0.98,
+  size: 0.19,
+  maxWidth: 0.84,
+  lineHeight: 1.08,
   duration: 4.4,
   draw(scene) {
     const { ctx, width, height, t } = scene;
-    // Blush stage with a soft window sheen, no flat fill.
-    radial(scene, [[0, '#f3d6c7'], [0.65, '#e8bfae'], [1, '#d9a893']], 0.5, 0.42, 0.85);
-    const sheen = ctx.createRadialGradient(width * 0.24, height * 0.08, 0, width * 0.24, height * 0.08, width * 0.62);
-    sheen.addColorStop(0, 'rgba(255,255,255,0.32)');
-    sheen.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = sheen;
+    radial(scene, [[0, '#25233a'], [0.62, '#121321'], [1, '#080910']], 0.5, 0.44, 0.86);
+
+    const keyLight = ctx.createRadialGradient(width * 0.28, height * 0.12, 0, width * 0.28, height * 0.12, width * 0.72);
+    keyLight.addColorStop(0, 'rgba(255,195,174,0.18)');
+    keyLight.addColorStop(0.55, 'rgba(255,125,104,0.045)');
+    keyLight.addColorStop(1, 'rgba(255,125,104,0)');
+    ctx.fillStyle = keyLight;
     ctx.fillRect(0, 0, width, height);
+
+    // Subtle architectural rings create a clean studio-like sense of scale.
     ctx.save();
-    for (let i = 0; i < 1400; i += 1) {
-      ctx.fillStyle = `rgba(90,50,40,${0.015 + hash(i) * 0.03})`;
-      ctx.fillRect(hash(i * 5) * width, hash(i * 7) * height, 1, 1);
+    ctx.globalAlpha *= 0.12;
+    ctx.strokeStyle = '#f6a28e';
+    ctx.lineWidth = Math.max(1, width * 0.0012);
+    for (let i = 0; i < 3; i += 1) {
+      ctx.beginPath();
+      ctx.ellipse(width * 0.5, scene.anchor, width * (0.22 + i * 0.105), scene.sizePx * (1.05 + i * 0.34), 0, 0, Math.PI * 2);
+      ctx.stroke();
     }
     ctx.restore();
 
-    const FACE_TOP = '#fffaf3';
-    const FACE_MID = '#ffeadd';
-    const FACE_BOTTOM = '#f8d9c6';
-    const INK = '#33201a';
     const words = wordUnits(scene);
-    words.forEach((word) => {
-      const local = clamp((t - word.index * 0.11) / 0.5);
-      if (local <= 0) return;
-      const pop = easeOutBack(local, 2.1);
-      const settle = easeOutCubic(local);
-      const tilt = (hash(word.index * 5) - 0.5) * 0.16 * (1 - settle);
-      drawUnit(
-        scene,
-        word,
-        { alpha: Math.min(1, local * 2), scale: 0.5 + pop * 0.5, rotate: tilt },
-        () => {
-          // Warm candy extrusion: dark at the far end, never grey.
-          for (let layer = 12; layer >= 1; layer -= 1) {
-            drawLine(scene, word.text, layer * scene.sizePx * 0.024, layer * scene.sizePx * 0.032, {
-              fill: mixColour('#4a2a20', '#a4705c', (12 - layer) / 11),
-            });
-          }
-          const grad = ctx.createLinearGradient(0, -scene.sizePx * 0.6, 0, scene.sizePx * 0.55);
-          grad.addColorStop(0, FACE_TOP);
-          grad.addColorStop(0.5, FACE_MID);
-          grad.addColorStop(1, FACE_BOTTOM);
-          drawLine(scene, word.text, 0, 0, {
-            fill: grad as unknown as string,
-            stroke: INK,
-            lineWidth: scene.sizePx * 0.055,
-            shadow: { colour: 'rgba(51,32,26,0.35)', blur: scene.sizePx * 0.06, y: scene.sizePx * 0.03 },
+    for (const word of words) {
+      const local = clamp((t - word.index * 0.12) / 0.62);
+      if (local <= 0) continue;
+      const settle = easeOutBack(local, 1.22);
+      drawUnit(scene, word, {
+        alpha: Math.min(1, local * 1.7),
+        scale: 0.78 + settle * 0.22,
+        scaleY: 0.9 + settle * 0.1,
+        rotate: (hash(word.index * 19) - 0.5) * 0.025 * (1 - easeOutCubic(local)),
+      }, () => {
+        // Extrusion is a single continuous dark-to-warm sidewall.
+        for (let layer = 14; layer >= 1; layer -= 1) {
+          drawLine(scene, word.text, layer * scene.sizePx * 0.012, layer * scene.sizePx * 0.026, {
+            fill: mixColour('#25121b', '#9d3e36', (14 - layer) / 16),
           });
-        },
-      );
-    });
+        }
+        const face = ctx.createLinearGradient(0, -scene.sizePx * 0.62, 0, scene.sizePx * 0.54);
+        face.addColorStop(0, '#fff0e8');
+        face.addColorStop(0.18, '#ffc5b2');
+        face.addColorStop(0.52, '#f18470');
+        face.addColorStop(0.84, '#d9564f');
+        face.addColorStop(1, '#8f3540');
+        drawLine(scene, word.text, 0, 0, {
+          fill: face as unknown as string,
+          stroke: '#421e28',
+          lineWidth: scene.sizePx * 0.045,
+          shadow: { colour: 'rgba(0,0,0,0.62)', blur: scene.sizePx * 0.22, y: scene.sizePx * 0.09 },
+        });
+        // Small top-left rim light gives the rounded face a soft resin finish.
+        drawLine(scene, word.text, -scene.sizePx * 0.008, -scene.sizePx * 0.02, {
+          fill: 'rgba(255,255,255,0.25)',
+          alpha: 0.66,
+        });
+      });
+    }
     vignette(scene);
   },
 });
