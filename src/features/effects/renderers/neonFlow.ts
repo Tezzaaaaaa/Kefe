@@ -153,7 +153,7 @@ export const NEON_FLOW_EFFECT: LyricRenderer = {
   id: 'neon-flow',
   name: 'Neon Flow',
   description: 'Tall condensed caps with a neon ramp pouring through them and a thin lit rim.',
-  category: 'Optical',
+  category: 'Neon & Light',
   fontStack: STACK,
   previewCycle: LOOP_SECONDS,
   controls: [
