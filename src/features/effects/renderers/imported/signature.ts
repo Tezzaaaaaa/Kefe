@@ -6,7 +6,6 @@ import type { LyricRenderer } from '@/engine/contracts';
 import { SCRAWL_EFFECT } from './scrawl';
 import { withAlpha } from '@/engine/text';
 import {
-  charUnits,
   clamp,
   drawLine,
   drawUnit,
