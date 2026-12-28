@@ -169,7 +169,8 @@ function createState(canvas: HTMLCanvasElement, mode: Mode): MBState {
     const n = o[0]; const gr: number[] = [];
     for (let i = 0; i < n * n; i++) gr.push(rnd());
     for (let y = 0; y < NZ; y++) for (let x = 0; x < NZ; x++) {
-      const fx = (x / NZ) * n, fy = (y / NZ) * n, xi = fx | 0, yi = fy | 0, ax = fx - xi, ay = fy - yi;
+      const fx = (x / NZ) * n, fy = (y / NZ) * n, xi = fx | 0, yi = fy | 0;
+      let ax = fx - xi, ay = fy - yi;
       ax = ax * ax * (3 - 2 * ax); ay = ay * ay * (3 - 2 * ay);
       const x1 = (xi + 1) % n, y1 = (yi + 1) % n;
       nz[y * NZ + x] += ((gr[yi * n + xi] * (1 - ax) + gr[yi * n + x1] * ax) * (1 - ay) + (gr[y1 * n + xi] * (1 - ax) + gr[y1 * n + x1] * ax) * ay) * o[1];
