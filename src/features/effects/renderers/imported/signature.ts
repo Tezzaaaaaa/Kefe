@@ -53,7 +53,7 @@ function radial(scene: Scene, stops: Array<[number, string]>, x = 0.5, y = 0.5, 
 const bratEffect: LyricRenderer = makeEffect({
   id: 'brat',
   name: 'Brat',
-  category: 'Signature',
+  category: 'Typography',
   description: 'Brat green with bold lowercase Arial stretched tall, popping in word by word in the project colour.',
   font: '"Arial", "Helvetica Neue", Helvetica, "Liberation Sans", sans-serif',
   weight: 700,
@@ -108,7 +108,7 @@ const bratEffect: LyricRenderer = makeEffect({
 const slamEffect: LyricRenderer = makeEffect({
   id: 'slam-type',
   name: 'Slam Type',
-  category: 'Signature',
+  category: 'Typography',
   description: 'Hot-metal condensed words cut in one at a time with a golden sweep and white flash.',
   font: '"Anton", Impact, "Arial Narrow", sans-serif',
   weight: 900,
@@ -279,7 +279,7 @@ const crossfadeEffect: LyricRenderer = makeEffect({
 const readEffect: LyricRenderer = makeEffect({
   id: 'read-through',
   name: 'Read Through',
-  category: 'Signature',
+  category: 'Typography',
   description: 'Synchronised horizontal line movement, each line sliding inside a cinematic letterbox.',
   font: SURFACE,
   weight: 800,
@@ -314,7 +314,7 @@ const readEffect: LyricRenderer = makeEffect({
 const settleEffect: LyricRenderer = makeEffect({
   id: 'word-settle',
   name: 'Word Settle',
-  category: 'Signature',
+  category: 'Typography',
   description: 'Progressive word appearance with a lift, a horizontal squash and a soft settle.',
   font: SURFACE,
   weight: 750,
@@ -350,7 +350,7 @@ const settleEffect: LyricRenderer = makeEffect({
 const emberEffect: LyricRenderer = makeEffect({
   id: 'ember-reveal',
   name: 'Ember Reveal',
-  category: 'Signature',
+  category: 'Neon & Light',
   description: 'A moving blue brush head illuminates the line, leaving a cool glow and floating sparks.',
   font: SURFACE,
   weight: 800,
@@ -407,7 +407,7 @@ const emberEffect: LyricRenderer = makeEffect({
 const sparkEffect: LyricRenderer = makeEffect({
   id: 'spark-question',
   name: 'Spark Question',
-  category: 'Signature',
+  category: 'Typography',
   description: 'Sequential phrase reveal that resolves into a constellation of white sparkles.',
   font: SURFACE,
   weight: 800,
@@ -466,7 +466,7 @@ const PASTEL = ['#ff9ec7', '#ffd36e', '#7df2d0', '#a8c7ff', '#d5a6ff', '#ffb38a'
 const bubblegumEffect: LyricRenderer = makeEffect({
   id: 'bubblegum',
   name: 'Bubblegum',
-  category: 'Signature',
+  category: 'Typography',
   description: 'Glossy candy bubble letters popping in over rising pastel bokeh on a dark cherry stage.',
   font: '"Baloo 2", "Fredoka", "Arial Rounded MT Bold", sans-serif',
   weight: 800,
@@ -581,7 +581,7 @@ const bubblegumEffect: LyricRenderer = makeEffect({
 const stampEffect: LyricRenderer = makeEffect({
   id: 'stamp',
   name: 'Stamp',
-  category: 'Signature',
+  category: 'Typography',
   description: 'A confident rubber stamp pressing in: oversized and blurred on arrival, a crisp double rule, chipped ink and one contact ring.',
   font: '"Anton", Impact, "Arial Narrow", sans-serif',
   weight: 400,
@@ -713,7 +713,7 @@ const stampEffect: LyricRenderer = makeEffect({
 const sliceEffect: LyricRenderer = makeEffect({
   id: 'slice',
   name: 'Slice',
-  category: 'Signature',
+  category: 'Typography',
   description: 'Slot-machine glitch lettering cut into horizontal bands that jitter before locking.',
   font: MONO,
   weight: 800,
@@ -756,7 +756,7 @@ const sliceEffect: LyricRenderer = makeEffect({
 const swashEffect: LyricRenderer = makeEffect({
   id: 'swash',
   name: 'Swash',
-  category: 'Signature',
+  category: 'Handwriting & Ink',
   description: 'Luxury editorial serif in warm ink with growing gold hairline rules.',
   font: '"Bodoni Moda", "Didot", "Playfair Display", Georgia, serif',
   weight: 500,
@@ -833,7 +833,7 @@ const swashEffect: LyricRenderer = makeEffect({
 const roundEffect: LyricRenderer = makeEffect({
   id: 'round',
   name: 'Round',
-  category: 'Signature',
+  category: 'Typography',
   description: 'Candy-rounded lettering popping up with a warm 3D extrusion, ink outline and gloss on blush.',
   font: '"Fredoka", "Baloo 2", "Arial Rounded MT Bold", sans-serif',
   weight: 700,
@@ -902,7 +902,7 @@ const roundEffect: LyricRenderer = makeEffect({
 const brushEffect: LyricRenderer = makeEffect({
   id: 'brush',
   name: 'Brush',
-  category: 'Signature',
+  category: 'Handwriting & Ink',
   description: 'Calligraphic script brushed onto deep green with an ink sheen and a tapered gold swash.',
   font: '"Great Vibes", "Snell Roundhand", cursive',
   weight: 400,
@@ -999,7 +999,7 @@ const brushEffect: LyricRenderer = makeEffect({
 const spinEffect: LyricRenderer = makeEffect({
   id: 'spin',
   name: 'Spin',
-  category: 'Signature',
+  category: 'Typography',
   description: '3D extruded lettering that spins into place, trailing a silver depth stack and sparkles.',
   font: DISPLAY,
   weight: 700,
@@ -1059,7 +1059,7 @@ const spinEffect: LyricRenderer = makeEffect({
 const inkEffect: LyricRenderer = makeEffect({
   id: 'ink',
   name: 'Ink',
-  category: 'Signature',
+  category: 'Handwriting & Ink',
   description: 'Calligraphic write-on in dark teal ink on vermilion, with splatter drops and a final flourish.',
   font: '"Mr Dafoe", "Great Vibes", "Snell Roundhand", cursive',
   weight: 400,
@@ -1175,7 +1175,7 @@ function boxFallbackPoints(scene: Scene): Array<{ x: number; y: number }> {
 const dustEffect: LyricRenderer = makeEffect({
   id: 'dust-off',
   name: 'Dust Off',
-  category: 'Signature',
+  category: 'Handwriting & Ink',
   description: 'Wind-swept dust converging onto the real letterforms, solidifying into the line, then blowing away.',
   font: '"Big Shoulders Display", "Anton", Impact, sans-serif',
   weight: 800,
