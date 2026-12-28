@@ -20,7 +20,7 @@ const chains: LyricRenderer = {
   id: 'chains',
   name: 'Chains',
   description: 'High-impact neon lyric punches with glow, grit and a staggered word entrance.',
-  category: 'Impact',
+  category: 'Neon & Light',
   controls: [
     { key: 'glow', label: 'Glow', type: 'slider', min: 0, max: 1, step: 0.01, default: 0.6, format: (v: number) => `${Math.round(v * 100)}%` },
     { key: 'stagger', label: 'Stagger', type: 'slider', min: 0, max: 1, step: 0.01, default: 0.4, format: (v: number) => `${Math.round(v * 100)}%` },
@@ -130,7 +130,7 @@ const filmGrain: LyricRenderer = {
   id: 'film-grain',
   name: 'Film Grain',
   description: 'Vintage projected intertitles with gate weave, flicker, dust, scratches and light leaks.',
-  category: 'Cinematic',
+  category: 'Atmospheric',
   controls: [
     { key: 'letterbox', label: 'Letterbox', type: 'switch', default: true },
     { key: 'flicker', label: 'Flicker', type: 'slider', min: 0, max: 1, step: 0.01, default: 0.35, format: (v: number) => `${Math.round(v * 100)}%` },
@@ -231,7 +231,7 @@ const typePair: LyricRenderer = {
   id: 'type-pair',
   name: 'Type Pair',
   description: 'A display line paired with an italic line on a printed card. Editorial, warm and physical.',
-  category: 'Editorial',
+  category: 'Typography',
   controls: [
     { key: 'paperColor', label: 'Paper', type: 'color', default: '#efe9df' },
     { key: 'inkColor', label: 'Ink', type: 'color', default: '#17140f' },
