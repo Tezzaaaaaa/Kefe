@@ -1,6 +1,7 @@
 import * as React from 'react';
 import {
   AudioLines,
+  Disc3,
   Film,
   FolderKanban,
   LayoutDashboard,
@@ -67,6 +68,12 @@ const GROUPS: NavGroup[] = [
         label: 'Visualisers',
         icon: <AudioLines className="size-4" aria-hidden="true" />,
         match: (route) => route.name === 'visualisers',
+      },
+      {
+        route: { name: 'music-players' },
+        label: 'Kefe Music Players',
+        icon: <Disc3 className="size-4" aria-hidden="true" />,
+        match: (route) => route.name === 'music-players',
       },
     ],
   },
