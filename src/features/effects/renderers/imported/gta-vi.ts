@@ -19,7 +19,7 @@ function gradient(ctx: CanvasRenderingContext2D, width: number, height: number):
 const gtaViEffect: LyricRenderer = makeEffect({
   id: 'gta-vi',
   name: 'Neon Glow',
-  category: 'Signature',
+  category: 'Neon & Light',
   description: 'Bright neon-tube lyric typography with a vivid pink-purple halo, animated light pulse and subtle electrical flicker on a transparent background.',
   font: DISPLAY,
   weight: 900,
