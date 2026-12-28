@@ -21,6 +21,7 @@ import { GSAP_EFFECTS } from './effects/renderers/gsap/treatments';
 import { ACID_GLOW_EFFECT } from './effects/renderers/acidGlow';
 import { INK_BLEED_EFFECT } from './effects/renderers/inkBleed';
 import { JELLY_EFFECT } from './effects/renderers/jelly';
+import { NEON_FLOW_EFFECT } from './effects/renderers/neonFlow';
 import { POP_STACK_EFFECT } from './effects/renderers/popStack';
 import { CORE_EFFECTS } from './effects/renderers/core';
 import { APPLE_MUSIC_LYRICS_EFFECT } from './effects/renderers/appleMusicLyrics';
@@ -35,7 +36,7 @@ let done = false;
 
 export function ensureRenderersRegistered(): void {
   if (done) return;
-  for (const renderer of [...IMPORTED_EFFECTS, ...GSAP_EFFECTS, ACID_GLOW_EFFECT, JELLY_EFFECT, INK_BLEED_EFFECT, POP_STACK_EFFECT]) registerLyricEffect(renderer);
+  for (const renderer of [...IMPORTED_EFFECTS, ...GSAP_EFFECTS, ACID_GLOW_EFFECT, JELLY_EFFECT, INK_BLEED_EFFECT, POP_STACK_EFFECT, NEON_FLOW_EFFECT]) registerLyricEffect(renderer);
   // Register the full lyric-treatment catalogue in the Effects Library.
   // Existing registrations keep their original renderer and visibility.
   for (const renderer of [...CORE_EFFECTS.map((item) => item.id === 'apple' ? APPLE_MUSIC_LYRICS_EFFECT : item), ...EDITORIAL_EFFECTS, ...SIGNATURE_EFFECTS]) {
