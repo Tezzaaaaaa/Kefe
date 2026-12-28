@@ -18,7 +18,7 @@ const INK = '#172b3b';
 const PAPER = '#f1e8d8';
 
 function paperGrain(ctx: CanvasRenderingContext2D, width: number, height: number): void {
-  for (let i = 0; i < 1900; i += 1) {
+  for (let i = 0; i < 650; i += 1) {
     const x = hash(i * 17 + 3) * width;
     const y = hash(i * 31 + 11) * height;
     const alpha = 0.018 + hash(i * 7 + 19) * 0.035;
