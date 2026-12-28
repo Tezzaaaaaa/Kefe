@@ -67,12 +67,13 @@ describe('ported effect and visualiser suites', () => {
     // 104 imported treatments, the six built on GSAP, Acid Glow, Jelly and Ink Bleed.
     expect(effects).toHaveLength(114);
     expect(effects[0]?.id).toBe('brat');
-    expect(effects[0]?.category).toBe('Signature');
+    expect(effects[0]?.category).toBe('Typography');
     expect(effects.some((effect) => effect.id === 'void' || effect.id === 'script')).toBe(false);
     expect(effects.find((effect) => effect.id === 'crossfade')?.category).toBe('LyricFX');
     expect(effects.find((effect) => effect.id === 'typewriter')?.category).toBe('LyricFX');
-    expect(effects.find((effect) => effect.id === 'cyber-hud')?.category).toBe('Signature');
-    expect(effects.find((effect) => effect.id === 'lets-boil')?.category).toBe('Classic');
+    expect(effects.find((effect) => effect.id === 'cyber-hud')?.category).toBe('Retro & Digital');
+    expect(effects.find((effect) => effect.id === 'lets-boil')?.category).toBe('Typography');
+    expect(effects.some((effect) => ['Signature', 'Classic', 'Optical', 'Retro', 'Kinetic'].includes(effect.category))).toBe(false);
     expect(visualisers.find((visualiser) => visualiser.id === 'fluid-aurora')?.category).toBe('Gradients');
     expect(visualisers.find((visualiser) => visualiser.id === 'plasma-eye')?.category).toBe('Light & Spectrum');
   });
