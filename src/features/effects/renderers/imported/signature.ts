@@ -4,6 +4,7 @@
  */
 import type { LyricRenderer } from '@/engine/contracts';
 import { SCRAWL_EFFECT } from './scrawl';
+import { BUBBLEGUM_EFFECT } from '../bubblegum';
 import { withAlpha } from '@/engine/text';
 import {
   clamp,
@@ -450,110 +451,6 @@ const sparkEffect: LyricRenderer = makeEffect({
         ctx.lineTo(x + length, y);
         ctx.moveTo(x, y - length);
         ctx.lineTo(x, y + length);
-        ctx.stroke();
-        ctx.restore();
-      }
-    }
-    vignette(scene);
-  },
-});
-
-/* -------------------------------------------------------------- 12 bubblegum */
-
-const PASTEL = ['#ff8fbd', '#ffc875', '#80e5d0', '#9dbdff', '#c5a0ff'];
-
-const bubblegumEffect: LyricRenderer = makeEffect({
-  id: 'bubblegum',
-  name: 'Bubblegum',
-  category: 'Typography',
-  description: 'Polished candy-enamel lettering with rounded dimensional faces, pearlescent highlights and a restrained pastel glow.',
-  font: '"Fredoka", "Baloo 2", "Arial Rounded MT Bold", sans-serif',
-  weight: 700,
-  casing: 'none',
-  size: 0.19,
-  maxWidth: 0.84,
-  lineHeight: 1.1,
-  duration: 5,
-  draw(scene) {
-    const { ctx, width, height, t } = scene;
-    radial(scene, [[0, '#30152c'], [0.56, '#170b1b'], [1, '#08070e']], 0.5, 0.46, 0.82);
-
-    const halo = ctx.createRadialGradient(width * 0.5, scene.anchor, 0, width * 0.5, scene.anchor, width * 0.48);
-    halo.addColorStop(0, 'rgba(255,151,205,0.16)');
-    halo.addColorStop(0.52, 'rgba(174,126,255,0.055)');
-    halo.addColorStop(1, 'rgba(174,126,255,0)');
-    ctx.fillStyle = halo;
-    ctx.fillRect(0, 0, width, height);
-
-    // A few large, softly defocused pearls give the type depth without clutter.
-    for (let i = 0; i < 12; i += 1) {
-      const seed = hash(i * 23 + 7);
-      const radius = width * (0.009 + seed * 0.018);
-      const x = width * (0.08 + hash(i * 31) * 0.84);
-      const y = (((hash(i * 47) * (height + radius * 3) - t * (8 + seed * 12)) % (height + radius * 3)) + height + radius * 3) % (height + radius * 3) - radius;
-      ctx.save();
-      ctx.globalAlpha *= 0.16 + seed * 0.12;
-      ctx.filter = `blur(${Math.max(1, radius * 0.12).toFixed(1)}px)`;
-      const pearl = ctx.createRadialGradient(x - radius * 0.3, y - radius * 0.35, 0, x, y, radius);
-      pearl.addColorStop(0, 'rgba(255,255,255,0.9)');
-      pearl.addColorStop(0.3, withAlpha(PASTEL[i % PASTEL.length]!, 0.72));
-      pearl.addColorStop(1, withAlpha(PASTEL[i % PASTEL.length]!, 0));
-      ctx.fillStyle = pearl;
-      ctx.beginPath();
-      ctx.arc(x, y, radius, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    for (const word of wordUnits(scene)) {
-      const local = clamp((t - word.index * 0.085) / 0.48);
-      if (local <= 0) continue;
-      const settle = easeOutBack(local, 1.35);
-      const colour = PASTEL[word.index % PASTEL.length]!;
-      drawUnit(scene, word, {
-        alpha: Math.min(1, local * 1.8),
-        scale: 0.72 + settle * 0.28,
-        scaleY: 0.92 + settle * 0.08,
-        rotate: (hash(word.index * 13) - 0.5) * 0.045 * (1 - easeOutCubic(local)),
-      }, () => {
-        // Deep coloured sidewall, with a tight bevel rather than a stack of flat offsets.
-        for (let layer = 9; layer >= 1; layer -= 1) {
-          drawLine(scene, word.text, layer * scene.sizePx * 0.014, layer * scene.sizePx * 0.022, {
-            fill: mixColour('#28102a', colour, 0.18 + (9 - layer) * 0.045),
-          });
-        }
-        const face = ctx.createLinearGradient(0, -scene.sizePx * 0.62, 0, scene.sizePx * 0.48);
-        face.addColorStop(0, '#fffaff');
-        face.addColorStop(0.16, mixColour(colour, '#ffffff', 0.76));
-        face.addColorStop(0.48, mixColour(colour, '#ffffff', 0.2));
-        face.addColorStop(0.82, colour);
-        face.addColorStop(1, mixColour(colour, '#421b45', 0.3));
-        drawLine(scene, word.text, 0, 0, {
-          fill: face as unknown as string,
-          stroke: '#35152f',
-          lineWidth: scene.sizePx * 0.035,
-          shadow: { colour: 'rgba(0,0,0,0.52)', blur: scene.sizePx * 0.18, y: scene.sizePx * 0.075 },
-        });
-        // A narrow specular crescent follows the upper contours of the glyphs.
-        drawLine(scene, word.text, -scene.sizePx * 0.006, -scene.sizePx * 0.018, {
-          fill: 'rgba(255,255,255,0.32)',
-          alpha: 0.72,
-        });
-      });
-      const landed = t - (word.index * 0.085 + 0.48);
-      if (landed > 0 && landed < 0.32) {
-        const sparkle = Math.sin((landed / 0.32) * Math.PI);
-        const x = word.x + word.width * 0.42;
-        const y = word.y - scene.sizePx * 0.58;
-        ctx.save();
-        ctx.globalAlpha *= sparkle * 0.55;
-        ctx.strokeStyle = '#fff8ff';
-        ctx.lineWidth = Math.max(1, scene.sizePx * 0.012);
-        ctx.beginPath();
-        ctx.moveTo(x - scene.sizePx * 0.07, y);
-        ctx.lineTo(x + scene.sizePx * 0.07, y);
-        ctx.moveTo(x, y - scene.sizePx * 0.07);
-        ctx.lineTo(x, y + scene.sizePx * 0.07);
         ctx.stroke();
         ctx.restore();
       }
@@ -1244,7 +1141,7 @@ export const SIGNATURE_BASE_EFFECTS: LyricRenderer[] = [
   settleEffect,
   emberEffect,
   sparkEffect,
-  bubblegumEffect,
+  BUBBLEGUM_EFFECT,
   stampEffect,
   sliceEffect,
   swashEffect,

@@ -28,7 +28,7 @@ const PALETTES: { id: string; name: string; colours: string[] }[] = [
 const STAGES: Record<string, string> = { blue: '#3780e2', cream: '#f7f5f0' };
 
 /** Distance from each inside pixel to the outline (two-pass chamfer). */
-function insideDistance(mask: Float32Array, w: number, h: number): Float32Array {
+export function insideDistance(mask: Float32Array, w: number, h: number): Float32Array {
   const d = new Float32Array(w * h);
   for (let i = 0; i < d.length; i += 1) d[i] = mask[i]! > 0.5 ? 1e6 : 0;
   const relax = (at: number, from: number, cost: number) => {
