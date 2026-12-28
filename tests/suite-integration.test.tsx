@@ -119,6 +119,7 @@ describe('ported effect and visualiser suites', () => {
   it('loads the display families used by the imported catalogue', () => {
     const html = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8');
     expect(html).toContain('family=Indie+Flower');
+    expect(html).toContain('family=Meow+Script');
     expect(html).toContain('family=Bodoni+Moda');
     expect(html).toContain('family=Titan+One');
   });
