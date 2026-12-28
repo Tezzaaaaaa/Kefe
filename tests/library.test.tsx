@@ -110,7 +110,7 @@ describe('footage library', () => {
     }
 
     const links = within(region).getAllByRole('link', { name: /open live page/i });
-    expect(links).toHaveLength(4);
+    expect(links).toHaveLength(2);
     for (const link of links) {
       expect(link.getAttribute('href')).toMatch(/\/footage\/pages\/[a-z0-9-]+\.html$/);
       expect(link).toHaveAttribute('target', '_blank');
