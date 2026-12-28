@@ -214,7 +214,7 @@ const waveformStretch: LyricRenderer = makeEffect({
 const tunnelZoom: LyricRenderer = makeEffect({
   id: 'tunnel-zoom',
   name: 'Tunnel Zoom',
-  category: 'Signature',
+  category: '3D & Spatial',
   description: 'The line periodically tunnels forward with a purple bloom and depth haze.',
   font: DISPLAY,
   weight: 700,
@@ -251,7 +251,7 @@ const tunnelZoom: LyricRenderer = makeEffect({
 const strobeShutter: LyricRenderer = makeEffect({
   id: 'strobe-shutter',
   name: 'Strobe Shutter',
-  category: 'Signature',
+  category: 'Neon & Light',
   description: 'Hard two-step strobe that snaps the lyric between white light and blackout.',
   font: DISPLAY,
   weight: 800,
@@ -306,7 +306,7 @@ const zeroGravity: LyricRenderer = makeEffect({
 const cyberHud: LyricRenderer = makeEffect({
   id: 'cyber-hud',
   name: 'Cyber HUD',
-  category: 'Signature',
+  category: 'Retro & Digital',
   description: 'Amber terminal plate with bracket corners, status read-outs and a blinking cursor.',
   font: MONO,
   weight: 700,
@@ -455,7 +455,7 @@ function withAlphaLocal(colour: string, alpha: number): string {
 const matrixStream: LyricRenderer = makeEffect({
   id: 'matrix-stream',
   name: 'Matrix Stream',
-  category: 'Signature',
+  category: 'Retro & Digital',
   description: 'Emerald terminal glow with flicker and a rain of falling code behind the line.',
   font: MONO,
   weight: 600,
@@ -493,7 +493,7 @@ const matrixStream: LyricRenderer = makeEffect({
 const lightningArc: LyricRenderer = makeEffect({
   id: 'lightning-arc',
   name: 'Lightning Arc',
-  category: 'Signature',
+  category: 'Neon & Light',
   description: 'White-hot type with a cyan corona that jolts on an irregular electric beat.',
   font: DISPLAY,
   weight: 800,
@@ -534,7 +534,7 @@ const lightningArc: LyricRenderer = makeEffect({
 const crystalGlass: LyricRenderer = makeEffect({
   id: 'crystal-glass',
   name: 'Crystal Glass',
-  category: 'Signature',
+  category: '3D & Spatial',
   description: 'Frosted glass plate with inset highlights, a fine rim and refractive text.',
   font: SANS,
   weight: 600,
@@ -582,7 +582,7 @@ const crystalGlass: LyricRenderer = makeEffect({
 const thermalHeat: LyricRenderer = makeEffect({
   id: 'thermal-heat',
   name: 'Thermal Heat',
-  category: 'Signature',
+  category: 'Textures & Materials',
   description: 'Heatmap gradient type from red through amber into blue, breathing with brightness.',
   font: DISPLAY,
   weight: 700,
@@ -673,7 +673,7 @@ const velvetShadow: LyricRenderer = makeEffect({
 const supernovaFlare: LyricRenderer = makeEffect({
   id: 'supernova-flare',
   name: 'Supernova Flare',
-  category: 'Signature',
+  category: 'Neon & Light',
   description: 'White core with pink and violet corona, pulsing like a stellar flare.',
   font: DISPLAY,
   weight: 800,
@@ -705,7 +705,7 @@ const supernovaFlare: LyricRenderer = makeEffect({
 const anamorphicStreak: LyricRenderer = makeEffect({
   id: 'anamorphic-streak',
   name: 'Anamorphic Streak',
-  category: 'Signature',
+  category: 'Neon & Light',
   description: 'A horizontal anamorphic lens streak passes through the line with a blue aperture flare.',
   font: DISPLAY,
   weight: 700,
@@ -775,7 +775,7 @@ const spatialDoppler: LyricRenderer = makeEffect({
 const quantumShift: LyricRenderer = makeEffect({
   id: 'quantum-shift',
   name: 'Quantum Shift',
-  category: 'Signature',
+  category: '3D & Spatial',
   description: 'Hexadecimal decode: the lyric resolves out of shifting hex pairs in terminal green.',
   font: MONO,
   weight: 600,
@@ -817,7 +817,7 @@ const quantumShift: LyricRenderer = makeEffect({
 const biolumenRipple: LyricRenderer = makeEffect({
   id: 'biolumen-ripple',
   name: 'Biolumen Ripple',
-  category: 'Signature',
+  category: 'Atmospheric',
   description: 'Pale bioluminescent type with blue-green ripples expanding behind it.',
   font: SANS,
   weight: 600,
@@ -850,7 +850,7 @@ const biolumenRipple: LyricRenderer = makeEffect({
 const crtPhosphor: LyricRenderer = makeEffect({
   id: 'crt-phosphor',
   name: 'CRT Phosphor',
-  category: 'Signature',
+  category: 'Retro & Digital',
   description: 'Green phosphor terminal with scanlines, a soft refresh roll and analog flicker.',
   font: MONO,
   weight: 700,
@@ -892,7 +892,7 @@ const crtPhosphor: LyricRenderer = makeEffect({
 const prismReflection: LyricRenderer = makeEffect({
   id: 'prism-reflection',
   name: 'Prism Reflection',
-  category: 'Signature',
+  category: '3D & Spatial',
   description: 'Cyan and rose ghost reflections separate from the white glyphs like a prism.',
   font: DISPLAY,
   weight: 700,
@@ -920,7 +920,7 @@ const prismReflection: LyricRenderer = makeEffect({
 const solarPlasma: LyricRenderer = makeEffect({
   id: 'solar-plasma',
   name: 'Solar Plasma',
-  category: 'Signature',
+  category: 'Atmospheric',
   description: 'White type inside an orange, red and yellow plasma corona with turbulent blur.',
   font: DISPLAY,
   weight: 800,
@@ -953,7 +953,7 @@ const solarPlasma: LyricRenderer = makeEffect({
 const gravityWell: LyricRenderer = makeEffect({
   id: 'gravity-well',
   name: 'Gravity Well',
-  category: 'Signature',
+  category: '3D & Spatial',
   description: 'The lyric is pulled out of a blurred spiral singularity into the light.',
   font: DISPLAY,
   weight: 800,
@@ -1003,7 +1003,7 @@ const gravityWell: LyricRenderer = makeEffect({
 const volumetricFog: LyricRenderer = makeEffect({
   id: 'volumetric-fog',
   name: 'Volumetric Fog',
-  category: 'Signature',
+  category: '3D & Spatial',
   description: 'Type half-buried in volumetric haze, lit by a searching spotlight.',
   font: SANS,
   weight: 600,
@@ -1036,7 +1036,7 @@ const volumetricFog: LyricRenderer = makeEffect({
 const ferrofluidPulse: LyricRenderer = makeEffect({
   id: 'ferrofluid-pulse',
   name: 'Ferrofluid Pulse',
-  category: 'Signature',
+  category: 'Textures & Materials',
   description: 'Magnetic ferrofluid spikes breathe through tracking and contrast, dark to lit.',
   font: DISPLAY,
   weight: 800,
@@ -1076,7 +1076,7 @@ const ferrofluidPulse: LyricRenderer = makeEffect({
 const vhsTracking: LyricRenderer = makeEffect({
   id: 'vhs-tracking',
   name: 'VHS Tracking',
-  category: 'Signature',
+  category: 'Retro & Digital',
   description: 'Analog tape tracking error with amber type, glitch bands and a PLAY timestamp.',
   font: MONO,
   weight: 600,
@@ -1123,7 +1123,7 @@ const vhsTracking: LyricRenderer = makeEffect({
 const vaporwaveGrid: LyricRenderer = makeEffect({
   id: 'vaporwave-grid',
   name: 'Vaporwave Grid',
-  category: 'Signature',
+  category: 'Retro & Digital',
   description: 'Sunset gradient type over a perspective synthwave grid and pink horizon sun.',
   font: DISPLAY,
   weight: 800,
@@ -1188,7 +1188,7 @@ const vaporwaveGrid: LyricRenderer = makeEffect({
 const cyberWeave: LyricRenderer = makeEffect({
   id: 'cyber-weave',
   name: 'Cyber Weave',
-  category: 'Signature',
+  category: 'Retro & Digital',
   description: 'Circuit traces weave beneath white type while the underline cycles cyan to rose.',
   font: DISPLAY,
   weight: 700,
@@ -1233,7 +1233,7 @@ const cyberWeave: LyricRenderer = makeEffect({
 const goldenBokeh: LyricRenderer = makeEffect({
   id: 'golden-bokeh',
   name: 'Golden Bokeh',
-  category: 'Signature',
+  category: 'Neon & Light',
   description: 'Golden-hour type surrounded by drifting, soft-focus bokeh discs.',
   font: SANS,
   weight: 600,
@@ -1271,7 +1271,7 @@ const goldenBokeh: LyricRenderer = makeEffect({
 const nebulaBurn: LyricRenderer = makeEffect({
   id: 'nebula-burn',
   name: 'Nebula Burn',
-  category: 'Signature',
+  category: 'Atmospheric',
   description: 'Cosmic gradient type burning through purple and blue with a starfield.',
   font: DISPLAY,
   weight: 800,
@@ -1306,7 +1306,7 @@ const nebulaBurn: LyricRenderer = makeEffect({
 const acidLiquid: LyricRenderer = makeEffect({
   id: 'acid-liquid',
   name: 'Acid Liquid',
-  category: 'Signature',
+  category: 'Textures & Materials',
   description: 'Acid gradient that melts and warps through the glyphs on a rolling diagonal.',
   font: DISPLAY,
   weight: 800,
@@ -1341,7 +1341,7 @@ const acidLiquid: LyricRenderer = makeEffect({
 const cyberEqualizer: LyricRenderer = makeEffect({
   id: 'cyber-equalizer',
   name: 'Cyber Equalizer',
-  category: 'Signature',
+  category: 'Retro & Digital',
   description: 'Equalizer bars rise behind gradient type that reveals from the baseline.',
   font: DISPLAY,
   weight: 800,
