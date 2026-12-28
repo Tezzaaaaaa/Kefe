@@ -204,7 +204,7 @@ export const SCRAWL_EFFECT: LyricRenderer = makeEffect({
   category: 'Signature',
   description: 'A fluid, self-writing script treatment with true centreline stroke reveals, natural pen rhythm and fresh-to-dry ink.',
   font: SCRIPT,
-  weight: 500,
+  weight: 400,
   casing: 'none',
   size: 0.22,
   maxWidth: 0.84,
