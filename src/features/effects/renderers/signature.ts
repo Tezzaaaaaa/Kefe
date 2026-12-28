@@ -1418,12 +1418,13 @@ const velvet: LyricRenderer = {
 };
 
 
+import { insomnyacs, verdia } from './kineticType';
 export const SIGNATURE_EFFECTS: LyricRenderer[] = [
   freehand,
   neon,
   titleSequence,
-  chromatic,
-  anamorphic,
+  verdia,
+  insomnyacs,
   liquidInk,
   cyberHud,
   crt,
