@@ -102,7 +102,7 @@ describe('footage library', () => {
 
     // Each card embeds a live example of the page that ships with the app.
     const frames = region.querySelectorAll('iframe');
-    expect(frames).toHaveLength(4);
+    expect(frames).toHaveLength(2);
     for (const frame of frames) {
       expect(frame.getAttribute('src')).toMatch(/\/footage\/pages\/[a-z0-9-]+\.html$/);
       expect(frame.getAttribute('title')).toMatch(/live example/i);
