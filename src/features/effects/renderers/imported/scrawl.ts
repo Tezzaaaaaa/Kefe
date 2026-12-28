@@ -186,6 +186,7 @@ function scratch(width: number, height: number): Scratch {
   mask.height = ink.height = height;
   const result = { mask, ink };
   scratchCache.set(key, result);
+  if (scratchCache.size > 4) scratchCache.delete(scratchCache.keys().next().value!);
   return result;
 }
 
@@ -209,8 +210,8 @@ export const SCRAWL_EFFECT: LyricRenderer = makeEffect({
     if (!skeleton.strokes.length) return;
     const totalLength = skeleton.strokes.reduce((sum, stroke) => sum + stroke.length, 0);
     const writingTime = Math.max(1.7, Math.min(4.2, totalLength / Math.max(160, sizePx * 8)));
-    const pause = 0.035;
-    const available = Math.max(0.01, writingTime - pause * skeleton.strokes.length);
+    const pause = Math.min(0.035, writingTime * 0.16 / skeleton.strokes.length);
+    const available = writingTime - pause * skeleton.strokes.length;
     const durations = skeleton.strokes.map((stroke) => available * stroke.length / totalLength + pause);
     const progress = clamp(t / writingTime);
 
