@@ -201,7 +201,7 @@ export function KefeMusicPlayersLibraryPage() {
       <header className="border-b border-[var(--border-subtle)] pb-5">
         <p className="eyebrow">Library</p>
         <div className="mt-1.5 flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">Kefe Music Players</h1>
+          <h1 className="text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">MiniPlayers</h1>
           <Badge tone="outline">2 players</Badge>
         </div>
         <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)]">Standalone listening experiences. Load a local audio track and play it directly inside Kefe.</p>
