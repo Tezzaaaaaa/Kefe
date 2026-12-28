@@ -36,7 +36,7 @@ function paperNoise(scene: Scene, alpha = 0.05): void {
 const distressedInk: LyricRenderer = makeEffect({
   id: 'distressed-ink',
   name: 'Distressed Ink',
-  category: 'Classic',
+  category: 'Textures & Materials',
   description: 'Heavy ink lettering bleeding in from the left through blur, contrast and a soft feather mask.',
   font: SANS,
   weight: 800,
@@ -78,7 +78,7 @@ const distressedInk: LyricRenderer = makeEffect({
 const embossedMetal: LyricRenderer = makeEffect({
   id: 'embossed-metal',
   name: 'Embossed Metal',
-  category: 'Classic',
+  category: 'Textures & Materials',
   description: 'Raised silver lettering with a bevelled relief, directional light and fine brushed grain.',
   font: DISPLAY,
   weight: 800,
@@ -132,7 +132,7 @@ const embossedMetal: LyricRenderer = makeEffect({
 const wrapSlide: LyricRenderer = makeEffect({
   id: 'wrap-slide',
   name: 'Wrap Slide',
-  category: 'Classic',
+  category: 'Typography',
   description: 'Per-letter vertical wrap and slide: characters roll through a slot mask with tiny glitch steps.',
   font: MONO,
   weight: 700,
@@ -182,7 +182,7 @@ const wrapSlide: LyricRenderer = makeEffect({
 const letsBoil: LyricRenderer = makeEffect({
   id: 'lets-boil',
   name: "Let's Boil",
-  category: 'Classic',
+  category: 'Typography',
   description: 'Red rubber-hose lettering that boils with a hand-drawn wobble on a black plate.',
   font: '"Titan One", "Bungee", "Arial Rounded MT Bold", sans-serif',
   weight: 400,
