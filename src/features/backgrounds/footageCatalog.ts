@@ -2,7 +2,7 @@
  * Current Footage library catalogue.
  *
  * Selectable entries are one Kefe-made procedural preset, three supplied
- * video clips and four bundled live pages. Legacy loop media and renderers may
+ * video clips and two bundled live pages. Legacy loop media and renderers may
  * remain in the repository, but they are not exposed as Footage library entries.
  */
 export type FootageSection = 'loops' | 'stock' | 'ambient' | 'assets' | 'pages';
