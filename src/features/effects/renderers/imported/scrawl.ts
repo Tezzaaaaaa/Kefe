@@ -201,7 +201,7 @@ function scratch(width: number, height: number): Scratch {
 export const SCRAWL_EFFECT: LyricRenderer = makeEffect({
   id: 'scrawl',
   name: 'Scrawl',
-  category: 'Signature',
+  category: 'Handwriting & Ink',
   description: 'A fluid, self-writing script treatment with true centreline stroke reveals, natural pen rhythm and fresh-to-dry ink.',
   font: SCRIPT,
   weight: 400,
