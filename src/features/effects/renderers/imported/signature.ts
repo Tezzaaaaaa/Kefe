@@ -103,71 +103,7 @@ const bratEffect: LyricRenderer = makeEffect({
 
 /* ---------------------------------------------------------------- 4 scrawl */
 
-const scrawlEffect: LyricRenderer = makeEffect({
-  id: 'scrawl',
-  name: 'Scrawl',
-  category: 'Signature',
-  description: 'Handwritten ink arriving letter by letter with a warm lamp leak and chalk-soft bloom.',
-  font: HAND,
-  weight: 400,
-  casing: 'none',
-  size: 0.18,
-  maxWidth: 0.78,
-  lineHeight: 1.12,
-  duration: 5,
-  draw(scene) {
-    const { ctx, width, height, t } = scene;
-    radial(scene, [[0, '#3b2c25'], [1, '#241b17']], 0.5, 0.5, 0.85);
-    const leak = ctx.createRadialGradient(width * 1.02, height * 0.56, 0, width * 1.02, height * 0.56, width * 0.7);
-    leak.addColorStop(0, 'rgba(196,88,44,0.36)');
-    leak.addColorStop(0.45, 'rgba(120,48,28,0.16)');
-    leak.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = leak;
-    ctx.fillRect(0, 0, width, height);
-    ctx.save();
-    ctx.globalAlpha = 0.05;
-    ctx.strokeStyle = '#fff';
-    for (let x = 0; x < width; x += 3) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, height);
-      ctx.stroke();
-    }
-    ctx.restore();
-
-    setFont(scene, Math.max(8, scene.sizePx * 0.16), 500, MONO);
-    ctx.fillStyle = 'rgba(255,250,242,0.85)';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'top';
-    ctx.fillText(`TAKE 0${Math.floor(t / 6) % 9 + 1}  ·  ${scene.lines.join(' ').length} GLYPHS`, width * 0.055, height * 0.07);
-
-    const chars = charUnits(scene);
-    const step = 0.055;
-    for (const char of chars) {
-      if (char.text === ' ') continue;
-      const local = clamp((t - char.index * step) / 0.16);
-      if (local <= 0) continue;
-      const wobble = (hash(char.index * 7 + 3) - 0.5) * 0.13;
-      drawUnit(
-        scene,
-        char,
-        {
-          alpha: local,
-          dy: (1 - local) * scene.sizePx * 0.12,
-          rotate: wobble,
-          blur: (1 - local) * scene.sizePx * 0.04,
-        },
-        () => {
-          drawLine(scene, char.text, 0, 0, {
-            fill: '#fffcf8',
-            shadow: { colour: 'rgba(255,246,230,0.6)', blur: scene.sizePx * 0.12 },
-          });
-        },
-      );
-    }
-    vignette(scene);
-  },
-});
+import { SCRAWL_EFFECT } from './scrawl';
 
 /* ------------------------------------------------------------- 5 slam type */
 
