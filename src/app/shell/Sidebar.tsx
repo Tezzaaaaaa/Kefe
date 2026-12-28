@@ -71,7 +71,7 @@ const GROUPS: NavGroup[] = [
       },
       {
         route: { name: 'music-players' },
-        label: 'Kefe Music Players',
+        label: 'MiniPlayers',
         icon: <Disc3 className="size-4" aria-hidden="true" />,
         match: (route) => route.name === 'music-players',
       },
