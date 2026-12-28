@@ -85,7 +85,12 @@ function buildSkeleton(scene: Scene): Skeleton {
   if (!ctx) return { strokes: [], width, height };
 
   const size = scene.sizePx * scale;
-  ctx.font = fontSpec(size, scene.weight, scene.stack);
+  const font = fontSpec(size, scene.weight, scene.stack);
+  if (document.fonts && !document.fonts.check(font)) {
+    void document.fonts.load(font);
+    return { strokes: [], width, height };
+  }
+  ctx.font = font;
   ctx.textBaseline = 'alphabetic';
   scene.lines.forEach((line, index) => {
     ctx.textAlign = 'center';
@@ -132,7 +137,7 @@ function buildSkeleton(scene: Scene): Skeleton {
     for (let guard = 0; guard < binary.length; guard += 1) {
       const options = adjacent(current).filter((n) => n !== previous && !edgeSeen.has(edgeKey(current, n)));
       if (!options.length) break;
-      if (adjacent(current).length !== 2 && current !== next) break;
+      if (adjacent(current).length !== 2) break;
       const following = options[0]!;
       edgeSeen.add(edgeKey(current, following));
       previous = current;
@@ -152,7 +157,9 @@ function buildSkeleton(scene: Scene): Skeleton {
   // Closed loops have no endpoints; trace any remaining unvisited edges.
   for (let i = 0; i < binary.length; i += 1) {
     if (!binary[i]) continue;
-    for (const next of adjacent(i)) if (!edgeSeen.has(edgeKey(i, next))) trace(i, next);
+    const around = adjacent(i);
+    if (around.length === 0) paths.push([i]);
+    for (const next of around) if (!edgeSeen.has(edgeKey(i, next))) trace(i, next);
   }
 
   const strokes: Stroke[] = paths.map((path) => {
@@ -166,6 +173,7 @@ function buildSkeleton(scene: Scene): Skeleton {
       const b = points[i]!;
       length += Math.hypot(b.x - a.x, b.y - a.y);
     }
+    if (points.length === 1) length = scene.sizePx * 0.08;
     return { points, length, minX: Math.min(...points.map((p) => p.x)), minY: Math.min(...points.map((p) => p.y)) };
   }).filter((stroke) => stroke.length > scene.sizePx * 0.035);
 
@@ -222,7 +230,7 @@ export const SCRAWL_EFFECT: LyricRenderer = makeEffect({
     maskCtx.clearRect(0, 0, width, height);
     inkCtx.clearRect(0, 0, width, height);
 
-    let elapsed = Math.max(0, t);
+    let elapsed = scene.reduced ? writingTime : Math.max(0, t);
     let activePoint: Point | undefined;
     for (let i = 0; i < skeleton.strokes.length; i += 1) {
       const stroke = skeleton.strokes[i]!;
@@ -236,6 +244,12 @@ export const SCRAWL_EFFECT: LyricRenderer = makeEffect({
       maskCtx.beginPath();
       maskCtx.moveTo(stroke.points[0]!.x, stroke.points[0]!.y);
       activePoint = stroke.points[0];
+      if (stroke.points.length === 1) {
+        maskCtx.arc(stroke.points[0]!.x, stroke.points[0]!.y, sizePx * 0.045, 0, Math.PI * 2);
+        maskCtx.fill();
+        if (local < 1) break;
+        continue;
+      }
       for (let p = 1; p < stroke.points.length; p += 1) {
         const from = stroke.points[p - 1]!;
         const to = stroke.points[p]!;
@@ -282,19 +296,6 @@ export const SCRAWL_EFFECT: LyricRenderer = makeEffect({
       ctx.beginPath();
       ctx.arc(activePoint.x, activePoint.y, sizePx * 0.24, 0, Math.PI * 2);
       ctx.fill();
-      ctx.restore();
-    }
-    if (t >= writingTime) {
-      ctx.save();
-      ctx.globalAlpha = 0.18;
-      ctx.strokeStyle = '#d9c4a2';
-      ctx.lineWidth = Math.max(0.8, sizePx * 0.008);
-      ctx.beginPath();
-      const last = skeleton.strokes[skeleton.strokes.length - 1]!;
-      const end = last.points[last.points.length - 1]!;
-      ctx.moveTo(end.x - sizePx * 0.22, end.y + sizePx * 0.2);
-      ctx.quadraticCurveTo(end.x, end.y + sizePx * 0.26, end.x + sizePx * 0.2, end.y + sizePx * 0.16);
-      ctx.stroke();
       ctx.restore();
     }
   },
