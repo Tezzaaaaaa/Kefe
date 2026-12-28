@@ -1,9 +1,8 @@
 import type { LyricRenderer } from '@/engine/contracts';
-import { drawTrackedText, fontSpec, withAlpha } from '@/engine/text';
+import { fontSpec, withAlpha } from '@/engine/text';
 import {
   clamp,
   easeOutCubic,
-  hash,
   lineBaseline,
   makeEffect,
   type Scene,
@@ -57,10 +56,9 @@ function thin(binary: Uint8Array, width: number, height: number): void {
           let transitions = 0;
           for (let n = 0; n < 8; n += 1) if (!p[n] && p[(n + 1) % 8]) transitions += 1;
           if (transitions !== 1) continue;
-          const [n, ne, e, se, s, sw, w, nw] = p;
           const keep = phase === 0
-            ? n * e * s === 0 && e * s * w === 0
-            : n * e * w === 0 && n * s * w === 0;
+            ? p[0]! * p[2]! * p[4]! === 0 && p[2]! * p[4]! * p[6]! === 0
+            : p[0]! * p[2]! * p[6]! === 0 && p[0]! * p[4]! * p[6]! === 0;
           if (keep) remove.push(i);
         }
       }
@@ -90,7 +88,10 @@ function buildSkeleton(scene: Scene): Skeleton {
   ctx.font = fontSpec(size, scene.weight, scene.stack);
   ctx.textBaseline = 'alphabetic';
   scene.lines.forEach((line, index) => {
-    drawTrackedText(ctx, line, width / 2, lineBaseline(scene, index) * scale, scene.trackingPx * scale, 'center', '#fff');
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#fff';
+    ctx.fillText(line, width / 2, lineBaseline(scene, index) * scale);
   });
 
   const image = ctx.getImageData(0, 0, width, height);
@@ -212,10 +213,6 @@ export const SCRAWL_EFFECT: LyricRenderer = makeEffect({
     const available = Math.max(0.01, writingTime - pause * skeleton.strokes.length);
     const durations = skeleton.strokes.map((stroke) => available * stroke.length / totalLength + pause);
     const progress = clamp(t / writingTime);
-    const activeColour = ctx.createLinearGradient(0, height * 0.25, width, height * 0.75);
-    activeColour.addColorStop(0, '#fffaf1');
-    activeColour.addColorStop(0.55, INK);
-    activeColour.addColorStop(1, '#d7c4a4');
 
     const { mask, ink } = scratch(width, height);
     const maskCtx = mask.getContext('2d');
@@ -264,7 +261,10 @@ export const SCRAWL_EFFECT: LyricRenderer = makeEffect({
     inkCtx.font = fontSpec(sizePx, scene.weight, scene.stack);
     inkCtx.textBaseline = 'alphabetic';
     scene.lines.forEach((line, index) => {
-      drawTrackedText(inkCtx, line, width / 2, lineBaseline(scene, index), scene.trackingPx, 'center', activeColour);
+      inkCtx.textAlign = 'center';
+      inkCtx.textBaseline = 'alphabetic';
+      inkCtx.fillStyle = INK;
+      inkCtx.fillText(line, width / 2, lineBaseline(scene, index));
     });
     inkCtx.globalCompositeOperation = 'destination-in';
     inkCtx.drawImage(mask, 0, 0);
