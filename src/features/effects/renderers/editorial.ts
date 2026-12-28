@@ -1,19 +1,7 @@
 /** Editorial + cinematic treatments: Chains, Film Grain and Type Pair. */
 import type { LyricRenderer } from '@/engine/contracts';
-import { readBoolean, readNumber, readString } from '@/engine/contracts';
-import { applyCasing, drawTrackedText, fontSpec, withAlpha } from '@/engine/text';
-import { nearestWeight } from '@/features/typography/fonts';
-import {
-  drawAccentHalo,
-  drawBlock,
-  drawFrameMarks,
-  drawStageScrim,
-  easeInOutCubic,
-  easeOutCubic,
-  hashNoise,
-  prepareLine,
-  roundRectPath,
-} from '../shared';
+import { readBoolean, readNumber } from '@/engine/contracts';
+import { drawBlock, easeOutCubic, hashNoise, prepareLine } from '../shared';
 
 
 const filmGrain: LyricRenderer = {
