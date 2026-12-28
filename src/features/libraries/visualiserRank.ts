@@ -5,6 +5,7 @@ const TOP = [
   'fractal-glass', 'liquid-glass', 'tunnel', 'drive', 'particle-veins', 'silk-fold', 'glass-lens',
   'horizon', 'harplight', 'ribbon-wave', 'bloom-veins', 'hourglass-bloom', 'lattice-tunnel',
   'moire-disc', 'dot-ribbon', 'halftone-orb', 'grey-spikes',
+  'monobloom-tunnel', 'monobloom-flow', 'monobloom-light', 'monobloom-glass', 'monobloom-liquid',
 ];
 
 const BOTTOM = [

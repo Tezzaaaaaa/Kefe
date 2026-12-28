@@ -1,4 +1,5 @@
 import { etherealMorph } from './scenes/ethereal';
+import { MONOBLOOM_VISUALISERS } from './scenes/monobloom';
 import { horizon } from './scenes/horizon';
 import { burntReel } from './scenes/burntReel';
 import { fluidInk } from './scenes/fluidInk';
@@ -34,6 +35,8 @@ import {
  */
 export const IMPORTED_VISUALISERS = [
   etherealMorph,
+  // Ported from the supplied `Monobloom suite.html` reference — five modes.
+  ...MONOBLOOM_VISUALISERS,
   slowLight,
   blueSatin,
   silkRoad,
