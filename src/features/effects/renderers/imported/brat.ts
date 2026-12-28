@@ -40,7 +40,7 @@ function frameAt(progress: number, weights: number[]): { index: number; local: n
 const bratEffect: LyricRenderer = makeEffect({
   id: 'brat',
   name: 'Brat',
-  category: 'Signature',
+  category: 'Typography',
   description:
     'Bratify-inspired word-frame lyrics: lowercase soft-focus type, flat colour presets and individually weighted frame timing.',
   font: 'Arial, Helvetica, sans-serif',
