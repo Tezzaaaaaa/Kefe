@@ -1,206 +1,300 @@
 import type { LyricRenderer } from '@/engine/contracts';
-import { withAlpha } from '@/engine/text';
+import { drawTrackedText, fontSpec, withAlpha } from '@/engine/text';
 import {
-  charUnits,
   clamp,
-  drawLine,
-  drawUnit,
   easeOutCubic,
   hash,
+  lineBaseline,
   makeEffect,
-  roundRect,
-  vignette,
   type Scene,
 } from './runtime';
 
-const HAND = '"Caveat", "Waiting for the Sunrise", "Segoe Print", cursive';
-const INK = '#172b3b';
-const PAPER = '#f1e8d8';
+type Point = { x: number; y: number };
+type Stroke = { points: Point[]; length: number; minX: number; minY: number };
+type Skeleton = { strokes: Stroke[]; width: number; height: number };
+type Scratch = { mask: HTMLCanvasElement; ink: HTMLCanvasElement };
 
-function paperGrain(ctx: CanvasRenderingContext2D, width: number, height: number): void {
-  for (let i = 0; i < 650; i += 1) {
-    const x = hash(i * 17 + 3) * width;
-    const y = hash(i * 31 + 11) * height;
-    const alpha = 0.018 + hash(i * 7 + 19) * 0.035;
-    ctx.fillStyle = i % 3 === 0 ? `rgba(77,58,39,${alpha})` : `rgba(255,255,255,${alpha})`;
-    ctx.fillRect(x, y, 0.7 + hash(i * 13) * 1.4, 0.7 + hash(i * 23) * 1.2);
+const SCRIPT = '"Meow Script", "Dancing Script", "Caveat", cursive';
+const INK = '#f4eee4';
+const WET_INK = '#fff8ed';
+const skeletonCache = new Map<string, Skeleton>();
+const scratchCache = new Map<string, Scratch>();
+
+function neighbours(index: number, width: number, height: number): number[] {
+  const x = index % width;
+  const y = Math.floor(index / width);
+  const out: number[] = [];
+  for (let dy = -1; dy <= 1; dy += 1) {
+    for (let dx = -1; dx <= 1; dx += 1) {
+      if (!dx && !dy) continue;
+      const nx = x + dx;
+      const ny = y + dy;
+      if (nx >= 0 && nx < width && ny >= 0 && ny < height) out.push(ny * width + nx);
+    }
+  }
+  return out;
+}
+
+function thin(binary: Uint8Array, width: number, height: number): void {
+  const remove: number[] = [];
+  let changed = true;
+  let iteration = 0;
+  while (changed && iteration++ < 36) {
+    changed = false;
+    for (let phase = 0; phase < 2; phase += 1) {
+      remove.length = 0;
+      for (let y = 1; y < height - 1; y += 1) {
+        for (let x = 1; x < width - 1; x += 1) {
+          const i = y * width + x;
+          if (!binary[i]) continue;
+          const p = [
+            binary[i - width], binary[i - width + 1], binary[i + 1],
+            binary[i + width + 1], binary[i + width], binary[i + width - 1],
+            binary[i - 1], binary[i - width - 1],
+          ];
+          const count = p.reduce((sum, value) => sum + value, 0);
+          if (count < 2 || count > 6) continue;
+          let transitions = 0;
+          for (let n = 0; n < 8; n += 1) if (!p[n] && p[(n + 1) % 8]) transitions += 1;
+          if (transitions !== 1) continue;
+          const [n, ne, e, se, s, sw, w, nw] = p;
+          const keep = phase === 0
+            ? n * e * s === 0 && e * s * w === 0
+            : n * e * w === 0 && n * s * w === 0;
+          if (keep) remove.push(i);
+        }
+      }
+      if (remove.length) {
+        changed = true;
+        for (const index of remove) binary[index] = 0;
+      }
+    }
   }
 }
 
-function drawPaper(scene: Scene): void {
-  const { ctx, width, height } = scene;
-  const outer = ctx.createLinearGradient(0, 0, width, height);
-  outer.addColorStop(0, '#18252a');
-  outer.addColorStop(0.5, '#10191d');
-  outer.addColorStop(1, '#202a29');
-  ctx.fillStyle = outer;
-  ctx.fillRect(0, 0, width, height);
+function buildSkeleton(scene: Scene): Skeleton {
+  const scale = Math.min(0.62, 760 / scene.width, 430 / scene.height);
+  const width = Math.max(80, Math.round(scene.width * scale));
+  const height = Math.max(60, Math.round(scene.height * scale));
+  const key = [scene.lines.join('\n'), scene.stack, scene.weight, Math.round(scene.sizePx * scale), Math.round(scene.lineHeightPx * scale), Math.round(scene.trackingPx * scale), width, height].join('|');
+  const cached = skeletonCache.get(key);
+  if (cached) return cached;
 
-  const x = width * 0.065;
-  const y = height * 0.075;
-  const w = width * 0.87;
-  const h = height * 0.85;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return { strokes: [], width, height };
 
-  ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,0.42)';
-  ctx.shadowBlur = width * 0.035;
-  ctx.shadowOffsetY = height * 0.018;
-  roundRect(ctx, x, y, w, h, Math.min(width, height) * 0.012);
-  const stock = ctx.createLinearGradient(x, y, x + w, y + h);
-  stock.addColorStop(0, '#fbf5e9');
-  stock.addColorStop(0.55, PAPER);
-  stock.addColorStop(1, '#e8dcc8');
-  ctx.fillStyle = stock;
-  ctx.fill();
-  ctx.restore();
+  const size = scene.sizePx * scale;
+  ctx.font = fontSpec(size, scene.weight, scene.stack);
+  ctx.textBaseline = 'alphabetic';
+  scene.lines.forEach((line, index) => {
+    drawTrackedText(ctx, line, width / 2, lineBaseline(scene, index) * scale, scene.trackingPx * scale, 'center', '#fff');
+  });
 
-  ctx.save();
-  roundRect(ctx, x, y, w, h, Math.min(width, height) * 0.012);
-  ctx.clip();
-  paperGrain(ctx, width, height);
-
-  ctx.strokeStyle = 'rgba(91,75,55,0.22)';
-  ctx.lineWidth = Math.max(0.7, width * 0.0009);
-  roundRect(ctx, x + w * 0.025, y + h * 0.025, w * 0.95, h * 0.95, 3);
-  ctx.stroke();
-
-  ctx.strokeStyle = 'rgba(164,87,75,0.22)';
-  ctx.lineWidth = Math.max(0.8, width * 0.0011);
-  ctx.beginPath();
-  ctx.moveTo(x + w * 0.115, y + h * 0.07);
-  ctx.lineTo(x + w * 0.115, y + h * 0.93);
-  ctx.stroke();
-
-  ctx.strokeStyle = 'rgba(75,102,116,0.075)';
-  ctx.lineWidth = Math.max(0.6, width * 0.0007);
-  for (let i = 1; i <= 8; i += 1) {
-    const yy = y + h * (0.12 + i * 0.085);
-    ctx.beginPath();
-    ctx.moveTo(x + w * 0.15, yy);
-    ctx.lineTo(x + w * 0.94, yy);
-    ctx.stroke();
+  const image = ctx.getImageData(0, 0, width, height);
+  let minX = width, minY = height, maxX = 0, maxY = 0;
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      if (image.data[(y * width + x) * 4 + 3]! > 70) {
+        minX = Math.min(minX, x); minY = Math.min(minY, y);
+        maxX = Math.max(maxX, x); maxY = Math.max(maxY, y);
+      }
+    }
   }
-  ctx.restore();
+  if (maxX <= minX || maxY <= minY) return { strokes: [], width, height };
 
-  ctx.save();
-  ctx.strokeStyle = 'rgba(153,112,64,0.7)';
-  ctx.lineWidth = Math.max(0.8, width * 0.0012);
-  const cx = x + w * 0.91;
-  const cy = y + h * 0.105;
-  ctx.beginPath();
-  ctx.moveTo(cx - 7, cy);
-  ctx.lineTo(cx + 7, cy);
-  ctx.moveTo(cx, cy - 7);
-  ctx.lineTo(cx, cy + 7);
-  ctx.stroke();
-  ctx.restore();
+  const pad = 3;
+  minX = Math.max(0, minX - pad); minY = Math.max(0, minY - pad);
+  maxX = Math.min(width - 1, maxX + pad); maxY = Math.min(height - 1, maxY + pad);
+  const sw = maxX - minX + 1;
+  const sh = maxY - minY + 1;
+  const binary = new Uint8Array(sw * sh);
+  for (let y = 0; y < sh; y += 1) {
+    for (let x = 0; x < sw; x += 1) {
+      binary[y * sw + x] = image.data[((y + minY) * width + x + minX) * 4 + 3]! > 70 ? 1 : 0;
+    }
+  }
+  thin(binary, sw, sh);
+
+  const edgeSeen = new Set<number>();
+  const edgeKey = (a: number, b: number) => Math.min(a, b) * binary.length + Math.max(a, b);
+  const adjacent = (i: number) => neighbours(i, sw, sh).filter((n) => binary[n]);
+  const paths: number[][] = [];
+
+  const trace = (start: number, next: number) => {
+    const path = [start, next];
+    edgeSeen.add(edgeKey(start, next));
+    let previous = start;
+    let current = next;
+    for (let guard = 0; guard < binary.length; guard += 1) {
+      const options = adjacent(current).filter((n) => n !== previous && !edgeSeen.has(edgeKey(current, n)));
+      if (!options.length) break;
+      if (adjacent(current).length !== 2 && current !== next) break;
+      const following = options[0]!;
+      edgeSeen.add(edgeKey(current, following));
+      previous = current;
+      current = following;
+      path.push(current);
+      if (adjacent(current).length !== 2) break;
+    }
+    if (path.length > 1) paths.push(path);
+  };
+
+  for (let i = 0; i < binary.length; i += 1) {
+    if (!binary[i]) continue;
+    const around = adjacent(i);
+    if (around.length === 2) continue;
+    for (const next of around) if (!edgeSeen.has(edgeKey(i, next))) trace(i, next);
+  }
+  // Closed loops have no endpoints; trace any remaining unvisited edges.
+  for (let i = 0; i < binary.length; i += 1) {
+    if (!binary[i]) continue;
+    for (const next of adjacent(i)) if (!edgeSeen.has(edgeKey(i, next))) trace(i, next);
+  }
+
+  const strokes: Stroke[] = paths.map((path) => {
+    const points = path.map((index) => ({
+      x: (index % sw + minX) / scale,
+      y: (Math.floor(index / sw) + minY) / scale,
+    }));
+    let length = 0;
+    for (let i = 1; i < points.length; i += 1) {
+      const a = points[i - 1]!;
+      const b = points[i]!;
+      length += Math.hypot(b.x - a.x, b.y - a.y);
+    }
+    return { points, length, minX: Math.min(...points.map((p) => p.x)), minY: Math.min(...points.map((p) => p.y)) };
+  }).filter((stroke) => stroke.length > scene.sizePx * 0.035);
+
+  strokes.sort((a, b) => a.minX - b.minX || a.minY - b.minY);
+  const result = { strokes, width, height };
+  skeletonCache.set(key, result);
+  if (skeletonCache.size > 24) skeletonCache.delete(skeletonCache.keys().next().value!);
+  return result;
+}
+
+function scratch(width: number, height: number): Scratch {
+  const key = `${width}x${height}`;
+  const cached = scratchCache.get(key);
+  if (cached) return cached;
+  const mask = document.createElement('canvas');
+  const ink = document.createElement('canvas');
+  mask.width = ink.width = width;
+  mask.height = ink.height = height;
+  const result = { mask, ink };
+  scratchCache.set(key, result);
+  return result;
 }
 
 export const SCRAWL_EFFECT: LyricRenderer = makeEffect({
   id: 'scrawl',
   name: 'Scrawl',
   category: 'Signature',
-  description: 'Expressive handwritten ink written onto tactile archival paper, with natural pen rhythm, a moving nib and a finished signature flourish.',
-  font: HAND,
+  description: 'A fluid, self-writing script treatment with true centreline stroke reveals, natural pen rhythm and fresh-to-dry ink.',
+  font: SCRIPT,
   weight: 500,
   casing: 'none',
-  size: 0.205,
-  maxWidth: 0.76,
-  maxLines: 3,
-  lineHeight: 1.18,
-  tracking: 0.008,
-  duration: 5.4,
+  size: 0.22,
+  maxWidth: 0.84,
+  maxLines: 2,
+  lineHeight: 1.14,
+  tracking: 0,
+  duration: 4.8,
   draw(scene) {
-    const { ctx, width, height, t } = scene;
-    drawPaper(scene);
+    const { ctx, width, height, t, sizePx } = scene;
+    const skeleton = buildSkeleton(scene);
+    if (!skeleton.strokes.length) return;
+    const totalLength = skeleton.strokes.reduce((sum, stroke) => sum + stroke.length, 0);
+    const writingTime = Math.max(1.7, Math.min(4.2, totalLength / Math.max(160, sizePx * 8)));
+    const pause = 0.035;
+    const available = Math.max(0.01, writingTime - pause * skeleton.strokes.length);
+    const durations = skeleton.strokes.map((stroke) => available * stroke.length / totalLength + pause);
+    const progress = clamp(t / writingTime);
+    const activeColour = ctx.createLinearGradient(0, height * 0.25, width, height * 0.75);
+    activeColour.addColorStop(0, '#fffaf1');
+    activeColour.addColorStop(0.55, INK);
+    activeColour.addColorStop(1, '#d7c4a4');
 
-    const chars = charUnits(scene);
-    const total = chars.length;
-    if (!total) return;
+    const { mask, ink } = scratch(width, height);
+    const maskCtx = mask.getContext('2d');
+    const inkCtx = ink.getContext('2d');
+    if (!maskCtx || !inkCtx) return;
+    maskCtx.clearRect(0, 0, width, height);
+    inkCtx.clearRect(0, 0, width, height);
 
-    const writeDuration = Math.min(3.8, Math.max(1.7, total * 0.052));
-    const step = writeDuration / Math.max(1, total);
-    let pen: (typeof chars)[number] | undefined;
-    let progress = 0;
+    let elapsed = Math.max(0, t);
+    let activePoint: Point | undefined;
+    for (let i = 0; i < skeleton.strokes.length; i += 1) {
+      const stroke = skeleton.strokes[i]!;
+      const duration = durations[i]!;
+      const local = clamp(elapsed / duration);
+      elapsed -= duration;
+      if (local <= 0) break;
 
-    for (const char of chars) {
-      const local = clamp((t - char.index * step) / 0.22);
-      if (local <= 0) continue;
-      pen = char;
-      progress = Math.max(progress, local);
-      const settle = easeOutCubic(local);
-      const wobble = (hash(char.index * 19 + 5) - 0.5) * 0.075;
-      const lift = (1 - settle) * scene.sizePx * 0.1;
-      drawUnit(
-        scene,
-        char,
-        {
-          alpha: Math.min(1, local * 1.35),
-          dy: lift,
-          rotate: wobble * (1 - settle * 0.55),
-          blur: (1 - local) * scene.sizePx * 0.025,
-        },
-        () => {
-          drawLine(scene, char.text, 0.55, 0.65, {
-            fill: 'rgba(20,35,47,0.16)',
-            tracking: 0,
-          });
-          drawLine(scene, char.text, 0, 0, {
-            fill: INK,
-            tracking: 0,
-            shadow: { colour: 'rgba(22,37,48,0.12)', blur: scene.sizePx * 0.035, y: scene.sizePx * 0.012 },
-          });
-          if (char.text.trim() && char.index % 5 === 2) {
-            ctx.fillStyle = withAlpha('#172b3b', 0.24);
-            ctx.beginPath();
-            ctx.arc(char.width * 0.28, scene.sizePx * 0.12, Math.max(0.45, scene.sizePx * 0.008), 0, Math.PI * 2);
-            ctx.fill();
-          }
-        },
-      );
+      const target = stroke.length * easeOutCubic(local);
+      let travelled = 0;
+      maskCtx.beginPath();
+      maskCtx.moveTo(stroke.points[0]!.x, stroke.points[0]!.y);
+      activePoint = stroke.points[0];
+      for (let p = 1; p < stroke.points.length; p += 1) {
+        const from = stroke.points[p - 1]!;
+        const to = stroke.points[p]!;
+        const segment = Math.hypot(to.x - from.x, to.y - from.y);
+        if (travelled + segment >= target) {
+          const amount = segment > 0 ? (target - travelled) / segment : 0;
+          maskCtx.lineTo(from.x + (to.x - from.x) * amount, from.y + (to.y - from.y) * amount);
+          activePoint = { x: from.x + (to.x - from.x) * amount, y: from.y + (to.y - from.y) * amount };
+          break;
+        }
+        maskCtx.lineTo(to.x, to.y);
+        travelled += segment;
+        activePoint = to;
+      }
+      maskCtx.lineCap = 'round';
+      maskCtx.lineJoin = 'round';
+      maskCtx.lineWidth = sizePx * 0.92;
+      maskCtx.stroke();
+      if (local < 1) break;
     }
 
-    if (pen && progress < 1 && !scene.reduced) {
-      const x = pen.x + pen.width * 0.48;
-      const y = pen.y - scene.sizePx * 0.18;
+    // Reveal the original font's true contours through its extracted writing centreline.
+    inkCtx.save();
+    inkCtx.font = fontSpec(sizePx, scene.weight, scene.stack);
+    inkCtx.textBaseline = 'alphabetic';
+    scene.lines.forEach((line, index) => {
+      drawTrackedText(inkCtx, line, width / 2, lineBaseline(scene, index), scene.trackingPx, 'center', activeColour);
+    });
+    inkCtx.globalCompositeOperation = 'destination-in';
+    inkCtx.drawImage(mask, 0, 0);
+    inkCtx.restore();
+    ctx.drawImage(ink, 0, 0);
+
+    // Fresh ink gets a fleeting warm glint at the leading edge, then settles to the final ink.
+    if (activePoint && progress < 1 && !scene.reduced) {
       ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(-0.55);
-      ctx.fillStyle = '#263b48';
+      const glow = ctx.createRadialGradient(activePoint.x, activePoint.y, 0, activePoint.x, activePoint.y, sizePx * 0.24);
+      glow.addColorStop(0, withAlpha(WET_INK, 0.32));
+      glow.addColorStop(1, withAlpha(WET_INK, 0));
+      ctx.fillStyle = glow;
       ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(scene.sizePx * 0.075, scene.sizePx * 0.22);
-      ctx.lineTo(-scene.sizePx * 0.075, scene.sizePx * 0.22);
-      ctx.closePath();
+      ctx.arc(activePoint.x, activePoint.y, sizePx * 0.24, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = '#b78a52';
-      ctx.fillRect(-scene.sizePx * 0.018, scene.sizePx * 0.2, scene.sizePx * 0.036, scene.sizePx * 0.11);
       ctx.restore();
     }
-
-    const flourish = easeOutCubic(clamp((t - writeDuration - 0.12) / 0.8));
-    if (flourish > 0.001) {
-      const lastLine = scene.lines.length - 1;
-      const y = scene.anchor + (lastLine - (scene.lines.length - 1) / 2) * scene.lineHeightPx + scene.sizePx * 0.78;
-      const span = Math.min(width * 0.52, Math.max(width * 0.22, scene.lines.reduce((max, line) => Math.max(max, line.length), 0) * scene.sizePx * 0.13));
-      const x0 = width / 2 - span * 0.5;
-      const length = span * flourish;
+    if (t >= writingTime) {
       ctx.save();
-      ctx.lineCap = 'round';
-      ctx.strokeStyle = 'rgba(23,43,59,0.82)';
-      ctx.lineWidth = Math.max(1.1, scene.sizePx * 0.018);
+      ctx.globalAlpha = 0.18;
+      ctx.strokeStyle = '#d9c4a2';
+      ctx.lineWidth = Math.max(0.8, sizePx * 0.008);
       ctx.beginPath();
-      ctx.moveTo(x0, y);
-      ctx.quadraticCurveTo(x0 + length * 0.52, y + scene.sizePx * 0.12, x0 + length, y - scene.sizePx * 0.035);
+      const last = skeleton.strokes[skeleton.strokes.length - 1]!;
+      const end = last.points[last.points.length - 1]!;
+      ctx.moveTo(end.x - sizePx * 0.22, end.y + sizePx * 0.2);
+      ctx.quadraticCurveTo(end.x, end.y + sizePx * 0.26, end.x + sizePx * 0.2, end.y + sizePx * 0.16);
       ctx.stroke();
       ctx.restore();
     }
-
-    const sheen = ctx.createRadialGradient(width * 0.82, height * 0.16, 0, width * 0.82, height * 0.16, width * 0.62);
-    sheen.addColorStop(0, 'rgba(255,255,255,0.16)');
-    sheen.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = sheen;
-    ctx.fillRect(0, 0, width, height);
-    vignette(scene);
   },
 });
