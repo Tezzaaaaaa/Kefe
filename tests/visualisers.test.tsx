@@ -99,7 +99,7 @@ describe('visualisers', () => {
     });
 
     // Switching visualisers keeps the dark fade and resets only the renderer settings.
-    await user.click(within(picker).getByRole('radio', { name: /^Lattice Tunnel preview/ }));
+    await user.click(within(picker).getByRole('radio', { name: /^Lattice Tunnel preview Lattice Tunnel Particles/ }));
     await screen.findByText('Lattice Tunnel settings');
     await waitFor(async () => {
       const saved = await repository.get(projectId);
