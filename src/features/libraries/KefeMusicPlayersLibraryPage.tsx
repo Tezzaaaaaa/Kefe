@@ -157,10 +157,33 @@ function MusicPlayer({ kind }: { kind: PlayerKind }) {
             <div className="absolute bottom-4 left-6 text-[9px] uppercase tracking-[0.28em] text-[#d2c0a0]/70">Direct drive · Stereo</div>
           </div>
         ) : (
-          <div className="relative flex min-h-[250px] items-center justify-center overflow-hidden rounded-2xl border border-[#292e49] bg-[radial-gradient(ellipse_at_50%_50%,#1b2446_0%,#0d1020_55%,#080a12_100%)]">
-            <div className="pointer-events-none absolute inset-0 opacity-50" style={{ backgroundImage: 'linear-gradient(#6876a522 1px,transparent 1px),linear-gradient(90deg,#6876a522 1px,transparent 1px)', backgroundSize: '32px 32px' }} />
-            <canvas ref={canvasRef} className="relative z-10 h-40 w-[92%]" aria-label="Live audio spectrum visualisation" />
-            <div className="absolute bottom-4 left-5 text-[9px] uppercase tracking-[0.28em] text-[#9ba9d8]/70">Live spectrum · Audio reactive</div>
+          <div className="relative flex min-h-[390px] flex-col items-center justify-center overflow-hidden border border-white/10 bg-black px-4 py-8 sm:min-h-[430px]">
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_48%,rgba(255,255,255,.075),transparent_58%)]" />
+            <div className="relative z-10 flex w-full max-w-[540px] items-center justify-center gap-0 sm:gap-2">
+              <div className="relative z-10 aspect-square w-[min(48vw,260px)] shrink-0 rounded-full border border-white/15 bg-[radial-gradient(circle,#090909_0_4%,#272727_4.5%_5%,#080808_5.5%_100%)] shadow-[0_24px_55px_rgba(0,0,0,.8)]" style={{ animation: playing ? 'kefe-vinyl-spin 2.2s linear infinite' : 'none' }}>
+                <div className="absolute inset-[8%] rounded-full border border-white/10" />
+                <div className="absolute inset-[13%] rounded-full border border-white/10" />
+                <div className="absolute inset-[19%] rounded-full border border-white/10" />
+                <div className="absolute inset-[26%] rounded-full border border-white/10" />
+                <div className="absolute inset-[33%] rounded-full border border-white/10" />
+                <div className="absolute inset-[40%] rounded-full border border-white/10" />
+                <div className="absolute inset-[44%] rounded-full border border-white/10" />
+                <div className="absolute inset-[46%] flex items-center justify-center rounded-full border border-white/20 bg-gradient-to-br from-[#d7d7d7] via-[#777] to-[#242424] text-[8px] font-bold uppercase tracking-[.18em] text-black">Motion</div>
+                <div className="absolute inset-0 rounded-full bg-[linear-gradient(115deg,transparent_25%,rgba(255,255,255,.12)_48%,transparent_58%)]" />
+              </div>
+              <div className="relative -ml-3 aspect-square w-[min(38vw,205px)] shrink-0 rotate-[2deg] overflow-hidden border border-white/30 bg-[linear-gradient(145deg,#272727,#080808_65%,#171717)] shadow-[14px_20px_40px_rgba(0,0,0,.8)]">
+                <div className="absolute inset-3 border border-white/10" />
+                <div className="absolute inset-0 flex flex-col items-center justify-center p-4 text-center">
+                  <span className="text-[8px] uppercase tracking-[.35em] text-white/45">Studio Demo</span>
+                  <span className="mt-2 text-2xl font-light tracking-[.2em] text-white/90">MOTION</span>
+                  <span className="mt-1 text-[8px] uppercase tracking-[.28em] text-white/45">Audio Visualiser</span>
+                  <div className="mt-5 h-px w-10 bg-white/40" />
+                  <span className="mt-3 text-[7px] uppercase tracking-[.3em] text-white/35">33⅓ RPM · Stereo</span>
+                </div>
+              </div>
+            </div>
+            <canvas ref={canvasRef} className="relative z-10 mt-7 h-12 w-full max-w-[560px] opacity-90" aria-label="Live audio-reactive visualiser" />
+            <div className="relative z-10 mt-2 flex w-full max-w-[560px] items-center justify-between text-[9px] uppercase tracking-[.24em] text-white/40"><span>Motion Audio Visualiser</span><span>{playing ? 'Live · Audio reactive' : 'Ready · Synth loop'}</span></div>
           </div>
         )}
         {isTurntable && <canvas ref={canvasRef} className="mt-4 h-12 w-full opacity-90" aria-label="Audio-reactive level display" />}
@@ -212,7 +235,7 @@ export function KefeMusicPlayersLibraryPage() {
           <div className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-black"><iframe title="TC-90 Hi-Fi original player" src={`${import.meta.env.BASE_URL}footage/pages/tc-90-hi-fi.html`} className="block h-[760px] w-full border-0" allow="autoplay" /></div>
         </div>
         <div className="min-w-0 space-y-3">
-          <div><h2 className="text-sm font-semibold text-[var(--text-primary)]">Motion Audio Visualiser</h2><p className="mt-1 text-xs text-[var(--text-secondary)]">A live, audio-reactive spectrum display.</p></div>
+          <div><h2 className="text-sm font-semibold text-[var(--text-primary)]">Motion Audio Visualiser</h2><p className="mt-1 text-xs text-[var(--text-secondary)]">Vinyl-and-sleeve stage with a live audio-reactive display.</p></div>
           <MusicPlayer kind="motion" />
         </div>
       </section>
