@@ -47,9 +47,9 @@ function thin(binary: Uint8Array, width: number, height: number): void {
           const i = y * width + x;
           if (!binary[i]) continue;
           const p = [
-            binary[i - width], binary[i - width + 1], binary[i + 1],
-            binary[i + width + 1], binary[i + width], binary[i + width - 1],
-            binary[i - 1], binary[i - width - 1],
+            binary[i - width]!, binary[i - width + 1]!, binary[i + 1]!,
+            binary[i + width + 1]!, binary[i + width]!, binary[i + width - 1]!,
+            binary[i - 1]!, binary[i - width - 1]!,
           ];
           const count = p.reduce((sum, value) => sum + value, 0);
           if (count < 2 || count > 6) continue;
