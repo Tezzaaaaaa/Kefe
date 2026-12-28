@@ -22,10 +22,14 @@ export function EffectsLibraryPage() {
   const { create, pending } = useCreateCatalogueProject();
 
   const categories = React.useMemo(() => [...new Set(effects.map((effect) => effect.category))].sort(), [effects]);
-  const visible = ordered.filter((effect) => {
+  const filtered = ordered.filter((effect) => {
     const matchesQuery = `${effect.name} ${effect.description} ${effect.category}`.toLowerCase().includes(query.trim().toLowerCase());
     return matchesQuery && (category === 'all' || effect.category === category);
   });
+  // Keep each user's saved order, but group LyricFX at the end of the All view.
+  const visible = category === 'all'
+    ? [...filtered.filter((effect) => effect.category !== 'LyricFX'), ...filtered.filter((effect) => effect.category === 'LyricFX')]
+    : filtered;
 
   return (
     <div className="mx-auto w-full max-w-[var(--page-max)] px-4 py-6 sm:px-6 lg:px-8 lg:py-9">
