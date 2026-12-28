@@ -65,7 +65,7 @@ export const ECHO_DASH_EFFECT: LyricRenderer = {
   id: 'echo-dash',
   name: 'Echo Dash',
   description: 'Bold geometric caps that dash side to side with a warm colour echo trailing behind.',
-  category: 'Kinetic',
+  category: 'Typography',
   fontStack: STACK,
   previewCycle: 4,
   controls: [
