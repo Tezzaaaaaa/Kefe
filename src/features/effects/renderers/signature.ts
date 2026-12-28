@@ -191,7 +191,7 @@ const freehand: LyricRenderer = {
   name: 'Freehand',
   description:
     'Hand-lettered marker strokes from the reference: a jittered stroke alphabet written on letter by letter, three passes per line and crayon grain.',
-  category: 'Signature',
+  category: 'Handwriting & Ink',
   controls: [
     { key: 'speed', label: 'Writing speed', type: 'slider', min: 0.25, max: 2, step: 0.05, default: 1, format: (v: number) => `${v.toFixed(2)}×` },
     { key: 'wobble', label: 'Hand wobble', type: 'slider', min: 0, max: 2, step: 0.01, default: 1, format: (v: number) => `${Math.round(v * 100)}%` },
@@ -263,7 +263,7 @@ const neon: LyricRenderer = {
   name: 'Neon 3D',
   description:
     'The reference neon alphabet as double tubes — colour-cycling palette, hot white core and additive bloom, with the same reveal and 3D tilt.',
-  category: 'Signature',
+  category: 'Neon & Light',
   controls: [
     { key: 'bloom', label: 'Bloom', type: 'slider', min: 0, max: 2, step: 0.05, default: 0.65, format: (v: number) => v.toFixed(2) },
     { key: 'tube', label: 'Tube radius', type: 'slider', min: 0.06, max: 0.28, step: 0.01, default: 0.15, format: (v: number) => v.toFixed(2) },
@@ -348,7 +348,7 @@ const titleSequence: LyricRenderer = {
   name: 'Title Sequence',
   description:
     'Six-theme cinematic title cards: parallax mountains, god-rays and bokeh, per-letter rise with chroma split, specular sweep and two-stage bloom.',
-  category: 'Signature',
+  category: 'Typography',
   controls: [
     {
       key: 'theme',
@@ -409,7 +409,7 @@ const chromatic: LyricRenderer = {
   name: 'Chromatic Split',
   description:
     'The reference RGB glitch: a red and a cyan text shadow either side of clean type, with a one-pixel jitter on a 0.3 s alternate.',
-  category: 'Optical',
+  category: 'Neon & Light',
   controls: [
     { key: 'split', label: 'Split distance', type: 'slider', min: 0, max: 1, step: 0.01, default: 0.6, format: (v: number) => `${Math.round(v * 100)}%` },
     { key: 'jitter', label: 'Glitch jitter', type: 'slider', min: 0, max: 1, step: 0.01, default: 0.6, format: (v: number) => `${Math.round(v * 100)}%` },
@@ -493,7 +493,7 @@ const anamorphic: LyricRenderer = {
   name: 'Anamorphic Streak',
   description:
     'A 2 px blue lens line with a soft glow sweeps left to right through white type on a 2.4 s loop — the reference card\'s lens pass.',
-  category: 'Optical',
+  category: 'Neon & Light',
   controls: [
     { key: 'speed', label: 'Pass speed', type: 'slider', min: 0.3, max: 2, step: 0.05, default: 1, format: (v: number) => `${v.toFixed(2)}×` },
     { key: 'colour', label: 'Flare colour', type: 'color', default: '#38bdf8' },
@@ -578,7 +578,7 @@ const liquidInk: LyricRenderer = {
   name: 'Liquid Ink',
   description:
     'The reference ink morph: the line softens into a 4 px blur at 30% opacity, holds, then resolves — a 1.5 s class toggle with a 0.5 s transition.',
-  category: 'Atmospheric',
+  category: 'Textures & Materials',
   controls: [
     { key: 'hold', label: 'Hold time', type: 'slider', min: 0.6, max: 3, step: 0.1, default: 1.5, format: (v: number) => `${v.toFixed(1)}s` },
     { key: 'blur', label: 'Morph blur', type: 'slider', min: 0, max: 16, step: 0.5, default: 4, format: (v: number) => `${v.toFixed(1)}px` },
@@ -652,7 +652,7 @@ const cyberHud: LyricRenderer = {
   name: 'Cyber HUD',
   description:
     'The reference HUD plate: uppercase mono type in an amber 1 px frame on a 5% amber wash, with a blinking terminal cursor.',
-  category: 'Retro',
+  category: 'Retro & Digital',
   controls: [
     { key: 'accent', label: 'HUD colour', type: 'color', default: '#fbbf24' },
     { key: 'frame', label: 'Frame', type: 'switch', default: true },
@@ -780,7 +780,7 @@ const crt: LyricRenderer = {
   name: 'CRT Phosphor',
   description:
     'Green mono phosphor type with a 6 px shadow, a radial screen wash and the reference card\'s 1-on-1-off scanline overlay.',
-  category: 'Retro',
+  category: 'Retro & Digital',
   controls: [
     { key: 'phosphor', label: 'Phosphor', type: 'color', default: '#4ade80' },
     { key: 'glow', label: 'Glow', type: 'slider', min: 0, max: 1, step: 0.01, default: 0.6, format: (v: number) => `${Math.round(v * 100)}%` },
@@ -987,7 +987,7 @@ const kineticPop: LyricRenderer = {
   name: 'Kinetic Pop',
   description:
     'Words pop from 40% scale to full size on the reference cubic-bezier(.16, 1, .3, 1) curve, one every 150 ms.',
-  category: 'Kinetic',
+  category: 'Typography',
   controls: [
     { key: 'stagger', label: 'Stagger', type: 'slider', min: 50, max: 400, step: 10, default: 150, format: (v: number) => `${Math.round(v)}ms` },
     { key: 'duration', label: 'Pop duration', type: 'slider', min: 0.15, max: 0.8, step: 0.01, default: 0.35, format: (v: number) => `${v.toFixed(2)}s` },
@@ -1052,7 +1052,7 @@ const typewriter: LyricRenderer = {
   name: 'Typewriter',
   description:
     'Mono type typed at 60 ms per character, held, then restarted, behind the reference cyan block cursor blinking every 0.8 s.',
-  category: 'Kinetic',
+  category: 'Typography',
   controls: [
     { key: 'speed', label: 'Milliseconds per character', type: 'slider', min: 20, max: 160, step: 5, default: 60, format: (v: number) => `${Math.round(v)}ms` },
     { key: 'hold', label: 'Hold after line', type: 'slider', min: 0.4, max: 4, step: 0.1, default: 1.6, format: (v: number) => `${v.toFixed(1)}s` },
@@ -1233,7 +1233,7 @@ const typewriterFill: LyricRenderer = {
   name: 'Typewriter Fill',
   description:
     'Swash-style Typewriter Fill with sequential writing, full-frame line fitting, a true pixelation pass and a separate bloom pass.',
-  category: 'Kinetic',
+  category: 'Typography',
   fontStack: '"Big Shoulders Display", Impact, "Arial Narrow", sans-serif',
   previewCycle: 6,
   controls: [
