@@ -27,6 +27,8 @@ jobs:
         with:
           node-version-file: .node-version
           cache: npm
+      - name: Regenerate lockfile for approved major security updates
+        run: npm install --package-lock-only --ignore-scripts
       - run: npm ci
       - name: Apply safe dependency security updates and report remaining advisories
         run: |
