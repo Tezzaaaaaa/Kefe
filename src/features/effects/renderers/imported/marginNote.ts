@@ -614,7 +614,7 @@ export const MARGIN_NOTE_EFFECT: LyricRenderer = {
   kind: 'lyric',
   id: 'margin-note',
   name: 'Margin Note',
-  category: 'Signature',
+  category: 'Handwriting & Ink',
   description:
     'A sleeve line in the corner and marker-pen lyrics that write themselves on, stack like notes and dust away.',
   controls,
