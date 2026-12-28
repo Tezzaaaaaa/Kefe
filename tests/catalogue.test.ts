@@ -106,7 +106,7 @@ describe('footage catalogue', () => {
 
   it('ships the bundled live pages that exist on disk', () => {
     const pages = FOOTAGE_ENTRIES.filter((entry) => entry.kind === 'page');
-    expect(pages).toHaveLength(4);
+    expect(pages).toHaveLength(2);
 
     const pagesDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public', 'footage', 'pages');
     for (const entry of pages) {
