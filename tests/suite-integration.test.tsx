@@ -39,7 +39,7 @@ const VISUALISER_IDS = [
   'tunnel',
   'drive',
   'capsule',
-  'ring',
+  'solar-ring',
   'ethereal-morph',
   'fluid-aurora',
   'liquid-glass',
@@ -78,7 +78,7 @@ describe('ported effect and visualiser suites', () => {
     expect(effects.find((effect) => effect.id === 'pop-stack')?.category).toBe('3D & Spatial');
     expect(effects.find((effect) => effect.id === 'echo-dash')?.category).toBe('Typography');
     expect(effects.find((effect) => effect.id === 'jelly')?.category).toBe('Textures & Materials');
-    const allowedLyricCategories = new Set(['Typography', 'Handwriting & Ink', 'Neon & Light', 'Retro & Digital', '3D & Spatial', 'Textures & Materials', 'Atmospheric', 'LyricFX']);
+    const allowedLyricCategories = new Set(['Typography', 'Handwriting & Ink', 'Neon & Light', 'Retro & Digital', '3D & Spatial', 'Textures & Materials', 'Atmospheric', 'LyricFX', 'Core']);
     expect(effects.every((effect) => allowedLyricCategories.has(effect.category))).toBe(true);
     expect(visualisers.find((visualiser) => visualiser.id === 'fluid-aurora')?.category).toBe('Gradients');
     expect(visualisers.find((visualiser) => visualiser.id === 'plasma-eye')?.category).toBe('Light & Spectrum');
@@ -118,7 +118,7 @@ describe('ported effect and visualiser suites', () => {
     const repository = makeRepository();
     await waitFor(async () => {
       const saved = await repository.get(projectId);
-      expect(saved?.visualiser.id).toBe('ring');
+      expect(saved?.visualiser.id).toBe('solar-ring');
       expect(saved?.visualiser.enabled).toBe(true);
       expect(saved?.name).toBe('Solar Ring study');
     });
