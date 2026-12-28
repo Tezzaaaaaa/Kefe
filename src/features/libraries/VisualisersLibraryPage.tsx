@@ -8,11 +8,12 @@ import { visualiserPreviewFrame } from './previewFrames';
 import { useCreateCatalogueProject } from './useCreateCatalogueProject';
 import { CategoryFilter } from './CategoryFilter';
 import { useCatalogueOrder } from './useCatalogueOrder';
+import { byVisualiserRank } from './visualiserRank';
 
 export function VisualisersLibraryPage() {
   ensureRenderersRegistered();
-  const visualisers = listVisualisers();
-  const { ordered, move } = useCatalogueOrder(visualisers, 'kefe.visualisers.order.v1');
+  const visualisers = byVisualiserRank(listVisualisers());
+  const { ordered, move } = useCatalogueOrder(visualisers, 'kefe.visualisers.order.v2');
   const [draggedId, setDraggedId] = React.useState<string | null>(null);
   const [query, setQuery] = React.useState('');
   const [category, setCategory] = React.useState('all');

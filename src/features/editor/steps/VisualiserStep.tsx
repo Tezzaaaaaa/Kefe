@@ -5,12 +5,13 @@ import { ensureRenderersRegistered } from '@/features/registry';
 import { RendererControls, TreatmentPicker } from '../Controls';
 import { useEditor } from '../EditorContext';
 import { useCatalogueOrder } from '@/features/libraries/useCatalogueOrder';
+import { byVisualiserRank } from '@/features/libraries/visualiserRank';
 
 export function VisualiserStep() {
   ensureRenderersRegistered();
   const { project, patch } = useEditor();
-  const visualisers = listVisualisers();
-  const { ordered: orderedVisualisers } = useCatalogueOrder(visualisers, 'kefe.visualisers.order.v1');
+  const visualisers = byVisualiserRank(listVisualisers());
+  const { ordered: orderedVisualisers } = useCatalogueOrder(visualisers, 'kefe.visualisers.order.v2');
   const renderer = getVisualiser(project.visualiser.id);
   const hasAudio = project.media?.kind === 'audio';
   const darkFade = readNumber(project.visualiser.config, 'darkFade', 0);
