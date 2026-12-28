@@ -16,7 +16,7 @@ export const POP_STACK_EFFECT: LyricRenderer = {
   id: 'pop-stack',
   name: 'Pop Stack',
   description: 'Oversized comic-book lettering with shifting wave choreography and vivid offset colour extrusion.',
-  category: 'Kinetic',
+  category: '3D & Spatial',
   fontStack: '"Arial Black", Impact, Haettenschweiler, sans-serif',
   previewCycle: 2.8,
   controls: [
