@@ -71,7 +71,7 @@ function MusicPlayer({ kind }: { kind: PlayerKind }) {
       const gap = isTurntable ? 3 : 2;
       const barWidth = (width - gap * (count - 1)) / count;
       for (let i = 0; i < count; i += 1) {
-        const sample = activeAnalyser ? data[Math.floor(i * data.length / count)] / 255 : 0.06 + Math.abs(Math.sin(i * 0.42)) * 0.12;
+        const sample = activeAnalyser ? (data[Math.floor(i * data.length / count)] ?? 0) / 255 : 0.06 + Math.abs(Math.sin(i * 0.42)) * 0.12;
         const barHeight = Math.max(2, sample * height * (isTurntable ? 0.78 : 0.9));
         const x = i * (barWidth + gap);
         const y = (height - barHeight) / 2;
