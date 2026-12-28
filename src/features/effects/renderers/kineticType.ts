@@ -10,8 +10,13 @@
  *  - `chromatic-split` → Verdia (fiesta confetti, two-tone zigzag glyphs, 3D shadow)
  */
 import type { ControlDefinition, LyricFrame, LyricRenderer } from '@/engine/contracts';
-import { clamp } from '@/core/math';
-import { num } from '../helpers';
+function clamp(value: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, value));
+}
+
+function num(value: unknown, fallback: number): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+}
 
 /* --------------------------------- fonts ---------------------------------- */
 const FONT_MAP = {

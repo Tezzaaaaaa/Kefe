@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unused-vars, no-unused-vars, @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any, @typescript-eslint/ban-ts-comment */
 // @ts-nocheck
 /**
  * Monobloom suite — ported verbatim from the supplied reference HTML.
@@ -919,7 +919,7 @@ function createLiquid(state: MBState) {
     const out = new Uint8Array(N * 4);
     for (let i = 0; i < N; i++) {
       const th = 0.5 * Math.atan2(2 * xy[i], xx[i] - yy[i]) + Math.PI / 2;
-      let dx = Math.cos(th), dy = Math.sin(th);
+      const dx = Math.cos(th), dy = Math.sin(th);
       const ox = i % W - cx, oy = (i / W | 0) - cy, ol = Math.hypot(ox, oy) + 1e-6;
       const side = (dx * ox + dy * oy) / ol, coh = Math.hypot(xx[i] - yy[i], 2 * xy[i]) / (xx[i] + yy[i] + 1e-6);
       const w = Math.tanh(side * 4) * (0.3 + 0.7 * coh);
