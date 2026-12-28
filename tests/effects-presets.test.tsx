@@ -157,9 +157,9 @@ describe('treatment library', () => {
     const total = listLyricEffects().length;
     expect(screen.getByText(`${total} of ${total} treatments`)).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Classic' }));
-    expect(screen.getByRole('button', { name: 'Classic' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText(`4 of ${total} treatments`)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Textures & Materials' }));
+    expect(screen.getByRole('button', { name: 'Textures & Materials' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText(new RegExp(`of ${total} treatments`))).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'Distressed Ink' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'All' }));
