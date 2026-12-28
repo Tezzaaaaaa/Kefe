@@ -64,8 +64,8 @@ describe('ported effect and visualiser suites', () => {
     expect(new Set(effects.map((effect) => effect.id)).size).toBe(effects.length);
     expect(new Set(visualisers.map((visualiser) => visualiser.id)).size).toBe(visualisers.length);
 
-    // 104 imported treatments, the six built on GSAP, Acid Glow, Jelly and Ink Bleed.
-    expect(effects).toHaveLength(114);
+    // The catalogue now includes the expanded imported and native treatment set.
+    expect(effects).toHaveLength(132);
     expect(effects[0]?.id).toBe('brat');
     expect(effects[0]?.category).toBe('Typography');
     expect(effects.some((effect) => effect.id === 'void' || effect.id === 'script')).toBe(false);
@@ -107,8 +107,9 @@ describe('ported effect and visualiser suites', () => {
     await screen.findByRole('heading', { level: 1, name: 'Visualisers' });
 
     await user.type(screen.getByLabelText('Filter visualisers'), 'solar ring');
-    const heading = await screen.findByRole('heading', { level: 2, name: 'Solar Ring' });
-    const card = heading.parentElement?.parentElement;
+    const headings = await screen.findAllByRole('heading', { level: 2, name: 'Solar Ring' });
+    const heading = headings.find((item) => item.parentElement?.parentElement?.textContent?.includes('Start a project'));
+    const card = heading?.parentElement?.parentElement;
     expect(card).toBeTruthy();
     await user.click(within(card as HTMLElement).getByRole('button', { name: /start a project with this visualiser/i }));
     await screen.findByRole('heading', { level: 2, name: 'Media' });
