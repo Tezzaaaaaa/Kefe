@@ -209,7 +209,7 @@ export function KefeMusicPlayersLibraryPage() {
       <section aria-label="Music player collection" className="mt-6 grid gap-5 xl:grid-cols-2">
         <div className="min-w-0 space-y-3">
           <div><h2 className="text-sm font-semibold text-[var(--text-primary)]">TC-90 Hi-Fi</h2><p className="mt-1 text-xs text-[var(--text-secondary)]">A vintage-inspired turntable and stereo deck.</p></div>
-          <MusicPlayer kind="turntable" />
+          <div className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-black"><iframe title="TC-90 Hi-Fi original player" src={`${import.meta.env.BASE_URL}footage/pages/tc-90-hi-fi.html`} className="block h-[760px] w-full border-0" allow="autoplay" /></div>
         </div>
         <div className="min-w-0 space-y-3">
           <div><h2 className="text-sm font-semibold text-[var(--text-primary)]">Motion Audio Visualiser</h2><p className="mt-1 text-xs text-[var(--text-secondary)]">A live, audio-reactive spectrum display.</p></div>
