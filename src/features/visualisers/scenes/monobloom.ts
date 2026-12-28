@@ -218,6 +218,7 @@ function getState(canvas: HTMLCanvasElement, mode: Mode): MBState {
 
 function attachGlassPointer(state: MBState) {
   const cv = state.canvas;
+  if (typeof cv.addEventListener !== 'function') return;
   const gmv = (e: any) => {
     const q = cv.getBoundingClientRect();
     const px = ((e.clientX - q.left) / q.width) * state.W;
@@ -335,8 +336,8 @@ function shapeItem(g: CanvasRenderingContext2D, it: any, s: number, al: number, 
     }
     g.strokeStyle = G + al * 0.4 + ')'; g.lineWidth = lw * 0.7; g.beginPath(); g.moveTo(-2 * s, 0); g.lineTo(2.2 * s, 0); g.stroke();
   } else if (ty === 2) {
-    const rh = 0.78 * s, sp = 1.732 * rh, k: any = 0;
-    for (k = -1; k <= 1; k += 2) {
+    const rh = 0.78 * s, sp = 1.732 * rh;
+    for (let k = -1; k <= 1; k += 2) {
       hexPath(g, k * sp / 2, 0, rh, Math.PI / 6);
       g.fillStyle = 'rgba(0,0,0,' + al * 0.85 + ')'; g.fill();
       g.strokeStyle = W1 + al * (0.7 + 0.3 * tr) + ')'; g.lineWidth = lw * 1.2; g.stroke();
