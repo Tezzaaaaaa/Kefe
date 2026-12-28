@@ -102,7 +102,7 @@ export const ROUTE_TITLES: Record<Route['name'], string> = {
   footage: 'Footage library',
   effects: 'Lyric treatments',
   visualisers: 'Visualisers',
-  'music-players': 'Kefe Music Players',
+  'music-players': 'MiniPlayers',
   settings: 'Settings',
   'not-found': 'Not found',
 };
