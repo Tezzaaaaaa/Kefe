@@ -3,6 +3,7 @@ import type { ControlDefinition, ControlOption } from '@/engine/contracts';
 import { Field, Input, Select, Slider, Switch } from '@/design/primitives';
 import type { FaderTone } from '@/design/primitives';
 import { cn } from '@/lib/cn';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 /** Gives each renderer fader a rail colour that matches what it controls. */
 function faderTone(control: ControlDefinition): FaderTone {
@@ -191,44 +192,81 @@ interface TreatmentPickerProps {
   columns?: 1 | 2;
 }
 
-/** Radio-style catalogue picker used by effects, backgrounds and visualisers. */
-export function TreatmentPicker({ label, items, value, onSelect, columns = 1 }: TreatmentPickerProps) {
+/** Horizontal, scroll-snap carousel shared by the studio's visualiser, lyric and background pickers. */
+export function TreatmentPicker({ label, items, value, onSelect }: TreatmentPickerProps) {
+  const trackRef = React.useRef<HTMLDivElement>(null);
+
+  const scroll = (direction: -1 | 1) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const card = track.querySelector<HTMLElement>('[role="radio"]');
+    const distance = card ? card.getBoundingClientRect().width + 8 : track.clientWidth * 0.8;
+    track.scrollBy({ left: direction * distance * 2, behavior: 'smooth' });
+  };
+
   return (
-    <div role="radiogroup" aria-label={label} className={cn('grid gap-1.5', columns === 2 && 'sm:grid-cols-2')}>
-      {items.map((item) => {
-        const selected = item.id === value;
-        return (
-          <button
-            key={item.id}
-            type="button"
-            role="radio"
-            aria-checked={selected}
-            disabled={item.disabled}
-            onClick={() => onSelect(item.id)}
-            className={cn(
-              'group relative flex flex-col gap-0.5 rounded-[var(--r-md)] border p-2.5 text-left transition-colors duration-[var(--duration-fast)]',
-              selected
-                ? 'border-[var(--border-strong)] bg-[var(--surface-3)]'
-                : 'border-[var(--border-subtle)] bg-[var(--surface-2)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-3)]',
-              item.disabled && 'cursor-not-allowed opacity-45',
-            )}
-          >
-            <span className="flex items-center gap-1.5">
-              <span className="text-sm font-medium text-[var(--text-primary)]">{item.name}</span>
-              <span className="ml-auto rounded-[var(--r-full)] border border-[var(--border-subtle)] px-1.5 py-px text-2xs text-[var(--text-tertiary)]">
-                {item.category}
+    <div className="grid gap-2">
+      <div className="flex items-center justify-end gap-1">
+        <button
+          type="button"
+          aria-label={`Scroll ${label.toLowerCase()} options left`}
+          onClick={() => scroll(-1)}
+          className="inline-flex size-7 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface-2)] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-3)]"
+        >
+          <ChevronLeft className="size-4" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          aria-label={`Scroll ${label.toLowerCase()} options right`}
+          onClick={() => scroll(1)}
+          className="inline-flex size-7 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface-2)] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-3)]"
+        >
+          <ChevronRight className="size-4" aria-hidden="true" />
+        </button>
+      </div>
+      <div
+        ref={trackRef}
+        role="radiogroup"
+        aria-label={label}
+        tabIndex={0}
+        className="flex gap-2 overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:thin] snap-x snap-mandatory scroll-smooth"
+      >
+        {items.map((item) => {
+          const selected = item.id === value;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              disabled={item.disabled}
+              onClick={() => onSelect(item.id)}
+              className={cn(
+                'group relative flex w-[min(78vw,260px)] min-h-[88px] shrink-0 snap-start flex-col gap-1 rounded-[var(--r-md)] border p-3 text-left transition-colors duration-[var(--duration-fast)]',
+                selected
+                  ? 'border-[var(--border-strong)] bg-[var(--surface-3)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--surface-2)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-3)]',
+                item.disabled && 'cursor-not-allowed opacity-45',
+              )}
+            >
+              <span className="flex w-full items-center gap-1.5">
+                <span className="min-w-0 truncate text-sm font-medium text-[var(--text-primary)]">{item.name}</span>
+                <span className="ml-auto max-w-[45%] shrink-0 truncate rounded-[var(--r-full)] border border-[var(--border-subtle)] px-1.5 py-px text-2xs text-[var(--text-tertiary)]">
+                  {item.category}
+                </span>
               </span>
-            </span>
-            <span className="text-2xs leading-relaxed text-[var(--text-tertiary)]">{item.description}</span>
-            {selected ? (
-              <span
-                className="absolute -top-px left-2.5 h-[2px] w-8 rounded-full bg-[var(--brand)]"
-                aria-hidden="true"
-              />
-            ) : null}
-          </button>
-        );
-      })}
+              <span className="line-clamp-2 text-2xs leading-relaxed text-[var(--text-tertiary)]">{item.description}</span>
+              {selected ? (
+                <span
+                  className="absolute -top-px left-3 h-[2px] w-8 rounded-full bg-[var(--brand)]"
+                  aria-hidden="true"
+                />
+              ) : null}
+            </button>
+          );
+        })}
+      </div>
+      <p className="text-2xs text-[var(--text-tertiary)]">Swipe or scroll to browse · {items.length} options</p>
     </div>
   );
 }
