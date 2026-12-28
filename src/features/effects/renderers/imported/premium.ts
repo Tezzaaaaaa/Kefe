@@ -1062,7 +1062,7 @@ const holographic: LyricRenderer = makeEffect({
 const glitch: LyricRenderer = makeEffect({
   id: 'glitch',
   name: 'Glitch',
-  category: 'Signature',
+  category: 'Retro & Digital',
   description: 'RGB-split corrupted channel glitch with intermittent horizontal tears.',
   font: MONO,
   weight: 700,
@@ -1098,7 +1098,7 @@ const glitch: LyricRenderer = makeEffect({
 const neonGlow: LyricRenderer = makeEffect({
   id: 'neon-glow',
   name: 'Neon Glow',
-  category: 'Signature',
+  category: 'Neon & Light',
   description: 'Flickering filled neon with layered cyan bloom.',
   font: DISPLAY,
   weight: 700,
