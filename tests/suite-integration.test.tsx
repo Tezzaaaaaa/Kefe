@@ -73,7 +73,13 @@ describe('ported effect and visualiser suites', () => {
     expect(effects.find((effect) => effect.id === 'typewriter')?.category).toBe('LyricFX');
     expect(effects.find((effect) => effect.id === 'cyber-hud')?.category).toBe('Retro & Digital');
     expect(effects.find((effect) => effect.id === 'lets-boil')?.category).toBe('Typography');
-    expect(effects.some((effect) => ['Signature', 'Classic', 'Optical', 'Retro', 'Kinetic'].includes(effect.category))).toBe(false);
+    expect(effects.find((effect) => effect.id === 'neon-flow')?.category).toBe('Neon & Light');
+    expect(effects.find((effect) => effect.id === 'acid-glow')?.category).toBe('Atmospheric');
+    expect(effects.find((effect) => effect.id === 'pop-stack')?.category).toBe('3D & Spatial');
+    expect(effects.find((effect) => effect.id === 'echo-dash')?.category).toBe('Typography');
+    expect(effects.find((effect) => effect.id === 'jelly')?.category).toBe('Textures & Materials');
+    const allowedLyricCategories = new Set(['Typography', 'Handwriting & Ink', 'Neon & Light', 'Retro & Digital', '3D & Spatial', 'Textures & Materials', 'Atmospheric', 'LyricFX']);
+    expect(effects.every((effect) => allowedLyricCategories.has(effect.category))).toBe(true);
     expect(visualisers.find((visualiser) => visualiser.id === 'fluid-aurora')?.category).toBe('Gradients');
     expect(visualisers.find((visualiser) => visualiser.id === 'plasma-eye')?.category).toBe('Light & Spectrum');
   });
