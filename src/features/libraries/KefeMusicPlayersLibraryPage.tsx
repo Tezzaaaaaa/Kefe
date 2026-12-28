@@ -1,5 +1,4 @@
-import * as React from 'react';
-import { Disc3, Music2, Plus } from 'lucide-react';
+import { Disc3, Music2 } from 'lucide-react';
 import { Badge, Card, EmptyState } from '@/design/primitives';
 
 export function KefeMusicPlayersLibraryPage() {
