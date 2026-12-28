@@ -16,7 +16,6 @@ function MusicPlayer({ kind }: { kind: PlayerKind }) {
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
   const audioContextRef = React.useRef<AudioContext | null>(null);
   const analyserRef = React.useRef<AnalyserNode | null>(null);
-  const sourceRef = React.useRef<MediaElementAudioSourceNode | null>(null);
   const frameRef = React.useRef<number>(0);
   const objectUrlRef = React.useRef<string | null>(null);
   const [source, setSource] = React.useState('');
@@ -48,7 +47,6 @@ function MusicPlayer({ kind }: { kind: PlayerKind }) {
       analyser.connect(context.destination);
       audioContextRef.current = context;
       analyserRef.current = analyser;
-      sourceRef.current = sourceNode;
     }
     if (audioContextRef.current.state === 'suspended') void audioContextRef.current.resume();
   }, []);
