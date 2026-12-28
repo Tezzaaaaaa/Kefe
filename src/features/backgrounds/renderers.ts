@@ -1035,70 +1035,98 @@ const obscuraMesh: BackgroundRenderer = {
 
 
 /**
- * Synthwave Horizon — an original, deterministic outrun landscape.
- * The grid scrolls in a seamless cycle; mountain silhouettes and sun remain
- * compositionally fixed. Audio energy gently drives the horizon glow.
+ * Synthwave Horizon — premium outrun landscape, rendered locally.
+ * Fixed art direction, layered atmospheric depth and seamless audio-reactive motion.
  */
 const synthwaveHorizon: BackgroundRenderer = {
   kind: 'background',
   id: 'synthwave-horizon',
   name: 'Synthwave Horizon',
-  description: 'A retro-futurist sunset, layered mountain silhouettes and an endless neon perspective grid. Rendered locally.',
+  description: 'A cinematic outrun sunset with atmospheric mountain layers, illuminated skyline, starfield and a deep perspective grid.',
   category: 'Visual assets',
   controls: [
-    { key: 'skyColor', label: 'Sky', type: 'color', default: '#09051f' },
-    { key: 'pinkColor', label: 'Neon pink', type: 'color', default: '#ff3ca6' },
-    { key: 'blueColor', label: 'Neon blue', type: 'color', default: '#36d9ff' },
-    { key: 'gridIntensity', label: 'Grid intensity', type: 'slider', min: 0, max: 100, step: 1, default: 72, format: (v: number) => Math.round(v) + '%' },
-    { key: 'motion', label: 'Grid speed', type: 'slider', min: 0, max: 100, step: 1, default: 42, format: (v: number) => Math.round(v) + '%' },
+    { key: 'skyColor', label: 'Sky', type: 'color', default: '#08051c' },
+    { key: 'pinkColor', label: 'Neon pink', type: 'color', default: '#ff3b9d' },
+    { key: 'blueColor', label: 'Neon blue', type: 'color', default: '#42dcff' },
+    { key: 'gridIntensity', label: 'Grid intensity', type: 'slider', min: 0, max: 100, step: 1, default: 68, format: (v: number) => Math.round(v) + '%' },
+    { key: 'motion', label: 'Grid speed', type: 'slider', min: 0, max: 100, step: 1, default: 38, format: (v: number) => Math.round(v) + '%' },
     { key: 'audio', label: 'Audio response', type: 'switch', default: true },
-    { ...grainControl, default: 5 },
-    { ...vignetteControl, default: 24 },
+    { ...grainControl, default: 4 },
+    { ...vignetteControl, default: 22 },
   ],
   defaultConfig: {
-    skyColor: '#09051f',
-    pinkColor: '#ff3ca6',
-    blueColor: '#36d9ff',
-    gridIntensity: 72,
-    motion: 42,
+    skyColor: '#08051c',
+    pinkColor: '#ff3b9d',
+    blueColor: '#42dcff',
+    gridIntensity: 68,
+    motion: 38,
     audio: true,
-    grain: 5,
-    vignette: 24,
+    grain: 4,
+    vignette: 22,
   },
   draw(frame) {
     const { ctx, width, height, time, audio } = frame;
-    const sky = readString(frame.config, 'skyColor', '#09051f');
-    const pink = readString(frame.config, 'pinkColor', '#ff3ca6');
-    const blue = readString(frame.config, 'blueColor', '#36d9ff');
-    const intensity = readNumber(frame.config, 'gridIntensity', 72) / 100;
-    const motion = frame.reduceMotion ? 0 : readNumber(frame.config, 'motion', 42) / 100;
+    const sky = readString(frame.config, 'skyColor', '#08051c');
+    const pink = readString(frame.config, 'pinkColor', '#ff3b9d');
+    const blue = readString(frame.config, 'blueColor', '#42dcff');
+    const intensity = readNumber(frame.config, 'gridIntensity', 68) / 100;
+    const motion = frame.reduceMotion ? 0 : readNumber(frame.config, 'motion', 38) / 100;
     const audioOn = readBoolean(frame.config, 'audio', true);
-    const beat = audioOn ? Math.max(0, Math.min(1, audio.level * 0.65 + audio.beat * 0.35)) : 0;
-    const horizon = height * 0.59;
+    const beat = audioOn ? Math.max(0, Math.min(1, audio.level * 0.62 + audio.beat * 0.38)) : 0;
+    const horizon = height * 0.585;
+    const unit = Math.min(width, height);
 
+    // Deep violet atmosphere with a warm dusk band and restrained upper-sky falloff.
     const skyGradient = ctx.createLinearGradient(0, 0, 0, height);
     skyGradient.addColorStop(0, sky);
-    skyGradient.addColorStop(0.58, '#241044');
+    skyGradient.addColorStop(0.36, '#171039');
+    skyGradient.addColorStop(0.67, '#45204f');
     skyGradient.addColorStop(1, '#10091f');
     ctx.fillStyle = skyGradient;
     ctx.fillRect(0, 0, width, height);
 
-    const halo = ctx.createRadialGradient(width * 0.5, horizon * 0.82, 0, width * 0.5, horizon * 0.82, width * 0.58);
-    halo.addColorStop(0, withAlpha(pink, 0.34 + beat * 0.18));
-    halo.addColorStop(0.42, withAlpha(pink, 0.12 + beat * 0.08));
+    // Fine, deterministic stars; subtle twinkle never changes their positions.
+    const starRandom = mulberry32(0x5a17c0de);
+    for (let i = 0; i < 112; i += 1) {
+      const x = starRandom() * width;
+      const y = starRandom() * horizon * 0.72;
+      const radius = 0.45 + starRandom() * Math.max(0.7, unit * 0.0011);
+      const twinkle = 0.32 + 0.48 * (0.5 + 0.5 * Math.sin(time * (0.35 + starRandom() * 0.7) + i * 1.7));
+      ctx.globalAlpha = twinkle;
+      ctx.fillStyle = i % 9 === 0 ? '#ffb9df' : '#d9d9ff';
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // Atmospheric haze and a broad horizon bloom.
+    const haze = ctx.createLinearGradient(0, horizon - height * 0.24, 0, horizon + height * 0.16);
+    haze.addColorStop(0, withAlpha(pink, 0));
+    haze.addColorStop(0.55, withAlpha(pink, 0.075 + beat * 0.045));
+    haze.addColorStop(0.82, withAlpha('#ff8bba', 0.12 + beat * 0.08));
+    haze.addColorStop(1, withAlpha(blue, 0));
+    ctx.fillStyle = haze;
+    ctx.fillRect(0, horizon - height * 0.24, width, height * 0.4);
+
+    const halo = ctx.createRadialGradient(width * 0.5, horizon * 0.8, 0, width * 0.5, horizon * 0.8, width * 0.48);
+    halo.addColorStop(0, withAlpha(pink, 0.25 + beat * 0.14));
+    halo.addColorStop(0.46, withAlpha(pink, 0.1 + beat * 0.04));
     halo.addColorStop(1, withAlpha(pink, 0));
     ctx.fillStyle = halo;
-    ctx.fillRect(0, 0, width, horizon + height * 0.12);
+    ctx.fillRect(0, 0, width, horizon + height * 0.18);
 
-    const sunRadius = Math.min(width * 0.145, height * 0.235);
+    // Large striped sun with a soft outer bloom and crisp horizontal cut-outs.
+    const sunRadius = Math.min(width * 0.142, height * 0.235);
     const sunX = width * 0.5;
     const sunY = horizon * 0.69;
     ctx.save();
     ctx.shadowColor = pink;
-    ctx.shadowBlur = Math.min(width, height) * (0.035 + beat * 0.025);
+    ctx.shadowBlur = unit * (0.045 + beat * 0.025);
     const sun = ctx.createLinearGradient(0, sunY - sunRadius, 0, sunY + sunRadius);
-    sun.addColorStop(0, '#ffe0a8');
-    sun.addColorStop(0.34, '#ff9b9e');
+    sun.addColorStop(0, '#ffe7bd');
+    sun.addColorStop(0.26, '#ffb2a8');
+    sun.addColorStop(0.7, '#ff639f');
     sun.addColorStop(1, pink);
     ctx.fillStyle = sun;
     ctx.beginPath();
@@ -1106,76 +1134,117 @@ const synthwaveHorizon: BackgroundRenderer = {
     ctx.fill();
     ctx.shadowBlur = 0;
     ctx.globalCompositeOperation = 'destination-out';
-    const stripeGap = Math.max(2, sunRadius * 0.075);
-    for (let y = sunY + sunRadius * 0.12; y < sunY + sunRadius; y += stripeGap * 1.7) {
-      const thickness = Math.max(2, (y - sunY) / sunRadius * stripeGap);
+    for (let i = 0; i < 7; i += 1) {
+      const y = sunY + sunRadius * (0.16 + i * 0.105);
+      const thickness = Math.max(1.5, sunRadius * (0.018 + i * 0.004));
       ctx.fillRect(sunX - sunRadius - 2, y, sunRadius * 2 + 4, thickness);
     }
     ctx.restore();
 
-    const mountain = (seed: number, amplitude: number, colour: string, offset: number) => {
+    // Distant mountain silhouettes with fixed seeded profiles and atmospheric separation.
+    const mountain = (seed: number, baseY: number, amplitude: number, colour: string, drift: number) => {
       const random = mulberry32(seed);
       ctx.fillStyle = colour;
       ctx.beginPath();
-      ctx.moveTo(0, horizon);
-      const steps = 18;
+      ctx.moveTo(0, horizon + height * 0.025);
+      const steps = 42;
       for (let i = 0; i <= steps; i += 1) {
         const x = (i / steps) * width;
-        const peak = horizon * 0.91 - random() * amplitude;
-        ctx.lineTo(x, peak + offset);
+        const broad = Math.sin(i * 0.47 + seed) * amplitude * 0.2;
+        const peak = baseY - random() * amplitude - broad;
+        ctx.lineTo(x, peak + drift);
       }
       ctx.lineTo(width, horizon + height * 0.04);
       ctx.closePath();
       ctx.fill();
     };
-    mountain(0x71a1, height * 0.13, '#17102f', 0);
-    mountain(0x92b3, height * 0.09, '#100b25', height * 0.035);
+    mountain(0x71a1, horizon * 0.88, height * 0.17, '#34204e', -height * 0.015);
+    mountain(0x92b3, horizon * 0.94, height * 0.105, '#1d153b', height * 0.025);
+    mountain(0x18f4, horizon * 0.98, height * 0.065, '#100d2a', height * 0.055);
 
-    const horizonGlow = ctx.createLinearGradient(0, horizon - height * 0.025, 0, horizon + height * 0.12);
+    // Tiny distant city silhouette and warm window lights add a sense of scale.
+    const cityY = horizon + height * 0.005;
+    ctx.fillStyle = '#0d0a24';
+    let cityX = 0;
+    const cityRandom = mulberry32(0xc17a5e);
+    while (cityX < width) {
+      const buildingWidth = width * (0.006 + cityRandom() * 0.014);
+      const buildingHeight = height * (0.018 + cityRandom() * 0.055);
+      ctx.fillRect(cityX, cityY - buildingHeight, buildingWidth, buildingHeight + height * 0.012);
+      if (buildingWidth > width * 0.012) {
+        ctx.fillStyle = withAlpha('#ff9cbd', 0.42);
+        for (let wy = cityY - buildingHeight + height * 0.009; wy < cityY - height * 0.006; wy += height * 0.014) {
+          if (cityRandom() > 0.38) ctx.fillRect(cityX + buildingWidth * 0.28, wy, Math.max(1, buildingWidth * 0.12), Math.max(1, height * 0.003));
+        }
+        ctx.fillStyle = '#0d0a24';
+      }
+      cityX += buildingWidth + width * 0.002;
+    }
+
+    // Neon horizon seam and a fine reflected colour wash across the ground.
+    const horizonGlow = ctx.createLinearGradient(0, horizon - height * 0.025, 0, horizon + height * 0.13);
     horizonGlow.addColorStop(0, withAlpha(pink, 0));
-    horizonGlow.addColorStop(0.22, withAlpha(pink, intensity * (0.62 + beat * 0.28)));
+    horizonGlow.addColorStop(0.2, withAlpha(pink, intensity * (0.52 + beat * 0.3)));
+    horizonGlow.addColorStop(0.55, withAlpha('#ff83bd', intensity * 0.18));
     horizonGlow.addColorStop(1, withAlpha(blue, 0));
     ctx.fillStyle = horizonGlow;
-    ctx.fillRect(0, horizon - height * 0.025, width, height * 0.14);
+    ctx.fillRect(0, horizon - height * 0.025, width, height * 0.15);
 
-    const phase = ((time * (0.12 + motion * 0.72)) % 1 + 1) % 1;
+    // Perspective grid: smooth vanishing-point rays and a seamless scrolling cadence.
+    const phase = ((time * (0.1 + motion * 0.62)) % 1 + 1) % 1;
     ctx.save();
-    ctx.lineWidth = Math.max(1, width * 0.0011);
+    ctx.beginPath();
+    ctx.rect(0, horizon, width, height - horizon);
+    ctx.clip();
+    const ground = ctx.createLinearGradient(0, horizon, 0, height);
+    ground.addColorStop(0, '#160d31');
+    ground.addColorStop(0.55, '#0a0821');
+    ground.addColorStop(1, '#050516');
+    ctx.fillStyle = ground;
+    ctx.fillRect(0, horizon, width, height - horizon);
+
+    const reflection = ctx.createRadialGradient(width * 0.5, horizon, 0, width * 0.5, horizon, width * 0.7);
+    reflection.addColorStop(0, withAlpha(pink, 0.12 + beat * 0.08));
+    reflection.addColorStop(1, withAlpha(pink, 0));
+    ctx.fillStyle = reflection;
+    ctx.fillRect(0, horizon, width, height - horizon);
+
+    ctx.lineWidth = Math.max(1, width * 0.00105);
     ctx.shadowColor = blue;
-    ctx.shadowBlur = Math.min(width, height) * 0.012 * intensity;
-    ctx.strokeStyle = withAlpha(blue, 0.42 * intensity);
-    const vanishingX = width * 0.5;
-    const bottom = height * 1.04;
-    for (let i = -12; i <= 12; i += 1) {
-      const bottomX = vanishingX + (i / 12) * width * 1.25;
+    ctx.shadowBlur = unit * 0.012 * intensity;
+    ctx.strokeStyle = withAlpha(blue, 0.46 * intensity);
+    for (let i = -14; i <= 14; i += 1) {
+      const bottomX = width * 0.5 + (i / 14) * width * 1.28;
       ctx.beginPath();
-      ctx.moveTo(vanishingX, horizon);
-      ctx.lineTo(bottomX, bottom);
+      ctx.moveTo(width * 0.5, horizon);
+      ctx.lineTo(bottomX, height * 1.02);
       ctx.stroke();
     }
+
     ctx.shadowColor = pink;
-    ctx.shadowBlur = Math.min(width, height) * 0.009 * intensity;
-    ctx.strokeStyle = withAlpha(pink, 0.52 * intensity);
-    for (let i = 0; i <= 22; i += 1) {
-      const depth = ((i / 22 + phase) % 1);
+    ctx.shadowBlur = unit * 0.009 * intensity;
+    ctx.strokeStyle = withAlpha(pink, 0.55 * intensity);
+    for (let i = 0; i <= 25; i += 1) {
+      const depth = ((i / 25 + phase) % 1);
       const eased = depth * depth;
-      const y = horizon + eased * (height - horizon) * 1.08;
-      ctx.globalAlpha = 0.22 + depth * 0.78;
+      const y = horizon + eased * (height - horizon) * 1.1;
+      ctx.globalAlpha = (0.18 + depth * 0.72) * intensity;
       ctx.beginPath();
       ctx.moveTo(0, y);
       ctx.lineTo(width, y);
       ctx.stroke();
     }
     ctx.restore();
+    ctx.globalAlpha = 1;
 
+    // Foreground edge falloff and restrained finishing texture.
     const groundShade = ctx.createLinearGradient(0, horizon, 0, height);
-    groundShade.addColorStop(0, 'rgba(8,4,25,0.05)');
-    groundShade.addColorStop(1, 'rgba(5,3,18,0.48)');
+    groundShade.addColorStop(0, 'rgba(8,4,25,0)');
+    groundShade.addColorStop(1, 'rgba(3,2,13,0.5)');
     ctx.fillStyle = groundShade;
     ctx.fillRect(0, horizon, width, height - horizon);
-
     grainOverlay(frame);
-    vignette(ctx, width, height, readNumber(frame.config, 'vignette', 24));
+    vignette(ctx, width, height, readNumber(frame.config, 'vignette', 22));
   },
 };
 
