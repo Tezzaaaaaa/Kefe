@@ -407,5 +407,6 @@ const typePair: LyricRenderer = {
   },
 };
 
-export const EDITORIAL_EFFECTS: LyricRenderer[] = [chains, filmGrain, typePair];
+import { goldenHour, hatchSign } from './kineticType';
+export const EDITORIAL_EFFECTS: LyricRenderer[] = [goldenHour, filmGrain, hatchSign];
 
