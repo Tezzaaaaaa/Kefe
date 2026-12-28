@@ -74,7 +74,7 @@ const history = (texts: string[]) =>
 describe('Margin Note', () => {
   it('is registered in the visible catalogue with matching control defaults', () => {
     expect(effect.name).toBe('Margin Note');
-    expect(effect.category).toBe('Signature');
+    expect(effect.category).toBe('Handwriting & Ink');
     expect(effect.description.length).toBeGreaterThan(20);
     expect(effect.fontStack).toContain('Waiting for the Sunrise');
     for (const control of effect.controls) {
