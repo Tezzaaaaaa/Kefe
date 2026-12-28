@@ -5,6 +5,7 @@ import { ensureRenderersRegistered } from '@/features/registry';
 import { navigate } from '@/app/router';
 import { RendererControls, TreatmentPicker } from '../Controls';
 import { useEditor } from '../EditorContext';
+import { backgroundPreviewFrame } from '@/features/libraries/previewFrames';
 
 export function BackgroundStep() {
   ensureRenderersRegistered();
@@ -26,6 +27,7 @@ export function BackgroundStep() {
             name: background.name,
             description: background.description,
             category: background.category,
+            preview: backgroundPreviewFrame(background, 0),
             disabled: background.id === 'project-video' && !video,
           }))}
           onSelect={(id) => {

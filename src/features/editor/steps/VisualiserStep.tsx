@@ -6,6 +6,7 @@ import { RendererControls, TreatmentPicker } from '../Controls';
 import { useEditor } from '../EditorContext';
 import { useCatalogueOrder } from '@/features/libraries/useCatalogueOrder';
 import { byVisualiserRank } from '@/features/libraries/visualiserRank';
+import { visualiserPreviewFrame } from '@/features/libraries/previewFrames';
 
 export function VisualiserStep() {
   ensureRenderersRegistered();
@@ -90,6 +91,7 @@ export function VisualiserStep() {
             name: visualiser.name,
             description: visualiser.description,
             category: visualiser.category,
+            preview: visualiserPreviewFrame(visualiser, 0),
           }))}
           onSelect={(id) => {
             const next = getVisualiser(id);

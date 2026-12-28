@@ -4,6 +4,7 @@ import { Field, Input, Select, Slider, Switch } from '@/design/primitives';
 import type { FaderTone } from '@/design/primitives';
 import { cn } from '@/lib/cn';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { RendererThumb } from '@/features/libraries/RendererThumb';
 
 /** Gives each renderer fader a rail colour that matches what it controls. */
 function faderTone(control: ControlDefinition): FaderTone {
@@ -182,6 +183,7 @@ export interface PickerItem {
   description: string;
   category: string;
   disabled?: boolean;
+  preview?: (ctx: CanvasRenderingContext2D, width: number, height: number, time: number) => void;
 }
 
 interface TreatmentPickerProps {
@@ -242,20 +244,23 @@ export function TreatmentPicker({ label, items, value, onSelect }: TreatmentPick
               disabled={item.disabled}
               onClick={() => onSelect(item.id)}
               className={cn(
-                'group relative flex w-[min(78vw,260px)] min-h-[88px] shrink-0 snap-start flex-col gap-1 rounded-[var(--r-md)] border p-3 text-left transition-colors duration-[var(--duration-fast)]',
+                'group relative flex w-[min(78vw,260px)] shrink-0 snap-start flex-col overflow-hidden rounded-[var(--r-md)] border text-left transition-colors duration-[var(--duration-fast)]',
                 selected
                   ? 'border-[var(--border-strong)] bg-[var(--surface-3)]'
                   : 'border-[var(--border-subtle)] bg-[var(--surface-2)] hover:border-[var(--border-strong)] hover:bg-[var(--surface-3)]',
                 item.disabled && 'cursor-not-allowed opacity-45',
               )}
             >
-              <span className="flex w-full items-center gap-1.5">
+              {item.preview ? (
+                <RendererThumb draw={item.preview} label={`${item.name} preview`} cycle={6} className="aspect-[16/9] border-b border-[var(--border-subtle)]" />
+              ) : null}
+              <span className="flex w-full items-center gap-1.5 px-3 pt-2.5">
                 <span className="min-w-0 truncate text-sm font-medium text-[var(--text-primary)]">{item.name}</span>
                 <span className="ml-auto max-w-[45%] shrink-0 truncate rounded-[var(--r-full)] border border-[var(--border-subtle)] px-1.5 py-px text-2xs text-[var(--text-tertiary)]">
                   {item.category}
                 </span>
               </span>
-              <span className="line-clamp-2 text-2xs leading-relaxed text-[var(--text-tertiary)]">{item.description}</span>
+              <span className="line-clamp-2 px-3 pb-3 text-2xs leading-relaxed text-[var(--text-tertiary)]">{item.description}</span>
               {selected ? (
                 <span
                   className="absolute -top-px left-3 h-[2px] w-8 rounded-full bg-[var(--brand)]"

@@ -21,12 +21,15 @@ import { RendererControls, TreatmentPicker } from '../Controls';
 import { BratFrameEditor } from '../BratFrameEditor';
 import { useEditor } from '../EditorContext';
 import { useCatalogueOrder } from '@/features/libraries/useCatalogueOrder';
+import { defaultTypography } from '@/domain/project';
+import { effectPreviewFrame } from '@/features/libraries/previewFrames';
 
 export function EffectsStep() {
   ensureRenderersRegistered();
   const { project, patch, clock, seek } = useEditor();
   const { toast } = useToast();
   const effects = listLyricEffects();
+  const previewTypography = React.useMemo(() => ({ ...defaultTypography(), sizePct: 7.2, weight: 600 }), []);
   const { ordered: orderedEffects } = useCatalogueOrder(effects, 'kefe.lyric-effects.order.v1');
   const renderer = getLyricEffect(project.effect.id);
   const [presets, setPresets] = React.useState<TypePreset[]>(() => loadPresets());
@@ -144,6 +147,7 @@ export function EffectsStep() {
             name: effect.name,
             description: effect.description,
             category: effect.category,
+            preview: effectPreviewFrame(effect, 0, previewTypography),
           }))}
           onSelect={(id) => {
             const next = getLyricEffect(id);
