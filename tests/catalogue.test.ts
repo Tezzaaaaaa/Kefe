@@ -127,23 +127,15 @@ describe('footage catalogue', () => {
     }
 
     const filtered = filterFootage(FOOTAGE_ENTRIES, { ...DEFAULT_FILTERS, kind: 'page' });
-    expect(filtered).toHaveLength(4);
+    expect(filtered).toHaveLength(2);
     expect(filtered.every((entry) => entry.kind === 'page')).toBe(true);
   });
 
-  it('replaces the vinyl turntable with the TC-90 live page', () => {
-    expect(FOOTAGE_ENTRIES.some((entry) => entry.id === 'assets-vinyl-turntable')).toBe(false);
-    expect(FOOTAGE_ENTRIES.some((entry) => entry.presetId === 'vinyl-turntable')).toBe(false);
-
-    const replacement = FOOTAGE_ENTRIES.find((entry) => entry.pageSlug === 'tc-90-hi-fi');
-    expect(replacement).toMatchObject({
-      id: 'pages-tc-90-hi-fi',
-      title: 'TC-90 Hi-Fi',
-      section: 'pages',
-      kind: 'page',
-      hasAudio: true,
-    });
-    expect(replacement?.presetId).toBeUndefined();
+  it('keeps dedicated music players out of the Footage catalogue', () => {
+    expect(FOOTAGE_ENTRIES.some((entry) => entry.title === 'TC-90 Hi-Fi')).toBe(false);
+    expect(FOOTAGE_ENTRIES.some((entry) => entry.title === 'KEFE Players')).toBe(false);
+    expect(FOOTAGE_ENTRIES.some((entry) => entry.pageSlug === 'tc-90-hi-fi')).toBe(false);
+    expect(FOOTAGE_ENTRIES.some((entry) => entry.pageSlug === 'kefe-players')).toBe(false);
   });
 
   it('uses catalogue categories and orientations consistently', () => {
