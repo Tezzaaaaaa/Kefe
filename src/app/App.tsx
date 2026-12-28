@@ -27,6 +27,11 @@ const VisualisersLibraryPage = React.lazy(() =>
     default: module.VisualisersLibraryPage,
   })),
 );
+const KefeMusicPlayersLibraryPage = React.lazy(() =>
+  import('@/features/libraries/KefeMusicPlayersLibraryPage').then((module) => ({
+    default: module.KefeMusicPlayersLibraryPage,
+  })),
+);
 const SettingsPage = React.lazy(() =>
   import('@/features/settings/SettingsPage').then((module) => ({ default: module.SettingsPage })),
 );
@@ -57,6 +62,8 @@ function RouteView({ route }: { route: Route }) {
       return <EffectsLibraryPage />;
     case 'visualisers':
       return <VisualisersLibraryPage />;
+    case 'music-players':
+      return <KefeMusicPlayersLibraryPage />;
     case 'settings':
       return <SettingsPage />;
     case 'not-found':
