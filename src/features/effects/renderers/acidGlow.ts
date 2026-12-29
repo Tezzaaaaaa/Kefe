@@ -166,7 +166,7 @@ export const ACID_GLOW_EFFECT: LyricRenderer = {
   id: 'acid-glow',
   name: 'Acid Glow',
   description: 'Crisp lettering inside a melting, grainy thermal halo, in six colourways.',
-  category: 'Atmospheric',
+  category: 'Neon & Light',
   controls: [
     {
       key: 'palette',
