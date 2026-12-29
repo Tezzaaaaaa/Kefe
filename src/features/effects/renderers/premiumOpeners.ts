@@ -82,7 +82,6 @@ function drawTrackedTitle(ctx: CanvasRenderingContext2D, text: string, x: number
 function drawOpening(frame: LyricFrame, look: Look, title: string, artist: string, duration: number): void {
   const { ctx, width: w, height: h, time, reduceMotion } = frame;
   const motionTime = reduceMotion ? 0 : time;
-  const motionTime = reduceMotion ? 0 : motionTime;
   const p = reduceMotion ? 1 : clamp(motionTime / Math.min(1.15, duration * 0.35));
   const exit = reduceMotion ? 1 : clamp((duration - motionTime) / 0.55);
   const alpha = p * exit;
