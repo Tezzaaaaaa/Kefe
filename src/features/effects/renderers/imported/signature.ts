@@ -108,7 +108,7 @@ const bratEffect: LyricRenderer = makeEffect({
 const slamEffect: LyricRenderer = makeEffect({
   id: 'slam-type',
   name: 'Slam Type',
-  category: 'Typography',
+  category: 'LyricFX',
   description: 'Hot-metal condensed words cut in one at a time with a golden sweep and white flash.',
   font: '"Anton", Impact, "Arial Narrow", sans-serif',
   weight: 900,
@@ -279,7 +279,7 @@ const crossfadeEffect: LyricRenderer = makeEffect({
 const readEffect: LyricRenderer = makeEffect({
   id: 'read-through',
   name: 'Read Through',
-  category: 'Typography',
+  category: 'LyricFX',
   description: 'Synchronised horizontal line movement, each line sliding inside a cinematic letterbox.',
   font: SURFACE,
   weight: 800,
@@ -314,7 +314,7 @@ const readEffect: LyricRenderer = makeEffect({
 const settleEffect: LyricRenderer = makeEffect({
   id: 'word-settle',
   name: 'Word Settle',
-  category: 'Typography',
+  category: 'LyricFX',
   description: 'Progressive word appearance with a lift, a horizontal squash and a soft settle.',
   font: SURFACE,
   weight: 750,
@@ -350,7 +350,7 @@ const settleEffect: LyricRenderer = makeEffect({
 const emberEffect: LyricRenderer = makeEffect({
   id: 'ember-reveal',
   name: 'Ember Reveal',
-  category: 'Neon & Light',
+  category: 'LyricFX',
   description: 'A moving blue brush head illuminates the line, leaving a cool glow and floating sparks.',
   font: SURFACE,
   weight: 800,
@@ -407,7 +407,7 @@ const emberEffect: LyricRenderer = makeEffect({
 const sparkEffect: LyricRenderer = makeEffect({
   id: 'spark-question',
   name: 'Spark Question',
-  category: 'Typography',
+  category: 'LyricFX',
   description: 'Sequential phrase reveal that resolves into a constellation of white sparkles.',
   font: SURFACE,
   weight: 800,
@@ -890,7 +890,7 @@ const brushEffect: LyricRenderer = makeEffect({
 const spinEffect: LyricRenderer = makeEffect({
   id: 'spin',
   name: 'Spin',
-  category: 'Typography',
+  category: 'LyricFX',
   description: '3D extruded lettering that spins into place, trailing a silver depth stack and sparkles.',
   font: DISPLAY,
   weight: 700,
