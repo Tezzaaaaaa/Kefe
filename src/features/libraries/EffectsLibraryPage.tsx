@@ -17,6 +17,8 @@ export function EffectsLibraryPage() {
   const effects = listLyricEffects();
   const { ordered, move } = useCatalogueOrder(effects, 'kefe.lyric-effects.order.v1');
   const [draggedId, setDraggedId] = React.useState<string | null>(null);
+  const [dropHint, setDropHint] = React.useState('');
+  const lastDropPosition = React.useRef('');
   const [query, setQuery] = React.useState('');
   const [category, setCategory] = React.useState('all');
   const { create, pending } = useCreateCatalogueProject();
@@ -47,14 +49,15 @@ export function EffectsLibraryPage() {
         <CategoryFilter label="Filter treatments by category" categories={categories} value={category} onChange={setCategory} />
         <p className="text-2xs text-[var(--text-tertiary)]" aria-live="polite">{visible.length} of {effects.length} treatments</p>
       </div>
-      <p className="mt-3 flex items-center gap-1.5 text-2xs text-[var(--text-tertiary)]"><GripVertical className="size-3.5" aria-hidden="true" /> Drag cards to set your permanent order. Changes save automatically on this device.</p>
+      <p className="mt-3 flex items-center gap-1.5 text-2xs text-[var(--text-tertiary)]"><GripVertical className="size-3.5" aria-hidden="true" /> Drag a card: the list reorders live and a dashed placeholder marks the space it will claim. Changes save automatically on this device.</p>
+      <p className="sr-only" aria-live="polite">{draggedId ? dropHint : ''}</p>
       {visible.length === 0 ? (
         <EmptyState className="mt-6" icon={<Type className="size-4" aria-hidden="true" />} title="No treatments match" description={`Nothing matches “${query}”. Try another word or category.`} action={<Button variant="secondary" onClick={() => { setQuery(''); setCategory('all'); }}>Clear filters</Button>} />
       ) : (
         <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {visible.map((effect) => (
-            <div key={effect.id} draggable onDragStart={(event) => { setDraggedId(effect.id); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', effect.id); }} onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; }} onDrop={(event) => { event.preventDefault(); const rect = event.currentTarget.getBoundingClientRect(); const after = event.clientY >= rect.top + rect.height / 2; move(draggedId ?? event.dataTransfer.getData('text/plain'), effect.id, after); setDraggedId(null); }} onDragEnd={() => setDraggedId(null)} className={`min-w-0 cursor-grab active:cursor-grabbing ${draggedId === effect.id ? 'opacity-40' : ''}`}>
-              <Card className="flex min-w-0 flex-col overflow-hidden">
+            <div key={effect.id} draggable onDragStart={(event) => { setDraggedId(effect.id); setDropHint('Choose a position'); lastDropPosition.current = ''; event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', effect.id); }} onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; const rect = event.currentTarget.getBoundingClientRect(); const after = event.clientY >= rect.top + rect.height / 2; const position = effect.id + ':' + after; setDropHint('Place ' + (effects.find((item) => item.id === draggedId)?.name ?? 'item') + (after ? ' after ' : ' before ') + effect.name); if (lastDropPosition.current !== position) { move(draggedId ?? event.dataTransfer.getData('text/plain'), effect.id, after); lastDropPosition.current = position; } }} onDrop={(event) => { event.preventDefault(); const rect = event.currentTarget.getBoundingClientRect(); move(draggedId ?? event.dataTransfer.getData('text/plain'), effect.id, event.clientY >= rect.top + rect.height / 2); setDraggedId(null); setDropHint(''); lastDropPosition.current = ''; }} onDragEnd={() => { setDraggedId(null); setDropHint(''); lastDropPosition.current = ''; }} className={`min-w-0 cursor-grab active:cursor-grabbing transition-opacity duration-150 ${draggedId === effect.id ? 'opacity-75' : ''}`}>
+              {draggedId === effect.id ? (<div className="flex min-h-[220px] flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[var(--accent)] bg-[var(--accent)]/10 p-5 text-center"><GripVertical className="size-5 text-[var(--accent)]" aria-hidden="true" /><span className="text-sm font-semibold text-[var(--text-primary)]">{effect.name}</span><span className="text-xs text-[var(--text-secondary)]">Drop to place here</span></div>) : (<Card className="flex min-w-0 flex-col overflow-hidden">
                 <RendererThumb draw={effectPreviewFrame(effect, 0, PREVIEW_TYPOGRAPHY)} label={`${effect.name} treatment preview`} cycle={effect.previewCycle ?? 4} />
                 <div className="flex flex-1 flex-col gap-2 border-t border-[var(--border-subtle)] p-3.5">
                   <div className="flex items-center gap-2"><GripVertical className="size-3.5 shrink-0 text-[var(--text-tertiary)]" aria-hidden="true" /><h2 className="text-sm font-semibold text-[var(--text-primary)]">{effect.name}</h2><Badge tone="outline">{effect.category}</Badge></div>
@@ -62,7 +65,7 @@ export function EffectsLibraryPage() {
                   <p className="flex items-center gap-1.5 text-2xs text-[var(--text-tertiary)]"><SlidersHorizontal className="size-3" aria-hidden="true" />{effect.controls.length} controls · shared typography</p>
                   <Button size="sm" variant="secondary" className="mt-auto justify-start" loading={pending === effect.id} onClick={() => void create(effect.id, `${effect.name} study`, { effect: { id: effect.id, config: { ...effect.defaultConfig } } })}><Plus className="size-3.5" aria-hidden="true" />Start a project with this treatment</Button>
                 </div>
-              </Card>
+              </Card>)}
             </div>
           ))}
         </div>
