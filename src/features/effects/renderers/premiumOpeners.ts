@@ -216,7 +216,7 @@ function createRenderer(look: Look): LyricRenderer {
     description: look.description,
     category: look.category,
     controls,
-    defaultConfig: { songTitle: 'Midnight City', artistName: 'M83', introDuration: 4, accent: look.accent },
+    defaultConfig: { songTitle: String(controls[0]!.default), artistName: String(controls[1]!.default), introDuration: 4, accent: look.accent },
     previewCycle: 6,
     openingCard: true,
     draw(frame) {
