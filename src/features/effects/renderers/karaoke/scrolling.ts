@@ -72,7 +72,7 @@ export const SCROLLING_LYRICS_EFFECT: LyricRenderer = {
   id: 'karaoke-scrolling',
   name: 'Scrolling Lyrics',
   description: 'Smooth line-by-line scrolling with the active line held prominent and sung words highlighted.',
-  category: 'Karaoke',
+  category: 'Typography',
   wordSync: true,
   previewCycle: 6,
   controls: SCROLL_CONTROLS,
