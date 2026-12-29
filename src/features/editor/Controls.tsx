@@ -184,6 +184,8 @@ export interface PickerItem {
   category: string;
   disabled?: boolean;
   preview?: (ctx: CanvasRenderingContext2D, width: number, height: number, time: number) => void;
+  /** Loop length for the live preview, when the treatment declares one. */
+  cycle?: number;
 }
 
 interface TreatmentPickerProps {
@@ -252,7 +254,7 @@ export function TreatmentPicker({ label, items, value, onSelect }: TreatmentPick
               )}
             >
               {item.preview ? (
-                <RendererThumb draw={item.preview} label={`${item.name} preview`} cycle={6} className="aspect-[16/9] border-b border-[var(--border-subtle)]" />
+                <RendererThumb draw={item.preview} label={`${item.name} preview`} cycle={item.cycle ?? 6} className="aspect-[16/9] border-b border-[var(--border-subtle)]" />
               ) : null}
               <span className="flex w-full items-center gap-1.5 px-3 pt-2.5">
                 <span className="min-w-0 truncate text-sm font-medium text-[var(--text-primary)]">{item.name}</span>

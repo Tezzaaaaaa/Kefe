@@ -62,7 +62,8 @@ export function effectPreviewFrame(
   time: number,
   typography: TypographySettings = defaultTypography(),
 ) {
-  ensureStackLoaded(renderer.fontStack);
+  const projectStack = fontStackFor(typography.familyId);
+  ensureStackLoaded(renderer.fontStack ?? projectStack);
   return (ctx: CanvasRenderingContext2D, width: number, height: number, cycleTime: number) => {
     // The demo stage: a posh, period-quiet backdrop for treatments that paint
     // no stage of their own — deep ink, a whisper of warm sheen and a hairline
@@ -106,10 +107,10 @@ export function effectPreviewFrame(
       audio: demoBands(cycleTime),
       config: renderer.defaultConfig,
       typography,
-      fontStack: fontStackFor(typography.familyId),
+      fontStack: projectStack,
       video: null,
       reduceMotion: false,
-      line: demoLine(cycleTime + time, 4),
+      line: demoLine(cycleTime + time, renderer.previewCycle ?? 4),
     });
     const audio = demoBands(cycleTime);
     applyStageFinish(ctx, {
