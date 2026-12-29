@@ -87,7 +87,7 @@ export const NEON_GLOW_EFFECT: LyricRenderer = {
   id: 'karaoke-neon-glow',
   name: 'Neon Glow',
   description: 'Active lyrics illuminate with layered neon lighting, a hot core and a glow that follows the vocal.',
-  category: 'Karaoke',
+  category: 'Neon & Light',
   wordSync: true,
   previewCycle: 4,
   controls: NEON_CONTROLS,
