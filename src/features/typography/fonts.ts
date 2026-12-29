@@ -20,6 +20,16 @@ export interface FontDefinition {
 
 export const FONTS: FontDefinition[] = [
   {
+    id: 'techna-sans',
+    label: 'Techna Sans',
+    family: 'Techna Sans',
+    stack: '"Techna Sans", ui-sans-serif, system-ui, sans-serif',
+    category: 'Sans',
+    weights: [400],
+    specimen: 'A consistent lyric voice',
+    description: 'Bundled regular sans used by the LyricFX treatment family.',
+  },
+  {
     id: 'inter',
     label: 'Inter',
     family: 'Inter',
