@@ -13,7 +13,7 @@ import { alignmentX } from '../../shared';
 import {
   applyRisographGrain, clamp, drawBackdrop, drawConcaveStar4, drawMetalFlaredWord,
   drawRoundRectPath, drawSparkle4, drawStar5Path, drawSteppedExtrusion, drawStickerText,
-  drawTaperedArc, drawTrackedLocal, drawUnitedLayerText, drawWireSphere, ensureFxSize,
+  drawTrackedLocal, drawUnitedLayerText, drawWireSphere, ensureFxSize,
   fitFontSize, getCachedNormalField, getFisheyeCanvas, makeChromeGradient, makeOffscreen,
   resolveFont, shadeAcidChromeField, updateHoloFoilTexture,
   type BackdropKind, type C,
@@ -148,7 +148,7 @@ const DEFS: Def[] = [
         const a = (i / 12) * Math.PI * 2 + t * 0.08;
         g.beginPath(); g.moveTo(Math.cos(a) * r * 1.1, Math.sin(a) * r * 1.1);
         g.lineTo(Math.cos(a) * r * (2.1 + 0.12 * Math.sin(t * 1.7 + i)), Math.sin(a) * r * (2.1 + 0.12 * Math.sin(t * 1.7 + i)));
-        g.strokeStyle = ['rgba(255,76,205,.52)','rgba(77,220,255,.46)','rgba(255,220,112,.40)'][i % 3];
+        g.strokeStyle = ['rgba(255,76,205,.52)','rgba(77,220,255,.46)','rgba(255,220,112,.40)'][i % 3]!;
         g.lineWidth = unit * 0.004; g.stroke();
       }
       const halo = g.createRadialGradient(-r * 0.2, -r * 0.25, r * 0.05, 0, 0, r * 2.0);
