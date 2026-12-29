@@ -16,8 +16,7 @@ const lyricEffects = new Map<string, LyricRenderer>();
 const backgrounds = new Map<string, BackgroundRenderer>();
 const visualisers = new Map<string, VisualiserRenderer>();
 
-// Keep the Neon & Light shelf deliberately curated while retaining hidden
-// renderers for projects that already reference them.
+// Neon & Light catalogue entries are restricted to these four treatments.
 const VISIBLE_NEON_LIGHT_EFFECT_IDS = new Set([
   'hello-neon',
   'neon-glow',
@@ -32,6 +31,7 @@ function assertUnique<T extends { id: string }>(registry: Map<string, T>, render
 }
 
 export function registerLyricEffect(renderer: LyricRenderer, hidden = false): void {
+  if (renderer.category === 'Neon & Light' && !VISIBLE_NEON_LIGHT_EFFECT_IDS.has(renderer.id)) return;
   assertUnique(lyricEffects, renderer, 'lyric effect');
   lyricEffects.set(renderer.id, hidden ? { ...renderer, hidden: true } : renderer);
 }
@@ -59,9 +59,7 @@ export function getVisualiser(id: string): VisualiserRenderer | null {
 }
 
 export function listLyricEffects(): LyricRenderer[] {
-  return [...lyricEffects.values()].filter((renderer) =>
-    !renderer.hidden && (renderer.category !== 'Neon & Light' || VISIBLE_NEON_LIGHT_EFFECT_IDS.has(renderer.id)),
-  );
+  return [...lyricEffects.values()].filter((renderer) => !renderer.hidden);
 }
 
 export function listBackgrounds(): BackgroundRenderer[] {
