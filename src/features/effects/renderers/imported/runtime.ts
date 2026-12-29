@@ -246,6 +246,7 @@ export function createScene(frame: LyricFrame, options: ImportedOptions): Scene 
     trackingPx = trackingEm * layoutSizePx;
   }
   textSizePx = layoutSizePx;
+  if (options.category !== 'LyricFX') sizePx = layoutSizePx;
 
   const lineHeightPx = textSizePx * (options.lineHeight ?? Math.max(1.02, typography.lineHeight));
   const hold = readNumber(frame.config, 'hold', 0.8);
