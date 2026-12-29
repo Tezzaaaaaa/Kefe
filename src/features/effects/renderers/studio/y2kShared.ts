@@ -233,7 +233,6 @@ export function drawMetalFlaredWord(g: C, rawText: string, unit: number, useStic
   const width = unit * 0.88;
   const fs = fitFontSize(g, txt, width, '900', '', fam, unit * 0.235, unit * 0.062);
   const font = resolveFont('900', '', fs, fam);
-  const ink = invertInk ? '#f0f3f8' : '#080a0e';
   const edge = invertInk ? '#151923' : '#050609';
   g.save(); g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.lineJoin = 'bevel'; g.lineCap = 'square'; g.miterLimit = 2;
