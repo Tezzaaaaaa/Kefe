@@ -125,6 +125,8 @@ export interface Scene {
   elapsed: number;
   duration: number;
   lines: string[];
+  /** Shared lyric glyph size; motion and scene geometry continue using sizePx. */
+  textSizePx: number;
   sizePx: number;
   lineHeightPx: number;
   trackingPx: number;
@@ -215,6 +217,11 @@ export function createScene(frame: LyricFrame, options: ImportedOptions): Scene 
   let sizePx = height * (options.size ?? typography.sizePct / 100);
   sizePx *= readNumber(frame.config, 'scale', 1);
   sizePx = Math.max(8, sizePx);
+  // LyricFX treatments share one glyph size. Keep sizePx untouched for each
+  // treatment's original motion, glow, and decorative geometry calculations.
+  let textSizePx = options.category === 'LyricFX' ? height * 0.13 : sizePx;
+  textSizePx *= readNumber(frame.config, 'scale', 1);
+  textSizePx = Math.max(8, textSizePx);
 
   let lines: string[] = [];
   let trackingPx = 0;
@@ -254,6 +261,7 @@ export function createScene(frame: LyricFrame, options: ImportedOptions): Scene 
     elapsed,
     duration,
     lines,
+    textSizePx,
     sizePx,
     lineHeightPx,
     trackingPx,
@@ -267,12 +275,12 @@ export function createScene(frame: LyricFrame, options: ImportedOptions): Scene 
   };
 }
 
-export function setFont(scene: Scene, sizePx = scene.sizePx, weight = scene.weight, stack = scene.stack): void {
+export function setFont(scene: Scene, sizePx = scene.textSizePx, weight = scene.weight, stack = scene.stack): void {
   scene.ctx.font = fontSpec(sizePx, weight, stack);
 }
 
 export function lineBaseline(scene: Scene, index: number): number {
-  return scene.anchor + (index - (scene.lines.length - 1) / 2) * scene.lineHeightPx + scene.sizePx * 0.34;
+  return scene.anchor + (index - (scene.lines.length - 1) / 2) * scene.lineHeightPx + scene.textSizePx * 0.34;
 }
 
 export function lineWidth(scene: Scene, text: string): number {
