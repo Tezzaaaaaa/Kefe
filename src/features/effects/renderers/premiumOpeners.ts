@@ -81,8 +81,10 @@ function drawTrackedTitle(ctx: CanvasRenderingContext2D, text: string, x: number
 
 function drawOpening(frame: LyricFrame, look: Look, title: string, artist: string, duration: number): void {
   const { ctx, width: w, height: h, time, reduceMotion } = frame;
-  const p = reduceMotion ? 1 : clamp(time / Math.min(1.15, duration * 0.35));
-  const exit = reduceMotion ? 1 : clamp((duration - time) / 0.55);
+  const motionTime = reduceMotion ? 0 : time;
+  const motionTime = reduceMotion ? 0 : motionTime;
+  const p = reduceMotion ? 1 : clamp(motionTime / Math.min(1.15, duration * 0.35));
+  const exit = reduceMotion ? 1 : clamp((duration - motionTime) / 0.55);
   const alpha = p * exit;
   const light = look.treatment === 'editorial' || look.treatment === 'paper' || look.treatment === 'brutal';
   const ink = light ? '#17191b' : '#f7f3ec';
@@ -104,13 +106,13 @@ function drawOpening(frame: LyricFrame, look: Look, title: string, artist: strin
     const g = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, w * .65);
     g.addColorStop(0, look.treatment === 'embers' ? '#542315' : '#153b59'); g.addColorStop(1, look.bg);
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-    particles(ctx, w, h, time, look.accent);
+    particles(ctx, w, h, motionTime, look.accent);
   } else if (look.treatment === 'chrome') {
     const g = ctx.createRadialGradient(centerX, h * .3, 0, centerX, centerY, w * .7);
     g.addColorStop(0, '#414b59'); g.addColorStop(.5, '#151a22'); g.addColorStop(1, '#030509');
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
     ctx.strokeStyle = 'rgba(220,235,250,.16)'; ctx.lineWidth = Math.max(1, scale);
-    for (let i = 0; i < 6; i += 1) { ctx.beginPath(); ctx.ellipse(centerX, centerY, w * (.16 + i * .07), h * (.1 + i * .04), Math.sin(time * .15 + i) * .12, 0, Math.PI * 2); ctx.stroke(); }
+    for (let i = 0; i < 6; i += 1) { ctx.beginPath(); ctx.ellipse(centerX, centerY, w * (.16 + i * .07), h * (.1 + i * .04), Math.sin(motionTime * .15 + i) * .12, 0, Math.PI * 2); ctx.stroke(); }
   } else if (look.treatment === 'neon') {
     const g = ctx.createLinearGradient(0, 0, w, h);
     g.addColorStop(0, '#070a1c'); g.addColorStop(.5, '#151331'); g.addColorStop(1, '#09071b');
@@ -126,7 +128,7 @@ function drawOpening(frame: LyricFrame, look: Look, title: string, artist: strin
     const g = ctx.createRadialGradient(centerX, h * .45, 0, centerX, centerY, w * .7);
     g.addColorStop(0, '#29364a'); g.addColorStop(.5, '#111a29'); g.addColorStop(1, '#03050a');
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-    for (let i = 0; i < 5; i += 1) { const x = w * (.18 + i * .16 + Math.sin(time * .15 + i) * .025); const g2 = ctx.createRadialGradient(x, h * (.25 + i % 2 * .4), 0, x, h * .4, w * .25); g2.addColorStop(0, 'rgba(170,190,220,.12)'); g2.addColorStop(1, 'rgba(170,190,220,0)'); ctx.fillStyle = g2; ctx.fillRect(0, 0, w, h); }
+    for (let i = 0; i < 5; i += 1) { const x = w * (.18 + i * .16 + Math.sin(motionTime * .15 + i) * .025); const g2 = ctx.createRadialGradient(x, h * (.25 + i % 2 * .4), 0, x, h * .4, w * .25); g2.addColorStop(0, 'rgba(170,190,220,.12)'); g2.addColorStop(1, 'rgba(170,190,220,0)'); ctx.fillStyle = g2; ctx.fillRect(0, 0, w, h); }
     ctx.strokeStyle = 'rgba(190,205,225,.25)'; ctx.strokeRect(w * .1, h * .1, w * .8, h * .8);
   } else if (look.treatment === 'paper') {
     ctx.fillStyle = '#e2d8c6'; ctx.fillRect(0, 0, w, h);
@@ -252,6 +254,8 @@ function drawWordReveal(ctx: CanvasRenderingContext2D, words: string[], x: numbe
 
 function drawLyrics(frame: LyricFrame, look: Look): void {
   const { ctx, width: w, height: h, line, typography, audio, time, reduceMotion } = frame;
+  const motionTime = reduceMotion ? 0 : time;
+  const motionTime = reduceMotion ? 0 : motionTime;
   const text = line.text.trim();
   if (!text) return;
   const light = look.treatment === 'editorial' || look.treatment === 'paper' || look.treatment === 'brutal';
@@ -300,7 +304,7 @@ function drawLyrics(frame: LyricFrame, look: Look): void {
       ctx.beginPath(); ctx.moveTo(w * .08, h * .18); ctx.lineTo(w * .92, h * .18); ctx.stroke();
     }
     if (look.treatment === 'chrome') {
-      const sweep = (time * .13) % 1; const sheen = ctx.createLinearGradient(w * (sweep - .25), 0, w * (sweep + .25), h);
+      const sweep = (motionTime * .13) % 1; const sheen = ctx.createLinearGradient(w * (sweep - .25), 0, w * (sweep + .25), h);
       sheen.addColorStop(0, 'rgba(255,255,255,0)'); sheen.addColorStop(.48, 'rgba(255,255,255,.09)'); sheen.addColorStop(.52, 'rgba(255,255,255,.02)'); sheen.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.fillStyle = sheen; ctx.fillRect(0, 0, w, h);
     }
@@ -312,7 +316,7 @@ function drawLyrics(frame: LyricFrame, look: Look): void {
     }
     if (look.treatment === 'gothic') {
       for (let i = 0; i < 6; i += 1) {
-        const xx = w * (.12 + i * .15 + Math.sin(time * .09 + i) * .018);
+        const xx = w * (.12 + i * .15 + Math.sin(motionTime * .09 + i) * .018);
         const mist = ctx.createRadialGradient(xx, h * (.25 + (i % 2) * .45), 0, xx, h * .4, w * .24);
         mist.addColorStop(0, 'rgba(183,199,222,.12)'); mist.addColorStop(1, 'rgba(183,199,222,0)');
         ctx.fillStyle = mist; ctx.fillRect(0, 0, w, h);
@@ -321,15 +325,15 @@ function drawLyrics(frame: LyricFrame, look: Look): void {
       ctx.beginPath(); ctx.ellipse(w * .5, h * .5, w * .34, h * .38, 0, Math.PI, Math.PI * 2); ctx.stroke();
     }
     if (look.treatment === 'particles' || look.treatment === 'embers') {
-      particles(ctx, w, h, time, look.accent);
+      particles(ctx, w, h, motionTime, look.accent);
       if (look.treatment === 'embers') for (let i = 0; i < 30; i += 1) {
-        const px = ((i * 73 + Math.sin(time * .35 + i) * 26) % 997) / 997 * w;
-        const py = h - ((time * (12 + i % 7 * 4) + i * 41) % h);
+        const px = ((i * 73 + Math.sin(motionTime * .35 + i) * 26) % 997) / 997 * w;
+        const py = h - ((motionTime * (12 + i % 7 * 4) + i * 41) % h);
         ctx.globalAlpha = .16 + (i % 4) * .08; ctx.fillStyle = i % 3 ? '#ff9b52' : '#ffe3a3';
         ctx.beginPath(); ctx.ellipse(px, py, Math.max(1, w * .0012), Math.max(2, h * .006), -.2, 0, Math.PI * 2); ctx.fill();
       }
     }
-    drawAtmosphere(ctx, w, h, time, look.accent);
+    drawAtmosphere(ctx, w, h, motionTime, look.accent);
   }
   ctx.globalAlpha = alpha; ctx.textBaseline = 'middle'; ctx.textAlign = align;
   if (look.treatment === 'editorial' || look.treatment === 'brutal') {
@@ -338,7 +342,7 @@ function drawLyrics(frame: LyricFrame, look: Look): void {
   }
   rows.forEach((row, rowIndex) => {
     const y = anchor - total / 2 + lineHeight * (rowIndex + .5) + drift;
-    drawWordReveal(ctx, row.split(/\s+/).filter(Boolean), x, y, size, font, align, reduceMotion ? 1 : line.progress, look.accent, ink, look.treatment, time + rowIndex * .07, audio.beat);
+    drawWordReveal(ctx, row.split(/\s+/).filter(Boolean), x, y, size, font, align, reduceMotion ? 1 : line.progress, look.accent, ink, look.treatment, motionTime + rowIndex * .07, audio.beat);
   });
   if (look.treatment === 'cinema' || look.treatment === 'gothic') {
     ctx.globalAlpha = alpha * .65; ctx.strokeStyle = look.accent; ctx.lineWidth = Math.max(1, size * .012);
