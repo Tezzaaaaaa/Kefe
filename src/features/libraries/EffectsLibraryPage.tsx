@@ -16,7 +16,7 @@ const PREVIEW_TYPOGRAPHY = { ...defaultTypography(), sizePct: 7.2, weight: 600 }
 export function EffectsLibraryPage() {
   ensureRenderersRegistered();
   const effects = listLyricEffects();
-  const { ordered, move } = useCatalogueOrder(effects, 'kefe.lyric-effects.order.v1');
+  const { ordered, move } = useCatalogueOrder(effects, 'kefe.lyric-effects.order.v2');
   const [draggedId, setDraggedId] = React.useState<string | null>(null);
   const [dropHint, setDropHint] = React.useState('');
   const lastDropPosition = React.useRef('');

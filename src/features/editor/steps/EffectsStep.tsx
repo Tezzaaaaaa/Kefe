@@ -30,7 +30,7 @@ export function EffectsStep() {
   const { toast } = useToast();
   const effects = listLyricEffects();
   const previewTypography = React.useMemo(() => ({ ...defaultTypography(), sizePct: 7.2, weight: 600 }), []);
-  const { ordered: orderedEffects } = useCatalogueOrder(effects, 'kefe.lyric-effects.order.v1');
+  const { ordered: orderedEffects } = useCatalogueOrder(effects, 'kefe.lyric-effects.order.v2');
   const renderer = getLyricEffect(project.effect.id);
   const [presets, setPresets] = React.useState<TypePreset[]>(() => loadPresets());
   const [presetName, setPresetName] = React.useState('');

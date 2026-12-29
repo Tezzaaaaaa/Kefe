@@ -17,6 +17,10 @@ import {
 } from '@/engine/registries';
 import type { NormaliseContext } from '@/domain/migrations';
 import { IMPORTED_EFFECTS } from './effects/renderers/imported';
+import { Y2K_EFFECTS } from './effects/renderers/studio/y2k';
+import { INKBLEED_STUDIO_EFFECTS } from './effects/renderers/studio/inkbleed';
+import { LYRIC_FX_EFFECTS } from './effects/renderers/studio/lyricFx';
+import { ZOHRAN_EFFECTS } from './effects/renderers/studio/zohran';
 import { GSAP_EFFECTS } from './effects/renderers/gsap/treatments';
 import { ACID_GLOW_EFFECT } from './effects/renderers/acidGlow';
 import { ECHO_DASH_EFFECT } from './effects/renderers/echoDash';
@@ -42,6 +46,9 @@ let done = false;
 
 export function ensureRenderersRegistered(): void {
   if (done) return;
+  // Studio treatments converted from the supplied standalone studios lead the
+  // library: Y2K emblems, Inkbleed print presets, Lyric FX scenes, Zohran posters.
+  for (const renderer of [...Y2K_EFFECTS, ...INKBLEED_STUDIO_EFFECTS, ...LYRIC_FX_EFFECTS, ...ZOHRAN_EFFECTS]) registerLyricEffect(renderer);
   for (const renderer of [...IMPORTED_EFFECTS, ...GSAP_EFFECTS, ...PREMIUM_OPENING_EFFECTS, ACID_GLOW_EFFECT, JELLY_EFFECT, INK_BLEED_EFFECT, POP_STACK_EFFECT, NEON_FLOW_EFFECT, ECHO_DASH_EFFECT, RANSOM_NOTE_EFFECT, ZOOM_BURST_EFFECT, RISO_SKATE_EFFECT]) registerLyricEffect(renderer);
   // Register the full lyric-treatment catalogue in the Effects Library.
   // Existing registrations keep their original renderer and visibility.
