@@ -268,8 +268,7 @@ function drawLyrics(frame: LyricFrame, look: Look): void {
   const alpha = enter * leave;
   const drift = (1 - enter) * size * (look.treatment === 'brutal' ? 1.2 : .42);
   const weight = look.treatment === 'brutal' ? 900 : look.treatment === 'editorial' ? 500 : 700;
-  const family = look.treatment === 'script' ? '"Snell Roundhand", "Segoe Script", "Brush Script MT", cursive' : look.lyricFont;
-  const font = (look.treatment === 'script' ? 'italic ' : '') + weight + ' ' + size + 'px ' + family;
+  const font = (look.treatment === 'script' ? 'italic ' : '') + weight + ' ' + size + 'px ' + look.lyricFont;
   ctx.save();
   if (look.treatment === 'editorial') {
     ctx.fillStyle = '#eee8dc'; ctx.fillRect(0, 0, w, h);
