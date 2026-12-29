@@ -94,17 +94,17 @@ const DEFS: Def[] = [
       g.lineTo(w * 0.455, top + h); g.lineTo(left, top + h);
       g.lineTo(left + w * 0.035, top + h * 0.52); g.closePath();
       const plate = g.createLinearGradient(0, top, 0, top + h);
-      plate.addColorStop(0, '#252a33'); plate.addColorStop(0.48, '#11151c'); plate.addColorStop(1, '#080a0f');
+      plate.addColorStop(0, '#ff5368'); plate.addColorStop(0.42, '#ed1735'); plate.addColorStop(1, '#a90820');
       g.fillStyle = plate; g.fill();
-      g.strokeStyle = 'rgba(255,255,255,0.24)'; g.lineWidth = unit * 0.004; g.stroke();
-      // Red upper rail and fine lower telemetry rail.
-      g.fillStyle = red; g.fillRect(left + unit * 0.012, top + unit * 0.025, w * 0.78, unit * 0.008);
-      g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(left + unit * 0.012, top + unit * 0.045, w * 0.78, unit * 0.0025);
-      // Number panel.
+      g.strokeStyle = 'rgba(255,255,255,0.72)'; g.lineWidth = unit * 0.004; g.stroke();
+      // Bright race-red plate with a clean white upper rail and dark telemetry trim.
+      g.fillStyle = '#ffffff'; g.fillRect(left + unit * 0.012, top + unit * 0.025, w * 0.78, unit * 0.008);
+      g.fillStyle = 'rgba(35,0,8,0.34)'; g.fillRect(left + unit * 0.012, top + unit * 0.045, w * 0.78, unit * 0.0025);
+      // Dark number panel provides contrast against the red body.
       g.beginPath(); g.moveTo(left + unit * 0.014, top + h * 0.19);
       g.lineTo(left + w * 0.205, top + h * 0.19); g.lineTo(left + w * 0.17, top + h * 0.84);
       g.lineTo(left + unit * 0.014, top + h * 0.84); g.closePath();
-      g.fillStyle = red; g.fill();
+      g.fillStyle = '#171a21'; g.fill();
       g.fillStyle = '#fff'; g.font = resolveFont('900', '', unit * 0.065, '"Barlow Condensed", sans-serif');
       g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('09', left + w * 0.105, top + h * 0.51);
       // Tight italic wordmark, optically centred in the available lane.
@@ -113,12 +113,12 @@ const DEFS: Def[] = [
       g.save(); g.translate(tx, top + h * 0.51); g.transform(1, -0.012, -0.075, 1, 0, 0);
       g.font = resolveFont('900', 'italic', fs, '"Barlow Condensed", "Teko", "Oxanium", sans-serif');
       g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-      g.shadowColor = 'rgba(241,38,61,0.52)'; g.shadowBlur = unit * (0.012 + kick * 0.022);
+      g.shadowColor = 'rgba(255,30,58,0.78)'; g.shadowBlur = unit * (0.012 + kick * 0.022);
       g.lineWidth = unit * 0.026; g.strokeStyle = '#050609'; g.strokeText(upper, 0, 0);
       const wordGrad = g.createLinearGradient(0, -fs * 0.55, 0, fs * 0.55);
       wordGrad.addColorStop(0, '#ffffff'); wordGrad.addColorStop(0.62, '#f2f3f5'); wordGrad.addColorStop(1, '#b9bec7');
       g.fillStyle = wordGrad; g.fillText(upper, 0, 0);
-      g.shadowBlur = 0; g.strokeStyle = 'rgba(241,38,61,0.9)'; g.lineWidth = unit * 0.0025; g.strokeText(upper, 0, 0);
+      g.shadowBlur = 0; g.strokeStyle = '#ff2948'; g.lineWidth = unit * 0.0025; g.strokeText(upper, 0, 0);
       g.restore();
       // Directional speed marks live in the plate margin, never over the title.
       for (let i = 0; i < 3; i++) {
