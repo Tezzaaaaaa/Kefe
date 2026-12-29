@@ -36,7 +36,7 @@ function paperNoise(scene: Scene, alpha = 0.05): void {
 const distressedInk: LyricRenderer = makeEffect({
   id: 'distressed-ink',
   name: 'Distressed Ink',
-  category: 'Textures & Materials',
+  category: 'Handwriting & Ink',
   description: 'Heavy ink lettering bleeding in from the left through blur, contrast and a soft feather mask.',
   font: SANS,
   weight: 800,
@@ -78,7 +78,7 @@ const distressedInk: LyricRenderer = makeEffect({
 const embossedMetal: LyricRenderer = makeEffect({
   id: 'embossed-metal',
   name: 'Embossed Metal',
-  category: 'Textures & Materials',
+  category: 'Editorial',
   description: 'Raised silver lettering with a bevelled relief, directional light and fine brushed grain.',
   font: DISPLAY,
   weight: 800,
