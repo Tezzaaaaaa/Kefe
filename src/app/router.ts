@@ -13,6 +13,7 @@ export type Route =
   | { name: 'editor'; projectId: string }
   | { name: 'footage' }
   | { name: 'effects' }
+  | { name: 'song-intro' }
   | { name: 'visualisers' }
   | { name: 'music-players' }
   | { name: 'settings' }
@@ -31,6 +32,7 @@ export function parseRoute(hash: string): Route {
     case 'library':
       if (second === 'footage') return { name: 'footage' };
       if (second === 'effects') return { name: 'effects' };
+      if (second === 'song-intro') return { name: 'song-intro' };
       if (second === 'visualisers') return { name: 'visualisers' };
       if (second === 'music-players') return { name: 'music-players' };
       return { name: 'not-found', path };
@@ -53,6 +55,8 @@ export function routeToPath(route: Route): string {
       return '/library/footage';
     case 'effects':
       return '/library/effects';
+    case 'song-intro':
+      return '/library/song-intro';
     case 'visualisers':
       return '/library/visualisers';
     case 'music-players':
@@ -101,6 +105,7 @@ export const ROUTE_TITLES: Record<Route['name'], string> = {
   editor: 'Editor',
   footage: 'Footage library',
   effects: 'Lyric treatments',
+  'song-intro': 'Song Intro',
   visualisers: 'Visualisers',
   'music-players': 'MiniPlayers',
   settings: 'Settings',
