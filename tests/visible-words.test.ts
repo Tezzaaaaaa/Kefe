@@ -85,7 +85,9 @@ describe('words-on-screen slider in renderScene', () => {
       } finally {
         effect.draw = original;
       }
-      expect(captured, effect.id).toEqual(['three four']);
+      // Word-synced treatments need the complete line and its word clock;
+      // all other treatments retain the moving words-on-screen window.
+      expect(captured, effect.id).toEqual([effect.wordSync ? 'One two three four five six' : 'three four']);
     }
   });
 });

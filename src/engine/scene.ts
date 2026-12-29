@@ -76,7 +76,12 @@ export function renderScene(
       state.timeSeconds * 1000,
       state.durationSeconds * 1000,
     );
-    line.text = limitVisibleWords(line.text, visibleWordCount(project.effect.config), line.progress);
+    // Word-synced karaoke treatments highlight individual words against the
+    // line's own timing, so they need the whole line rather than the moving
+    // words-on-screen window.
+    if (!effect.wordSync) {
+      line.text = limitVisibleWords(line.text, visibleWordCount(project.effect.config), line.progress);
+    }
     // A treatment's own dark fade dims whatever sits beneath it (backdrop or
     // visualiser) before its type is painted on top.
     applyDarkFade(ctx, width, height, darkFade(project.effect.config));

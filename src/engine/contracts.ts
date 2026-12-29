@@ -137,6 +137,12 @@ export interface LyricRenderer {
   /** Loop length used by catalogue previews, in seconds. */
   previewCycle?: number;
   /**
+   * True when the treatment highlights individual words or syllables and so
+   * needs the whole active line. The scene then leaves the words-on-screen
+   * window alone instead of slicing the line before it reaches the renderer.
+   */
+  wordSync?: boolean;
+  /**
    * Font stack this renderer forces instead of the project stack. Canvas
    * drawing never triggers a webfont fetch on its own, so callers warm it
    * through `ensureStackLoaded` before the first frame.

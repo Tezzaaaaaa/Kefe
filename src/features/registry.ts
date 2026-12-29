@@ -29,6 +29,7 @@ import { CORE_EFFECTS } from './effects/renderers/core';
 import { APPLE_MUSIC_LYRICS_EFFECT } from './effects/renderers/appleMusicLyrics';
 import { EDITORIAL_EFFECTS } from './effects/renderers/editorial';
 import { SIGNATURE_EFFECTS } from './effects/renderers/signature';
+import { KARAOKE_EFFECTS } from './effects/renderers/karaoke';
 import { BACKGROUND_RENDERERS } from './backgrounds/renderers';
 import { VISUALISER_RENDERERS } from './visualisers/renderers';
 import { SUITE_VISUALISERS } from './visualisers/scenes';
@@ -42,6 +43,11 @@ export function ensureRenderersRegistered(): void {
   // Register the full lyric-treatment catalogue in the Effects Library.
   // Existing registrations keep their original renderer and visibility.
   for (const renderer of [...CORE_EFFECTS.map((item) => item.id === 'apple' ? APPLE_MUSIC_LYRICS_EFFECT : item), ...EDITORIAL_EFFECTS, ...SIGNATURE_EFFECTS]) {
+    if (!getLyricEffect(renderer.id)) registerLyricEffect(renderer);
+  }
+  // Karaoke is a separate, browsable family while sharing the exact same
+  // renderer registry and canvas/export pipeline as every other treatment.
+  for (const renderer of KARAOKE_EFFECTS) {
     if (!getLyricEffect(renderer.id)) registerLyricEffect(renderer);
   }
   for (const renderer of BACKGROUND_RENDERERS) registerBackground(renderer);

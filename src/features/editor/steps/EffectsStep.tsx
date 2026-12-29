@@ -36,6 +36,7 @@ export function EffectsStep() {
   const [presetName, setPresetName] = React.useState('');
   const darkFade = readNumber(project.effect.config, 'darkFade', 0);
   const visibleWords = visibleWordCount(project.effect.config);
+  const wordSync = Boolean(renderer?.wordSync);
 
   const patchConfig = (key: string, value: number | string | boolean) =>
     patch({ effect: { ...project.effect, config: { ...project.effect.config, [key]: value } } });
@@ -93,18 +94,24 @@ export function EffectsStep() {
               hint="Dims the stage behind this treatment, so its type reads clearly over a visualiser."
               onValueChange={(value) => patchConfig('darkFade', value)}
             />
-            <Slider
-              id="effect-visible-words"
-              label="Words on screen"
-              tone="mint"
-              value={visibleWords}
-              min={1}
-              max={MAX_VISIBLE_WORDS}
-              step={1}
-              format={(value: number) => `${Math.round(value)} ${Math.round(value) === 1 ? 'word' : 'words'}`}
-              hint="Controls how many words from the current lyric line appear at once across every treatment."
-              onValueChange={(value) => patchConfig('visibleWords', value)}
-            />
+            {wordSync ? (
+              <p className="text-2xs leading-relaxed text-[var(--text-tertiary)]">
+                Word-synced treatment · the full line and its word clock are used automatically.
+              </p>
+            ) : (
+              <Slider
+                id="effect-visible-words"
+                label="Words on screen"
+                tone="mint"
+                value={visibleWords}
+                min={1}
+                max={MAX_VISIBLE_WORDS}
+                step={1}
+                format={(value) => `${Math.round(value)} ${Math.round(value) === 1 ? 'word' : 'words'}`}
+                hint="Controls how many words from the current lyric line appear at once across every treatment."
+                onValueChange={(value) => patchConfig('visibleWords', value)}
+              />
+            )}
             <RendererControls
               idPrefix={`effect-${renderer.id}`}
               controls={renderer.controls}
@@ -148,6 +155,7 @@ export function EffectsStep() {
             description: effect.description,
             category: effect.category,
             preview: effectPreviewFrame(effect, 0, previewTypography),
+            cycle: effect.previewCycle ?? 4,
           }))}
           onSelect={(id) => {
             const next = getLyricEffect(id);
