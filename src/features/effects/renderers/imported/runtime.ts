@@ -9,7 +9,7 @@
 import type { ControlDefinition, LyricFrame, LyricRenderer } from '@/engine/contracts';
 import { readNumber } from '@/engine/contracts';
 import { anchorY, applyCasing, drawTrackedText, fontSpec, measureTracked, withAlpha, wrapText } from '@/engine/text';
-import { nearestWeight } from '@/features/typography/fonts';
+import { ensureStackLoaded, nearestWeight } from '@/features/typography/fonts';
 
 export type Fill = string | CanvasGradient | CanvasPattern;
 
@@ -209,8 +209,10 @@ export function createScene(frame: LyricFrame, options: ImportedOptions): Scene 
           ? source.toLowerCase()
           : applyCasing(source, 'title');
 
-  const stack = options.font ?? frame.fontStack;
-  const weight = nearestWeight(typography.familyId, options.weight ?? typography.weight);
+  const isLyricFX = options.category === 'LyricFX';
+  const stack = isLyricFX ? '"Techna Sans", ui-sans-serif, system-ui, sans-serif' : options.font ?? frame.fontStack;
+  if (isLyricFX) ensureStackLoaded(stack);
+  const weight = isLyricFX ? 400 : nearestWeight(typography.familyId, options.weight ?? typography.weight);
   const maxWidth = width * (options.maxWidth ?? 0.84);
   const maxLines = options.maxLines ?? 3;
   const trackingEm = options.tracking ?? 0;
