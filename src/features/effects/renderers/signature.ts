@@ -408,7 +408,7 @@ const liquidInk: LyricRenderer = {
   name: 'Liquid Ink',
   description:
     'The reference ink morph: the line softens into a 4 px blur at 30% opacity, holds, then resolves — a 1.5 s class toggle with a 0.5 s transition.',
-  category: 'Textures & Materials',
+  category: 'Editorial',
   controls: [
     { key: 'hold', label: 'Hold time', type: 'slider', min: 0.6, max: 3, step: 0.1, default: 1.5, format: (v: number) => `${v.toFixed(1)}s` },
     { key: 'blur', label: 'Morph blur', type: 'slider', min: 0, max: 16, step: 0.5, default: 4, format: (v: number) => `${v.toFixed(1)}px` },
@@ -482,7 +482,7 @@ const cyberHud: LyricRenderer = {
   name: 'Cyber HUD',
   description:
     'The reference HUD plate: uppercase mono type in an amber 1 px frame on a 5% amber wash, with a blinking terminal cursor.',
-  category: 'Retro & Digital',
+  category: 'Typography',
   controls: [
     { key: 'accent', label: 'HUD colour', type: 'color', default: '#fbbf24' },
     { key: 'frame', label: 'Frame', type: 'switch', default: true },
@@ -610,7 +610,7 @@ const crt: LyricRenderer = {
   name: 'CRT Phosphor',
   description:
     'Green mono phosphor type with a 6 px shadow, a radial screen wash and the reference card\'s 1-on-1-off scanline overlay.',
-  category: 'Retro & Digital',
+  category: 'Typography',
   controls: [
     { key: 'phosphor', label: 'Phosphor', type: 'color', default: '#4ade80' },
     { key: 'glow', label: 'Glow', type: 'slider', min: 0, max: 1, step: 0.01, default: 0.6, format: (v: number) => `${Math.round(v * 100)}%` },
@@ -722,7 +722,7 @@ const aurora: LyricRenderer = {
   name: 'Aurora Wave',
   description:
     'The reference four-colour aurora gradient clipped to the type, its background position flowing across and back on a 3 s loop.',
-  category: 'Atmospheric',
+  category: 'Neon & Light',
   controls: [
     { key: 'speed', label: 'Flow speed', type: 'slider', min: 0.2, max: 2, step: 0.05, default: 1, format: (v: number) => `${v.toFixed(2)}×` },
     { key: 'glow', label: 'Bloom', type: 'slider', min: 0, max: 1, step: 0.01, default: 0.35, format: (v: number) => `${Math.round(v * 100)}%` },
@@ -1190,7 +1190,7 @@ const velvet: LyricRenderer = {
   name: 'Velvet Shadow',
   description:
     'Indigo type lifted by the reference two-layer shadow: an indigo 16 px bloom and a deep black 30 px cast.',
-  category: 'Atmospheric',
+  category: 'Neon & Light',
   controls: [
     { key: 'lift', label: 'Cast distance', type: 'slider', min: 0, max: 1, step: 0.01, default: 0.6, format: (v: number) => `${Math.round(v * 100)}%` },
     { key: 'softness', label: 'Softness', type: 'slider', min: 0, max: 1, step: 0.01, default: 0.55, format: (v: number) => `${Math.round(v * 100)}%` },
