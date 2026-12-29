@@ -211,14 +211,14 @@ export function drawSongIntro(
   ctx.textBaseline = 'middle';
   ctx.shadowBlur = style === 'neon-electric' ? width * 0.035 : style === 'ember-ash' || style === 'stardust' ? width * 0.018 : 0;
   ctx.shadowColor = accent;
-  if (style === 'editorial' || style === 'paper-brush') {
+  if (style === 'editorial' || style === 'paper-brush' || style === 'brutalist-pop') {
     ctx.textAlign = 'left';
     ctx.font = '500 ' + Math.max(11, width * 0.013) + 'px Arial, sans-serif';
-    ctx.fillStyle = style === 'editorial' ? '#333333' : '#1e292d';
-    ctx.fillText(artist, width * 0.16, height * 0.28);
-    ctx.font = '700 ' + titleSize + 'px ' + family;
+    ctx.fillStyle = style === 'editorial' ? '#333333' : style === 'brutalist-pop' ? '#141414' : '#1e292d';
+    ctx.fillText(artist, width * (style === 'brutalist-pop' ? 0.08 : 0.16), height * (style === 'brutalist-pop' ? 0.18 : 0.28));
+    ctx.font = (style === 'brutalist-pop' ? '900 ' : '700 ') + (style === 'brutalist-pop' ? Math.max(22, width * 0.095) : titleSize) + 'px ' + (style === 'brutalist-pop' ? 'Impact, Arial Narrow, sans-serif' : family);
     ctx.fillStyle = primary;
-    ctx.fillText(title, width * 0.16, titleY, width * 0.7);
+    ctx.fillText(title, width * (style === 'brutalist-pop' ? 0.08 : 0.16), style === 'brutalist-pop' ? height * 0.54 : titleY, width * 0.7);
   } else {
     ctx.font = (style === 'romantic-script' ? 'italic 500 ' : style === 'gothic-atmosphere' ? '500 ' : '700 ') + titleSize + 'px ' + family;
     ctx.fillStyle = primary;
