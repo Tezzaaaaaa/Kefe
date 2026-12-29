@@ -13,7 +13,7 @@ import { createRecordingContext, type DrawnText } from './helpers/canvas';
 
 ensureRenderersRegistered();
 
-const TREATMENTS = listLyricEffects().filter((effect) => effect.category === 'GSAP');
+const TREATMENTS = listLyricEffects().filter((effect) => effect.id.startsWith('gsap-'));
 const WIDTH = 1920;
 const HEIGHT = 1080;
 const LINE_START = 1;
@@ -90,7 +90,8 @@ const placed = (texts: DrawnText[]) =>
     .sort();
 
 describe('GSAP treatments', () => {
-  it('form their own library category', () => {
+  it('are filed under Typography in the five-category library', () => {
+    expect(TREATMENTS.every((effect) => effect.category === 'Typography')).toBe(true);
     expect(TREATMENTS.map((effect) => effect.id)).toEqual([
       'gsap-choreography',
       'gsap-flight-path',
