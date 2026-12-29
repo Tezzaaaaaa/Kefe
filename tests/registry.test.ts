@@ -72,6 +72,9 @@ describe('renderer catalogue', () => {
     expect(getLyricEffect('typewriter-fill')?.previewCycle).toBe(6);
     expect(new Set(effects.map((effect) => effect.id)).size).toBe(effects.length);
     expect(new Set(effects.map((effect) => effect.category))).toEqual(new Set(['LyricFX', 'Typography', 'Handwriting & Ink', 'Neon & Light', 'Editorial']));
+    expect(effects.filter((effect) => effect.category === 'Neon & Light').map((effect) => effect.id)).toEqual([
+      'hello-neon', 'neon-glow', 'acid-glow', 'neon-flow',
+    ]);
     for (const effect of effects) {
       expect(effect.kind).toBe('lyric');
       expect(effect.name.length).toBeGreaterThan(0);
