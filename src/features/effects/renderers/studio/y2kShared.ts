@@ -229,52 +229,55 @@ export function drawStickerText(g: C, text: string, x: number, y: number, fontSt
 /** Metallica-style flared dagger wordmark (Jonda Metal). */
 export function drawMetalFlaredWord(g: C, rawText: string, unit: number, useSticker: boolean, invertInk: boolean): void {
   const txt = (rawText || 'KEFE').toUpperCase().slice(0, 14);
-  const fam = '"Cinzel", "Playfair Display", Georgia, serif';
-  const fg = invertInk ? '#11131a' : '#f4f6fb';
-  const shadow = invertInk ? '#f4f6fb' : '#11131a';
-  const steel = invertInk ? '#596273' : '#aebbd0';
-  const width = unit * 0.82;
+  const fam = '"Cinzel", "Oranienbaum", Georgia, serif';
+  const width = unit * 0.88;
   const fs = fitFontSize(g, txt, width, '900', '', fam, unit * 0.235, unit * 0.062);
   const font = resolveFont('900', '', fs, fam);
-  g.save();
-  g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = font;
+  const ink = invertInk ? '#f0f3f8' : '#080a0e';
+  const edge = invertInk ? '#151923' : '#050609';
+  g.save(); g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.lineJoin = 'bevel'; g.lineCap = 'square'; g.miterLimit = 2;
-  // Symmetric blade-like serifs and a restrained six-step forged extrusion.
-  for (let i = 7; i >= 1; i--) {
-    g.strokeStyle = shadow; g.lineWidth = unit * 0.038;
-    g.strokeText(txt, i * unit * 0.0032, i * unit * 0.005);
-    g.fillStyle = shadow; g.fillText(txt, i * unit * 0.0032, i * unit * 0.005);
+  // Deep forged sidewall, offset as a single coherent extrusion.
+  for (let i = 12; i >= 1; i--) {
+    const d = i * unit * 0.0028;
+    g.strokeStyle = edge; g.lineWidth = unit * 0.035;
+    g.strokeText(txt, d, d * 1.35);
+    g.fillStyle = edge; g.fillText(txt, d, d * 1.35);
   }
-  g.strokeStyle = shadow; g.lineWidth = unit * (useSticker ? 0.052 : 0.034);
-  g.strokeText(txt, 0, 0);
-  const face = g.createLinearGradient(0, -fs * 0.62, 0, fs * 0.58);
-  face.addColorStop(0, '#ffffff'); face.addColorStop(0.16, '#aeb9cb');
-  face.addColorStop(0.32, '#f8fbff'); face.addColorStop(0.48, '#596273');
-  face.addColorStop(0.62, '#e8edf5'); face.addColorStop(0.82, '#7a8495');
-  face.addColorStop(1, fg);
+  g.strokeStyle = edge; g.lineWidth = unit * (useSticker ? 0.050 : 0.036); g.strokeText(txt, 0, 0);
+  const face = g.createLinearGradient(0, -fs * 0.62, 0, fs * 0.62);
+  face.addColorStop(0, '#ffffff'); face.addColorStop(0.10, '#8793a5');
+  face.addColorStop(0.19, '#f8fbff'); face.addColorStop(0.30, '#4b5565');
+  face.addColorStop(0.42, '#e5eaf2'); face.addColorStop(0.52, '#6e7889');
+  face.addColorStop(0.64, '#ffffff'); face.addColorStop(0.78, '#778293');
+  face.addColorStop(0.90, '#dce2ec'); face.addColorStop(1, '#3b4350');
   g.fillStyle = face; g.fillText(txt, 0, 0);
+  // Sharp chrome glint clipped to the face.
   g.save(); g.globalCompositeOperation = 'source-atop';
-  const glint = g.createLinearGradient(-width * 0.48, -fs * 0.2, width * 0.48, fs * 0.2);
-  glint.addColorStop(0, 'rgba(255,255,255,0)');
-  glint.addColorStop(0.46, 'rgba(255,255,255,0.04)');
-  glint.addColorStop(0.5, 'rgba(255,255,255,0.72)');
-  glint.addColorStop(0.54, 'rgba(255,255,255,0.04)');
-  glint.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = glint; g.fillText(txt, 0, 0);
+  const sweep = g.createLinearGradient(-width * 0.48, -fs * 0.25, width * 0.48, fs * 0.25);
+  sweep.addColorStop(0, 'rgba(255,255,255,0)');
+  sweep.addColorStop(0.47, 'rgba(255,255,255,0.03)');
+  sweep.addColorStop(0.50, 'rgba(255,255,255,0.84)');
+  sweep.addColorStop(0.53, 'rgba(255,255,255,0.03)');
+  sweep.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = sweep; g.fillText(txt, 0, 0);
   g.restore();
-  // Engraved blade flares extend from the outer letters, not through the word.
-  const metrics = g.measureText(txt);
-  const left = -Math.min(width * 0.47, metrics.width * 0.49);
+  // Long, tapered blade serifs extend the first and last glyphs.
+  const m = g.measureText(txt);
+  const left = -Math.min(width * 0.47, m.width * 0.49);
   const right = -left;
-  g.strokeStyle = steel; g.lineWidth = unit * 0.008;
-  g.beginPath();
-  g.moveTo(left + unit * 0.012, -fs * 0.08);
-  g.lineTo(left - unit * 0.055, fs * 0.72);
-  g.lineTo(left + unit * 0.022, fs * 0.52);
-  g.moveTo(right - unit * 0.012, -fs * 0.08);
-  g.lineTo(right + unit * 0.055, fs * 0.72);
-  g.lineTo(right - unit * 0.022, fs * 0.52);
-  g.stroke();
+  const flare = (x: number, dir: number) => {
+    g.beginPath(); g.moveTo(x, -fs * 0.12);
+    g.lineTo(x + dir * unit * 0.105, fs * 0.78);
+    g.lineTo(x + dir * unit * 0.028, fs * 0.60);
+    g.lineTo(x + dir * unit * 0.012, fs * 0.10);
+    g.closePath(); g.fillStyle = face; g.fill();
+    g.strokeStyle = edge; g.lineWidth = unit * 0.006; g.stroke();
+    g.beginPath(); g.moveTo(x + dir * unit * 0.012, fs * 0.08);
+    g.lineTo(x + dir * unit * 0.105, fs * 0.78);
+    g.strokeStyle = 'rgba(255,255,255,0.72)'; g.lineWidth = unit * 0.0025; g.stroke();
+  };
+  flare(left + unit * 0.012, -1); flare(right - unit * 0.012, 1);
   g.restore();
 }
 
