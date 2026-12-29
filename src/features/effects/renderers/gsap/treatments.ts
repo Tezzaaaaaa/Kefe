@@ -118,7 +118,7 @@ function treatment(definition: {
   const { play, ...rest } = definition;
   return {
     kind: 'lyric',
-    category: 'GSAP',
+    category: 'Typography',
     ...rest,
     defaultConfig: configFromControls(definition.controls),
     draw(frame) {
