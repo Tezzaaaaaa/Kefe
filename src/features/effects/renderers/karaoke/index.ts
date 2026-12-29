@@ -22,4 +22,4 @@ export const KARAOKE_EFFECTS: LyricRenderer[] = [
   TYPEWRITER_EFFECT,
   DUAL_COLOUR_DUET_EFFECT,
   CINEMATIC_LYRICS_EFFECT,
-].map((renderer) => ({ ...renderer, category: 'Karaoke' }));
+].map((renderer) => ({ ...renderer, category: 'LyricFX', wordSync: true }));
