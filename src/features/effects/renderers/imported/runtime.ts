@@ -223,29 +223,31 @@ export function createScene(frame: LyricFrame, options: ImportedOptions): Scene 
   textSizePx *= readNumber(frame.config, 'scale', 1);
   textSizePx = Math.max(8, textSizePx);
 
+  let layoutSizePx = options.category === 'LyricFX' ? textSizePx : sizePx;
   let lines: string[] = [];
   let trackingPx = 0;
   for (let attempt = 0; attempt < 8; attempt += 1) {
-    ctx.font = fontSpec(sizePx, weight, stack);
-    trackingPx = trackingEm * sizePx;
+    ctx.font = fontSpec(layoutSizePx, weight, stack);
+    trackingPx = trackingEm * layoutSizePx;
     lines = [];
     for (const paragraph of text.split(/\n+/)) {
       lines.push(...wrapText(ctx, paragraph, maxWidth, trackingPx));
     }
     if (lines.length <= maxLines) break;
-    sizePx *= 0.9;
+    layoutSizePx *= 0.9;
   }
   if (!lines.length) return null;
   lines = lines.slice(0, maxLines);
 
-  ctx.font = fontSpec(sizePx, weight, stack);
+  ctx.font = fontSpec(layoutSizePx, weight, stack);
   const widest = Math.max(...lines.map((line) => measureTracked(ctx, line, trackingPx).width));
   if (widest > maxWidth) {
-    sizePx *= maxWidth / widest;
-    trackingPx = trackingEm * sizePx;
+    layoutSizePx *= maxWidth / widest;
+    trackingPx = trackingEm * layoutSizePx;
   }
+  textSizePx = layoutSizePx;
 
-  const lineHeightPx = sizePx * (options.lineHeight ?? Math.max(1.02, typography.lineHeight));
+  const lineHeightPx = textSizePx * (options.lineHeight ?? Math.max(1.02, typography.lineHeight));
   const hold = readNumber(frame.config, 'hold', 0.8);
   const speed = Math.max(0.1, readNumber(frame.config, 'speed', 1));
   const duration = Math.max(0.3, options.duration ?? 2.4) + hold;
