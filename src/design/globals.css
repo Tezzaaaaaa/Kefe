@@ -1,6 +1,13 @@
 @import 'tailwindcss';
 @import './tokens.css';
 
+/* Riso Skate lettering (gluk, SIL OFL). */
+@font-face {
+  font-family: 'Risaltyp';
+  src: url('/fonts/Risaltyp.ttf') format('truetype');
+  font-display: swap;
+}
+
 /*
  * Tailwind theme bridge. Utility names are semantic and map 1:1 to the tokens
  * declared in tokens.css, so `bg-surface-2` always means "raised panel".

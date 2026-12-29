@@ -3,6 +3,12 @@
 The root `LICENSE` (MIT) covers KEFE-authored code and documentation. It does not relicense
 third-party software, fonts, artwork, trademarks or network services.
 
+## Bundled fonts
+
+**Risaltyp** 0.24 by gluk (<https://www.glukfonts.pl>), Copyright (c) 2014, SIL Open Font License 1.1 with
+Reserved Font Name Risaltyp. Shipped unmodified as `public/fonts/Risaltyp.ttf`; licence in
+`public/fonts/Risaltyp-OFL.txt`. Used by the Riso Skate lyric treatment.
+
 ## Runtime dependencies
 
 | Package | Licence |
