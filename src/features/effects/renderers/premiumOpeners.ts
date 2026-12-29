@@ -393,6 +393,7 @@ function createRenderer(look: Look): LyricRenderer {
     defaultConfig: { songTitle: String(controls[0]!.default), artistName: String(controls[1]!.default), introDuration: 4, outroDuration: 3, accent: look.accent },
     previewCycle: 8,
     openingCard: true,
+    wordSync: true,
     fontStack: look.lyricFont,
     draw(frame) {
       ensureStackLoaded(look.titleFont);
