@@ -359,7 +359,7 @@ export function karaokeTiming(
   const layout = layoutKaraoke(frame, options);
   if (!layout) return null;
   const { layout: textLayout } = layout;
-  const offsetMs = options.offsetMs ?? 0;
+  const offsetMs = options.offsetMs ?? readNumber(frame.config, 'offsetMs', 0);
   const t = time * 1000 + offsetMs;
 
   ctx.font = fontSpec(textLayout.sizePx, layout.weight, layout.stack);

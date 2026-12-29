@@ -145,9 +145,13 @@ describe('karaoke treatment catalogue', () => {
     expect(splitSyllables('extraordinary').join('')).toBe('extraordinary');
 
     const corrected = karaokeTiming(frameFor(0, line), { offsetMs: 100 });
-    // The source clock stays fixed; the corrected playhead is 100ms later.
+    // The source clock stays fixed; either explicit or frame-config correction
+    // moves only the playhead used to calculate progress.
     expect(corrected?.words[0]?.startMs).toBe(plain?.words[0]?.startMs);
     expect(corrected?.words[0]?.progress).toBeGreaterThan(plain?.words[0]?.progress ?? 0);
+    const fromFrame = karaokeTiming(frameFor(0, line, { config: { offsetMs: 100 } }));
+    expect(fromFrame?.words[0]?.startMs).toBe(corrected?.words[0]?.startMs);
+    expect(fromFrame?.words[0]?.progress).toBeCloseTo(corrected?.words[0]?.progress ?? 0);
   });
 
   it('builds an upcoming vocal preview during an instrumental', () => {
