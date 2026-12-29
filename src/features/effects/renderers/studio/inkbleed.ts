@@ -1,8 +1,9 @@
 /**
- * Inkbleed Lab — the 7 verified print presets from the supplied
+ * Inkbleed Lab — six print presets from the supplied
  * "Lyric Effects Studio" canvas lab (Pixelated Kisses, 12 Décembre Receipt,
- * Encore Y2K, Brat Soft, Lorem Ipsum Grunge, Blurry Vision, Harddd Copy
- * Halftone), converted to native Kefe lyric treatments.
+ * Encore Y2K, Lorem Ipsum Grunge, Blurry Vision, Harddd Copy Halftone),
+ * converted to native Kefe lyric treatments. Brat Soft is intentionally
+ * excluded; the remaining presets retain their individual source recipes.
  *
  * Each preset keeps its exact recipe (font stack, ink/paper colours, blur,
  * choke, turbulence, distress, halo, density, grain and substrate) and runs
@@ -52,14 +53,6 @@ const PRESETS: Preset[] = [
     inkColor: '#000000', bgColor: '#e10000', blur: 1.1, choke: 0.48, chokeHardness: 24.0, turbulence: 4,
     distress: 0, halo: 0, scaleX: 1.65, scaleY: 1.0, skewX: -20, tracking: -0.055, lineHeight: 0.94,
     fontSize: 100, inkDensity: 6, paperFiber: 0, grain: 8,
-  },
-  {
-    id: 'brat-soft', name: 'Brat Soft', subtitle: 'Arial Narrow lowercase on #8ACE00 with optical 1–2px blur',
-    fontFamily: '"Arial Narrow", "Liberation Sans Narrow", "Helvetica Condensed", Arial, sans-serif', weight: '400', textCase: 'lower',
-    substrate: 'flat', mode: 'optical',
-    inkColor: '#000000', bgColor: '#8ace00', blur: 1.8, choke: 0.0, chokeHardness: 1.0, turbulence: 0,
-    distress: 0, halo: 0, scaleX: 1.12, scaleY: 1.0, skewX: 0, tracking: -0.02, lineHeight: 1.06,
-    fontSize: 108, inkDensity: 0, paperFiber: 0, grain: 0,
   },
   {
     id: 'grunge', name: 'Lorem Ipsum Grunge', subtitle: 'Heavy rounded bold with fractal distress pitting on gray paper',
@@ -360,9 +353,6 @@ function makeRenderer(p: Preset): LyricRenderer {
       const mg = mask.ctx;
       mg.clearRect(0, 0, ww, wh);
       mg.save();
-      mg.translate(ww / 2, wh / 2); mg.scale(cx / w * 2 - 1 + 1, 1); // keep identity-ish; real placement below
-      mg.restore();
-      mg.save();
       mg.translate(cx * workScale, cy * workScale);
       mg.transform(p.scaleX, 0, Math.tan((p.skewX * Math.PI) / 180), p.scaleY, 0, 0);
       const baseSize = (h * workScale) * (p.fontSize / 100) * 1.05;
@@ -435,7 +425,9 @@ function makeRenderer(p: Preset): LyricRenderer {
               hd[i * 4 + 3] = Math.round(a * 255);
             }
             hg.putImageData(img, 0, 0);
-            g.save(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = 0.85;
+            // The source halo is an airbrush bloom sitting above the paper,
+            // not a multiply-darkened stain; keep its ink hue luminous.
+            g.save(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 0.72;
             g.drawImage(haloOff.canvas, 0, 0, w, h); g.restore();
           }
         }
