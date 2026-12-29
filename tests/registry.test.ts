@@ -57,6 +57,13 @@ describe('renderer catalogue', () => {
     expect(getLyricEffect('void')).toBeNull();
     expect(getLyricEffect('script')).toBeNull();
     expect(effects.length).toBeGreaterThanOrEqual(6);
+    const premiumOpeners = effects.filter((effect) => effect.id.startsWith('premium-'));
+    expect(premiumOpeners).toHaveLength(10);
+    expect(premiumOpeners.every((effect) => effect.openingCard)).toBe(true);
+    for (const effect of premiumOpeners) {
+      expect(effect.controls.map((control) => control.key)).toEqual(['songTitle', 'artistName', 'introDuration', 'accent']);
+      expect(effect.category).not.toBe('Song Intro');
+    }
     expect(getLyricEffect('typewriter-fill')?.name).toBe('Typewriter Fill');
     expect(getLyricEffect('typewriter-fill')?.fontStack).toContain('Big Shoulders Display');
     expect(getLyricEffect('typewriter-fill')?.controls.map((control) => control.key)).toEqual([
