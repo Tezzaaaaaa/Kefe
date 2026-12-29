@@ -57,7 +57,7 @@ function particles(ctx: CanvasRenderingContext2D, w: number, h: number, time: nu
   ctx.globalAlpha = 1;
 }
 
-function drawTrackedTitle(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, tracking: number, progress: number, align: CanvasTextAlign, colour: string, script = false): void {
+function drawTrackedTitle(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, tracking: number, progress: number, align: CanvasTextAlign, colour: string | CanvasGradient, script = false): void {
   const chars = Array.from(text);
   const widths = chars.map((char) => ctx.measureText(char).width);
   const total = widths.reduce((sum, width) => sum + width, 0) + tracking * Math.max(0, chars.length - 1);
@@ -153,13 +153,16 @@ function drawOpening(frame: LyricFrame, look: Look, title: string, artist: strin
   ctx.font = font;
   ctx.shadowColor = look.accent;
   ctx.shadowBlur = look.treatment === 'neon' ? w * .045 : look.treatment === 'embers' || look.treatment === 'particles' ? w * .018 : 0;
-  let titleInk = ink;
+  let titleInk: string | CanvasGradient = ink;
   if (look.treatment === 'chrome') {
     const metal = ctx.createLinearGradient(0, titleY - size, 0, titleY + size);
     metal.addColorStop(0, '#fff'); metal.addColorStop(.2, '#778392'); metal.addColorStop(.42, '#fff'); metal.addColorStop(.62, '#697481'); metal.addColorStop(.82, '#fff'); metal.addColorStop(1, '#8794a2');
-    titleInk = '#ffffff'; ctx.fillStyle = metal;
+    titleInk = metal; ctx.fillStyle = metal;
   } else ctx.fillStyle = titleInk;
-  drawTrackedTitle(ctx, title.toUpperCase(), left, titleY, look.treatment === 'editorial' ? w * .003 : look.treatment === 'brutal' ? -w * .002 : w * .0015, clamp((p - .08) * 1.35), align, look.treatment === 'chrome' ? '#ffffff' : ink, look.treatment === 'script');
+  const titleText = title.toUpperCase();
+  const measuredTitle = ctx.measureText(titleText).width;
+  if (measuredTitle > w * .76) ctx.font = (look.treatment === 'brutal' ? '900 ' : look.treatment === 'script' ? 'italic 500 ' : '700 ') + Math.max(16, size * (w * .76 / measuredTitle)) + 'px ' + look.titleFont;
+  drawTrackedTitle(ctx, titleText, left, titleY, look.treatment === 'editorial' ? w * .003 : look.treatment === 'brutal' ? -w * .002 : w * .0015, clamp((p - .08) * 1.35), align, titleInk, look.treatment === 'script');
   ctx.shadowBlur = 0;
   if (look.treatment === 'chrome') {
     ctx.save(); ctx.globalAlpha = .16 * p; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1, w * .001);
