@@ -392,7 +392,7 @@ function createRenderer(look: Look): LyricRenderer {
     category: look.category,
     controls,
     defaultConfig: { songTitle: String(controls[0]!.default), artistName: String(controls[1]!.default), introDuration: 4, outroDuration: 3, accent: look.accent },
-    previewCycle: 6,
+    previewCycle: 8,
     openingCard: true,
     draw(frame) {
       const duration = Math.max(2, Math.min(8, readNumber(frame.config, 'introDuration', 4)));
