@@ -40,7 +40,7 @@ export function EffectsLibraryPage() {
           <p className="eyebrow">Library</p>
           <h1 className="mt-1.5 text-2xl font-semibold tracking-[-0.02em] text-[var(--text-primary)]">Lyric treatments</h1>
           <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)]">
-            Each card is rendered live by the same engine that records your export. Previews use a demo line and default settings — every control is adjustable inside a project. In a project the treatment sits over your visualiser, so both animate together.
+            Each card is rendered live by the same engine that records your export, with a song title and artist shown in every preview. Previews use a demo lyric and default settings — every control is adjustable inside a project. In a project the treatment sits over your visualiser, so both animate together.
           </p>
         </div>
         <div className="relative w-full sm:w-64"><Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Filter treatments…" aria-label="Filter treatments" /></div>
