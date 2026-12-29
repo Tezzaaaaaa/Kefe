@@ -254,7 +254,6 @@ function drawWordReveal(ctx: CanvasRenderingContext2D, words: string[], x: numbe
 function drawLyrics(frame: LyricFrame, look: Look): void {
   const { ctx, width: w, height: h, line, typography, audio, time, reduceMotion } = frame;
   const motionTime = reduceMotion ? 0 : time;
-  const motionTime = reduceMotion ? 0 : motionTime;
   const text = line.text.trim();
   if (!text) return;
   const light = look.treatment === 'editorial' || look.treatment === 'paper' || look.treatment === 'brutal';
