@@ -57,6 +57,27 @@ function particles(ctx: CanvasRenderingContext2D, w: number, h: number, time: nu
   ctx.globalAlpha = 1;
 }
 
+function drawTrackedTitle(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, tracking: number, progress: number, align: CanvasTextAlign, colour: string, script = false): void {
+  const chars = Array.from(text);
+  const widths = chars.map((char) => ctx.measureText(char).width);
+  const total = widths.reduce((sum, width) => sum + width, 0) + tracking * Math.max(0, chars.length - 1);
+  let cursor = align === 'left' ? x : align === 'right' ? x - total : x - total / 2;
+  chars.forEach((char, index) => {
+    const local = clamp(progress * chars.length - index);
+    if (local > 0) {
+      ctx.save(); ctx.globalAlpha *= local; ctx.fillStyle = colour;
+      const offset = (1 - local) * 14;
+      if (script) {
+        ctx.strokeStyle = colour; ctx.lineWidth = Math.max(1, ctx.measureText(char).width * .025);
+        ctx.strokeText(char, cursor, y + offset);
+      }
+      ctx.fillText(char, cursor, y + offset);
+      ctx.restore();
+    }
+    cursor += (widths[index] ?? 0) + tracking;
+  });
+}
+
 function drawOpening(frame: LyricFrame, look: Look, title: string, artist: string, duration: number): void {
   const { ctx, width: w, height: h, time, reduceMotion } = frame;
   const p = clamp(time / Math.min(1.15, duration * 0.35));
@@ -124,21 +145,30 @@ function drawOpening(frame: LyricFrame, look: Look, title: string, artist: strin
   const titleY = centerY + (reduceMotion ? 0 : (1 - p) * h * .05);
   const size = Math.max(20, w * (look.treatment === 'brutal' ? .095 : look.treatment === 'script' ? .064 : .056));
   const font = look.treatment === 'brutal' ? '900 ' + size + 'px Impact, Arial Narrow, sans-serif' : look.treatment === 'script' ? 'italic 500 ' + size + 'px Georgia, serif' : '700 ' + size + 'px ' + look.titleFont;
+  const align = look.treatment === 'editorial' || look.treatment === 'paper' || look.treatment === 'brutal' ? 'left' : 'center';
   ctx.font = '600 ' + Math.max(11, w * .014) + 'px Arial, sans-serif';
+  ctx.textAlign = align; ctx.textBaseline = 'middle';
   ctx.fillStyle = look.accent;
-  ctx.fillText(artist.toUpperCase(), left, titleY - h * .13, w * .78);
+  drawTrackedTitle(ctx, artist.toUpperCase(), left, titleY - h * .13, Math.max(1, w * .003), clamp(p * 1.6), align, look.accent);
   ctx.font = font;
-  ctx.fillStyle = ink;
   ctx.shadowColor = look.accent;
   ctx.shadowBlur = look.treatment === 'neon' ? w * .045 : look.treatment === 'embers' || look.treatment === 'particles' ? w * .018 : 0;
+  let titleInk = ink;
   if (look.treatment === 'chrome') {
     const metal = ctx.createLinearGradient(0, titleY - size, 0, titleY + size);
-    metal.addColorStop(0, '#fff'); metal.addColorStop(.28, '#778392'); metal.addColorStop(.5, '#fff'); metal.addColorStop(.72, '#697481'); metal.addColorStop(1, '#fff');
-    ctx.fillStyle = metal;
-  }
-  ctx.fillText(title.toUpperCase(), left, titleY, w * .82);
+    metal.addColorStop(0, '#fff'); metal.addColorStop(.2, '#778392'); metal.addColorStop(.42, '#fff'); metal.addColorStop(.62, '#697481'); metal.addColorStop(.82, '#fff'); metal.addColorStop(1, '#8794a2');
+    titleInk = '#ffffff'; ctx.fillStyle = metal;
+  } else ctx.fillStyle = titleInk;
+  drawTrackedTitle(ctx, title.toUpperCase(), left, titleY, look.treatment === 'editorial' ? w * .003 : look.treatment === 'brutal' ? -w * .002 : w * .0015, clamp((p - .08) * 1.35), align, look.treatment === 'chrome' ? '#ffffff' : ink, look.treatment === 'script');
   ctx.shadowBlur = 0;
-  if (look.treatment === 'brutal') {
+  if (look.treatment === 'chrome') {
+    ctx.save(); ctx.globalAlpha = .16 * p; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1, w * .001);
+    ctx.beginPath(); ctx.moveTo(w * (.18 + p * .5), h * .18); ctx.lineTo(w * (.38 + p * .5), h * .82); ctx.stroke(); ctx.restore();
+  } else if (look.treatment === 'gothic') {
+    ctx.save(); ctx.globalAlpha = .38 * p; ctx.strokeStyle = look.accent; ctx.lineWidth = Math.max(1, w * .0008);
+    for (let i = 0; i < 4; i += 1) { const x = w * (.2 + i * .2); ctx.beginPath(); ctx.arc(x, h * .5, h * (.22 + i * .025), Math.PI * 1.08, Math.PI * 1.92); ctx.stroke(); }
+    ctx.restore();
+  } else if (look.treatment === 'brutal') {
     ctx.textAlign = 'left'; ctx.font = '700 ' + Math.max(10, w * .013) + 'px Arial, sans-serif'; ctx.fillStyle = '#f1ecdf'; ctx.fillText('OFFICIAL LYRIC VIDEO', w * .08, h * .88);
   } else if (look.treatment === 'script') {
     ctx.strokeStyle = look.accent; ctx.lineWidth = Math.max(1, scale); ctx.beginPath(); ctx.moveTo(w * .28, h * .72); ctx.lineTo(w * .72, h * .72); ctx.stroke();
