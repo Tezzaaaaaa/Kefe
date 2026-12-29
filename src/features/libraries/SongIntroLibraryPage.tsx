@@ -6,22 +6,37 @@ import { SONG_INTRO_STYLES, drawSongIntro } from '@/engine/songIntro';
 
 function SongIntroPreview({ styleId, title, artist }: { styleId: string; title: string; artist: string }) {
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
+  const [visible, setVisible] = React.useState(false);
   React.useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => setVisible(entries.some((entry) => entry.isIntersecting)), { rootMargin: '80px' });
+    observer.observe(canvas);
+    return () => observer.disconnect();
+  }, []);
+  React.useEffect(() => {
+    if (!visible) return;
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
     let frame = 0;
     let disposed = false;
+    let lastDraw = 0;
     const start = performance.now();
     const draw = (now: number) => {
       if (disposed) return;
       frame = requestAnimationFrame(draw);
-      if (document.hidden) return;
+      if (document.hidden || now - lastDraw < 50) return;
+      lastDraw = now;
       drawSongIntro(ctx, canvas.width, canvas.height, ((now - start) / 1000) % 4, 4, { styleId, title, artist });
     };
     frame = requestAnimationFrame(draw);
     return () => { disposed = true; cancelAnimationFrame(frame); };
-  }, [artist, styleId, title]);
+  }, [artist, styleId, title, visible]);
   return <canvas ref={canvasRef} width={640} height={360} className="block aspect-video w-full" role="img" aria-label={styleId + ' animated song title preview'} />;
 }
 
