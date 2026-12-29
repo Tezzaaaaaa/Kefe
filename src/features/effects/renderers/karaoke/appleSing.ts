@@ -130,7 +130,7 @@ export const APPLE_MUSIC_SING_EFFECT: LyricRenderer = {
   id: 'karaoke-apple-sing',
   name: 'Apple Music Sing',
   description: 'Premium focused-line presentation with spring handoffs, synchronised word fill, held-note glow and duet colours.',
-  category: 'Karaoke',
+  category: 'Typography',
   wordSync: true,
   previewCycle: 5,
   controls: APPLE_CONTROLS,
