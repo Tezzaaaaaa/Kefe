@@ -27,11 +27,6 @@ const VisualisersLibraryPage = React.lazy(() =>
     default: module.VisualisersLibraryPage,
   })),
 );
-const SongIntroLibraryPage = React.lazy(() =>
-  import('@/features/libraries/SongIntroLibraryPage').then((module) => ({
-    default: module.SongIntroLibraryPage,
-  })),
-);
 const KefeMusicPlayersLibraryPage = React.lazy(() =>
   import('@/features/libraries/KefeMusicPlayersLibraryPage').then((module) => ({
     default: module.KefeMusicPlayersLibraryPage,
@@ -67,8 +62,6 @@ function RouteView({ route }: { route: Route }) {
       return <EffectsLibraryPage />;
     case 'visualisers':
       return <VisualisersLibraryPage />;
-    case 'song-intro':
-      return <SongIntroLibraryPage />;
     case 'music-players':
       return <KefeMusicPlayersLibraryPage />;
     case 'settings':
