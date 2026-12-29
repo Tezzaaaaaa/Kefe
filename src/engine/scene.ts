@@ -1,7 +1,7 @@
 /**
  * Scene composition: the single place that defines layer order.
  *
- * background → visualiser → lyric treatment. Preview and export both call
+ * background → visualiser → song intro (when active) → lyric treatment. Preview and export both call
  * `renderScene`, so what you see is what is recorded.
  */
 import type { ProjectDocument } from '@/domain/project';
