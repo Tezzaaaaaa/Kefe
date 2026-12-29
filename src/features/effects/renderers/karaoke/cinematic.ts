@@ -121,7 +121,7 @@ export const CINEMATIC_LYRICS_EFFECT: LyricRenderer = {
   id: 'karaoke-cinematic',
   name: 'Cinematic Lyrics',
   description: 'Premium cinematic typography with elegant line transitions, expressive word entrances and sustained-note emphasis.',
-  category: 'Karaoke',
+  category: 'Typography',
   wordSync: true,
   previewCycle: 6,
   controls: CINEMATIC_CONTROLS,
