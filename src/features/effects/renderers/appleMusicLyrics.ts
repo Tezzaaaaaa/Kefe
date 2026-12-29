@@ -191,7 +191,7 @@ export const APPLE_MUSIC_LYRICS_EFFECT: LyricRenderer = {
   id: 'apple',
   name: 'Apple',
   description: 'Apple Music-inspired scrolling lyric rows with spring handoffs, progressive blur and timed word fill.',
-  category: 'Core',
+  category: 'Editorial',
   controls: [],
   defaultConfig: {},
   fontStack: APPLE_SYSTEM_STACK,
