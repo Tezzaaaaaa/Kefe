@@ -21,7 +21,12 @@ import {
   DialogTitle,
   Divider,
   EmptyState,
+  Field,
+  Input,
+  Select,
   SectionLabel,
+  Slider,
+  Switch,
   useToast,
 } from '@/design/primitives';
 import { formatBytes, formatClock } from '@/lib/format';
@@ -29,6 +34,7 @@ import { MEDIA_ACCEPT } from '@/features/media/validation';
 import { useEditor } from '../EditorContext';
 import { LyricsLookupNotice } from '../LyricsLookupNotice';
 import { cn } from '@/lib/cn';
+import { SONG_INTRO_STYLES } from '@/engine/songIntro';
 
 export function MediaStep() {
   const editor = useEditor();
@@ -206,6 +212,38 @@ export function MediaStep() {
             <p className="text-2xs leading-relaxed text-[var(--text-secondary)]">{mediaIssue.message}</p>
           </div>
         ) : null}
+      </section>
+
+      <Divider />
+
+      <section className="grid gap-3">
+        <SectionLabel aside={<Badge tone="outline">Opening card</Badge>}>Song title intro</SectionLabel>
+        <Switch
+          label="Show opening title card"
+          description="Plays before the lyric treatment and is included in the exported video."
+          checked={project.intro.enabled}
+          onCheckedChange={(enabled) => editor.patch({ intro: { ...project.intro, enabled } })}
+        />
+        <div className="grid grid-cols-2 gap-2">
+          <Field label="Song title" htmlFor="project-intro-title">
+            <Input id="project-intro-title" value={project.intro.title} maxLength={100} placeholder="Song title" onChange={(event) => editor.patch({ intro: { ...project.intro, title: event.target.value } })} />
+          </Field>
+          <Field label="Artist" htmlFor="project-intro-artist">
+            <Input id="project-intro-artist" value={project.intro.artist} maxLength={100} placeholder="Artist name" onChange={(event) => editor.patch({ intro: { ...project.intro, artist: event.target.value } })} />
+          </Field>
+        </div>
+        <Field label="Title-card style" htmlFor="project-intro-style">
+          <Select id="project-intro-style" value={project.intro.styleId} onValueChange={(styleId) => editor.patch({ intro: { ...project.intro, styleId } })} options={SONG_INTRO_STYLES.map((style) => ({ value: style.id, label: style.name }))} />
+        </Field>
+        <Slider
+          label="Opening duration"
+          value={project.intro.durationSeconds}
+          min={2}
+          max={8}
+          step={0.5}
+          format={(value) => value.toFixed(1) + ' seconds'}
+          onValueChange={(durationSeconds) => editor.patch({ intro: { ...project.intro, durationSeconds } })}
+        />
       </section>
 
       <Divider />
