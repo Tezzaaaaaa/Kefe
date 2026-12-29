@@ -3,7 +3,7 @@
  * "Lyric Effects Studio" canvas lab (Pixelated Kisses, 12 Décembre Receipt,
  * Encore Y2K, Lorem Ipsum Grunge, Blurry Vision, Harddd Copy Halftone),
  * converted to native Kefe lyric treatments. Brat Soft is intentionally
- * excluded; the remaining presets retain their individual source recipes.
+ * excluded. Each remaining treatment keeps its own print recipe.
  *
  * Each preset keeps its exact recipe (font stack, ink/paper colours, blur,
  * choke, turbulence, distress, halo, density, grain and substrate) and runs
@@ -360,21 +360,23 @@ function makeRenderer(p: Preset): LyricRenderer {
       const maxLines = 3;
       let size = baseSize;
       let lines: string[] = [];
-      for (let attempt = 0; attempt < 8; attempt++) {
+      for (let attempt = 0; attempt < 28; attempt++) {
         mg.font = resolveFont(p.weight, '', size, p.fontFamily);
         const tracking = p.tracking * size;
         lines = wrapLines(mg, text, maxW, tracking, maxLines);
         const lh = size * p.lineHeight;
         const totalH = lh * lines.length;
         const maxH = h * 0.6 * workScale;
-        let tooWide = false;
+        let widest = 0;
         for (const ln of lines) {
           let lw = 0;
           for (const ch of ln) lw += mg.measureText(ch).width + tracking;
-          if (lw - tracking > maxW) tooWide = true;
+          widest = Math.max(widest, lw - tracking);
         }
-        if (!tooWide && totalH <= maxH) break;
-        size *= 0.88;
+        if (widest <= maxW && totalH <= maxH) break;
+        const widthRatio = widest > maxW ? maxW / widest : 1;
+        const heightRatio = totalH > maxH ? maxH / totalH : 1;
+        size *= Math.min(0.88, widthRatio * 0.96, heightRatio * 0.96);
       }
       const tracking = p.tracking * size;
       const lh = size * p.lineHeight;
@@ -389,7 +391,7 @@ function makeRenderer(p: Preset): LyricRenderer {
       if (p.showStars) {
         mg.font = resolveFont(p.weight, '', Math.max(8, size * 0.32), p.fontFamily);
         mg.fillStyle = '#ffffff'; mg.textAlign = 'center'; mg.textBaseline = 'middle';
-        mg.fillText('* * *', ww / 2, cy * workScale + totalH / 2 + size * 0.5);
+        mg.fillText('* * *', cx * workScale, cy * workScale + totalH / 2 + size * 0.5);
       }
 
       // Alpha field + pipeline.
