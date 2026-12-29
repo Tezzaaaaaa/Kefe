@@ -20,7 +20,7 @@ const apple: LyricRenderer = {
   id: 'apple',
   name: 'Apple',
   description: 'Focused-line typography with a soft entrance, context lines and optional karaoke fill.',
-  category: 'Core',
+  category: 'Editorial',
   controls: [
     { key: 'karaoke', label: 'Karaoke fill', type: 'switch', default: true, hint: 'Reveals the accent colour across the line as it is sung.' },
     { key: 'context', label: 'Context lines', type: 'switch', default: true },
@@ -231,7 +231,7 @@ const dots: LyricRenderer = {
   id: 'dots',
   name: 'Dots',
   description: 'Lyrics constructed from a luminous dot matrix that reveals left to right and reacts to the mix.',
-  category: 'Core',
+  category: 'Neon & Light',
   controls: [
     { key: 'density', label: 'Grid density', type: 'slider', min: 6, max: 26, step: 1, default: 16, format: (v: number) => `${Math.round(v)}` },
     { key: 'square', label: 'Square dots', type: 'switch', default: false },
