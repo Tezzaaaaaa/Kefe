@@ -61,7 +61,7 @@ describe('renderer catalogue', () => {
     expect(premiumOpeners).toHaveLength(10);
     expect(premiumOpeners.every((effect) => effect.openingCard)).toBe(true);
     for (const effect of premiumOpeners) {
-      expect(effect.controls.map((control) => control.key)).toEqual(['songTitle', 'artistName', 'introDuration', 'accent']);
+      expect(effect.controls.map((control) => control.key)).toEqual(['songTitle', 'artistName', 'introDuration', 'outroDuration', 'accent']);
       expect(effect.category).not.toBe('Song Intro');
     }
     expect(getLyricEffect('typewriter-fill')?.name).toBe('Typewriter Fill');
