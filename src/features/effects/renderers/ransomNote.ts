@@ -186,7 +186,7 @@ export const RANSOM_NOTE_EFFECT: LyricRenderer = {
   id: 'ransom-note',
   name: 'Ransom Note',
   description: 'Every letter cut from a different magazine and slapped down crooked.',
-  category: 'Textures & Materials',
+  category: 'Typography',
   fontStack: STACK,
   previewCycle: 4,
   controls: [
