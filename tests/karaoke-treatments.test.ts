@@ -109,7 +109,7 @@ describe('karaoke treatment catalogue', () => {
   it('contains the twelve requested treatments in a browsable family', () => {
     expect(KARAOKE_EFFECTS.map((effect) => effect.id)).toEqual(IDs);
     expect(new Set(KARAOKE_EFFECTS.map((effect) => effect.id)).size).toBe(12);
-    expect(KARAOKE_EFFECTS.every((effect) => effect.category === 'Karaoke' && effect.wordSync)).toBe(true);
+    expect(KARAOKE_EFFECTS.every((effect) => effect.category === 'LyricFX' && effect.wordSync)).toBe(true);
   });
 
   it('uses enhanced-LRC syllable timestamps instead of guessing them', () => {
