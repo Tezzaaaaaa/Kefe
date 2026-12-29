@@ -81,8 +81,8 @@ function drawTrackedTitle(ctx: CanvasRenderingContext2D, text: string, x: number
 
 function drawOpening(frame: LyricFrame, look: Look, title: string, artist: string, duration: number): void {
   const { ctx, width: w, height: h, time, reduceMotion } = frame;
-  const p = clamp(time / Math.min(1.15, duration * 0.35));
-  const exit = clamp((duration - time) / 0.55);
+  const p = reduceMotion ? 1 : clamp(time / Math.min(1.15, duration * 0.35));
+  const exit = reduceMotion ? 1 : clamp((duration - time) / 0.55);
   const alpha = p * exit;
   const light = look.treatment === 'editorial' || look.treatment === 'paper' || look.treatment === 'brutal';
   const ink = light ? '#17191b' : '#f7f3ec';
@@ -149,8 +149,12 @@ function drawOpening(frame: LyricFrame, look: Look, title: string, artist: strin
   const align = look.treatment === 'editorial' || look.treatment === 'paper' || look.treatment === 'brutal' ? 'left' : 'center';
   ctx.font = '600 ' + Math.max(11, w * .014) + 'px Arial, sans-serif';
   ctx.textAlign = align; ctx.textBaseline = 'middle';
+  const artistText = artist.toUpperCase();
+  const artistTracking = Math.max(1, w * .003);
+  const artistWidth = ctx.measureText(artistText).width + artistTracking * Math.max(0, Array.from(artistText).length - 1);
+  if (artistWidth > w * .76) ctx.font = '600 ' + Math.max(9, w * .014 * (w * .76 / artistWidth)) + 'px Arial, sans-serif';
   ctx.fillStyle = look.accent;
-  drawTrackedTitle(ctx, artist.toUpperCase(), left, titleY - h * .13, Math.max(1, w * .003), clamp(p * 1.6), align, look.accent);
+  drawTrackedTitle(ctx, artistText, left, titleY - h * .13, artistTracking, clamp(p * 1.6), align, look.accent);
   ctx.font = font;
   ctx.shadowColor = look.accent;
   ctx.shadowBlur = look.treatment === 'neon' ? w * .045 : look.treatment === 'embers' || look.treatment === 'particles' ? w * .018 : 0;
@@ -161,9 +165,10 @@ function drawOpening(frame: LyricFrame, look: Look, title: string, artist: strin
     titleInk = metal; ctx.fillStyle = metal;
   } else ctx.fillStyle = titleInk;
   const titleText = title.toUpperCase();
-  const measuredTitle = ctx.measureText(titleText).width;
+  const titleTracking = look.treatment === 'editorial' ? w * .003 : look.treatment === 'brutal' ? -w * .002 : w * .0015;
+  const measuredTitle = ctx.measureText(titleText).width + titleTracking * Math.max(0, Array.from(titleText).length - 1);
   if (measuredTitle > w * .76) ctx.font = (look.treatment === 'brutal' ? '900 ' : look.treatment === 'script' ? 'italic 500 ' : '700 ') + Math.max(16, size * (w * .76 / measuredTitle)) + 'px ' + look.titleFont;
-  drawTrackedTitle(ctx, titleText, left, titleY, look.treatment === 'editorial' ? w * .003 : look.treatment === 'brutal' ? -w * .002 : w * .0015, clamp((p - .08) * 1.35), align, titleInk, look.treatment === 'script');
+  drawTrackedTitle(ctx, titleText, left, titleY, titleTracking, clamp((p - .08) * 1.35), align, titleInk, look.treatment === 'script');
   ctx.shadowBlur = 0;
   if (look.treatment === 'chrome') {
     ctx.save(); ctx.globalAlpha = .16 * p; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1, w * .001);
@@ -334,7 +339,7 @@ function drawLyrics(frame: LyricFrame, look: Look): void {
   }
   rows.forEach((row, rowIndex) => {
     const y = anchor - total / 2 + lineHeight * (rowIndex + .5) + drift;
-    drawWordReveal(ctx, row.split(/\s+/).filter(Boolean), x, y, size, font, align, line.progress, look.accent, ink, look.treatment, time + rowIndex * .07, audio.beat);
+    drawWordReveal(ctx, row.split(/\s+/).filter(Boolean), x, y, size, font, align, reduceMotion ? 1 : line.progress, look.accent, ink, look.treatment, time + rowIndex * .07, audio.beat);
   });
   if (look.treatment === 'cinema' || look.treatment === 'gothic') {
     ctx.globalAlpha = alpha * .65; ctx.strokeStyle = look.accent; ctx.lineWidth = Math.max(1, size * .012);
@@ -352,7 +357,7 @@ function drawOutro(frame: LyricFrame, look: Look, title: string, artist: string,
   const { ctx, width: w, height: h, time, reduceMotion } = frame;
   const remaining = Math.max(0, duration - time);
   const span = Math.min(outroDuration, duration * .18);
-  const progress = clamp((span - remaining) / .8);
+  const progress = reduceMotion ? 1 : clamp((span - remaining) / .8);
   const fade = reduceMotion ? 1 : clamp((span - remaining) / .55);
   const light = look.treatment === 'editorial' || look.treatment === 'paper' || look.treatment === 'brutal';
   const ink = light ? '#17191b' : '#f7f3ec';
