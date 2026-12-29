@@ -165,8 +165,8 @@ const DEFS: Def[] = [
     fontStack: '"Orbitron", "Zen Dots", sans-serif',
     draw(g, e) {
       const { unit, t, kick, energy, upper, ink, sticker, useSticker } = e;
-      const r = unit * (0.19 + kick * 0.008);
-      const gx = unit * 0.29;
+      const r = unit * (0.158 + kick * 0.006);
+      const gx = unit * 0.345;
       // Globe sits clear of the wordmark; orbital paths read as a single connected system.
       g.save(); g.translate(gx, -unit * 0.005);
       const glow = g.createRadialGradient(-r * 0.25, -r * 0.32, r * 0.06, 0, 0, r * 1.65);
@@ -184,7 +184,7 @@ const DEFS: Def[] = [
       g.restore(); g.restore();
       const tx = -unit * 0.38;
       const fam = '"Orbitron", "Zen Dots", sans-serif';
-      const fs = fitFontSize(g, upper, unit * 0.52, '900', '', fam, unit * 0.112, unit * 0.038);
+      const fs = fitFontSize(g, upper, unit * 0.47, '900', '', fam, unit * 0.104, unit * 0.034);
       g.save(); g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = resolveFont('900', '', fs, fam);
       g.lineJoin = 'round'; g.strokeStyle = ink; g.lineWidth = unit * 0.034; g.strokeText(upper, tx, -unit * 0.025);
       if (useSticker) { g.strokeStyle = sticker; g.lineWidth = unit * 0.015; g.strokeText(upper, tx, -unit * 0.025); }
