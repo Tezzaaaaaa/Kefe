@@ -11,6 +11,7 @@ import { limitVisibleWords, resolveLyricView, visibleWordCount } from './text';
 import { applyStageFinish } from './finish';
 import { overVisualiser } from './backdrop';
 import { applyDarkFade, darkFade } from './fade';
+import { readNumber } from './contracts';
 
 export interface SceneState {
   project: ProjectDocument;
@@ -70,11 +71,13 @@ export function renderScene(
 
   const effect = getLyricEffect(project.effect.id);
   if (effect) {
+    const openingDuration = effect.openingCard ? readNumber(project.effect.config, 'introDuration', 4) : 0;
+    const lyricTime = Math.max(0, state.timeSeconds - openingDuration);
     const line = resolveLyricView(
       project.lyrics.lines,
       project.lyrics.offsetMs,
-      state.timeSeconds * 1000,
-      state.durationSeconds * 1000,
+      lyricTime * 1000,
+      Math.max(0, state.durationSeconds - openingDuration) * 1000,
     );
     // Word-synced karaoke treatments highlight individual words against the
     // line's own timing, so they need the whole line rather than the moving
