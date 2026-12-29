@@ -349,11 +349,12 @@ function drawLyrics(frame: LyricFrame, look: Look): void {
   ctx.restore();
 }
 
-function drawOutro(frame: LyricFrame, look: Look, title: string, artist: string, duration: number): void {
+function drawOutro(frame: LyricFrame, look: Look, title: string, artist: string, duration: number, outroDuration: number): void {
   const { ctx, width: w, height: h, time, reduceMotion } = frame;
   const remaining = Math.max(0, duration - time);
-  const progress = clamp((Math.min(3.2, duration * .18) - remaining) / .8);
-  const fade = reduceMotion ? 1 : clamp((Math.min(3.2, duration * .18) - remaining) / .55);
+  const span = Math.min(outroDuration, duration * .18);
+  const progress = clamp((span - remaining) / .8);
+  const fade = reduceMotion ? 1 : clamp((span - remaining) / .55);
   const light = look.treatment === 'editorial' || look.treatment === 'paper' || look.treatment === 'brutal';
   const ink = light ? '#17191b' : '#f7f3ec';
   ctx.save();
@@ -405,7 +406,7 @@ function createRenderer(look: Look): LyricRenderer {
       } else {
         drawLyrics(frame, styled);
         if (frame.duration > duration + outroDuration && frame.time >= frame.duration - outroDuration) {
-          drawOutro(frame, styled, songTitle, artistName, frame.duration);
+          drawOutro(frame, styled, songTitle, artistName, frame.duration, outroDuration);
         }
       }
     },
