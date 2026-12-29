@@ -9,6 +9,7 @@ import { effectPreviewFrame } from './previewFrames';
 import { useCreateCatalogueProject } from './useCreateCatalogueProject';
 import { CategoryFilter } from './CategoryFilter';
 import { useCatalogueOrder } from './useCatalogueOrder';
+import { useDragAutoScroll } from './useDragAutoScroll';
 
 const PREVIEW_TYPOGRAPHY = { ...defaultTypography(), sizePct: 7.2, weight: 600 };
 
@@ -19,6 +20,7 @@ export function EffectsLibraryPage() {
   const [draggedId, setDraggedId] = React.useState<string | null>(null);
   const [dropHint, setDropHint] = React.useState('');
   const lastDropPosition = React.useRef('');
+  const autoScroll = useDragAutoScroll();
   const [query, setQuery] = React.useState('');
   const [category, setCategory] = React.useState('all');
   const { create, pending } = useCreateCatalogueProject();
@@ -56,7 +58,7 @@ export function EffectsLibraryPage() {
       ) : (
         <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {visible.map((effect) => (
-            <div key={effect.id} draggable onDragStart={(event) => { setDraggedId(effect.id); setDropHint('Choose a position'); lastDropPosition.current = ''; event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', effect.id); }} onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = 'move'; const rect = event.currentTarget.getBoundingClientRect(); const after = event.clientY >= rect.top + rect.height / 2; const position = effect.id + ':' + after; setDropHint('Place ' + (effects.find((item) => item.id === draggedId)?.name ?? 'item') + (after ? ' after ' : ' before ') + effect.name); if (lastDropPosition.current !== position) { move(draggedId ?? event.dataTransfer.getData('text/plain'), effect.id, after); lastDropPosition.current = position; } }} onDrop={(event) => { event.preventDefault(); const rect = event.currentTarget.getBoundingClientRect(); move(draggedId ?? event.dataTransfer.getData('text/plain'), effect.id, event.clientY >= rect.top + rect.height / 2); setDraggedId(null); setDropHint(''); lastDropPosition.current = ''; }} onDragEnd={() => { setDraggedId(null); setDropHint(''); lastDropPosition.current = ''; }} className={`min-w-0 cursor-grab active:cursor-grabbing transition-opacity duration-150 ${draggedId === effect.id ? 'opacity-75' : ''}`}>
+            <div key={effect.id} draggable onDragStart={(event) => { autoScroll.start(event.clientY); setDraggedId(effect.id); setDropHint('Choose a position'); lastDropPosition.current = ''; event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', effect.id); }} onDragOver={(event) => { event.preventDefault(); autoScroll.update(event.clientY); event.dataTransfer.dropEffect = 'move'; const rect = event.currentTarget.getBoundingClientRect(); const after = event.clientY >= rect.top + rect.height / 2; const position = effect.id + ':' + after; setDropHint('Place ' + (effects.find((item) => item.id === draggedId)?.name ?? 'item') + (after ? ' after ' : ' before ') + effect.name); if (lastDropPosition.current !== position) { move(draggedId ?? event.dataTransfer.getData('text/plain'), effect.id, after); lastDropPosition.current = position; } }} onDrop={(event) => { event.preventDefault(); autoScroll.stop(); const rect = event.currentTarget.getBoundingClientRect(); move(draggedId ?? event.dataTransfer.getData('text/plain'), effect.id, event.clientY >= rect.top + rect.height / 2); setDraggedId(null); setDropHint(''); lastDropPosition.current = ''; }} onDragEnd={() => { autoScroll.stop(); setDraggedId(null); setDropHint(''); lastDropPosition.current = ''; }} className={`min-w-0 cursor-grab active:cursor-grabbing transition-opacity duration-150 ${draggedId === effect.id ? 'opacity-75' : ''}`}>
               {draggedId === effect.id ? (<div className="flex min-h-[220px] flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[var(--accent)] bg-[var(--accent)]/10 p-5 text-center"><GripVertical className="size-5 text-[var(--accent)]" aria-hidden="true" /><span className="text-sm font-semibold text-[var(--text-primary)]">{effect.name}</span><span className="text-xs text-[var(--text-secondary)]">Drop to place here</span></div>) : (<Card className="flex min-w-0 flex-col overflow-hidden">
                 <RendererThumb draw={effectPreviewFrame(effect, 0, PREVIEW_TYPOGRAPHY)} label={`${effect.name} treatment preview`} cycle={effect.previewCycle ?? 4} />
                 <div className="flex flex-1 flex-col gap-2 border-t border-[var(--border-subtle)] p-3.5">
