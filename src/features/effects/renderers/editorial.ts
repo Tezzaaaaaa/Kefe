@@ -9,7 +9,7 @@ const filmGrain: LyricRenderer = {
   id: 'film-grain',
   name: 'Film Grain',
   description: 'Vintage projected intertitles with gate weave, flicker, dust, scratches and light leaks.',
-  category: 'Atmospheric',
+  category: 'Editorial',
   controls: [
     { key: 'letterbox', label: 'Letterbox', type: 'switch', default: true },
     { key: 'flicker', label: 'Flicker', type: 'slider', min: 0, max: 1, step: 0.01, default: 0.35, format: (v: number) => `${Math.round(v * 100)}%` },
