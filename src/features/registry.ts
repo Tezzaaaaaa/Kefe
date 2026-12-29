@@ -31,6 +31,7 @@ import { APPLE_MUSIC_LYRICS_EFFECT } from './effects/renderers/appleMusicLyrics'
 import { EDITORIAL_EFFECTS } from './effects/renderers/editorial';
 import { SIGNATURE_EFFECTS } from './effects/renderers/signature';
 import { KARAOKE_EFFECTS } from './effects/renderers/karaoke';
+import { PREMIUM_OPENING_EFFECTS } from './effects/renderers/premiumOpeners';
 import { BACKGROUND_RENDERERS } from './backgrounds/renderers';
 import { VISUALISER_RENDERERS } from './visualisers/renderers';
 import { SUITE_VISUALISERS } from './visualisers/scenes';
@@ -40,7 +41,7 @@ let done = false;
 
 export function ensureRenderersRegistered(): void {
   if (done) return;
-  for (const renderer of [...IMPORTED_EFFECTS, ...GSAP_EFFECTS, ACID_GLOW_EFFECT, JELLY_EFFECT, INK_BLEED_EFFECT, POP_STACK_EFFECT, NEON_FLOW_EFFECT, ECHO_DASH_EFFECT, RANSOM_NOTE_EFFECT, ZOOM_BURST_EFFECT]) registerLyricEffect(renderer);
+  for (const renderer of [...IMPORTED_EFFECTS, ...GSAP_EFFECTS, ...PREMIUM_OPENING_EFFECTS, ACID_GLOW_EFFECT, JELLY_EFFECT, INK_BLEED_EFFECT, POP_STACK_EFFECT, NEON_FLOW_EFFECT, ECHO_DASH_EFFECT, RANSOM_NOTE_EFFECT, ZOOM_BURST_EFFECT]) registerLyricEffect(renderer);
   // Register the full lyric-treatment catalogue in the Effects Library.
   // Existing registrations keep their original renderer and visibility.
   for (const renderer of [...CORE_EFFECTS.map((item) => item.id === 'apple' ? APPLE_MUSIC_LYRICS_EFFECT : item), ...EDITORIAL_EFFECTS, ...SIGNATURE_EFFECTS]) {
