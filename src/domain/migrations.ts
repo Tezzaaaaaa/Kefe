@@ -113,6 +113,7 @@ export function migrateProject(raw: unknown, ctx: NormaliseContext): ProjectDocu
   const backgroundRaw = isRecord(raw.background) ? raw.background : {};
   const visualiserRaw = isRecord(raw.visualiser) ? raw.visualiser : {};
   const mediaRaw = isRecord(raw.media) ? raw.media : null;
+  const introRaw = isRecord(raw.intro) ? raw.intro : {};
   const exportRaw = isRecord(raw.export) ? raw.export : {};
 
   const aspect = oneOf<AspectRatio>(raw.aspect, ASPECT_RATIOS, '16:9');
@@ -139,6 +140,13 @@ export function migrateProject(raw: unknown, ctx: NormaliseContext): ProjectDocu
           importedAt: num(mediaRaw.importedAt, now),
         }
       : null,
+    intro: {
+      enabled: bool(introRaw.enabled, false),
+      styleId: str(introRaw.styleId, 'cinematic-noir'),
+      title: str(introRaw.title, '').slice(0, 100),
+      artist: str(introRaw.artist, '').slice(0, 100),
+      durationSeconds: Math.min(8, Math.max(2, num(introRaw.durationSeconds, 4))),
+    },
     lyrics: {
       lines: normaliseLines(lyricsRaw.lines),
       offsetMs: num(lyricsRaw.offsetMs, 0),
