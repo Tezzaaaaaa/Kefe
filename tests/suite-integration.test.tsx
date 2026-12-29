@@ -78,7 +78,7 @@ describe('ported effect and visualiser suites', () => {
     expect(effects.find((effect) => effect.id === 'pop-stack')?.category).toBe('Typography');
     expect(effects.find((effect) => effect.id === 'echo-dash')?.category).toBe('Typography');
     expect(effects.find((effect) => effect.id === 'jelly')?.category).toBe('Editorial');
-    const allowedLyricCategories = new Set(['LyricFX', 'Typography', 'Handwriting & Ink', 'Neon & Light', 'Editorial', 'GSAP', 'Karaoke']);
+    const allowedLyricCategories = new Set(['LyricFX', 'Typography', 'Handwriting & Ink', 'Neon & Light', 'Editorial']);
     expect(effects.every((effect) => allowedLyricCategories.has(effect.category))).toBe(true);
     expect(visualisers.find((visualiser) => visualiser.id === 'fluid-aurora')?.category).toBe('Gradients');
     expect(visualisers.find((visualiser) => visualiser.id === 'plasma-eye')?.category).toBe('Light & Spectrum');
