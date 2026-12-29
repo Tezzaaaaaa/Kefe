@@ -13,6 +13,7 @@
 import type { ControlDefinition, LyricFrame, LyricRenderer } from '@/engine/contracts';
 import { configFromControls, readBoolean, readString } from '@/engine/contracts';
 import { clamp, drawRoundRectPath, type C } from './y2kShared';
+import { balanceLines } from './inkbleed';
 import { ZOHRAN_GLYPHS } from './zohranGlyphs';
 
 interface Colorway { id: string; name: string; bg: string; primary: string; shadow: string; alt: string; ink: string; stripe: string; }
@@ -197,6 +198,31 @@ function fitFontSizeZ(g: C, text: string, maxWidth: number, startSize: number, m
   return Math.max(minSize, size);
 }
 
+/** Wrap a lyric into the lines that give the biggest lettering inside a poster's title box. */
+function fitBlock(g: C, text: string, maxWidth: number, maxHeight: number, maxSize: number, spec: FontSpec): { lines: string[]; size: number } {
+  let best = { lines: [text], size: 0 };
+  const words = text.split(/\s+/).filter(Boolean).length;
+  for (let count = 1; count <= Math.min(6, Math.max(1, words)); count += 1) {
+    const lines = balanceLines(text, count);
+    const start = Math.min(maxSize, maxHeight / (lines.length * 1.14));
+    const size = Math.min(...lines.map((line) => fitFontSizeZ(g, line, maxWidth, start / (spec.scale || 1), 8, spec)));
+    // An extra line has to earn its place.
+    if (size > best.size * 1.08) best = { lines, size };
+  }
+  return best;
+}
+
+/** Vertical centre of line `i` in a stacked block centred on `y`. */
+function lineY(y: number, i: number, count: number, size: number): number {
+  return y + (i - (count - 1) / 2) * size * 1.14;
+}
+
+function drawBlock(g: C, block: { lines: string[]; size: number }, x: number, y: number, opts: ExtrudeOpts, state: EngineState): void {
+  block.lines.forEach((line, i) => {
+    drawExtrudedText(g, line, x, lineY(y, i, block.lines.length, block.size), block.size, { ...opts, time: (opts.time ?? 0) + i * 0.2 }, state);
+  });
+}
+
 function drawScreenprintTexture(g: C, W: number, H: number, alpha = 0.028): void {
   g.save();
   g.globalAlpha = alpha;
@@ -241,8 +267,9 @@ function renderSpecimenHero(g: C, W: number, H: number, c: Colorway, pc: PosterC
   const eyebrow = sub && sub !== title ? `NEW YORK CITY  ·  ${sub}` : 'NEW YORK CITY  ·  CAMPAIGN TYPOGRAPHY';
   g.fillText(eyebrow, W / 2, H * 0.14);
   g.restore();
-  const size = fitFontSizeZ(g, title, W * 0.84, Math.min(H * 0.44, W * 0.25), H * 0.12, fontSpecOf(pc.state));
-  drawExtrudedText(g, title, W / 2, H * 0.49, size, {
+  const block = fitBlock(g, title, W * 0.86, H * 0.52, Math.min(H * 0.44, W * 0.25), fontSpecOf(pc.state));
+  const size = block.size;
+  drawBlock(g, block, W / 2, H * 0.48, {
     fill: c.primary, shadowColor: c.shadow, depth: size * 0.088,
     outlineColor: pc.state.shadow === 'flat' ? c.shadow : null,
     outlineWidth: pc.state.shadow === 'flat' ? size * 0.022 : 0,
@@ -255,14 +282,42 @@ function renderSpecimenHero(g: C, W: number, H: number, c: Colorway, pc: PosterC
   g.globalAlpha = 0.72; g.fillStyle = c.alt;
   g.font = `500 ${Math.round(H * 0.024)}px "Inter", sans-serif`;
   g.textAlign = 'center';
-  g.fillText('“Zohran” Font by Matthew Hinders-Anderson · Wordmark by Aneesh Bhoopathy', W / 2, H * 0.86);
+  g.fillText('“Zohran” Font by Matthew Hinders-Anderson · Wordmark by Aneesh Bhoopathy', W / 2, H * 0.86, W * 0.92);
   g.restore();
   g.restore();
   drawScreenprintTexture(g, W, H, 0.022);
 }
 
+/** Portrait sheet: the two columns of the landscape layout become two stacked bands. */
+function renderSheetTall(g: C, W: number, H: number, c: Colorway, pc: PosterCtx): void {
+  g.save();
+  g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillStyle = c.alt;
+  g.font = `800 ${Math.round(W * 0.085)}px "Bricolage Grotesque", "Inter", sans-serif`;
+  g.fillText('“Zohran” font', W / 2, H * 0.07, W * 0.9);
+  g.globalAlpha = 0.68;
+  g.font = `400 ${Math.round(W * 0.032)}px "Fraunces", Georgia, serif`;
+  g.fillText('Font by Matthew Hinders-Anderson based on', W / 2, H * 0.12, W * 0.9);
+  g.fillText('original wordmark by Aneesh Bhoopathy', W / 2, H * 0.145, W * 0.9);
+  g.restore();
+  const spec = fontSpecOf(pc.state);
+  const block = fitBlock(g, pc.title, W * 0.88, H * 0.44, H * 0.16, spec);
+  drawBlock(g, block, W / 2, H * 0.40, {
+    fill: c.primary, shadowColor: c.shadow, depth: block.size * 0.085,
+    energy: pc.energy, time: pc.time, kineticAmt: pc.kAmt * 0.6,
+  }, pc.state);
+  const size = fitFontSizeZ(g, 'MANHATTAN', W * 0.42, H * 0.05, 8, spec);
+  ['BRONX', 'BROOKLYN', 'MANHATTAN', 'QUEENS', 'STATEN', 'ISLAND'].forEach((name, i) => {
+    drawExtrudedText(g, name, W * (i % 2 ? 0.74 : 0.26), H * (0.72 + Math.floor(i / 2) * 0.08), size, {
+      fill: c.primary, shadowColor: c.shadow, depth: size * 0.085,
+      energy: pc.energy, time: pc.time + i * 0.2, kineticAmt: pc.kAmt * 0.5,
+    }, pc.state);
+  });
+  drawScreenprintTexture(g, W, H, 0.02);
+}
+
 function renderSpecimenAZ(g: C, W: number, H: number, c: Colorway, pc: PosterCtx): void {
   g.fillStyle = c.bg; g.fillRect(0, 0, W, H);
+  if (H > W) { renderSheetTall(g, W, H, c, pc); return; }
   g.save();
   g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = c.alt; g.globalAlpha = 0.92;
   g.font = `800 ${Math.round(H * 0.056)}px "Bricolage Grotesque", "Inter", sans-serif`;
@@ -272,16 +327,11 @@ function renderSpecimenAZ(g: C, W: number, H: number, c: Colorway, pc: PosterCtx
   g.fillText('Font by Matthew Hinders-Anderson based on', W * 0.30, H * 0.105);
   g.fillText('original wordmark by Aneesh Bhoopathy', W * 0.30, H * 0.145);
   g.restore();
-  const rows = ['ABCDEFGHIJ', 'KLMNOPQRS', 'TUVWXYZ'];
-  const leftCenterX = W * 0.34;
-  const rowSize = fitFontSizeZ(g, rows[0]!, W * 0.56, H * 0.165, H * 0.08, fontSpecOf(pc.state));
-  const startY = H * 0.37; const rowGap = H * 0.21;
-  rows.forEach((row, rIdx) => {
-    drawExtrudedText(g, row, leftCenterX, startY + rIdx * rowGap, rowSize, {
-      fill: c.primary, shadowColor: c.shadow, depth: rowSize * 0.085,
-      energy: pc.energy, time: pc.time + rIdx * 0.35, kineticAmt: pc.kAmt * 0.6,
-    }, pc.state);
-  });
+  const block = fitBlock(g, pc.title, W * 0.54, H * 0.66, H * 0.22, fontSpecOf(pc.state));
+  drawBlock(g, block, W * 0.33, H * 0.57, {
+    fill: c.primary, shadowColor: c.shadow, depth: block.size * 0.085,
+    energy: pc.energy, time: pc.time, kineticAmt: pc.kAmt * 0.6,
+  }, pc.state);
   const rightX = W * 0.79; const rightMaxW = W * 0.31;
   g.save();
   g.translate(rightX - rightMaxW * 0.30, H * 0.24); g.rotate(-0.18);
@@ -361,21 +411,25 @@ function renderBrooklyn(g: C, W: number, H: number, c: Colorway, pc: PosterCtx):
   g.lineTo(W * 0.125, H * 0.13); g.lineTo(W * 0.09, H * 0.13);
   g.closePath(); g.stroke();
   g.restore();
-  const title = pc.title;
-  const chars = Array.from(title);
   const arcSpec = fontSpecOf(pc.state);
-  const arcSize = fitFontSizeZ(g, title, W * 0.72, H * 0.21, H * 0.09, arcSpec);
+  const arch = fitBlock(g, pc.title, W * 0.72, H * 0.36, H * 0.21, arcSpec);
+  const arcSize = arch.size;
   const archCenterX = W * 0.42;
   const archRadius = W * 0.78;
-  const archCenterY = H * 0.25 + archRadius;
-  const totalArcAngle = clamp(chars.length * 0.088, 0.28, 0.68);
   const ext = extrudeVector(arcSize * 0.075 * (1 + pc.kAmt * pc.energy * 0.4), pc.state.shadow);
   g.save();
   g.font = fontString(arcSize, arcSpec);
   g.textAlign = 'center'; g.textBaseline = 'middle';
+  arch.lines.forEach((line, row) => {
+  const chars = Array.from(line);
+  const archCenterY = lineY(H * 0.24, row, arch.lines.length, arcSize) + archRadius;
+  // The sweep follows the set width so short and long lines keep even spacing.
+  const widths = chars.map((ch) => measureGlyphWidth(g, ch, arcSize, arcSpec) + arcSpec.track * arcSize);
+  const total = widths.reduce((sum, width) => sum + width, 0);
+  let run = -total / 2;
   chars.forEach((ch, i) => {
-    const frac = chars.length === 1 ? 0.5 : i / (chars.length - 1);
-    const angle = -totalArcAngle * 0.62 + frac * totalArcAngle;
+    const angle = (run + widths[i]! / 2) / archRadius;
+    run += widths[i]!;
     const pulse = pc.kAmt > 0 ? Math.sin(pc.time * 4.5 - i * 0.5) * pc.energy * 9 * pc.kAmt : 0;
     const lx = archCenterX + Math.sin(angle) * (archRadius + pulse);
     const ly = archCenterY - Math.cos(angle) * (archRadius + pulse);
@@ -397,6 +451,7 @@ function renderBrooklyn(g: C, W: number, H: number, c: Colorway, pc: PosterCtx):
     g.fillStyle = primaryCol;
     renderGlyphOp(g, gp, 'fill', arcSize, arcSpec);
     g.restore();
+  });
   });
   g.restore();
   g.save();
@@ -482,9 +537,11 @@ function renderManhattan(g: C, W: number, H: number, c: Colorway, pc: PosterCtx)
   g.restore();
   const title = pc.title;
   const hSpec = fontSpecOf(pc.state);
-  const hSize = fitFontSizeZ(g, title, W * 0.84, H * 0.145, H * 0.06, hSpec);
+  const block = fitBlock(g, title, W * 0.86, H * 0.36, H * 0.145, hSpec);
+  const hSize = block.size;
   g.save();
   g.strokeStyle = primaryCol; g.lineWidth = Math.max(3, W * 0.008); g.lineCap = 'round';
+  if (block.lines.length > 1) g.globalAlpha = 0;
   g.beginPath();
   g.moveTo(W * 0.14, H * 0.19);
   g.bezierCurveTo(W * 0.22, H * 0.23, W * 0.29, H * 0.26, W * 0.38, H * 0.21);
@@ -494,7 +551,7 @@ function renderManhattan(g: C, W: number, H: number, c: Colorway, pc: PosterCtx)
   g.bezierCurveTo(W * 0.88, H * 0.25, W * 0.96, H * 0.29, W * 0.97, H * 0.24);
   g.stroke();
   g.restore();
-  drawExtrudedText(g, title, W * 0.50, H * 0.145, hSize, {
+  drawBlock(g, block, W * 0.50, Math.max(H * 0.145, H * 0.04 + (block.lines.length * hSize * 1.14) / 2), {
     fill: primaryCol, shadowColor: redCol, depth: hSize * 0.055,
     energy: pc.energy, time: pc.time, kineticAmt: pc.kAmt,
   }, pc.state);
@@ -566,8 +623,9 @@ function renderQueens(g: C, W: number, H: number, c: Colorway, pc: PosterCtx): v
   g.translate(W * 0.50, H * 0.44);
   g.transform(1, skewY, 0, 1.08, 0, 0);
   const qSpec = fontSpecOf(pc.state);
-  const qSize = fitFontSizeZ(g, title, W * 0.86, H * 0.34, H * 0.12, qSpec);
-  drawExtrudedText(g, title, 0, 0, qSize, {
+  const block = fitBlock(g, title, W * 0.86, H * 0.38, H * 0.34, qSpec);
+  const qSize = block.size;
+  drawBlock(g, block, 0, -H * 0.07, {
     fill: primaryCol, shadowColor: trussCol, outlineColor: trussCol,
     outlineWidth: Math.max(5, qSize * 0.045), depth: qSize * 0.082,
     energy: pc.energy, time: pc.time, kineticAmt: pc.kAmt,
@@ -645,8 +703,9 @@ function renderStaten(g: C, W: number, H: number, c: Colorway, pc: PosterCtx): v
   g.restore();
   g.restore();
   const title = pc.title;
-  const sSize = fitFontSizeZ(g, title, W * 0.88, H * 0.25, H * 0.10, fontSpecOf(pc.state));
-  drawExtrudedText(g, title, W * 0.50, H * 0.205, sSize, {
+  const block = fitBlock(g, title, W * 0.88, H * 0.32, H * 0.25, fontSpecOf(pc.state));
+  const sSize = block.size;
+  drawBlock(g, block, W * 0.50, H * 0.19, {
     fill: titleCol, shadowColor: waterCol, depth: sSize * 0.078,
     energy: pc.energy, time: pc.time, kineticAmt: pc.kAmt,
   }, pc.state);
@@ -657,8 +716,9 @@ function renderBronx(g: C, W: number, H: number, c: Colorway, pc: PosterCtx): vo
   g.fillStyle = c.bg; g.fillRect(0, 0, W, H);
   const title = pc.title;
   const anton = FONTS.anton!;
-  const topSize = fitFontSizeZ(g, title, W * 0.72, H * 0.20, H * 0.08, anton);
-  drawExtrudedText(g, title, W * 0.50, H * 0.19, topSize, {
+  const block = fitBlock(g, title, W * 0.88, H * 0.29, H * 0.20, anton);
+  const topSize = block.size;
+  drawBlock(g, block, W * 0.50, H * 0.165, {
     fill: c.alt, shadowColor: c.shadow, fontSpec: anton, depth: topSize * 0.06,
     energy: pc.energy, time: pc.time, kineticAmt: pc.kAmt * 0.6,
   }, pc.state);
@@ -758,26 +818,47 @@ const POSTERS: PosterDef[] = [
   },
 ];
 
-function controlsFor(def: PosterDef): ControlDefinition[] {
-  return [
-    { key: 'colorway', label: 'Colourway', type: 'select', default: def.defaultColorway, options: COLORWAYS.map((c) => ({ value: c.id, label: c.name })), group: 'Campaign' },
-    { key: 'fontKey', label: 'Typeface', type: 'select', default: 'zohran_vec', options: Object.entries(FONTS).map(([value, f]) => ({ value, label: f.label })), group: 'Campaign' },
-    { key: 'shadow', label: 'Extrusion', type: 'select', default: 'dl', options: [
-      { value: 'dl', label: 'Down-left' }, { value: 'dr', label: 'Down-right' }, { value: 'flat', label: 'Flat + outline' },
-    ], group: 'Campaign' },
-    { key: 'warmth', label: 'Hand-painted warmth', type: 'switch', default: true, group: 'Campaign' },
-    { key: 'kinetic', label: 'Kinetic', type: 'select', default: 'calm', options: [
-      { value: 'off', label: 'Off' }, { value: 'calm', label: 'Calm' }, { value: 'on', label: 'On' },
-    ], group: 'Campaign' },
-    { key: 'subText', label: 'Sub-line', type: 'text', default: def.defaultSub, group: 'Campaign' },
-  ];
+const CAMPAIGN_CONTROLS = (colorwayDefault: string, subDefault: string): ControlDefinition[] => [
+  { key: 'colorway', label: 'Colourway', type: 'select', default: colorwayDefault, options: [
+    ...(colorwayDefault === 'auto' ? [{ value: 'auto', label: 'Each slide\u2019s own' }] : []),
+    ...COLORWAYS.map((c) => ({ value: c.id, label: c.name })),
+  ], group: 'Campaign' },
+  { key: 'fontKey', label: 'Typeface', type: 'select', default: 'zohran_vec', options: Object.entries(FONTS).map(([value, f]) => ({ value, label: f.label })), group: 'Campaign' },
+  { key: 'shadow', label: 'Extrusion', type: 'select', default: 'dl', options: [
+    { value: 'dl', label: 'Down-left' }, { value: 'dr', label: 'Down-right' }, { value: 'flat', label: 'Flat + outline' },
+  ], group: 'Campaign' },
+  { key: 'warmth', label: 'Hand-painted warmth', type: 'switch', default: true, group: 'Campaign' },
+  { key: 'kinetic', label: 'Kinetic', type: 'select', default: 'calm', options: [
+    { value: 'off', label: 'Off' }, { value: 'calm', label: 'Calm' }, { value: 'on', label: 'On' },
+  ], group: 'Campaign' },
+  { key: 'subText', label: 'Sub-line', type: 'text', default: subDefault, group: 'Campaign' },
+];
+
+function drawPoster(frame: LyricFrame, def: PosterDef, text: string): void {
+  const { ctx: g, width: W, height: H, config: cfg } = frame;
+  const chosen = readString(cfg, 'colorway', 'auto');
+  const cwId = chosen === 'auto' ? def.defaultColorway : chosen;
+  const shadowRaw = readString(cfg, 'shadow', 'dl');
+  const shadow: EngineState['shadow'] = shadowRaw === 'dr' || shadowRaw === 'flat' ? shadowRaw : 'dl';
+  const kinetic = readString(cfg, 'kinetic', 'calm');
+  const kAmt = frame.reduceMotion ? 0 : kinetic === 'on' ? 1.0 : kinetic === 'calm' ? 0.42 : 0;
+  const energy = frame.reduceMotion ? 0 : clamp(frame.audio.bass * 0.7 + frame.audio.beat * 0.45 + frame.audio.level * 0.2, 0, 1);
+  const time = frame.reduceMotion ? 0 : frame.time;
+  const title = (text.trim() || 'ZOHRAN').toUpperCase();
+  const state: EngineState & { colorwayId: string } = {
+    shadow, warmth: readBoolean(cfg, 'warmth', true), fontKey: readString(cfg, 'fontKey', 'zohran_vec'), colorwayId: cwId,
+  };
+  const sub = readString(cfg, 'subText', '').trim() || def.defaultSub;
+  def.render(g, W, H, colorway(cwId), { title, sub, time, energy, kAmt, state });
 }
 
+/** The original single posters: hidden from the catalogue, kept so saved projects still open. */
 function makeRenderer(def: PosterDef): LyricRenderer {
-  const controls = controlsFor(def);
+  const controls = CAMPAIGN_CONTROLS(def.defaultColorway, def.defaultSub);
   return {
     kind: 'lyric',
     id: def.id,
+    hidden: true,
     name: def.name,
     description: def.description,
     category: 'Typography',
@@ -786,25 +867,71 @@ function makeRenderer(def: PosterDef): LyricRenderer {
     controls,
     defaultConfig: configFromControls(controls),
     draw(frame: LyricFrame) {
-      const { ctx: g, width: W, height: H } = frame;
-      if (W <= 0 || H <= 0) return;
-      const cfg = frame.config;
-      const cwId = readString(cfg, 'colorway', def.defaultColorway);
-      const fontKey = readString(cfg, 'fontKey', 'zohran_vec');
-      const shadowRaw = readString(cfg, 'shadow', 'dl');
-      const shadow: EngineState['shadow'] = shadowRaw === 'dr' || shadowRaw === 'flat' ? shadowRaw : 'dl';
-      const warmth = readBoolean(cfg, 'warmth', true);
-      const kinetic = readString(cfg, 'kinetic', 'calm');
-      const sub = readString(cfg, 'subText', def.defaultSub);
-      const kAmt = frame.reduceMotion ? 0 : kinetic === 'on' ? 1.0 : kinetic === 'calm' ? 0.42 : 0;
-      const energy = frame.reduceMotion ? 0 : clamp(frame.audio.bass * 0.7 + frame.audio.beat * 0.45 + frame.audio.level * 0.2, 0, 1);
-      const time = frame.reduceMotion ? 0 : frame.time;
-      const title = ((frame.line.text || frame.line.nextText || 'ZOHRAN').trim() || 'ZOHRAN').toUpperCase();
-      const state: EngineState & { colorwayId: string } = { shadow, warmth, fontKey, colorwayId: cwId };
-      const pc: PosterCtx = { title, sub: sub.trim(), time, energy, kAmt, state };
-      def.render(g, W, H, colorway(cwId), pc);
+      if (frame.width <= 0 || frame.height <= 0) return;
+      drawPoster(frame, def, frame.line.text || frame.line.nextText);
     },
   };
 }
 
-export const ZOHRAN_EFFECTS: LyricRenderer[] = POSTERS.map(makeRenderer);
+const PUSH_MS = 450;
+
+/** Which slide a lyric line lands on. */
+function slideFor(index: number, linesPerSlide: number): number {
+  return Math.floor(Math.max(0, index) / linesPerSlide) % POSTERS.length;
+}
+
+const MAMDANISTAN_CONTROLS: ControlDefinition[] = [
+  { key: 'slide', label: 'Slide', type: 'select', default: 'slideshow', options: [
+    { value: 'slideshow', label: 'Slideshow' },
+    ...POSTERS.map((def) => ({ value: def.id, label: def.name.replace('Zohran ', '') })),
+  ], group: 'Slideshow' },
+  { key: 'linesPerSlide', label: 'Lyric lines per slide', type: 'select', default: '1', options: [
+    { value: '1', label: '1' }, { value: '2', label: '2' }, { value: '4', label: '4' },
+  ], group: 'Slideshow' },
+  { key: 'transition', label: 'Transition', type: 'select', default: 'push', options: [
+    { value: 'push', label: 'Slide across' }, { value: 'cut', label: 'Cut' },
+  ], group: 'Slideshow' },
+  ...CAMPAIGN_CONTROLS('auto', ''),
+];
+
+const mamdanistan: LyricRenderer = {
+  kind: 'lyric',
+  id: 'mamdanistan',
+  name: 'Mamdanistan',
+  description: 'A campaign-poster slideshow: each lyric takes the next slide, from the specimen hero through the boroughs.',
+  category: 'Typography',
+  fontStack: '"Fraunces", "Anton", "Playfair Display", "Lobster Two", "Bricolage Grotesque", "Yeseva One", "Rozha One", "Shrikhand", serif',
+  previewCycle: 4,
+  controls: MAMDANISTAN_CONTROLS,
+  defaultConfig: configFromControls(MAMDANISTAN_CONTROLS),
+  draw(frame: LyricFrame) {
+    const { ctx: g, width: W, height: H, config: cfg, line } = frame;
+    if (W <= 0 || H <= 0) return;
+    const per = Number(readString(cfg, 'linesPerSlide', '1')) || 1;
+    const pinned = POSTERS.find((def) => def.id === readString(cfg, 'slide', 'slideshow'));
+    const current = pinned ?? POSTERS[slideFor(line.index, per)]!;
+    const text = line.text || line.nextText;
+    const elapsed = frame.time * 1000 - line.startMs;
+    const changed = !pinned && line.index > 0 && slideFor(line.index, per) !== slideFor(line.index - 1, per);
+    const pushing = changed && !frame.reduceMotion && readString(cfg, 'transition', 'push') === 'push'
+      && elapsed >= 0 && elapsed < PUSH_MS;
+    if (!pushing) {
+      drawPoster(frame, current, text);
+      return;
+    }
+    const eased = 1 - (1 - elapsed / PUSH_MS) ** 3;
+    const panel = (offset: number, def: PosterDef, words: string) => {
+      g.save();
+      g.translate(offset, 0);
+      g.beginPath();
+      g.rect(0, 0, W, H);
+      g.clip();
+      drawPoster(frame, def, words);
+      g.restore();
+    };
+    panel(-W * eased, POSTERS[slideFor(line.index - 1, per)]!, line.previousText);
+    panel(W * (1 - eased), current, text);
+  },
+};
+
+export const ZOHRAN_EFFECTS: LyricRenderer[] = [mamdanistan, ...POSTERS.map(makeRenderer)];
