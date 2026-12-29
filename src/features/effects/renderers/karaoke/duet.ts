@@ -105,7 +105,7 @@ export const DUAL_COLOUR_DUET_EFFECT: LyricRenderer = {
   id: 'karaoke-dual-colour-duet',
   name: 'Dual-Colour Duet',
   description: 'Two singer palettes with independent word highlighting, singer tags, alternate lines and backing vocals.',
-  category: 'Karaoke',
+  category: 'Typography',
   wordSync: true,
   previewCycle: 6,
   controls: DUET_CONTROLS,
