@@ -1,4 +1,4 @@
-/** Core lyric treatments: Apple, Dots and Clean Minimal. */
+/** Core lyric treatments: Apple and Clean Minimal. */
 import type { LyricFrame, LyricRenderer } from '@/engine/contracts';
 import { readBoolean, readNumber } from '@/engine/contracts';
 import { drawTrackedText, fontSpec, measureTracked, withAlpha } from '@/engine/text';
