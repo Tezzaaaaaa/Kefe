@@ -137,7 +137,7 @@ export const ZOOM_BURST_EFFECT: LyricRenderer = {
   id: 'zoom-burst',
   name: 'Zoom Burst',
   description: 'Words roll behind an inverted magnifying glass: true size in the middle, hugely magnified above and below.',
-  category: 'Atmospheric',
+  category: 'Typography',
   fontStack: STACK,
   previewCycle: 4,
   controls: [
