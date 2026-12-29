@@ -349,11 +349,38 @@ function drawLyrics(frame: LyricFrame, look: Look): void {
   ctx.restore();
 }
 
+function drawOutro(frame: LyricFrame, look: Look, title: string, artist: string, duration: number): void {
+  const { ctx, width: w, height: h, time, reduceMotion } = frame;
+  const remaining = Math.max(0, duration - time);
+  const progress = clamp((Math.min(3.2, duration * .18) - remaining) / .8);
+  const fade = reduceMotion ? 1 : clamp((Math.min(3.2, duration * .18) - remaining) / .55);
+  const light = look.treatment === 'editorial' || look.treatment === 'paper' || look.treatment === 'brutal';
+  const ink = light ? '#17191b' : '#f7f3ec';
+  ctx.save();
+  const veil = ctx.createLinearGradient(0, h * .38, 0, h);
+  veil.addColorStop(0, 'rgba(0,0,0,0)'); veil.addColorStop(1, light ? 'rgba(238,232,220,.92)' : 'rgba(2,4,8,.94)');
+  ctx.globalAlpha = fade; ctx.fillStyle = veil; ctx.fillRect(0, 0, w, h);
+  const left = look.treatment === 'editorial' || look.treatment === 'paper' || look.treatment === 'brutal';
+  const x = left ? w * .12 : w * .5;
+  const y = h * .78 + (reduceMotion ? 0 : (1 - progress) * h * .035);
+  ctx.textAlign = left ? 'left' : 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = look.accent; ctx.font = '600 ' + Math.max(9, w * .012) + 'px Arial, sans-serif';
+  drawTrackedTitle(ctx, 'KEFE  /  END CREDITS', x, y - h * .075, w * .002, progress, left ? 'left' : 'center', look.accent);
+  ctx.fillStyle = ink; ctx.font = '700 ' + Math.max(14, w * .022) + 'px ' + look.titleFont;
+  ctx.fillText(title.toUpperCase(), x, y - h * .025, w * .72);
+  ctx.globalAlpha = fade * .68; ctx.font = '500 ' + Math.max(10, w * .013) + 'px Arial, sans-serif';
+  ctx.fillText(artist, x, y + h * .035, w * .62);
+  ctx.globalAlpha = fade * .45; ctx.strokeStyle = look.accent; ctx.lineWidth = Math.max(1, w * .0009);
+  ctx.beginPath(); ctx.moveTo(left ? x : w * .38, y + h * .09); ctx.lineTo(left ? x + w * .24 : w * .62, y + h * .09); ctx.stroke();
+  ctx.restore();
+}
+
 function createRenderer(look: Look): LyricRenderer {
   const controls = [
     { key: 'songTitle', label: 'Song title', type: 'text' as const, default: look.sampleTitle, group: 'Opening card' },
     { key: 'artistName', label: 'Artist', type: 'text' as const, default: look.sampleArtist, group: 'Opening card' },
     { key: 'introDuration', label: 'Opening duration', type: 'slider' as const, min: 2, max: 8, step: .5, default: 4, format: (v: number) => v.toFixed(1) + 's', group: 'Opening card' },
+    { key: 'outroDuration', label: 'Closing credits', type: 'slider' as const, min: 1.5, max: 6, step: .5, default: 3, format: (v: number) => v.toFixed(1) + 's', group: 'Opening card' },
     { key: 'accent', label: 'Accent colour', type: 'color' as const, default: look.accent, group: 'Appearance' },
   ];
   return {
@@ -363,17 +390,23 @@ function createRenderer(look: Look): LyricRenderer {
     description: look.description,
     category: look.category,
     controls,
-    defaultConfig: { songTitle: String(controls[0]!.default), artistName: String(controls[1]!.default), introDuration: 4, accent: look.accent },
+    defaultConfig: { songTitle: String(controls[0]!.default), artistName: String(controls[1]!.default), introDuration: 4, outroDuration: 3, accent: look.accent },
     previewCycle: 6,
     openingCard: true,
     draw(frame) {
       const duration = Math.max(2, Math.min(8, readNumber(frame.config, 'introDuration', 4)));
       const accent = readString(frame.config, 'accent', look.accent);
       const styled = { ...look, accent };
+      const songTitle = readString(frame.config, 'songTitle', look.sampleTitle);
+      const artistName = readString(frame.config, 'artistName', look.sampleArtist);
+      const outroDuration = Math.max(1.5, Math.min(6, readNumber(frame.config, 'outroDuration', 3)));
       if (frame.time < duration) {
-        drawOpening(frame, styled, readString(frame.config, 'songTitle', 'MIDNIGHT CITY'), readString(frame.config, 'artistName', 'M83'), duration);
+        drawOpening(frame, styled, songTitle, artistName, duration);
       } else {
         drawLyrics(frame, styled);
+        if (frame.duration > duration + outroDuration && frame.time >= frame.duration - outroDuration) {
+          drawOutro(frame, styled, songTitle, artistName, frame.duration);
+        }
       }
     },
   };
