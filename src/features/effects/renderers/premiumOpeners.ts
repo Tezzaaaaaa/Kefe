@@ -11,19 +11,21 @@ type Look = {
   titleFont: string;
   lyricFont: string;
   treatment: 'cinema' | 'particles' | 'chrome' | 'embers' | 'script' | 'neon' | 'editorial' | 'gothic' | 'paper' | 'brutal';
+  sampleTitle: string;
+  sampleArtist: string;
 };
 
 const LOOKS: Look[] = [
-  { id: 'cinematic-noir', name: 'Cinematic Noir', description: 'A complete film-title opening, restrained serif lyric typography and elegant intertitles.', category: 'Editorial', bg: '#090b10', accent: '#d7bd8a', titleFont: 'Georgia, serif', lyricFont: 'Georgia, serif', treatment: 'cinema' },
-  { id: 'stardust', name: 'Stardust', description: 'A luminous particle-built title reveal with glowing, softly breathing lyric lines.', category: 'Neon & Light', bg: '#071321', accent: '#9adfff', titleFont: '700 1em Arial, sans-serif', lyricFont: 'Arial, sans-serif', treatment: 'particles' },
-  { id: 'liquid-chrome', name: 'Liquid Chrome', description: 'Reflective silver title lettering, metallic highlights and precise futuristic lyric motion.', category: 'Typography', bg: '#090d13', accent: '#dbe5f0', titleFont: 'Arial, sans-serif', lyricFont: 'Arial, sans-serif', treatment: 'chrome' },
-  { id: 'ember-ash', name: 'Ember & Ash', description: 'A burning cinematic title reveal with warm sparks and lyrics that glow into view.', category: 'Neon & Light', bg: '#160b09', accent: '#ffad69', titleFont: 'Georgia, serif', lyricFont: 'Georgia, serif', treatment: 'embers' },
-  { id: 'romantic-script', name: 'Romantic Script', description: 'An elegant handwritten-style opening with delicate ornaments and expressive lyric reveals.', category: 'Handwriting & Ink', bg: '#21171d', accent: '#e8c5b7', titleFont: 'Georgia, serif', lyricFont: 'Georgia, serif', treatment: 'script' },
-  { id: 'neon-electric', name: 'Neon Electric', description: 'A neon-lit artist and song reveal with electric frames, glowing lyrics and beat pulses.', category: 'Neon & Light', bg: '#080b20', accent: '#69eaff', titleFont: 'Arial, sans-serif', lyricFont: 'Arial, sans-serif', treatment: 'neon' },
-  { id: 'editorial', name: 'Editorial', description: 'A luxury magazine-style cover opening followed by refined, grid-led kinetic lyrics.', category: 'Editorial', bg: '#eee8dc', accent: '#bd4539', titleFont: 'Georgia, serif', lyricFont: 'Georgia, serif', treatment: 'editorial' },
-  { id: 'gothic-atmosphere', name: 'Gothic Atmosphere', description: 'Midnight mist, dramatic serif titles and haunting, slow-moving lyric transitions.', category: 'Editorial', bg: '#0b1019', accent: '#b8c5d7', titleFont: 'Georgia, serif', lyricFont: 'Georgia, serif', treatment: 'gothic' },
-  { id: 'paper-brush', name: 'Paper & Brush', description: 'A tactile paper-and-ink title sequence with painted accents and expressive lyrics.', category: 'Handwriting & Ink', bg: '#e2d8c6', accent: '#203d49', titleFont: 'Georgia, serif', lyricFont: 'Georgia, serif', treatment: 'paper' },
-  { id: 'brutalist-pop', name: 'Brutalist Pop', description: 'Oversized graphic title typography, hard colour blocks and punchy lyric choreography.', category: 'Typography', bg: '#f1ecdf', accent: '#e34836', titleFont: 'Impact, Arial Narrow, sans-serif', lyricFont: 'Impact, Arial Narrow, sans-serif', treatment: 'brutal' },
+  { id: 'cinematic-noir', name: 'Cinematic Noir', sampleTitle: 'After the Last Light', sampleArtist: 'The Night Tapes', description: 'A complete film-title opening, restrained serif lyric typography and elegant intertitles.', category: 'Editorial', bg: '#090b10', accent: '#d7bd8a', titleFont: 'Georgia, serif', lyricFont: 'Georgia, serif', treatment: 'cinema' },
+  { id: 'stardust', name: 'Stardust', sampleTitle: 'Starlight', sampleArtist: 'M83', description: 'A luminous particle-built title reveal with glowing, softly breathing lyric lines.', category: 'Neon & Light', bg: '#071321', accent: '#9adfff', titleFont: '700 1em Arial, sans-serif', lyricFont: 'Arial, sans-serif', treatment: 'particles' },
+  { id: 'liquid-chrome', name: 'Liquid Chrome', sampleTitle: 'Silverline', sampleArtist: 'The Midnight', description: 'Reflective silver title lettering, metallic highlights and precise futuristic lyric motion.', category: 'Typography', bg: '#090d13', accent: '#dbe5f0', titleFont: 'Arial, sans-serif', lyricFont: 'Arial, sans-serif', treatment: 'chrome' },
+  { id: 'ember-ash', name: 'Ember & Ash', sampleTitle: 'Burning Gold', sampleArtist: 'Hozier', description: 'A burning cinematic title reveal with warm sparks and lyrics that glow into view.', category: 'Neon & Light', bg: '#160b09', accent: '#ffad69', titleFont: 'Georgia, serif', lyricFont: 'Georgia, serif', treatment: 'embers' },
+  { id: 'romantic-script', name: 'Romantic Script', sampleTitle: 'A Thousand Years', sampleArtist: 'Christina Perri', description: 'An elegant handwritten-style opening with delicate ornaments and expressive lyric reveals.', category: 'Handwriting & Ink', bg: '#21171d', accent: '#e8c5b7', titleFont: 'Georgia, serif', lyricFont: 'Georgia, serif', treatment: 'script' },
+  { id: 'neon-electric', name: 'Neon Electric', sampleTitle: 'Electric Feel', sampleArtist: 'MGMT', description: 'A neon-lit artist and song reveal with electric frames, glowing lyrics and beat pulses.', category: 'Neon & Light', bg: '#080b20', accent: '#69eaff', titleFont: 'Arial, sans-serif', lyricFont: 'Arial, sans-serif', treatment: 'neon' },
+  { id: 'editorial', name: 'Editorial', sampleTitle: 'The Louvre', sampleArtist: 'Lorde', description: 'A luxury magazine-style cover opening followed by refined, grid-led kinetic lyrics.', category: 'Editorial', bg: '#eee8dc', accent: '#bd4539', titleFont: 'Georgia, serif', lyricFont: 'Georgia, serif', treatment: 'editorial' },
+  { id: 'gothic-atmosphere', name: 'Gothic Atmosphere', sampleTitle: 'Skin and Bones', sampleArtist: 'David Kushner', description: 'Midnight mist, dramatic serif titles and haunting, slow-moving lyric transitions.', category: 'Editorial', bg: '#0b1019', accent: '#b8c5d7', titleFont: 'Georgia, serif', lyricFont: 'Georgia, serif', treatment: 'gothic' },
+  { id: 'paper-brush', name: 'Paper & Brush', sampleTitle: 'Bloom', sampleArtist: 'The Paper Kites', description: 'A tactile paper-and-ink title sequence with painted accents and expressive lyrics.', category: 'Handwriting & Ink', bg: '#e2d8c6', accent: '#203d49', titleFont: 'Georgia, serif', lyricFont: 'Georgia, serif', treatment: 'paper' },
+  { id: 'brutalist-pop', name: 'Brutalist Pop', sampleTitle: 'Greedy', sampleArtist: 'Tate McRae', description: 'Oversized graphic title typography, hard colour blocks and punchy lyric choreography.', category: 'Typography', bg: '#f1ecdf', accent: '#e34836', titleFont: 'Impact, Arial Narrow, sans-serif', lyricFont: 'Impact, Arial Narrow, sans-serif', treatment: 'brutal' },
 ];
 
 function clamp(value: number, min = 0, max = 1): number { return Math.min(max, Math.max(min, value)); }
@@ -204,8 +206,8 @@ function drawLyrics(frame: LyricFrame, look: Look): void {
 
 function createRenderer(look: Look): LyricRenderer {
   const controls = [
-    { key: 'songTitle', label: 'Song title', type: 'text' as const, default: look.name === 'Stardust' ? 'STARDUST' : look.name === 'Ember & Ash' ? 'BURNING GOLD' : look.name === 'Romantic Script' ? 'A Thousand Years' : 'Midnight City', group: 'Opening card' },
-    { key: 'artistName', label: 'Artist', type: 'text' as const, default: look.name === 'Cinematic Noir' ? 'THE NIGHT TAPES' : 'M83', group: 'Opening card' },
+    { key: 'songTitle', label: 'Song title', type: 'text' as const, default: look.sampleTitle, group: 'Opening card' },
+    { key: 'artistName', label: 'Artist', type: 'text' as const, default: look.sampleArtist, group: 'Opening card' },
     { key: 'introDuration', label: 'Opening duration', type: 'slider' as const, min: 2, max: 8, step: .5, default: 4, format: (v: number) => v.toFixed(1) + 's', group: 'Opening card' },
     { key: 'accent', label: 'Accent colour', type: 'color' as const, default: look.accent, group: 'Appearance' },
   ];
