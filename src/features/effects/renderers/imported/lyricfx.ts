@@ -246,35 +246,6 @@ const tunnelZoom: LyricRenderer = makeEffect({
   },
 });
 
-/* ------------------------------------------------------------ strobe shutter */
-
-const strobeShutter: LyricRenderer = makeEffect({
-  id: 'strobe-shutter',
-  name: 'Strobe Shutter',
-  category: 'Neon & Light',
-  description: 'Hard two-step strobe that snaps the lyric between white light and blackout.',
-  font: DISPLAY,
-  weight: 800,
-  casing: 'upper',
-  size: 0.15,
-  maxWidth: 0.82,
-  duration: 0.8,
-  draw(scene) {
-    stage(scene, '#000');
-    const on = Math.floor(scene.t / 0.1) % 2 === 0;
-    if (on) {
-      centred(scene, { fill: '#ffffff', shadow: { colour: '#ffffff', blur: scene.sizePx * 0.5 } });
-      scene.ctx.save();
-      scene.ctx.globalAlpha *= 0.08;
-      scene.ctx.fillStyle = '#fff';
-      scene.ctx.fillRect(0, 0, scene.width, scene.height);
-      scene.ctx.restore();
-    } else {
-      centred(scene, { fill: '#27272a', alpha: 0.5 });
-    }
-    vignette(scene);
-  },
-});
 
 /* ------------------------------------------------------------- zero gravity */
 
@@ -488,46 +459,6 @@ const matrixStream: LyricRenderer = makeEffect({
   },
 });
 
-/* ------------------------------------------------------------ lightning arc */
-
-const lightningArc: LyricRenderer = makeEffect({
-  id: 'lightning-arc',
-  name: 'Lightning Arc',
-  category: 'Neon & Light',
-  description: 'White-hot type with a cyan corona that jolts on an irregular electric beat.',
-  font: DISPLAY,
-  weight: 800,
-  casing: 'upper',
-  size: 0.14,
-  maxWidth: 0.82,
-  duration: 3.6,
-  draw(scene) {
-    stage(scene, '#03060c');
-    const jolt = (scene.t % 1.8) > 1.62 ? 1 : 0;
-    centred(scene, {
-      scale: 1 + jolt * 0.05,
-      fill: '#ffffff',
-      shadow: { colour: CYAN, blur: scene.sizePx * (0.25 + jolt * 0.35) },
-    });
-    const { ctx, width, height } = scene;
-    for (let bolt = 0; bolt < 3; bolt += 1) {
-      const alpha = 0.12 + jolt * 0.4;
-      ctx.strokeStyle = withAlphaLocal(CYAN, alpha);
-      ctx.lineWidth = Math.max(1, scene.sizePx * 0.015);
-      ctx.beginPath();
-      let x = width * (0.12 + hash(bolt * 3 + Math.floor(scene.t * 6)) * 0.7);
-      let y = 0;
-      ctx.moveTo(x, y);
-      for (let step = 0; step < 8; step += 1) {
-        x += (hash(bolt * 17 + step + Math.floor(scene.t * 6)) - 0.5) * scene.sizePx * 0.8;
-        y += height / 8;
-        ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-    }
-    vignette(scene);
-  },
-});
 
 /* -------------------------------------------------------------- crystal glass */
 
@@ -634,108 +565,8 @@ const seismicTremor: LyricRenderer = makeEffect({
   },
 });
 
-/* -------------------------------------------------------------- velvet shadow */
 
-const velvetShadow: LyricRenderer = makeEffect({
-  id: 'velvet-shadow',
-  name: 'Velvet Shadow',
-  category: 'LyricFX',
-  description: 'Indigo type lifted by an indigo bloom and a deep black cast shadow.',
-  font: DISPLAY,
-  weight: 600,
-  casing: 'none',
-  size: 0.13,
-  maxWidth: 0.82,
-  duration: 4,
-  draw(scene) {
-    backdrop(scene);
-    const { ctx, width } = scene;
-    scene.lines.forEach((line, index) => {
-      const y = lineBaseline(scene, index);
-      ctx.save();
-      ctx.shadowColor = 'rgba(0,0,0,0.8)';
-      ctx.shadowBlur = scene.sizePx * 0.6;
-      ctx.shadowOffsetY = scene.sizePx * 0.3;
-      drawLine(scene, line, width / 2, y, { fill: INDIGO });
-      ctx.shadowColor = 'rgba(129,140,248,0.4)';
-      ctx.shadowBlur = scene.sizePx * 0.35;
-      ctx.shadowOffsetY = scene.sizePx * 0.12;
-      drawLine(scene, line, width / 2, y, { fill: INDIGO });
-      ctx.restore();
-      drawLine(scene, line, width / 2, y, { fill: INDIGO });
-    });
-    vignette(scene);
-  },
-});
 
-/* ------------------------------------------------------------- supernova flare */
-
-const supernovaFlare: LyricRenderer = makeEffect({
-  id: 'supernova-flare',
-  name: 'Supernova Flare',
-  category: 'Neon & Light',
-  description: 'White core with pink and violet corona, pulsing like a stellar flare.',
-  font: DISPLAY,
-  weight: 800,
-  casing: 'upper',
-  size: 0.14,
-  maxWidth: 0.82,
-  duration: 4,
-  draw(scene) {
-    stage(scene, '#050308');
-    const { ctx, width, height } = scene;
-    const pulse = 0.85 + 0.15 * Math.sin((scene.t / 2) * Math.PI * 2);
-    const flare = ctx.createRadialGradient(width / 2, scene.anchor, 0, width / 2, scene.anchor, width * 0.45);
-    flare.addColorStop(0, `rgba(244,63,94,${0.28 * pulse})`);
-    flare.addColorStop(0.45, `rgba(192,132,252,${0.14 * pulse})`);
-    flare.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = flare;
-    ctx.fillRect(0, 0, width, height);
-    centred(scene, {
-      scale: 0.98 + pulse * 0.06,
-      fill: '#fff',
-      shadow: { colour: PINK, blur: scene.sizePx * 0.7 },
-    });
-    vignette(scene);
-  },
-});
-
-/* ---------------------------------------------------------- anamorphic streak */
-
-const anamorphicStreak: LyricRenderer = makeEffect({
-  id: 'anamorphic-streak',
-  name: 'Anamorphic Streak',
-  category: 'Neon & Light',
-  description: 'A horizontal anamorphic lens streak passes through the line with a blue aperture flare.',
-  font: DISPLAY,
-  weight: 700,
-  casing: 'upper',
-  size: 0.14,
-  maxWidth: 0.82,
-  duration: 2.8,
-  draw(scene) {
-    stage(scene, '#03060b');
-    const { ctx, width } = scene;
-    const pass = (scene.t / 2.4) % 1;
-    const x = width * (-0.2 + pass * 1.4);
-    const streak = ctx.createLinearGradient(x - width * 0.5, 0, x + width * 0.5, 0);
-    streak.addColorStop(0, 'rgba(56,189,248,0)');
-    streak.addColorStop(0.45, 'rgba(56,189,248,0.8)');
-    streak.addColorStop(0.5, 'rgba(255,255,255,0.95)');
-    streak.addColorStop(0.55, 'rgba(96,165,250,0.8)');
-    streak.addColorStop(1, 'rgba(56,189,248,0)');
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.fillStyle = streak;
-    ctx.fillRect(0, scene.anchor - scene.sizePx * 0.035, width, scene.sizePx * 0.07);
-    ctx.filter = `blur(${scene.sizePx * 0.15}px)`;
-    ctx.fillStyle = streak;
-    ctx.fillRect(0, scene.anchor - scene.sizePx * 0.1, width, scene.sizePx * 0.2);
-    ctx.restore();
-    centred(scene, { fill: '#fff', shadow: { colour: 'rgba(56,189,248,0.55)', blur: scene.sizePx * 0.3 } });
-    vignette(scene);
-  },
-});
 
 /* ------------------------------------------------------------ spatial doppler */
 
@@ -812,38 +643,6 @@ const quantumShift: LyricRenderer = makeEffect({
   },
 });
 
-/* -------------------------------------------------------------- biolumen ripple */
-
-const biolumenRipple: LyricRenderer = makeEffect({
-  id: 'biolumen-ripple',
-  name: 'Biolumen Ripple',
-  category: 'Neon & Light',
-  description: 'Pale bioluminescent type with blue-green ripples expanding behind it.',
-  font: SANS,
-  weight: 600,
-  casing: 'none',
-  size: 0.13,
-  maxWidth: 0.8,
-  duration: 3.6,
-  draw(scene) {
-    stage(scene, '#01080b');
-    const { ctx, width, height } = scene;
-    const p = (Math.sin((scene.t / 1.8) * Math.PI) + 1) / 2;
-    for (let ring = 0; ring < 5; ring += 1) {
-      const phase = ((scene.t / 3.6) + ring / 5) % 1;
-      ctx.strokeStyle = `rgba(52,211,153,${(1 - phase) * 0.24})`;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.ellipse(width / 2, scene.anchor, width * 0.45 * phase, height * 0.3 * phase, 0, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    centred(scene, {
-      fill: mixColour('#e0f2fe', '#ffffff', p),
-      shadow: { colour: mixColour('#38bdf8', EMERALD, p), blur: scene.sizePx * (0.2 + p * 0.4) },
-    });
-    vignette(scene);
-  },
-});
 
 /* ---------------------------------------------------------------- crt phosphor */
 
@@ -915,38 +714,6 @@ const prismReflection: LyricRenderer = makeEffect({
   },
 });
 
-/* ---------------------------------------------------------------- solar plasma */
-
-const solarPlasma: LyricRenderer = makeEffect({
-  id: 'solar-plasma',
-  name: 'Solar Plasma',
-  category: 'Neon & Light',
-  description: 'White type inside an orange, red and yellow plasma corona with turbulent blur.',
-  font: DISPLAY,
-  weight: 800,
-  casing: 'upper',
-  size: 0.14,
-  maxWidth: 0.82,
-  duration: 2.4,
-  draw(scene) {
-    stage(scene, '#0a0302');
-    const { ctx, width, height } = scene;
-    const p = (Math.sin((scene.t / 1.6) * Math.PI) + 1) / 2;
-    const flare = ctx.createRadialGradient(width / 2, scene.anchor, 0, width / 2, scene.anchor, width * 0.42);
-    flare.addColorStop(0, `rgba(234,179,8,${0.15 + p * 0.12})`);
-    flare.addColorStop(0.5, `rgba(239,68,68,${0.1 + p * 0.1})`);
-    flare.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = flare;
-    ctx.fillRect(0, 0, width, height);
-    centred(scene, {
-      scale: 1 + p * 0.03,
-      blur: p * scene.sizePx * 0.04,
-      fill: '#fff',
-      shadow: { colour: '#ef4444', blur: scene.sizePx * 0.4 },
-    });
-    vignette(scene);
-  },
-});
 
 /* ----------------------------------------------------------------- gravity well */
 
@@ -1228,78 +995,7 @@ const cyberWeave: LyricRenderer = makeEffect({
   },
 });
 
-/* ---------------------------------------------------------------- golden bokeh */
 
-const goldenBokeh: LyricRenderer = makeEffect({
-  id: 'golden-bokeh',
-  name: 'Golden Bokeh',
-  category: 'Neon & Light',
-  description: 'Golden-hour type surrounded by drifting, soft-focus bokeh discs.',
-  font: SANS,
-  weight: 600,
-  casing: 'none',
-  size: 0.13,
-  maxWidth: 0.82,
-  duration: 4.8,
-  draw(scene) {
-    stage(scene, '#120b02');
-    const { ctx, width, height } = scene;
-    for (let i = 0; i < 34; i += 1) {
-      const seed = hash(i * 7);
-      const x = hash(i * 13) * width + Math.sin(scene.t * 0.2 + i) * 18;
-      const y = (hash(i * 17) * height + scene.t * (5 + seed * 12)) % height;
-      const r = scene.sizePx * (0.12 + seed * 0.45);
-      const bokeh = ctx.createRadialGradient(x, y, 0, x, y, r);
-      bokeh.addColorStop(0, 'rgba(253,224,71,0.2)');
-      bokeh.addColorStop(0.7, 'rgba(234,179,8,0.08)');
-      bokeh.addColorStop(1, 'rgba(234,179,8,0)');
-      ctx.fillStyle = bokeh;
-      ctx.beginPath();
-      ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    centred(scene, {
-      fill: '#fef08a',
-      shadow: { colour: '#fde047', blur: scene.sizePx * 0.4 },
-    });
-    vignette(scene);
-  },
-});
-
-/* ------------------------------------------------------------------ nebula burn */
-
-const nebulaBurn: LyricRenderer = makeEffect({
-  id: 'nebula-burn',
-  name: 'Nebula Burn',
-  category: 'Neon & Light',
-  description: 'Cosmic gradient type burning through purple and blue with a starfield.',
-  font: DISPLAY,
-  weight: 800,
-  casing: 'upper',
-  size: 0.14,
-  maxWidth: 0.82,
-  duration: 4,
-  draw(scene) {
-    stage(scene, '#02020a');
-    const { ctx, width, height } = scene;
-    for (let i = 0; i < 70; i += 1) {
-      ctx.fillStyle = `rgba(255,255,255,${0.1 + hash(i * 5) * 0.5})`;
-      ctx.fillRect(hash(i * 11) * width, hash(i * 13) * height, 1, 1);
-    }
-    const p = (Math.sin((scene.t / 2.5) * Math.PI) + 1) / 2;
-    const gradient = ctx.createRadialGradient(width * (0.4 + p * 0.2), scene.anchor, 0, width / 2, scene.anchor, width * 0.55);
-    gradient.addColorStop(0, '#c084fc');
-    gradient.addColorStop(0.5, '#38bdf8');
-    gradient.addColorStop(1, '#050510');
-    scene.lines.forEach((line, index) => {
-      drawLine(scene, line, width / 2, lineBaseline(scene, index), {
-        fill: gradient as unknown as string,
-        shadow: { colour: 'rgba(192,132,252,0.4)', blur: scene.sizePx * 0.3 },
-      });
-    });
-    vignette(scene);
-  },
-});
 
 /* ------------------------------------------------------------------ acid liquid */
 
@@ -1385,33 +1081,24 @@ export const LYRICFX_EFFECTS: LyricRenderer[] = [
   genreTheme,
   waveformStretch,
   tunnelZoom,
-  strobeShutter,
   zeroGravity,
   cyberHud,
   harmonySplit,
   vinylGroove,
   matrixStream,
-  lightningArc,
   crystalGlass,
   thermalHeat,
   seismicTremor,
-  velvetShadow,
-  supernovaFlare,
-  anamorphicStreak,
   spatialDoppler,
   quantumShift,
-  biolumenRipple,
   crtPhosphor,
   prismReflection,
-  solarPlasma,
   gravityWell,
   volumetricFog,
   ferrofluidPulse,
   vhsTracking,
   vaporwaveGrid,
   cyberWeave,
-  goldenBokeh,
-  nebulaBurn,
   acidLiquid,
   cyberEqualizer,
 ];
