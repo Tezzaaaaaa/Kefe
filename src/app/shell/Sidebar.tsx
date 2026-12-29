@@ -1,6 +1,7 @@
 import * as React from 'react';
 import {
   AudioLines,
+  Clapperboard,
   Disc3,
   Film,
   FolderKanban,
@@ -62,6 +63,12 @@ const GROUPS: NavGroup[] = [
         label: 'Lyric treatments',
         icon: <Type className="size-4" aria-hidden="true" />,
         match: (route) => route.name === 'effects',
+      },
+      {
+        route: { name: 'song-intro' },
+        label: 'Song Intro',
+        icon: <Clapperboard className="size-4" aria-hidden="true" />,
+        match: (route) => route.name === 'song-intro',
       },
       {
         route: { name: 'visualisers' },
