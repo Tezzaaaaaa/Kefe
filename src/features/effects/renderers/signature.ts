@@ -1009,10 +1009,6 @@ const typewriterFill: LyricRenderer = {
 };
 
 
-/* ------------------------------------------------------------- velvet shadow */
-
-
-
 import { insomnyacs, verdia } from './kineticType';
 export const SIGNATURE_EFFECTS: LyricRenderer[] = [
   freehand,
