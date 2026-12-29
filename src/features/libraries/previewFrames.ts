@@ -112,21 +112,23 @@ export function effectPreviewFrame(
       reduceMotion: false,
       line: demoLine(cycleTime + time, renderer.previewCycle ?? 4),
     });
-    // Every treatment preview is presented as a real song card, not an anonymous lyric demo.
-    // Keep the track identity separate from the animated lyric renderer so every style
-    // demonstrates how it sits within a complete music-video composition.
-    ctx.save();
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'top';
-    ctx.shadowColor = 'rgba(0,0,0,0.45)';
-    ctx.shadowBlur = Math.max(4, width * 0.008);
-    ctx.fillStyle = 'rgba(255,255,255,0.9)';
-    ctx.font = `600 ${Math.max(10, width * 0.018)}px ui-sans-serif, system-ui, sans-serif`;
-    ctx.fillText('M83', width * 0.055, height * 0.075);
-    ctx.fillStyle = 'rgba(255,255,255,0.62)';
-    ctx.font = `500 ${Math.max(9, width * 0.014)}px ui-sans-serif, system-ui, sans-serif`;
-    ctx.fillText('MIDNIGHT CITY', width * 0.055, height * 0.125);
-    ctx.restore();
+    if (!renderer.openingCard) {
+      // Every treatment preview is presented as a real song card, not an anonymous lyric demo.
+      // Keep the track identity separate from the animated lyric renderer so every style
+      // demonstrates how it sits within a complete music-video composition.
+      ctx.save();
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.shadowColor = 'rgba(0,0,0,0.45)';
+      ctx.shadowBlur = Math.max(4, width * 0.008);
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.font = `600 ${Math.max(10, width * 0.018)}px ui-sans-serif, system-ui, sans-serif`;
+      ctx.fillText('M83', width * 0.055, height * 0.075);
+      ctx.fillStyle = 'rgba(255,255,255,0.62)';
+      ctx.font = `500 ${Math.max(9, width * 0.014)}px ui-sans-serif, system-ui, sans-serif`;
+      ctx.fillText('MIDNIGHT CITY', width * 0.055, height * 0.125);
+      ctx.restore();
+      }
     const audio = demoBands(cycleTime);
     applyStageFinish(ctx, {
       width,
