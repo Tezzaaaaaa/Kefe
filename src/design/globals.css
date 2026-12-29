@@ -2,6 +2,12 @@
 @import './tokens.css';
 
 /* Techna Sans Regular — bundled local font used across the LyricFX group. */
+/* Faces for the Inkbleed print treatments. */
+@import '@fontsource/anton/400.css';
+@import '@fontsource/league-gothic/400.css';
+@import '@fontsource/arimo/700.css';
+@import '@fontsource/roboto-mono/500.css';
+
 @font-face {
   font-family: 'Techna Sans';
   src: url('/fonts/TechnaSans-Regular.otf') format('opentype');
