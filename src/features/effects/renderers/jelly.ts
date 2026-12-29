@@ -186,7 +186,7 @@ export const JELLY_EFFECT: LyricRenderer = {
   id: 'jelly',
   name: 'Jelly',
   description: 'One word at a time in glossy inflated candy letters that tumble in and bounce.',
-  category: 'Textures & Materials',
+  category: 'Editorial',
   fontStack: STACK,
   controls: [
     { key: 'palette', label: 'Flavour', type: 'select', default: 'candy', options: PALETTES.map((p) => ({ value: p.id, label: p.name })) },
