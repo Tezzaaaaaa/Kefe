@@ -228,7 +228,6 @@ function drawWordReveal(ctx: CanvasRenderingContext2D, words: string[], x: numbe
       ctx.fillStyle = ink;
       if (treatment === 'brutal') { ctx.shadowColor = 'rgba(0,0,0,.18)'; ctx.shadowBlur = size * .08; ctx.shadowOffsetX = size * .035; ctx.shadowOffsetY = size * .045; }
     }
-    if (treatment === 'script') ctx.font = 'italic 500 ' + size + 'px "Snell Roundhand", "Segoe Script", "Brush Script MT", cursive';
     ctx.fillText(word, cursor, y + lift, width + 8);
     if (treatment === 'neon' && local > .12) {
       ctx.globalAlpha = alpha * .85; ctx.strokeStyle = accent; ctx.lineWidth = Math.max(1, size * .018);
