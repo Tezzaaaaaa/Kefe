@@ -255,88 +255,6 @@ function splitNeonLines(text: string, maxChars = 10, maxLines = 3): string[] {
   return lines.length > 0 ? lines.slice(0, maxLines) : [text];
 }
 
-const neon: LyricRenderer = {
-  kind: 'lyric',
-  id: 'neon-3d',
-  name: 'Neon 3D',
-  description:
-    'The reference neon alphabet as double tubes — colour-cycling palette, hot white core and additive bloom, with the same reveal and 3D tilt.',
-  category: 'Neon & Light',
-  controls: [
-    { key: 'bloom', label: 'Bloom', type: 'slider', min: 0, max: 2, step: 0.05, default: 0.65, format: (v: number) => v.toFixed(2) },
-    { key: 'tube', label: 'Tube radius', type: 'slider', min: 0.06, max: 0.28, step: 0.01, default: 0.15, format: (v: number) => v.toFixed(2) },
-    { key: 'drift', label: 'Colour drift', type: 'slider', min: 0, max: 0.3, step: 0.01, default: 0.08, format: (v: number) => v.toFixed(2) },
-    { key: 'tilt', label: '3D tilt', type: 'slider', min: 0, max: 0.5, step: 0.02, default: 0.14, format: (v: number) => v.toFixed(2) },
-    { key: 'darkStage', label: 'Dark stage', type: 'switch', default: true },
-  ],
-  defaultConfig: { bloom: 0.65, tube: 0.15, drift: 0.08, tilt: 0.14, darkStage: true },
-  draw(frame) {
-    const prepared = prepareLine(frame, { maxWidthFraction: 0.88, maxLines: 3 });
-    if (!prepared.visible) return;
-    const text = prepared.layout.lines.join(' ').trim();
-    if (!text) return;
-    const laid = splitNeonLines(text)
-      .map((line) => layoutNeon(line))
-      .filter((layout) => layout.curves.length > 0);
-    if (laid.length === 0) return;
-
-    const { ctx, width, height } = frame;
-    const bloom = readNumber(frame.config, 'bloom', 0.65);
-    const tube = readNumber(frame.config, 'tube', 0.15);
-    const drift = readNumber(frame.config, 'drift', 0.08);
-    const tilt = readNumber(frame.config, 'tilt', 0.14);
-    const darkStage = readBoolean(frame.config, 'darkStage', true);
-
-    const duration = Math.max(0.25, prepared.lineDuration);
-    const out = Math.max(0.05, Math.min(0.5, duration * 0.25));
-    const fade = Math.min(1, Math.max(0, prepared.remaining / out));
-    const exit = 1 - fade;
-
-    if (darkStage) {
-      // The reference scene is lit on #080609. Without its own dark plate the
-      // additive tubes wash out over a photo or a light background.
-      ctx.save();
-      ctx.globalAlpha *= fade;
-      ctx.fillStyle = '#080609';
-      ctx.fillRect(0, 0, width, height);
-      const rim = ctx.createRadialGradient(width / 2, height / 2, 0, width / 2, height / 2, Math.max(width, height) * 0.6);
-      rim.addColorStop(0, 'rgba(40,16,44,0.55)');
-      rim.addColorStop(1, 'rgba(8,6,9,0)');
-      ctx.fillStyle = rim;
-      ctx.fillRect(0, 0, width, height);
-      ctx.restore();
-    }
-
-    const revealWindow = Math.min(1.6, duration * 0.55);
-    const progress = Math.min(1, Math.max(0, prepared.elapsed / revealWindow));
-    const reveal = 0.5 - 0.5 * Math.cos(Math.PI * progress);
-
-    // Fit the stack to the stage. The demo fits one line into an 8.4 x 2.6
-    // world cell; wrapping long lyrics keeps the tube lettering legible.
-    const gap = 0.6;
-    const maxWidth = Math.max(...laid.map((layout) => layout.width));
-    const totalHeight = laid.reduce((sum, layout) => sum + layout.height, 0) + gap * (laid.length - 1);
-    const base = Math.min((width * 0.86) / Math.max(1, maxWidth), (height * 0.58) / Math.max(0.1, totalHeight));
-    const scale = base * Math.max(0.001, fade) * (1 + 0.04 * exit);
-
-    let cursor = (height - totalHeight * scale) / 2;
-    for (const layout of laid) {
-      drawNeon(ctx, layout, {
-        scale,
-        originX: width / 2,
-        originY: cursor + (layout.height * scale) / 2,
-        radius: tube,
-        glow: bloom * fade,
-        drift,
-        time: frame.time,
-        reveal,
-        alpha: 1,
-        tilt,
-      });
-      cursor += (layout.height + gap) * scale;
-    }
-  },
-};
 
 /* ------------------------------------------------------------ title sequence */
 
@@ -716,97 +634,6 @@ const crt: LyricRenderer = {
 
 /* -------------------------------------------------------------- aurora wave */
 
-const aurora: LyricRenderer = {
-  kind: 'lyric',
-  id: 'aurora-wave',
-  name: 'Aurora Wave',
-  description:
-    'The reference four-colour aurora gradient clipped to the type, its background position flowing across and back on a 3 s loop.',
-  category: 'Neon & Light',
-  controls: [
-    { key: 'speed', label: 'Flow speed', type: 'slider', min: 0.2, max: 2, step: 0.05, default: 1, format: (v: number) => `${v.toFixed(2)}×` },
-    { key: 'glow', label: 'Bloom', type: 'slider', min: 0, max: 1, step: 0.01, default: 0.35, format: (v: number) => `${Math.round(v * 100)}%` },
-  ],
-  defaultConfig: { speed: 1, glow: 0.35 },
-  draw(frame) {
-    const prepared = prepareLine(frame, { maxWidthFraction: 0.82, maxLines: 3 });
-    if (!prepared.visible) return;
-    const { ctx, width } = frame;
-    const speed = readNumber(frame.config, 'speed', 1);
-    const glow = readNumber(frame.config, 'glow', 0.35);
-    const alpha = lineAlpha(prepared);
-    const size = prepared.layout.sizePx;
-
-    // `linear-gradient(120deg,#34d399,#38bdf8,#c084fc,#f43f5e)`, 300% size,
-    // 0% -> 100% -> 0% background-position over 3 s.
-    const palette = ['#34d399', '#38bdf8', '#c084fc', '#f43f5e'];
-    const phase = 0.5 - 0.5 * Math.cos((Math.PI * 2 * frame.time * speed) / 3);
-    const angle = (120 * Math.PI) / 180;
-    const dirX = Math.cos(angle);
-    const dirY = Math.sin(angle);
-    const span = Math.max(width * 0.5, blockWidth(frame, prepared)) * 1.7;
-    const cx = width / 2;
-    const cy = prepared.anchor;
-    const gradient = ctx.createLinearGradient(cx - dirX * span, cy - dirY * span, cx + dirX * span, cy + dirY * span);
-    const stops: { at: number; colour: string }[] = [];
-    for (let i = 0; i <= 16; i += 1) {
-      const at = (i / 16 + phase) % 1;
-      stops.push({ at, colour: palette[i % palette.length] ?? '#34d399' });
-    }
-    stops.sort((a, b) => a.at - b.at);
-    for (const stop of stops) gradient.addColorStop(Math.max(0, Math.min(1, stop.at)), stop.colour);
-
-    ctx.save();
-    ctx.globalAlpha *= alpha;
-    drawStageScrim(frame, 0.12, 0.3);
-
-    // Volumetric curtains behind the type, drawn as layered ribbons so the
-    // gradient type sits in an atmosphere rather than on a flat black stage.
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    for (let layer = 0; layer < 3; layer += 1) {
-      const colour = palette[layer + 1] ?? '#38bdf8';
-      const amplitude = frame.height * (0.055 + layer * 0.022);
-      const points = 18;
-      ctx.beginPath();
-      ctx.moveTo(0, frame.height);
-      for (let point = 0; point <= points; point += 1) {
-        const x = (point / points) * width;
-        const wave = Math.sin((point / points) * Math.PI * 2 + frame.time * (0.22 + layer * 0.05) + layer);
-        const y = prepared.anchor + wave * amplitude + (layer - 1) * frame.height * 0.03;
-        ctx.lineTo(x, y);
-      }
-      ctx.lineTo(width, frame.height * 1.1);
-      ctx.lineTo(0, frame.height * 1.1);
-      ctx.closePath();
-      const curtain = ctx.createLinearGradient(0, prepared.anchor - amplitude * 2, 0, prepared.anchor + amplitude * 3);
-      curtain.addColorStop(0, withAlpha(colour, 0));
-      curtain.addColorStop(0.5, withAlpha(colour, 0.07 + layer * 0.012));
-      curtain.addColorStop(1, withAlpha(colour, 0));
-      ctx.fillStyle = curtain;
-      ctx.fill();
-    }
-    for (let star = 0; star < 90; star += 1) {
-      const x = noise(star * 2.1 + 7) * width;
-      const y = noise(star * 4.3 + 2) * frame.height;
-      const twinkle = 0.5 + 0.5 * Math.sin(frame.time * (0.4 + noise(star) * 1.1) + star);
-      ctx.fillStyle = withAlpha('#ffffff', 0.06 + twinkle * 0.18);
-      ctx.beginPath();
-      ctx.arc(x, y, Math.max(0.4, width * (0.0005 + noise(star + 5) * 0.0008)), 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
-
-    drawAccentHalo(frame, prepared.anchor, frame.width * 0.42, palette[1] ?? '#38bdf8', 0.06);
-    if (glow > 0.01) {
-      ctx.shadowColor = withAlpha(palette[1] ?? '#38bdf8', 0.65 * glow);
-      ctx.shadowBlur = size * 0.3 * glow;
-    }
-    drawBlock(frame, prepared, { fill: gradient as unknown as string });
-    drawBlock(frame, prepared, { fill: withAlpha('#ffffff', 0.22), alpha: 0.55, offsetY: -size * 0.005 });
-    ctx.restore();
-  },
-};
 
 
 /* -------------------------------------------------------------- kinetic pop */
@@ -1184,83 +1011,18 @@ const typewriterFill: LyricRenderer = {
 
 /* ------------------------------------------------------------- velvet shadow */
 
-const velvet: LyricRenderer = {
-  kind: 'lyric',
-  id: 'velvet-shadow',
-  name: 'Velvet Shadow',
-  description:
-    'Indigo type lifted by the reference two-layer shadow: an indigo 16 px bloom and a deep black 30 px cast.',
-  category: 'Neon & Light',
-  controls: [
-    { key: 'lift', label: 'Cast distance', type: 'slider', min: 0, max: 1, step: 0.01, default: 0.6, format: (v: number) => `${Math.round(v * 100)}%` },
-    { key: 'softness', label: 'Softness', type: 'slider', min: 0, max: 1, step: 0.01, default: 0.55, format: (v: number) => `${Math.round(v * 100)}%` },
-    { key: 'colour', label: 'Velvet colour', type: 'color', default: '#818cf8' },
-  ],
-  defaultConfig: { lift: 0.6, softness: 0.55, colour: '#818cf8' },
-  draw(frame) {
-    const prepared = prepareLine(frame, { maxWidthFraction: 0.82, maxLines: 3 });
-    if (!prepared.visible) return;
-    const { ctx, time } = frame;
-    const lift = readNumber(frame.config, 'lift', 0.6);
-    const softness = readNumber(frame.config, 'softness', 0.55);
-    const colour = String(frame.config.colour ?? '#818cf8');
-    const alpha = lineAlpha(prepared);
-    const size = prepared.layout.sizePx;
-
-    ctx.save();
-    ctx.globalAlpha *= alpha;
-    drawAccentHalo(frame, prepared.anchor, frame.width * 0.46, colour, 0.08 + frame.audio.level * 0.06);
-    drawStageScrim(frame, 0.12, 0.3);
-
-    // Velvet dust: slow, low-contrast motes that give the space depth.
-    for (let i = 0; i < 48; i += 1) {
-      const seed = noise(i * 5.7 + 3);
-      const x = noise(i * 9.1 + 1) * frame.width;
-      const y = (noise(i * 3.3 + 8) * frame.height + time * (4 + seed * 8)) % frame.height;
-      const radius = Math.max(0.5, frame.width * (0.0008 + seed * 0.0016));
-      ctx.fillStyle = withAlpha(seed > 0.6 ? '#e0e7ff' : colour, 0.12 + seed * 0.22);
-      ctx.beginPath();
-      ctx.arc(x, y, radius, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    const cake = ctx.createLinearGradient(0, prepared.anchor - prepared.layout.totalHeight / 2, 0, prepared.anchor + prepared.layout.totalHeight / 2);
-    cake.addColorStop(0, '#eef2ff');
-    cake.addColorStop(0.4, colour);
-    cake.addColorStop(1, mixColour(colour, '#3730a3', 0.45));
-
-    // CSS: 0 8px 16px rgba(129,140,248,.4), 0 16px 30px rgba(0,0,0,.8)
-    ctx.shadowColor = 'rgba(0,0,0,0.8)';
-    ctx.shadowBlur = size * 0.65 * (0.4 + softness);
-    ctx.shadowOffsetY = size * 0.45 * lift;
-    drawBlock(frame, prepared, { fill: colour });
-    ctx.shadowColor = 'rgba(129,140,248,0.4)';
-    ctx.shadowBlur = size * 0.35 * (0.4 + softness);
-    ctx.shadowOffsetY = size * 0.22 * lift;
-    drawBlock(frame, prepared, { fill: colour });
-    ctx.shadowColor = 'transparent';
-    ctx.shadowBlur = 0;
-    ctx.shadowOffsetY = 0;
-    drawBlock(frame, prepared, { fill: cake as unknown as string });
-    drawBlock(frame, prepared, { fill: withAlpha('#ffffff', 0.24), alpha: 0.6, offsetY: -size * 0.005 });
-    ctx.restore();
-  },
-};
 
 
 import { insomnyacs, verdia } from './kineticType';
 export const SIGNATURE_EFFECTS: LyricRenderer[] = [
   freehand,
-  neon,
   titleSequence,
   verdia,
   insomnyacs,
   liquidInk,
   cyberHud,
   crt,
-  aurora,
   kineticPop,
   typewriter,
   typewriterFill,
-  velvet,
 ];
