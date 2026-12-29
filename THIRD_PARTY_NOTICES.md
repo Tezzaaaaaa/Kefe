@@ -53,6 +53,12 @@ and Tailwind.
 
 ## Fonts
 
+Geist, Absans, Archivo Narrow, Bagnard, Bagnard Sans, Trispace, Mattone, Reglo, Spectral, Poetsen One, Aleo, Bitter, Redressed, Grand Hotel, Oranienbaum, Norwester are bundled at build time from `@fontsource/*` packages; each package carries its licence
+(SIL OFL 1.1; Redressed is Apache 2.0).
+
+Satoshi, Clash Display, Cabinet Grotesk, Chillax, Ranade are requested from **Fontshare** at runtime under the ITF Free Font Licence; no files are
+redistributed here.
+
 Typefaces are requested from **Google Fonts** at runtime; font files are not redistributed in this
 repository. Each family keeps its upstream licence (generally the SIL Open Font License 1.1, with
 some Apache-2.0 families such as Caveat Brush and Permanent Marker). Offline, the app falls back to
