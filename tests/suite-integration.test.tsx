@@ -65,8 +65,8 @@ describe('ported effect and visualiser suites', () => {
     expect(new Set(visualisers.map((visualiser) => visualiser.id)).size).toBe(visualisers.length);
 
     // The catalogue now includes the expanded imported and native treatment set.
-    expect(effects).toHaveLength(157);
-    expect(effects[0]?.id).toBe('brat');
+    expect(effects).toHaveLength(202);
+    expect(effects[0]?.id).toBe('y2k-netwrkz');
     expect(effects[0]?.category).toBe('Typography');
     expect(effects.some((effect) => effect.id === 'void' || effect.id === 'script')).toBe(false);
     expect(effects.find((effect) => effect.id === 'crossfade')?.category).toBe('LyricFX');

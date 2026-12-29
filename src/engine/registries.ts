@@ -62,7 +62,10 @@ export function listVisualisers(): VisualiserRenderer[] {
 }
 
 export function defaultLyricEffect(): LyricRenderer {
-  const first = listLyricEffects()[0];
+  // Brat stays the out-of-the-box treatment for new projects even though the
+  // catalogue leads with the converted studio treatments.
+  const visible = listLyricEffects();
+  const first = visible.find((effect) => effect.id === 'brat') ?? visible[0];
   if (!first) throw new Error('No lyric effects are registered.');
   return first;
 }

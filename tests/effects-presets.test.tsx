@@ -43,7 +43,7 @@ describe('treatments and type presets', () => {
     expect(await screen.findByText('Scrawl preset')).toBeInTheDocument();
     expect(screen.queryByText(/No presets saved yet/i)).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('radio', { name: /^Brat/ }));
+    await user.click(screen.getByRole('radio', { name: /^Brat(?! Soft)/ }));
     await screen.findByText('Brat settings');
     await user.click(screen.getByRole('button', { name: 'Apply preset Scrawl preset' }));
     expect(await screen.findByText('Scrawl settings')).toBeInTheDocument();
@@ -129,7 +129,7 @@ describe('treatments and type presets', () => {
 
   it('resets a treatment to its documented defaults', async () => {
     const { user } = await openEffectsStep();
-    await user.click(screen.getByRole('radio', { name: /^Brat/ }));
+    await user.click(screen.getByRole('radio', { name: /^Brat(?! Soft)/ }));
     const speed = await screen.findByRole('slider', { name: /speed/i });
     expect(Number(speed.getAttribute('aria-valuenow'))).toBe(1);
     fireEvent.keyDown(speed, { key: 'ArrowRight' });
