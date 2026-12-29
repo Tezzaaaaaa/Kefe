@@ -103,10 +103,10 @@ const DEFS: Def[] = [
     fontStack: '"Orbitron", "Syncopate", "Oxanium", sans-serif',
     draw(g, e) {
       const { unit, t, kick, energy, upper, sub, ink, sticker, useSticker } = e;
-      drawWireSphere(g, -unit * 0.28, -unit * 0.01, unit * (0.145 + kick * 0.01), t * (0.9 + energy * 1.4), 0.25, ink, sticker, unit * 0.009, [-0.6, -0.3, 0, 0.3, 0.6], 8, useSticker);
-      const fs = fitFontSize(g, upper, unit * 0.56, '900', '', '"Orbitron", "Syncopate", sans-serif', unit * 0.135, unit * 0.044);
-      drawStickerText(g, upper, unit * 0.08, -unit * 0.025, resolveFont('900', '', fs, '"Orbitron", "Syncopate", sans-serif'), sticker, ink, sticker, unit * 0.056, 0, true);
-      g.save(); g.translate(unit * 0.08, unit * 0.105);
+      drawWireSphere(g, -unit * 0.355, -unit * 0.005, unit * (0.132 + kick * 0.008), t * (0.9 + energy * 1.4), 0.25, ink, sticker, unit * 0.008, [-0.6, -0.3, 0, 0.3, 0.6], 8, useSticker);
+      const fs = fitFontSize(g, upper, unit * 0.62, '900', '', '"Orbitron", "Syncopate", sans-serif', unit * 0.135, unit * 0.044);
+      drawStickerText(g, upper, unit * 0.105, -unit * 0.025, resolveFont('900', '', fs, '"Orbitron", "Syncopate", sans-serif'), sticker, ink, sticker, unit * 0.056, unit * 0.012, useSticker);
+      g.save(); g.translate(unit * 0.105, unit * 0.105);
       drawRoundRectPath(g, -unit * 0.19, -unit * 0.038, unit * 0.38, unit * 0.076, unit * 0.038);
       g.fillStyle = ink; g.fill();
       if (useSticker) { g.strokeStyle = sticker; g.lineWidth = unit * 0.014; g.stroke(); }
@@ -124,16 +124,16 @@ const DEFS: Def[] = [
       const { unit, t, kick, energy, upper, ink, sticker, useSticker } = e;
       const r = unit * (0.205 + kick * 0.014);
       g.save(); g.rotate(-0.34);
-      drawTaperedArc(g, r * 1.72, r * 0.45, Math.PI, Math.PI * 2, unit * 0.042, 30, ink, useSticker ? sticker : null, unit * 0.022);
+      drawTaperedArc(g, r * 1.62, r * 0.43, Math.PI, Math.PI * 2, unit * 0.034, 36, ink, useSticker ? sticker : null, unit * 0.018);
       g.restore();
       drawWireSphere(g, 0, 0, r, t * (0.78 + energy * 1.5), 0.36, ink, sticker, unit * 0.0082, [-0.66, -0.42, -0.16, 0.10, 0.36, 0.62], 8, useSticker);
       g.save(); g.rotate(-0.34);
-      drawTaperedArc(g, r * 1.72, r * 0.45, 0, Math.PI, unit * 0.044, 30, ink, useSticker ? sticker : null, unit * 0.022);
+      drawTaperedArc(g, r * 1.62, r * 0.43, 0, Math.PI, unit * 0.036, 36, ink, useSticker ? sticker : null, unit * 0.018);
       const oa = t * 1.05 * (1 + energy * 0.75);
-      drawSparkle4(g, Math.cos(oa) * r * 1.72, Math.sin(oa) * r * 0.45, unit * (0.044 + kick * 0.014), t * 0.7, sticker, ink, unit * 0.012);
+      drawSparkle4(g, Math.cos(oa) * r * 1.62, Math.sin(oa) * r * 0.43, unit * (0.044 + kick * 0.014), t * 0.7, sticker, ink, unit * 0.012);
       g.restore();
       const fs = fitFontSize(g, upper, unit * 0.72, '900', '', '"Orbitron", "Zen Dots", sans-serif', unit * 0.148, unit * 0.046);
-      drawStickerText(g, upper, 0, unit * 0.008, resolveFont('900', '', fs, '"Orbitron", "Zen Dots", sans-serif'), sticker, ink, sticker, unit * 0.068, 0, true);
+      drawStickerText(g, upper, 0, unit * 0.008, resolveFont('900', '', fs, '"Orbitron", "Zen Dots", sans-serif'), sticker, ink, sticker, unit * 0.068, unit * 0.012, useSticker);
       drawSparkle4(g, -r * 0.68, -r * 0.92, unit * 0.040, t * 0.4, sticker, ink, unit * 0.012);
       drawSparkle4(g, r * 0.70, r * 0.92, unit * 0.036, -t * 0.5, sticker, ink, unit * 0.010);
     },
