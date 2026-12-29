@@ -78,23 +78,42 @@ const DEFS: Def[] = [
     },
   },
   {
-    srcId: 'redline', name: 'REDLINE', num: '09', defaultSub: 'REDLINE',
+    srcId: 'redline', name: 'REDLINE', num: '09', defaultSub: 'RACING DIVISION',
     fontStack: '"Orbitron", "Oxanium", sans-serif',
     draw(g, e) {
       const { unit, t, kick, upper, ink, sticker, useSticker } = e;
-      const rx = unit * (0.44 + kick * 0.015); const ry = unit * 0.115;
-      const ang = -0.26 + Math.sin(t * 1.15) * 0.035;
-      g.save(); g.rotate(ang);
-      drawTaperedArc(g, rx, ry, Math.PI * 0.96, Math.PI * 2.04, unit * 0.048, 32, ink, useSticker ? sticker : null, unit * 0.018);
+      const red = '#ed2638'; const dark = '#101116';
+      const width = unit * 0.88; const height = unit * 0.30;
+      g.save(); g.rotate(-0.10 + Math.sin(t * 1.1) * 0.012);
+      // Twin aerodynamic rails frame the wordmark without crossing the letters.
+      for (const side of [-1, 1]) {
+        const y = side * height * 0.48;
+        g.beginPath(); g.moveTo(-width * 0.50, y + side * unit * 0.018);
+        g.lineTo(-width * 0.22, y); g.lineTo(width * 0.48, y - side * unit * 0.012);
+        g.lineWidth = unit * (0.012 + kick * 0.004); g.strokeStyle = red; g.stroke();
+        g.beginPath(); g.moveTo(-width * 0.48, y + side * unit * 0.032);
+        g.lineTo(-width * 0.31, y + side * unit * 0.032);
+        g.lineWidth = unit * 0.004; g.strokeStyle = ink; g.stroke();
+      }
+      // Rear speed slashes.
+      for (let i = 0; i < 5; i++) {
+        const x = -width * 0.48 + i * unit * 0.026;
+        g.beginPath(); g.moveTo(x, -height * 0.22); g.lineTo(x - unit * 0.055, height * 0.22);
+        g.strokeStyle = i < 2 ? red : sticker; g.lineWidth = unit * (0.004 + kick * 0.002); g.stroke();
+      }
+      const fam = '"Orbitron", "Oxanium", sans-serif';
+      const fs = fitFontSize(g, upper, width * 0.82, '900', 'italic', fam, unit * 0.174, unit * 0.052);
+      const font = resolveFont('900', 'italic', fs, fam);
+      g.save(); g.transform(1, -0.045, -0.18, 1, 0, 0);
+      g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'bevel';
+      g.shadowColor = 'rgba(237,38,56,0.38)'; g.shadowBlur = unit * (0.018 + kick * 0.018);
+      g.strokeStyle = dark; g.lineWidth = unit * 0.042; g.strokeText(upper, 0, 0);
+      if (useSticker) { g.strokeStyle = sticker; g.lineWidth = unit * 0.022; g.strokeText(upper, 0, 0); }
+      g.fillStyle = red; g.fillText(upper, 0, 0);
+      g.shadowBlur = 0; g.strokeStyle = '#ffffff'; g.lineWidth = unit * 0.003; g.strokeText(upper, 0, -unit * 0.002);
       g.restore();
-      g.save(); g.transform(1, -0.055, -0.15, 1, 0, 0);
-      const fs = fitFontSize(g, upper, unit * 0.70, '900', 'italic', '"Orbitron", "Oxanium", sans-serif', unit * 0.16, unit * 0.05);
-      drawStickerText(g, upper, 0, 0, resolveFont('900', 'italic', fs, '"Orbitron", "Oxanium", sans-serif'), ink, ink, sticker, unit * 0.064, unit * 0.046, useSticker);
-      g.restore();
-      g.save(); g.rotate(ang);
-      drawTaperedArc(g, rx * 1.01, ry * 1.02, -0.04, Math.PI + 0.04, unit * 0.052, 32, ink, useSticker ? sticker : null, unit * 0.020);
-      drawSparkle4(g, -rx * 0.78, -unit * 0.075, unit * (0.044 + kick * 0.014), t * 0.4, ink, useSticker ? sticker : null, unit * 0.012);
-      drawSparkle4(g, rx * 0.80, unit * 0.055, unit * (0.034 + kick * 0.012), -t * 0.6, sticker, ink, unit * 0.012);
+      g.fillStyle = ink; g.font = resolveFont('800', '', unit * 0.027, '"Oxanium", sans-serif');
+      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('RACING DIVISION  /  09', 0, height * 0.78);
       g.restore();
     },
   },
@@ -103,39 +122,78 @@ const DEFS: Def[] = [
     fontStack: '"Orbitron", "Syncopate", "Oxanium", sans-serif',
     draw(g, e) {
       const { unit, t, kick, energy, upper, sub, ink, sticker, useSticker } = e;
-      drawWireSphere(g, -unit * 0.355, -unit * 0.005, unit * (0.132 + kick * 0.008), t * (0.9 + energy * 1.4), 0.25, ink, sticker, unit * 0.008, [-0.6, -0.3, 0, 0.3, 0.6], 8, useSticker);
-      const fs = fitFontSize(g, upper, unit * 0.62, '900', '', '"Orbitron", "Syncopate", sans-serif', unit * 0.135, unit * 0.044);
-      drawStickerText(g, upper, unit * 0.105, -unit * 0.025, resolveFont('900', '', fs, '"Orbitron", "Syncopate", sans-serif'), sticker, ink, sticker, unit * 0.056, unit * 0.012, useSticker);
-      g.save(); g.translate(unit * 0.105, unit * 0.105);
-      drawRoundRectPath(g, -unit * 0.19, -unit * 0.038, unit * 0.38, unit * 0.076, unit * 0.038);
-      g.fillStyle = ink; g.fill();
-      if (useSticker) { g.strokeStyle = sticker; g.lineWidth = unit * 0.014; g.stroke(); }
-      const subTxt = sub.toUpperCase();
-      const sfs = fitFontSize(g, subTxt, unit * 0.30, '800', '', '"Oxanium", sans-serif', unit * 0.036, unit * 0.018);
-      g.font = resolveFont('800', '', sfs, '"Oxanium", sans-serif');
-      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = sticker; g.fillText(subTxt, 0, 0);
+      const cx = -unit * 0.315; const cy = 0;
+      const r = unit * (0.142 + kick * 0.006);
+      // Mirror-ball sphere, with a restrained spectrum of reflected light.
+      g.save(); g.translate(cx, cy);
+      const halo = g.createRadialGradient(-r * 0.25, -r * 0.35, r * 0.04, 0, 0, r * 1.8);
+      halo.addColorStop(0, 'rgba(255,255,255,0.34)'); halo.addColorStop(0.42, 'rgba(104,85,180,0.14)'); halo.addColorStop(1, 'rgba(104,85,180,0)');
+      g.fillStyle = halo; g.beginPath(); g.arc(0, 0, r * 1.8, 0, Math.PI * 2); g.fill();
+      drawWireSphere(g, 0, 0, r, t * (0.72 + energy), 0.28, '#22202d', '#e8e5ef', unit * 0.007, [-0.68,-0.38,0,0.38,0.68], 10, false);
+      g.beginPath(); g.arc(0, 0, r * 1.10, 0, Math.PI * 2);
+      g.strokeStyle = '#b6a4ff'; g.lineWidth = unit * 0.006; g.stroke();
+      for (let i = 0; i < 4; i++) {
+        const a = t * 0.32 + i * Math.PI / 2;
+        g.beginPath(); g.moveTo(Math.cos(a) * r * 1.16, Math.sin(a) * r * 1.16);
+        g.lineTo(Math.cos(a) * r * 1.42, Math.sin(a) * r * 1.42);
+        g.strokeStyle = ['#ff5bd6','#5ee7ff','#ffe17a','#b69aff'][i];
+        g.lineWidth = unit * 0.009; g.stroke();
+      }
+      g.restore();
+      const tx = unit * 0.13;
+      const fam = '"Orbitron", "Syncopate", sans-serif';
+      const fs = fitFontSize(g, upper, unit * 0.60, '900', '', fam, unit * 0.126, unit * 0.040);
+      g.save(); g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = resolveFont('900', '', fs, fam);
+      g.shadowColor = 'rgba(170,125,255,0.55)'; g.shadowBlur = unit * (0.018 + kick * 0.02);
+      g.lineJoin = 'round'; g.strokeStyle = ink; g.lineWidth = unit * 0.038; g.strokeText(upper, tx, -unit * 0.025);
+      if (useSticker) { g.strokeStyle = sticker; g.lineWidth = unit * 0.018; g.strokeText(upper, tx, -unit * 0.025); }
+      const grad = g.createLinearGradient(tx, -unit * 0.13, tx, unit * 0.08);
+      grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.42, '#e6d8ff'); grad.addColorStop(1, '#8d79cf');
+      g.fillStyle = grad; g.fillText(upper, tx, -unit * 0.025);
+      g.shadowBlur = 0;
+      const label = (sub || 'STUDIOS').toUpperCase();
+      g.font = resolveFont('800', '', unit * 0.034, '"Oxanium", sans-serif');
+      const labelW = Math.min(unit * 0.56, g.measureText(label).width + unit * 0.07);
+      drawRoundRectPath(g, tx, unit * 0.075, labelW, unit * 0.072, unit * 0.012);
+      g.fillStyle = '#171521'; g.fill(); g.strokeStyle = '#9b83e8'; g.lineWidth = unit * 0.004; g.stroke();
+      g.fillStyle = '#f2eaff'; g.textAlign = 'center'; g.fillText(label, tx + labelW / 2, unit * 0.111);
       g.restore();
     },
   },
   {
-    srcId: 'csp-globe', name: 'CSP Globe', num: '33', defaultSub: 'CSP',
+    srcId: 'csp-globe', name: 'CSP Globe', num: '33', defaultSub: 'GLOBAL NETWORK',
     fontStack: '"Orbitron", "Zen Dots", sans-serif',
     draw(g, e) {
       const { unit, t, kick, energy, upper, ink, sticker, useSticker } = e;
-      const r = unit * (0.205 + kick * 0.014);
-      g.save(); g.rotate(-0.34);
-      drawTaperedArc(g, r * 1.62, r * 0.43, Math.PI, Math.PI * 2, unit * 0.034, 36, ink, useSticker ? sticker : null, unit * 0.018);
+      const r = unit * (0.19 + kick * 0.008);
+      const gx = unit * 0.29;
+      // Globe sits clear of the wordmark; orbital paths read as a single connected system.
+      g.save(); g.translate(gx, -unit * 0.005);
+      const glow = g.createRadialGradient(-r * 0.25, -r * 0.32, r * 0.06, 0, 0, r * 1.65);
+      glow.addColorStop(0, 'rgba(75,205,255,0.28)'); glow.addColorStop(1, 'rgba(75,205,255,0)');
+      g.fillStyle = glow; g.beginPath(); g.arc(0, 0, r * 1.65, 0, Math.PI * 2); g.fill();
+      drawWireSphere(g, 0, 0, r, t * (0.46 + energy * 0.8), 0.42, '#142d43', '#d9f5ff', unit * 0.0075, [-0.72,-0.48,-0.22,0.04,0.30,0.56,0.78], 9, false);
+      g.save(); g.rotate(-0.32);
+      g.beginPath(); g.ellipse(0, 0, r * 1.72, r * 0.55, 0, 0, Math.PI * 2);
+      g.strokeStyle = '#48d8ff'; g.lineWidth = unit * 0.009; g.stroke();
+      g.beginPath(); g.ellipse(0, 0, r * 1.72, r * 0.55, 0, Math.PI * 0.12, Math.PI * 0.88);
+      g.strokeStyle = 'rgba(255,255,255,0.72)'; g.lineWidth = unit * 0.004; g.stroke();
+      const a = t * 0.82;
+      g.beginPath(); g.arc(Math.cos(a) * r * 1.72, Math.sin(a) * r * 0.55, unit * (0.014 + kick * 0.004), 0, Math.PI * 2);
+      g.fillStyle = '#ffffff'; g.fill();
+      g.restore(); g.restore();
+      const tx = -unit * 0.38;
+      const fam = '"Orbitron", "Zen Dots", sans-serif';
+      const fs = fitFontSize(g, upper, unit * 0.52, '900', '', fam, unit * 0.112, unit * 0.038);
+      g.save(); g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = resolveFont('900', '', fs, fam);
+      g.lineJoin = 'round'; g.strokeStyle = ink; g.lineWidth = unit * 0.034; g.strokeText(upper, tx, -unit * 0.025);
+      if (useSticker) { g.strokeStyle = sticker; g.lineWidth = unit * 0.015; g.strokeText(upper, tx, -unit * 0.025); }
+      const grad = g.createLinearGradient(tx, -unit * 0.12, tx, unit * 0.07);
+      grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.48, '#8feaff'); grad.addColorStop(1, '#2989bb');
+      g.fillStyle = grad; g.fillText(upper, tx, -unit * 0.025);
+      g.font = resolveFont('700', '', unit * 0.028, '"Orbitron", sans-serif');
+      g.fillStyle = '#5dcff2'; g.fillText('C S P  /  GLOBAL NETWORK', tx, unit * 0.095);
       g.restore();
-      drawWireSphere(g, 0, 0, r, t * (0.78 + energy * 1.5), 0.36, ink, sticker, unit * 0.0082, [-0.66, -0.42, -0.16, 0.10, 0.36, 0.62], 8, useSticker);
-      g.save(); g.rotate(-0.34);
-      drawTaperedArc(g, r * 1.62, r * 0.43, 0, Math.PI, unit * 0.036, 36, ink, useSticker ? sticker : null, unit * 0.018);
-      const oa = t * 1.05 * (1 + energy * 0.75);
-      drawSparkle4(g, Math.cos(oa) * r * 1.62, Math.sin(oa) * r * 0.43, unit * (0.044 + kick * 0.014), t * 0.7, sticker, ink, unit * 0.012);
-      g.restore();
-      const fs = fitFontSize(g, upper, unit * 0.72, '900', '', '"Orbitron", "Zen Dots", sans-serif', unit * 0.148, unit * 0.046);
-      drawStickerText(g, upper, 0, unit * 0.008, resolveFont('900', '', fs, '"Orbitron", "Zen Dots", sans-serif'), sticker, ink, sticker, unit * 0.068, unit * 0.012, useSticker);
-      drawSparkle4(g, -r * 0.68, -r * 0.92, unit * 0.040, t * 0.4, sticker, ink, unit * 0.012);
-      drawSparkle4(g, r * 0.70, r * 0.92, unit * 0.036, -t * 0.5, sticker, ink, unit * 0.010);
     },
   },
   {
@@ -245,43 +303,47 @@ const DEFS: Def[] = [
     fontStack: '"Unbounded", "Syne", "Orbitron", sans-serif',
     draw(g, e) {
       const { unit, t, kick, upper, backdrop } = e;
-      const mw = 360; const mh = 200; const mUnit = mh;
-      const fam = '"Unbounded", "Syne", "Orbitron", sans-serif';
-      const field = getCachedNormalField(`acid-v2|${upper}`, mw, mh, (mg, w, h) => {
-        const fs = fitFontSize(mg, upper, w * 0.76, '900', '', fam, mUnit * 0.42, mUnit * 0.15);
+      const mw = 480; const mh = 220; const fam = '"Unbounded", "Syne", sans-serif';
+      const field = getCachedNormalField(`acid-v3|${upper}`, mw, mh, (mg, w, h) => {
+        const fs = fitFontSize(mg, upper, w * 0.82, '900', '', fam, h * 0.55, h * 0.18);
         mg.font = resolveFont('900', '', fs, fam); mg.lineJoin = 'round'; mg.lineCap = 'round';
-        const tw = mg.measureText(upper).width + fs * 0.04 * Math.max(0, upper.length - 1);
-        drawTrackedLocal(mg, upper, w / 2, h * 0.39, fs * 0.04, '#fff', null, 0);
-        const count = Math.max(5, Math.min(8, upper.length + 2));
+        const tw = mg.measureText(upper).width;
+        drawTrackedLocal(mg, upper, w / 2, h * 0.40, fs * 0.012, '#fff', null, 0);
+        const count = Math.max(5, Math.min(9, Math.ceil(upper.length * 0.72)));
         for (let i = 0; i < count; i++) {
-          const frac = (i + 0.5) / count - 0.5;
-          const bx = w / 2 + frac * tw * 0.86;
-          const len = 18 + ((i * 29) % 6) * 8.0;
-          const rTop = 5.5 + ((i * 13) % 3) * 1.4;
-          const rBot = 6.2 + ((i * 17) % 3) * 1.8;
-          mg.fillStyle = '#fff'; mg.beginPath();
-          mg.moveTo(bx - rTop, h * 0.49); mg.lineTo(bx + rTop, h * 0.49);
-          mg.lineTo(bx + rBot * 0.55, h * 0.49 + len); mg.lineTo(bx - rBot * 0.55, h * 0.49 + len);
-          mg.closePath(); mg.fill();
-          mg.beginPath(); mg.arc(bx, h * 0.49 + len, rBot, 0, Math.PI * 2); mg.fill();
+          const x = w / 2 - tw * 0.43 + (tw * 0.86 * i) / Math.max(1, count - 1);
+          const len = 22 + ((i * 17) % 5) * 10;
+          const rad = 6 + (i % 3) * 2;
+          mg.beginPath(); mg.moveTo(x - rad, h * 0.51); mg.lineTo(x + rad, h * 0.51);
+          mg.lineTo(x + rad * 0.62, h * 0.51 + len); mg.quadraticCurveTo(x, h * 0.51 + len + rad * 1.4, x - rad * 0.62, h * 0.51 + len);
+          mg.closePath(); mg.fillStyle = '#fff'; mg.fill();
         }
-      }, { metaballChoke: true, radii: [1, 3, 6, 12], weights: [0.28, 0.32, 0.24, 0.16], bumpScale: 14.5, domePow: 0.82 });
-      const drawW = unit * 0.96; const drawH = drawW * (mh / mw);
+      }, { metaballChoke: true, radii: [1, 3, 6, 12], weights: [0.28, 0.32, 0.24, 0.16], bumpScale: 15.5, domePow: 0.78 });
+      const drawW = unit * 0.94; const drawH = drawW * (mh / mw);
       g.save();
       if (backdrop !== 'black') {
-        const halo = g.createRadialGradient(0, 0, unit * 0.08, 0, 0, unit * 0.46);
-        halo.addColorStop(0, 'rgba(18, 20, 28, 0.36)'); halo.addColorStop(1, 'rgba(18, 20, 28, 0)');
-        g.fillStyle = halo; g.beginPath(); g.arc(0, 0, unit * 0.46, 0, Math.PI * 2); g.fill();
+        const halo = g.createRadialGradient(0, 0, unit * 0.06, 0, 0, unit * 0.52);
+        halo.addColorStop(0, 'rgba(22,255,112,0.14)'); halo.addColorStop(1, 'rgba(22,255,112,0)');
+        g.fillStyle = halo; g.beginPath(); g.arc(0, 0, unit * 0.52, 0, Math.PI * 2); g.fill();
       }
-      const shaded = field ? shadeAcidChromeField(field, t, kick, true) : null;
-      if (shaded) g.drawImage(shaded, -drawW / 2, -drawH * 0.45, drawW, drawH);
+      const shaded = field ? shadeAcidChromeField(field, t, kick, true, 15.5) : null;
+      if (shaded) g.drawImage(shaded, -drawW / 2, -drawH * 0.48, drawW, drawH);
       else {
-        const fs = fitFontSize(g, upper, drawW * 0.76, '900', '', fam, unit * 0.18, unit * 0.05);
-        g.font = resolveFont('900', '', fs, fam); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#8fb8e8'; g.fillText(upper, 0, 0);
+        const fs = fitFontSize(g, upper, drawW * 0.78, '900', '', fam, unit * 0.20, unit * 0.055);
+        g.font = resolveFont('900', '', fs, fam); g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillStyle = '#b8ff38'; g.fillText(upper, 0, 0);
       }
-      const tw = 0.75 + 0.35 * Math.sin(t * 3.4) + kick * 0.45;
-      drawSparkle4(g, -unit * 0.28, -unit * 0.11, unit * 0.042 * tw, t * 0.3, '#ffffff', '#1e7bff', unit * 0.008);
-      drawSparkle4(g, unit * 0.26, unit * 0.14, unit * 0.036 * tw, -t * 0.35, '#fff5cc', '#ff8c00', unit * 0.008);
+      // Acid-green edge droplets and small liquid glints.
+      for (let i = 0; i < 5; i++) {
+        const x = (i - 2) * unit * 0.13;
+        const pulse = 0.5 + 0.5 * Math.sin(t * 1.3 + i * 1.7);
+        const y = drawH * 0.39 + pulse * unit * 0.025;
+        g.beginPath(); g.ellipse(x, y, unit * 0.009, unit * (0.018 + pulse * 0.014), 0, 0, Math.PI * 2);
+        g.fillStyle = '#b8ff38'; g.fill();
+      }
+      const glint = 0.7 + kick * 0.3;
+      drawSparkle4(g, -unit * 0.34, -unit * 0.12, unit * 0.032 * glint, t * 0.25, '#ffffff', '#b8ff38', unit * 0.006);
+      drawSparkle4(g, unit * 0.34, unit * 0.12, unit * 0.026 * glint, -t * 0.3, '#ffffff', '#b8ff38', unit * 0.006);
       g.restore();
     },
   },
@@ -540,7 +602,19 @@ const DEFS: Def[] = [
     srcId: 'jonda-metal', name: 'Jonda Metal', num: '46', defaultSub: 'METAL',
     fontStack: '"Cinzel", "Playfair Display", Georgia, serif',
     draw(g, e) {
-      drawMetalFlaredWord(g, e.upper, e.unit, e.useSticker, e.invert);
+      const { unit, t, kick, upper, useSticker, invert } = e;
+      drawMetalFlaredWord(g, upper, unit, useSticker, invert);
+      // Fine engraved hairlines and a moving steel glint make the mark read as metal.
+      const span = unit * 0.72;
+      g.save(); g.globalAlpha = 0.68;
+      g.strokeStyle = invert ? '#f2f4fa' : '#aeb8c8'; g.lineWidth = unit * 0.003;
+      g.beginPath(); g.moveTo(-span / 2, unit * 0.245); g.lineTo(span / 2, unit * 0.245); g.stroke();
+      const x = -span / 2 + ((t * 0.22 + kick * 0.06) % 1) * span;
+      const shine = g.createLinearGradient(x - unit * 0.045, 0, x + unit * 0.045, 0);
+      shine.addColorStop(0, 'rgba(255,255,255,0)'); shine.addColorStop(0.5, 'rgba(255,255,255,0.9)'); shine.addColorStop(1, 'rgba(255,255,255,0)');
+      g.strokeStyle = shine; g.lineWidth = unit * 0.008;
+      g.beginPath(); g.moveTo(x - unit * 0.04, unit * 0.24); g.lineTo(x + unit * 0.04, unit * 0.24); g.stroke();
+      g.restore();
     },
   },
   {

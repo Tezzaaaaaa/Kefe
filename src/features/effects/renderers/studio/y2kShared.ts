@@ -228,57 +228,54 @@ export function drawStickerText(g: C, text: string, x: number, y: number, fontSt
 
 /** Metallica-style flared dagger wordmark (Jonda Metal). */
 export function drawMetalFlaredWord(g: C, rawText: string, unit: number, useSticker: boolean, invertInk: boolean): void {
-  const txt = (rawText || 'KEFE').toUpperCase().slice(0, 10);
-  const n = Math.max(1, txt.length);
-  const fg = invertInk ? '#0d0d10' : '#ffffff';
-  const ink = invertInk ? '#ffffff' : '#0d0d10';
-  const totalW = unit * Math.min(0.76, 0.22 + n * 0.13);
-  const cellW = totalW / n;
-  const baseH = unit * 0.20; const flareDrop = unit * 0.135; const flareSpread = unit * 0.082;
+  const txt = (rawText || 'KEFE').toUpperCase().slice(0, 14);
   const fam = '"Cinzel", "Playfair Display", Georgia, serif';
-  const baseFs = fitFontSize(g, txt, totalW * 1.05, '900', '', fam, unit * 0.215, unit * 0.075);
-  const leftX = -totalW / 2 + cellW * 0.34; const rightX = totalW / 2 - cellW * 0.34;
-  const drawPass = (mode: 'stroke' | 'fill', col: string, lw: number, ox: number, oy: number) => {
-    g.save(); g.translate(ox, oy); g.lineJoin = 'round'; g.lineCap = 'round'; g.miterLimit = 2;
-    const wings = (pathFn: (begin: () => void) => void) => { pathFn(() => {}); };
-    void wings;
-    const poly = (pts: Array<[number, number]>) => {
-      g.beginPath(); g.moveTo(pts[0]![0], pts[0]![1]);
-      for (let i = 1; i < pts.length; i++) g.lineTo(pts[i]![0], pts[i]![1]);
-      g.closePath();
-      if (mode === 'stroke') { g.strokeStyle = col; g.lineWidth = lw; g.stroke(); } else { g.fillStyle = col; g.fill(); }
-    };
-    poly([[leftX + cellW * 0.06, -baseH * 0.44], [leftX - flareSpread * 1.15, baseH * 0.34 + flareDrop], [leftX - flareSpread * 0.28, baseH * 0.34 + flareDrop * 0.62], [leftX + cellW * 0.24, -baseH * 0.14], [leftX + cellW * 0.14, -baseH * 0.44]]);
-    poly([[rightX - cellW * 0.06, -baseH * 0.44], [rightX + flareSpread * 1.15, baseH * 0.34 + flareDrop], [rightX + flareSpread * 0.28, baseH * 0.34 + flareDrop * 0.62], [rightX - cellW * 0.24, -baseH * 0.14], [rightX - cellW * 0.14, -baseH * 0.44]]);
-    poly([[leftX - cellW * 0.04, -baseH * 0.34], [leftX + cellW * 0.22, -baseH * 0.54], [leftX + cellW * 0.30, -baseH * 0.34]]);
-    poly([[rightX + cellW * 0.04, -baseH * 0.34], [rightX - cellW * 0.22, -baseH * 0.54], [rightX - cellW * 0.30, -baseH * 0.34]]);
-    for (let i = 0; i < n; i++) {
-      const ch = txt[i]!;
-      const cx = -totalW / 2 + cellW * (i + 0.5);
-      const norm = n > 1 ? (i / (n - 1)) * 2 - 1 : 0;
-      const archY = -(1 - norm * norm) * unit * 0.022;
-      g.save(); g.translate(cx, archY);
-      const isEdge = i === 0 || (i === n - 1 && n > 1);
-      g.font = resolveFont('900', '', baseFs * (isEdge ? 1.12 : 0.92), fam);
-      g.textAlign = 'center'; g.textBaseline = 'middle';
-      if (isEdge) g.transform(1, 0, i === 0 ? -0.14 : 0.14, 1.06, 0, 0); else g.scale(0.95, 0.92);
-      if (mode === 'stroke') { g.strokeStyle = col; g.lineWidth = lw; g.strokeText(ch, 0, 0); }
-      else { g.fillStyle = col; g.fillText(ch, 0, 0); }
-      g.restore();
-    }
-    g.restore();
-  };
-  for (let s = 6; s >= 1; s--) {
-    drawPass('stroke', ink, unit * 0.048, s * unit * 0.0042, s * unit * 0.0052);
-    drawPass('fill', ink, 0, s * unit * 0.0042, s * unit * 0.0052);
+  const fg = invertInk ? '#11131a' : '#f4f6fb';
+  const shadow = invertInk ? '#f4f6fb' : '#11131a';
+  const steel = invertInk ? '#596273' : '#aebbd0';
+  const width = unit * 0.82;
+  const fs = fitFontSize(g, txt, width, '900', '', fam, unit * 0.235, unit * 0.062);
+  const font = resolveFont('900', '', fs, fam);
+  g.save();
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = font;
+  g.lineJoin = 'bevel'; g.lineCap = 'square'; g.miterLimit = 2;
+  // Symmetric blade-like serifs and a restrained six-step forged extrusion.
+  for (let i = 7; i >= 1; i--) {
+    g.strokeStyle = shadow; g.lineWidth = unit * 0.038;
+    g.strokeText(txt, i * unit * 0.0032, i * unit * 0.005);
+    g.fillStyle = shadow; g.fillText(txt, i * unit * 0.0032, i * unit * 0.005);
   }
-  drawPass('stroke', ink, unit * (useSticker ? 0.056 : 0.036), 0, 0);
-  drawPass('fill', fg, 0, 0, 0);
-  g.save(); g.strokeStyle = ink; g.lineWidth = unit * 0.008; g.lineCap = 'round';
+  g.strokeStyle = shadow; g.lineWidth = unit * (useSticker ? 0.052 : 0.034);
+  g.strokeText(txt, 0, 0);
+  const face = g.createLinearGradient(0, -fs * 0.62, 0, fs * 0.58);
+  face.addColorStop(0, '#ffffff'); face.addColorStop(0.16, '#aeb9cb');
+  face.addColorStop(0.32, '#f8fbff'); face.addColorStop(0.48, '#596273');
+  face.addColorStop(0.62, '#e8edf5'); face.addColorStop(0.82, '#7a8495');
+  face.addColorStop(1, fg);
+  g.fillStyle = face; g.fillText(txt, 0, 0);
+  g.save(); g.globalCompositeOperation = 'source-atop';
+  const glint = g.createLinearGradient(-width * 0.48, -fs * 0.2, width * 0.48, fs * 0.2);
+  glint.addColorStop(0, 'rgba(255,255,255,0)');
+  glint.addColorStop(0.46, 'rgba(255,255,255,0.04)');
+  glint.addColorStop(0.5, 'rgba(255,255,255,0.72)');
+  glint.addColorStop(0.54, 'rgba(255,255,255,0.04)');
+  glint.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = glint; g.fillText(txt, 0, 0);
+  g.restore();
+  // Engraved blade flares extend from the outer letters, not through the word.
+  const metrics = g.measureText(txt);
+  const left = -Math.min(width * 0.47, metrics.width * 0.49);
+  const right = -left;
+  g.strokeStyle = steel; g.lineWidth = unit * 0.008;
   g.beginPath();
-  g.moveTo(leftX + cellW * 0.06, -baseH * 0.28); g.lineTo(leftX - flareSpread * 0.72, baseH * 0.20 + flareDrop * 0.76);
-  g.moveTo(rightX - cellW * 0.06, -baseH * 0.28); g.lineTo(rightX + flareSpread * 0.72, baseH * 0.20 + flareDrop * 0.76);
-  g.stroke(); g.restore();
+  g.moveTo(left + unit * 0.012, -fs * 0.08);
+  g.lineTo(left - unit * 0.055, fs * 0.72);
+  g.lineTo(left + unit * 0.022, fs * 0.52);
+  g.moveTo(right - unit * 0.012, -fs * 0.08);
+  g.lineTo(right + unit * 0.055, fs * 0.72);
+  g.lineTo(right - unit * 0.022, fs * 0.52);
+  g.stroke();
+  g.restore();
 }
 
 /* ------------------------------------------------------------------ cloud + riso grain */
