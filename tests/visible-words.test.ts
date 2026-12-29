@@ -81,7 +81,7 @@ describe('words-on-screen slider in renderScene', () => {
         original(frame);
       };
       try {
-        renderWith({ visibleWords: 2 }, 7, effect.id);
+        renderWith({ visibleWords: 2, introDuration: 2 }, effect.openingCard ? 5 : 3, effect.id);
       } finally {
         effect.draw = original;
       }
