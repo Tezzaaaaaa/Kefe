@@ -65,7 +65,7 @@ describe('ported effect and visualiser suites', () => {
     expect(new Set(visualisers.map((visualiser) => visualiser.id)).size).toBe(visualisers.length);
 
     // The catalogue now includes the expanded imported and native treatment set.
-    expect(effects).toHaveLength(146);
+    expect(effects).toHaveLength(156);
     expect(effects[0]?.id).toBe('brat');
     expect(effects[0]?.category).toBe('Typography');
     expect(effects.some((effect) => effect.id === 'void' || effect.id === 'script')).toBe(false);
@@ -78,7 +78,7 @@ describe('ported effect and visualiser suites', () => {
     expect(effects.find((effect) => effect.id === 'pop-stack')?.category).toBe('Typography');
     expect(effects.find((effect) => effect.id === 'echo-dash')?.category).toBe('Typography');
     expect(effects.find((effect) => effect.id === 'jelly')?.category).toBe('Editorial');
-    const allowedLyricCategories = new Set(['LyricFX', 'Typography', 'Handwriting & Ink', 'Neon & Light', 'Editorial']);
+    const allowedLyricCategories = new Set(['LyricFX', 'Typography', 'Handwriting & Ink', 'Neon & Light', 'Editorial', 'GSAP', 'Karaoke']);
     expect(effects.every((effect) => allowedLyricCategories.has(effect.category))).toBe(true);
     expect(visualisers.find((visualiser) => visualiser.id === 'fluid-aurora')?.category).toBe('Gradients');
     expect(visualisers.find((visualiser) => visualiser.id === 'plasma-eye')?.category).toBe('Light & Spectrum');
@@ -96,8 +96,9 @@ describe('ported effect and visualiser suites', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Bubblegum' })).toBeInTheDocument();
 
     await user.clear(screen.getByLabelText('Filter treatments'));
+    const lyricFxCount = listLyricEffects().filter((effect) => effect.category === 'LyricFX').length;
     await user.click(screen.getByRole('button', { name: 'LyricFX' }));
-    expect(await screen.findByText(`57 of ${total} treatments`)).toBeInTheDocument();
+    expect(await screen.findByText(`${lyricFxCount} of ${total} treatments`)).toBeInTheDocument();
   });
 
   it('creates a project from a ported visualiser', async () => {
