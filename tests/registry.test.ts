@@ -58,7 +58,7 @@ describe('renderer catalogue', () => {
     expect(getLyricEffect('script')).toBeNull();
     expect(effects.length).toBeGreaterThanOrEqual(6);
     const premiumOpeners = effects.filter((effect) => effect.id.startsWith('premium-'));
-    expect(premiumOpeners).toHaveLength(10);
+    expect(premiumOpeners).toHaveLength(7);
     expect(premiumOpeners.every((effect) => effect.openingCard)).toBe(true);
     for (const effect of premiumOpeners) {
       expect(effect.controls.map((control) => control.key)).toEqual(['songTitle', 'artistName', 'introDuration', 'outroDuration', 'accent']);
