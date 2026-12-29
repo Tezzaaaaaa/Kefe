@@ -11,7 +11,7 @@ import type { LyricFrame, LyricRenderer } from '@/engine/contracts';
 import { readBoolean, readNumber, readString } from '@/engine/contracts';
 import { drawTrackedText, fontSpec, measureTracked, withAlpha } from '@/engine/text';
 import { nearestWeight } from '@/features/typography/fonts';
-import { drawFreehand, drawNeon, layoutFreehand, layoutNeon } from './lettering';
+import { drawFreehand, layoutFreehand } from './lettering';
 import { drawTitleSequence, TITLE_THEMES, titleTheme } from './titleSequence';
 import {
   alignmentX,
@@ -24,26 +24,6 @@ import {
   roundRectPath,
   type PreparedLine,
 } from '../shared';
-
-function noise(seed: number): number {
-  const value = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
-  return value - Math.floor(value);
-}
-
-function mixColour(a: string, b: string, amount: number): string {
-  const parse = (hex: string): number => Number.parseInt(hex.replace('#', ''), 16);
-  const av = parse(a);
-  const bv = parse(b);
-  if (!Number.isFinite(av) || !Number.isFinite(bv)) return a;
-  const ar = (av >> 16) & 255;
-  const ag = (av >> 8) & 255;
-  const ab = av & 255;
-  const br = (bv >> 16) & 255;
-  const bg = (bv >> 8) & 255;
-  const bb = bv & 255;
-  const t = Math.max(0, Math.min(1, amount));
-  return `rgb(${Math.round(ar + (br - ar) * t)},${Math.round(ag + (bg - ag) * t)},${Math.round(ab + (bb - ab) * t)})`;
-}
 
 function clamp01(value: number): number {
   return Math.max(0, Math.min(1, value));
@@ -235,25 +215,6 @@ const freehand: LyricRenderer = {
 };
 
 /* ------------------------------------------------------------------- neon 3d */
-
-/** Break long lyrics into short neon lines so the tube alphabet stays legible. */
-function splitNeonLines(text: string, maxChars = 10, maxLines = 3): string[] {
-  const words = text.split(/\s+/).filter(Boolean);
-  const lines: string[] = [];
-  let current = '';
-  for (const word of words) {
-    const candidate = current ? `${current} ${word}` : word;
-    if (candidate.length > maxChars && current) {
-      lines.push(current);
-      current = word;
-    } else {
-      current = candidate;
-    }
-    if (lines.length === maxLines) break;
-  }
-  if (current && lines.length < maxLines) lines.push(current);
-  return lines.length > 0 ? lines.slice(0, maxLines) : [text];
-}
 
 
 /* ------------------------------------------------------------ title sequence */
