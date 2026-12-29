@@ -7,7 +7,7 @@
  * `migrations.ts` for the upgrade path.
  */
 
-export const PROJECT_SCHEMA_VERSION = 3;
+export const PROJECT_SCHEMA_VERSION = 2;
 
 export const ASPECT_RATIOS = ['16:9', '9:16', '1:1'] as const;
 export type AspectRatio = (typeof ASPECT_RATIOS)[number];
@@ -97,14 +97,6 @@ export interface LyricsDocument {
   offsetMs: number;
 }
 
-export interface SongIntroSettings {
-  enabled: boolean;
-  styleId: string;
-  title: string;
-  artist: string;
-  durationSeconds: number;
-}
-
 export interface ProjectDocument {
   schemaVersion: number;
   id: string;
@@ -113,7 +105,6 @@ export interface ProjectDocument {
   updatedAt: number;
   aspect: AspectRatio;
   media: MediaReference | null;
-  intro: SongIntroSettings;
   lyrics: LyricsDocument;
   effect: LyricEffectSettings;
   typography: TypographySettings;
@@ -190,7 +181,6 @@ export function createProjectDocument(options: {
     updatedAt: now,
     aspect: '16:9',
     media: null,
-    intro: { enabled: false, styleId: 'cinematic-noir', title: '', artist: '', durationSeconds: 4 },
     lyrics: createEmptyLyrics(),
     effect: { id: options.effectId, config: { ...options.effectConfig } },
     typography: defaultTypography(),
