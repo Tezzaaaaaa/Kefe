@@ -136,6 +136,8 @@ export interface LyricRenderer {
   defaultConfig: LayerConfig;
   /** Loop length used by catalogue previews, in seconds. */
   previewCycle?: number;
+  /** This treatment includes its own song title opening before the lyrics. */
+  openingCard?: boolean;
   /**
    * True when the treatment highlights individual words or syllables and so
    * needs the whole active line. The scene then leaves the words-on-screen
