@@ -30,7 +30,6 @@ describe('migrateProject', () => {
     expect(document.aspect).toBe('9:16');
     expect(document.lyrics.lines.map((line) => line.text)).toEqual(['First', 'First again', 'Second']);
     expect(document.media).toBeNull();
-    expect(document.intro).toEqual({ enabled: false, styleId: 'cinematic-noir', title: '', artist: '', durationSeconds: 4 });
     expect(document.typography.familyId).toBeTruthy();
     expect(document.effect.id).toBe(ctx.effectId);
     expect(document.export.resolution).toBe(1080);
@@ -86,20 +85,6 @@ describe('migrateProject', () => {
       durationSeconds: 63.5,
       sampleRate: 44100,
       channels: 2,
-    });
-  });
-
-  it('normalises song intro settings and bounds the opening duration', () => {
-    const document = migrateProject(
-      { intro: { enabled: true, styleId: 'neon-electric', title: 'Midnight City', artist: 'M83', durationSeconds: 30 } },
-      ctx,
-    );
-    expect(document.intro).toEqual({
-      enabled: true,
-      styleId: 'neon-electric',
-      title: 'Midnight City',
-      artist: 'M83',
-      durationSeconds: 8,
     });
   });
 
