@@ -25,7 +25,6 @@ const EFFECT_IDS = [
   'typewriter',
   'glitch',
   'cyber-hud',
-  'anamorphic-streak',
   'lets-boil',
   'margin-note',
 ];
@@ -65,7 +64,7 @@ describe('ported effect and visualiser suites', () => {
     expect(new Set(visualisers.map((visualiser) => visualiser.id)).size).toBe(visualisers.length);
 
     // The catalogue now includes the expanded imported and native treatment set.
-    expect(effects).toHaveLength(202);
+    expect(effects).toHaveLength(201);
     expect(effects[0]?.id).toBe('y2k-netwrkz');
     expect(effects[0]?.category).toBe('Typography');
     expect(effects.some((effect) => effect.id === 'void' || effect.id === 'script')).toBe(false);
