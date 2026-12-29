@@ -43,7 +43,7 @@ export const INK_BLEED_EFFECT: LyricRenderer = {
   id: 'ink-bleed',
   name: 'Ink Bleed',
   description: 'Stretched heavy type with swollen, frayed wet-ink edges and paper grain.',
-  category: 'Textures & Materials',
+  category: 'Handwriting & Ink',
   fontStack: STACK,
   controls: [
     { key: 'ink', label: 'Stock', type: 'select', default: 'night', options: Object.entries(INKS).map(([value, p]) => ({ value, label: p.name })) },
