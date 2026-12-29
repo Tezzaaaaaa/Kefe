@@ -10,7 +10,6 @@ import { CategoryFilter } from './CategoryFilter';
 import { useCatalogueOrder } from './useCatalogueOrder';
 import { useDragAutoScroll } from './useDragAutoScroll';
 import { byVisualiserRank } from './visualiserRank';
-import { useDragAutoScroll } from './useDragAutoScroll';
 
 export function VisualisersLibraryPage() {
   ensureRenderersRegistered();
