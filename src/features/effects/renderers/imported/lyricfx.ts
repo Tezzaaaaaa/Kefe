@@ -33,7 +33,6 @@ const PURPLE = '#c084fc';
 const PINK = '#f43f5e';
 const EMERALD = '#34d399';
 const AMBER = '#fbbf24';
-const INDIGO = '#818cf8';
 
 function backdrop(scene: Scene, center = '#141a26', edge = '#080b11'): void {
   const gradient = scene.ctx.createRadialGradient(
