@@ -11,6 +11,7 @@ import { limitVisibleWords, resolveLyricView, visibleWordCount } from './text';
 import { applyStageFinish } from './finish';
 import { overVisualiser } from './backdrop';
 import { applyDarkFade, darkFade } from './fade';
+import { drawSongIntro } from './songIntro';
 
 export interface SceneState {
   project: ProjectDocument;
@@ -68,8 +69,13 @@ export function renderScene(
     }
   }
 
+  const introActive = project.intro.enabled && state.timeSeconds < project.intro.durationSeconds;
+  if (introActive) {
+    drawSongIntro(ctx, width, height, state.timeSeconds, project.intro.durationSeconds, project.intro);
+  }
+
   const effect = getLyricEffect(project.effect.id);
-  if (effect) {
+  if (effect && !introActive) {
     const line = resolveLyricView(
       project.lyrics.lines,
       project.lyrics.offsetMs,
