@@ -1063,7 +1063,7 @@ const holographic: LyricRenderer = makeEffect({
 const glitch: LyricRenderer = makeEffect({
   id: 'glitch',
   name: 'Glitch',
-  category: 'Retro & Digital',
+  category: 'Typography',
   description: 'RGB-split corrupted channel glitch with intermittent horizontal tears.',
   font: MONO,
   weight: 700,
