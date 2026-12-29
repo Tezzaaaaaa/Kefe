@@ -81,44 +81,58 @@ const DEFS: Def[] = [
     srcId: 'redline', name: 'REDLINE', num: '09', defaultSub: 'MOTORSPORT  /  PERFORMANCE',
     fontStack: '"Barlow Condensed", "Teko", "Oxanium", sans-serif',
     draw(g, e) {
-      const { unit, t, kick, upper, sub, ink } = e;
-      const red = '#f1263d'; const charcoal = '#111319';
-      const w = unit * 0.91; const h = unit * 0.33;
+      const { unit, t, kick, upper, sub } = e;
+      const red = '#f1263d';
+      const w = unit * 0.94; const h = unit * 0.39;
+      const left = -w * 0.5; const top = -h * 0.5;
       g.save();
-      // Precision-cut race plate, with a clipped nose and rear vent.
-      g.beginPath(); g.moveTo(-w * 0.50, -h * 0.40); g.lineTo(w * 0.40, -h * 0.40);
-      g.lineTo(w * 0.50, -h * 0.08); g.lineTo(w * 0.42, h * 0.40);
-      g.lineTo(-w * 0.50, h * 0.40); g.lineTo(-w * 0.44, 0); g.closePath();
-      g.fillStyle = 'rgba(12,14,20,0.82)'; g.fill();
-      g.strokeStyle = 'rgba(255,255,255,0.18)'; g.lineWidth = unit * 0.004; g.stroke();
-      g.beginPath(); g.moveTo(-w * 0.48, -h * 0.31); g.lineTo(w * 0.39, -h * 0.31);
-      g.strokeStyle = red; g.lineWidth = unit * 0.009; g.stroke();
-      // Number tab.
-      g.beginPath(); g.moveTo(-w * 0.47, -h * 0.23); g.lineTo(-w * 0.28, -h * 0.23);
-      g.lineTo(-w * 0.33, h * 0.24); g.lineTo(-w * 0.50, h * 0.24); g.closePath();
+      // A compact race-number panel: hard chamfers, layered rails and a
+      // single clean wordmark keep the treatment legible at every preview size.
+      g.beginPath();
+      g.moveTo(left, top + h * 0.12); g.lineTo(left + w * 0.055, top);
+      g.lineTo(w * 0.91, top); g.lineTo(w * 0.5, top + h * 0.22);
+      g.lineTo(w * 0.455, top + h); g.lineTo(left, top + h);
+      g.lineTo(left + w * 0.035, top + h * 0.52); g.closePath();
+      const plate = g.createLinearGradient(0, top, 0, top + h);
+      plate.addColorStop(0, '#252a33'); plate.addColorStop(0.48, '#11151c'); plate.addColorStop(1, '#080a0f');
+      g.fillStyle = plate; g.fill();
+      g.strokeStyle = 'rgba(255,255,255,0.24)'; g.lineWidth = unit * 0.004; g.stroke();
+      // Red upper rail and fine lower telemetry rail.
+      g.fillStyle = red; g.fillRect(left + unit * 0.012, top + unit * 0.025, w * 0.78, unit * 0.008);
+      g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(left + unit * 0.012, top + unit * 0.045, w * 0.78, unit * 0.0025);
+      // Number panel.
+      g.beginPath(); g.moveTo(left + unit * 0.014, top + h * 0.19);
+      g.lineTo(left + w * 0.205, top + h * 0.19); g.lineTo(left + w * 0.17, top + h * 0.84);
+      g.lineTo(left + unit * 0.014, top + h * 0.84); g.closePath();
       g.fillStyle = red; g.fill();
-      g.fillStyle = '#fff'; g.font = resolveFont('900', '', unit * 0.058, '"Barlow Condensed", sans-serif');
-      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('09', -w * 0.395, 0);
-      // Aggressive condensed wordmark, restrained to one focal point.
-      const tx = w * 0.075; const tw = w * 0.70;
-      const fs = fitFontSize(g, upper, tw, '900', 'italic', '"Barlow Condensed", "Teko", sans-serif', unit * 0.205, unit * 0.068);
-      g.save(); g.translate(tx, -unit * 0.005); g.transform(1, -0.025, -0.14, 1, 0, 0);
-      g.font = resolveFont('900', 'italic', fs, '"Barlow Condensed", "Teko", sans-serif');
-      g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'bevel';
-      g.shadowColor = 'rgba(241,38,61,0.45)'; g.shadowBlur = unit * (0.012 + kick * 0.025);
-      g.lineWidth = unit * 0.032; g.strokeStyle = '#050609'; g.strokeText(upper, 0, 0);
-      g.fillStyle = '#f7f7f8'; g.fillText(upper, 0, 0);
-      g.shadowBlur = 0; g.strokeStyle = red; g.lineWidth = unit * 0.0035; g.strokeText(upper, 0, 0);
+      g.fillStyle = '#fff'; g.font = resolveFont('900', '', unit * 0.065, '"Barlow Condensed", sans-serif');
+      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('09', left + w * 0.105, top + h * 0.51);
+      // Tight italic wordmark, optically centred in the available lane.
+      const tx = w * 0.105; const tw = w * 0.69;
+      const fs = fitFontSize(g, upper, tw, '900', 'italic', '"Barlow Condensed", "Teko", "Oxanium", sans-serif', unit * 0.205, unit * 0.052);
+      g.save(); g.translate(tx, top + h * 0.51); g.transform(1, -0.012, -0.075, 1, 0, 0);
+      g.font = resolveFont('900', 'italic', fs, '"Barlow Condensed", "Teko", "Oxanium", sans-serif');
+      g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+      g.shadowColor = 'rgba(241,38,61,0.52)'; g.shadowBlur = unit * (0.012 + kick * 0.022);
+      g.lineWidth = unit * 0.026; g.strokeStyle = '#050609'; g.strokeText(upper, 0, 0);
+      const wordGrad = g.createLinearGradient(0, -fs * 0.55, 0, fs * 0.55);
+      wordGrad.addColorStop(0, '#ffffff'); wordGrad.addColorStop(0.62, '#f2f3f5'); wordGrad.addColorStop(1, '#b9bec7');
+      g.fillStyle = wordGrad; g.fillText(upper, 0, 0);
+      g.shadowBlur = 0; g.strokeStyle = 'rgba(241,38,61,0.9)'; g.lineWidth = unit * 0.0025; g.strokeText(upper, 0, 0);
       g.restore();
-      // Speed slashes and telemetry baseline.
-      for (let i = 0; i < 4; i++) {
-        const x = -w * 0.25 - i * unit * 0.026;
-        g.beginPath(); g.moveTo(x, -h * 0.08); g.lineTo(x - unit * 0.045, h * 0.10);
-        g.strokeStyle = i === 0 ? '#fff' : red; g.lineWidth = unit * (0.004 + kick * 0.002); g.stroke();
+      // Directional speed marks live in the plate margin, never over the title.
+      for (let i = 0; i < 3; i++) {
+        const x = left + w * (0.28 + i * 0.025);
+        g.beginPath(); g.moveTo(x, top + h * 0.79); g.lineTo(x + unit * 0.018, top + h * 0.91);
+        g.strokeStyle = i === 0 ? '#fff' : red; g.lineWidth = unit * 0.0035; g.stroke();
       }
-      g.fillStyle = '#d6d7db'; g.font = resolveFont('700', '', unit * 0.024, '"Oxanium", sans-serif');
-      g.textAlign = 'right'; g.fillText((sub || 'MOTORSPORT / PERFORMANCE').toUpperCase(), w * 0.43, h * 0.30);
-      g.fillStyle = red; g.fillRect(-w * 0.47, h * 0.31, w * (0.16 + 0.02 * Math.sin(t * 2)), unit * 0.009);
+      const caption = (sub || 'MOTORSPORT / PERFORMANCE').toUpperCase();
+      g.font = resolveFont('700', '', unit * 0.021, '"Oxanium", sans-serif');
+      g.textAlign = 'right'; g.textBaseline = 'bottom'; g.fillStyle = '#d6d7db';
+      g.fillText(caption, w * 0.455, top + h * 0.94, w * 0.58);
+      // Moving rev marker.
+      const rev = left + w * (0.28 + 0.43 * (0.5 + 0.5 * Math.sin(t * 2.1)));
+      g.fillStyle = red; g.fillRect(rev, top + h * 0.91, w * 0.045, unit * 0.006);
       g.restore();
     },
   },
@@ -309,44 +323,63 @@ const DEFS: Def[] = [
     draw(g, e) {
       const { unit, t, kick, upper } = e;
       const fam = '"Unbounded", "Syne", sans-serif';
-      const fs = fitFontSize(g, upper, unit * 0.88, '900', '', fam, unit * 0.205, unit * 0.062);
+      const fs = fitFontSize(g, upper, unit * 0.84, '900', '', fam, unit * 0.195, unit * 0.052);
       const font = resolveFont('900', '', fs, fam);
-      const y = -unit * 0.025;
+      const y = -unit * 0.018;
       g.save(); g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineCap = 'round';
-      // Deep black extrusion and toxic-green outer meniscus.
-      g.shadowColor = 'rgba(145,255,0,0.52)'; g.shadowBlur = unit * (0.018 + kick * 0.026);
-      g.strokeStyle = '#10170a'; g.lineWidth = unit * 0.052; g.strokeText(upper, 0, y + unit * 0.012);
-      g.fillStyle = '#10170a'; g.fillText(upper, 0, y + unit * 0.012);
-      g.strokeStyle = '#75a900'; g.lineWidth = unit * 0.022; g.strokeText(upper, 0, y);
-      const grad = g.createLinearGradient(0, y - fs * 0.62, 0, y + fs * 0.62);
-      grad.addColorStop(0, '#f0ff9a'); grad.addColorStop(0.18, '#c8ff37');
-      grad.addColorStop(0.42, '#74c900'); grad.addColorStop(0.58, '#dfff54');
-      grad.addColorStop(0.82, '#6cae00'); grad.addColorStop(1, '#e4ff77');
-      g.fillStyle = grad; g.fillText(upper, 0, y);
-      // Sculpted drips grow from the baseline and pulse independently.
-      const count = Math.max(4, Math.min(8, Math.ceil(upper.length * 0.62)));
       const measured = g.measureText(upper).width;
-      for (let i = 0; i < count; i++) {
-        const x = -measured * 0.43 + measured * 0.86 * i / Math.max(1, count - 1);
-        const pulse = 0.5 + 0.5 * Math.sin(t * 1.4 + i * 1.73);
-        const dropH = unit * (0.025 + pulse * 0.052 + kick * 0.018);
-        const dropW = unit * (0.012 + (i % 3) * 0.003);
-        g.beginPath(); g.moveTo(x - dropW, y + fs * 0.34);
-        g.bezierCurveTo(x - dropW * 0.8, y + fs * 0.34 + dropH * 0.35, x - dropW * 0.3, y + fs * 0.34 + dropH, x, y + fs * 0.34 + dropH);
-        g.bezierCurveTo(x + dropW * 0.5, y + fs * 0.34 + dropH, x + dropW * 0.9, y + fs * 0.34 + dropH * 0.35, x + dropW, y + fs * 0.34);
-        g.closePath(); g.fillStyle = i % 2 ? '#a9e900' : '#d8ff51'; g.fill();
-        g.strokeStyle = '#75a900'; g.lineWidth = unit * 0.003; g.stroke();
-        g.beginPath(); g.ellipse(x - dropW * 0.22, y + fs * 0.34 + dropH * 0.34, dropW * 0.18, dropH * 0.12, -0.4, 0, Math.PI * 2);
-        g.fillStyle = 'rgba(255,255,210,0.82)'; g.fill();
+      // Build one connected liquid silhouette: the drips overlap the glyph
+      // baseline instead of hanging below it as separate decorations.
+      g.shadowColor = 'rgba(145,255,0,0.58)'; g.shadowBlur = unit * (0.022 + kick * 0.022);
+      g.lineWidth = unit * 0.048; g.strokeStyle = '#10170a'; g.strokeText(upper, 0, y + unit * 0.012);
+      g.fillStyle = '#10170a'; g.fillText(upper, 0, y + unit * 0.012);
+      const dripCount = Math.max(4, Math.min(7, Math.ceil(upper.length * 0.48)));
+      const dripBase = y + fs * 0.325;
+      for (let i = 0; i < dripCount; i++) {
+        const fraction = (i + 0.5) / dripCount;
+        const x = -measured * 0.40 + measured * 0.80 * fraction;
+        const pulse = 0.5 + 0.5 * Math.sin(t * 1.18 + i * 1.61);
+        const dropH = unit * (0.045 + pulse * 0.070 + kick * 0.022);
+        const dropW = unit * (0.010 + (i % 3) * 0.004);
+        const rootY = dripBase - unit * 0.012;
+        g.beginPath();
+        g.moveTo(x - dropW, rootY);
+        g.bezierCurveTo(x - dropW * 0.95, rootY + dropH * 0.28, x - dropW * 0.52, rootY + dropH * 0.82, x, rootY + dropH);
+        g.bezierCurveTo(x + dropW * 0.52, rootY + dropH * 0.82, x + dropW * 0.95, rootY + dropH * 0.28, x + dropW, rootY);
+        g.closePath();
+        const dropGrad = g.createLinearGradient(x - dropW, rootY, x + dropW, rootY + dropH);
+        dropGrad.addColorStop(0, '#dfff65'); dropGrad.addColorStop(0.48, '#83d500'); dropGrad.addColorStop(1, '#4c8500');
+        g.fillStyle = dropGrad; g.fill();
+        g.strokeStyle = '#547f08'; g.lineWidth = unit * 0.0025; g.stroke();
       }
-      // Wet specular sweeps.
-      const sweepX = ((t * 0.18) % 1.4 - 0.7) * unit;
+      // Main face: acid-lime enamel with a darker lower meniscus.
+      g.strokeStyle = '#557f08'; g.lineWidth = unit * 0.018; g.strokeText(upper, 0, y);
+      const grad = g.createLinearGradient(0, y - fs * 0.58, 0, y + fs * 0.58);
+      grad.addColorStop(0, '#f5ffbd'); grad.addColorStop(0.16, '#d6ff4a');
+      grad.addColorStop(0.43, '#83d900'); grad.addColorStop(0.62, '#c9f53a');
+      grad.addColorStop(0.86, '#6cae00'); grad.addColorStop(1, '#eaff88');
+      g.fillStyle = grad; g.fillText(upper, 0, y);
+      // Restrained inner highlight and a travelling wet reflection.
       g.save(); g.globalCompositeOperation = 'source-atop';
-      const shine = g.createLinearGradient(sweepX - unit * 0.12, -fs, sweepX + unit * 0.12, fs);
-      shine.addColorStop(0, 'rgba(255,255,255,0)'); shine.addColorStop(0.48, 'rgba(255,255,255,0.06)');
-      shine.addColorStop(0.5, 'rgba(255,255,255,0.72)'); shine.addColorStop(0.53, 'rgba(255,255,255,0.04)');
+      g.fillStyle = 'rgba(255,255,220,0.18)';
+      g.fillText(upper, -unit * 0.001, -unit * 0.004);
+      const sweepX = ((t * 0.16) % 1.35 - 0.65) * unit;
+      const shine = g.createLinearGradient(sweepX - unit * 0.09, -fs, sweepX + unit * 0.09, fs);
+      shine.addColorStop(0, 'rgba(255,255,255,0)'); shine.addColorStop(0.46, 'rgba(255,255,255,0.04)');
+      shine.addColorStop(0.5, 'rgba(255,255,255,0.62)'); shine.addColorStop(0.54, 'rgba(255,255,255,0.03)');
       shine.addColorStop(1, 'rgba(255,255,255,0)');
-      g.fillStyle = shine; g.fillText(upper, 0, y); g.restore();
+      g.fillStyle = shine; g.fillText(upper, 0, y);
+      g.restore();
+      // Small specular beads finish the lowest drops without adding clutter.
+      for (let i = 0; i < dripCount; i++) {
+        const fraction = (i + 0.5) / dripCount;
+        const x = -measured * 0.40 + measured * 0.80 * fraction;
+        const pulse = 0.5 + 0.5 * Math.sin(t * 1.18 + i * 1.61);
+        const dropH = unit * (0.045 + pulse * 0.070 + kick * 0.022);
+        const dropW = unit * (0.010 + (i % 3) * 0.004);
+        g.beginPath(); g.ellipse(x - dropW * 0.22, dripBase + dropH * 0.68, dropW * 0.18, dropH * 0.10, -0.4, 0, Math.PI * 2);
+        g.fillStyle = 'rgba(255,255,220,0.72)'; g.fill();
+      }
       g.restore();
     },
   },
