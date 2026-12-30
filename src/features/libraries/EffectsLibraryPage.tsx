@@ -26,6 +26,7 @@ function readTreatmentGroups(): TreatmentGroupState {
     return {
       groups: Array.isArray(state.groups) ? state.groups.filter((group): group is string => typeof group === 'string' && Boolean(group.trim())) : [],
       assignments: state.assignments && typeof state.assignments === 'object' ? state.assignments : {},
+      order: Array.isArray(state.order) ? state.order.filter((group): group is string => typeof group === 'string') : [],
     };
   } catch {
     return { groups: [], assignments: {}, order: [] };
@@ -51,7 +52,8 @@ export function EffectsLibraryPage() {
   const [groupState, setGroupState] = React.useState<TreatmentGroupState>(readTreatmentGroups);
   const [newGroupName, setNewGroupName] = React.useState('');
   const [showNewGroup, setShowNewGroup] = React.useState(false);
-  const [draggedId, setDraggedId] = React.useState<string | null>(null);\n  const [draggedGroup, setDraggedGroup] = React.useState<string | null>(null);
+  const [draggedId, setDraggedId] = React.useState<string | null>(null);
+  const [draggedGroup, setDraggedGroup] = React.useState<string | null>(null);
   const [dropHint, setDropHint] = React.useState('');
   const lastDropPosition = React.useRef('');
   const autoScroll = useDragAutoScroll();
@@ -64,7 +66,11 @@ export function EffectsLibraryPage() {
   }, [groupState]);
 
   const defaultGroups = React.useMemo(() => [...new Set(effects.map((effect) => effect.category))].sort(), [effects]);
-  const groups = React.useMemo(() => {\n    const available = [...defaultGroups, ...groupState.groups.filter((group) => !defaultGroups.includes(group))];\n    const saved = groupState.order.filter((group) => available.includes(group));\n    return [...saved, ...available.filter((group) => !saved.includes(group))];\n  }, [defaultGroups, groupState.groups, groupState.order]);
+  const groups = React.useMemo(() => {
+    const available = [...defaultGroups, ...groupState.groups.filter((group) => !defaultGroups.includes(group))];
+    const saved = groupState.order.filter((group) => available.includes(group));
+    return [...saved, ...available.filter((group) => !saved.includes(group))];
+  }, [defaultGroups, groupState.groups, groupState.order]);
   const getGroup = React.useCallback((id: string, fallback: string) => groupState.assignments[id] || fallback, [groupState.assignments]);
   const filtered = ordered.filter((effect) => {
     const group = getGroup(effect.id, effect.category);
@@ -76,7 +82,22 @@ export function EffectsLibraryPage() {
     .filter((group) => group.effects.length > 0 || groupState.groups.includes(group.name));
   const visibleCount = visibleGroups.reduce((total, group) => total + group.effects.length, 0);
 
-  const moveGroup = (source: string, target: string, after: boolean) => {\n    if (!source || !target || source === target) return;\n    setGroupState((current) => {\n      const available = [...defaultGroups, ...current.groups.filter((group) => !defaultGroups.includes(group))];\n      const existing = current.order.filter((group) => available.includes(group));\n      const next = [...existing, ...available.filter((group) => !existing.includes(group))];\n      const from = next.indexOf(source);\n      const to = next.indexOf(target);\n      if (from < 0 || to < 0) return current;\n      next.splice(from, 1);\n      const targetIndex = next.indexOf(target);\n      next.splice(targetIndex + (after ? 1 : 0), 0, source);\n      return { ...current, order: next };\n    });\n  };\n\n  const moveToGroup = (id: string, group: string) => {
+  const moveGroup = (source: string, target: string, after: boolean) => {
+    if (!source || !target || source === target) return;
+    setGroupState((current) => {
+      const available = [...defaultGroups, ...current.groups.filter((group) => !defaultGroups.includes(group))];
+      const existing = current.order.filter((group) => available.includes(group));
+      const next = [...existing, ...available.filter((group) => !existing.includes(group))];
+      const from = next.indexOf(source);
+      if (from < 0 || to < 0) return current;
+      next.splice(from, 1);
+      const targetIndex = next.indexOf(target);
+      next.splice(targetIndex + (after ? 1 : 0), 0, source);
+      return { ...current, order: next };
+    });
+  };
+
+  const moveToGroup = (id: string, group: string) => {
     setGroupState((current) => {
       const assignments = { ...current.assignments };
       const effect = effects.find((item) => item.id === id);
