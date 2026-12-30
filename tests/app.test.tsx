@@ -92,6 +92,7 @@ describe('application integration', () => {
     const { user } = await renderAt('#/');
     await screen.findByRole('heading', { level: 1, name: 'Studio' });
     await user.click(screen.getAllByRole('button', { name: /new project/i })[0]!);
+    await screen.findByRole('heading', { name: 'Media' });
     const projectId = window.location.hash.split('/editor/')[1];
     expect(projectId).toBeTruthy();
 
