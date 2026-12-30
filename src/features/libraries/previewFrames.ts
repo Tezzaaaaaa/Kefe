@@ -4,7 +4,7 @@
  * These use the real renderers with a clearly-labelled demo line and an idle
  * signal. They are previews, not exports.
  */
-import type { TypographySettings } from '@/domain/project';
+import type { LayerConfig, TypographySettings } from '@/domain/project';
 import type { AudioBands, BackgroundRenderer, LyricRenderer, VisualiserRenderer } from '@/engine/contracts';
 import type { LyricView } from '@/engine/contracts';
 import { defaultTypography } from '@/domain/project';
@@ -63,7 +63,7 @@ export function effectPreviewFrame(
   renderer: LyricRenderer,
   time: number,
   typography: TypographySettings = defaultTypography(),
-  visualiser?: { renderer: VisualiserRenderer; config: Record<string, string | number | boolean>; enabled: boolean },
+  visualiser?: { renderer: VisualiserRenderer; config: LayerConfig; enabled: boolean },
 ) {
   const projectStack = fontStackFor(typography.familyId);
   ensureStackLoaded(renderer.fontStack ?? projectStack);
@@ -149,7 +149,7 @@ export function effectPreviewFrame(
       ctx.font = `500 ${Math.max(9, width * 0.014)}px ui-sans-serif, system-ui, sans-serif`;
       ctx.fillText('MIDNIGHT CITY', width * 0.055, height * 0.125);
       ctx.restore();
-      }
+    }
     applyStageFinish(ctx, {
       width,
       height,
