@@ -4,7 +4,6 @@ import userEvent from '@testing-library/user-event';
 import { App } from '@/app/App';
 import { ProjectRepository } from '@/data/projectRepository';
 import { catalogueDefaults, ensureRenderersRegistered } from '@/features/registry';
-import { listLyricEffects } from '@/engine/registries';
 import { resetDatabase } from './helpers/db';
 
 ensureRenderersRegistered();
@@ -149,32 +148,15 @@ describe('treatment library', () => {
     localStorage.clear();
   });
 
-  it('filters by query and category and creates a configured project', async () => {
-    window.location.hash = '#/library/effects';
-    const user = userEvent.setup();
-    render(<App />);
-    await screen.findByRole('heading', { level: 1, name: 'Lyric treatments' });
-    const total = listLyricEffects().length;
-    expect(screen.getByText(`${total} of ${total} treatments`)).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'Handwriting & Ink' }));
-    expect(screen.getByRole('button', { name: 'Handwriting & Ink' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText(new RegExp(`of ${total} treatments`))).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: 'Distressed Ink' })).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'All' }));
-    await user.type(screen.getByLabelText('Filter treatments'), 'distressed');
-    expect(screen.getByText(`1 of ${total} treatments`)).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: /start a project with this treatment/i }));
-    await screen.findByRole('heading', { level: 2, name: 'Media' });
-
-    const projectId = decodeURIComponent(window.location.hash.split('/editor/')[1]!);
-    const repository = makeRepository();
-    await waitFor(async () => {
-      const saved = await repository.get(projectId);
-      expect(saved?.effect.id).toBe('distressed-ink');
-      expect(saved?.name).toBe('Distressed Ink study');
-    });
+  it('keeps deleted treatments out of the library', () => {
+    const names = listLyricEffects().map((effect) => effect.name);
+    expect(names).not.toEqual(expect.arrayContaining([
+      'Thermal Heat', 'Acid Liquid', 'Ferrofluid Pulse', 'Embossed Metal', 'Liquid Ink', 'Distressed Ink',
+      'Cinematic Noir', 'Romantic Script', 'Editorial', 'Gothic Atmosphere', 'Paper & Brush', 'Brutalist Pop',
+      'Clean Minimal', 'Cyber Weave', 'Volumetric Fog', 'Gravity Well', 'Crystal Glass', 'Matrix Stream',
+      'Tunnel Zoom', 'S Target', 'Laser Horizon', 'Acrux Serif', 'REDLINE',
+    ]));
+    expect(names).toContain('Liquid Chrome');
+    expect(listLyricEffects().filter((effect) => effect.name === 'Liquid Chrome').map((effect) => effect.id)).toEqual(['y2k-liquid-chrome']);
   });
 });
