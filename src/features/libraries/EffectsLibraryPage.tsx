@@ -73,7 +73,7 @@ export function EffectsLibraryPage() {
   });
   const visibleGroups = groups.filter((group) => category === 'all' || category === group)
     .map((group) => ({ name: group, effects: prioritisePremiumTreatments(filtered.filter((effect) => getGroup(effect.id, effect.category) === group), group) }))
-    .filter((group) => group.effects.length > 0);
+    .filter((group) => group.effects.length > 0 || groupState.groups.includes(group.name));
   const visibleCount = visibleGroups.reduce((total, group) => total + group.effects.length, 0);
 
   const moveToGroup = (id: string, group: string) => {
@@ -132,6 +132,9 @@ export function EffectsLibraryPage() {
               <div className="mb-3 flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
                 <div className="flex items-center gap-2"><h2 id={`group-${name.replace(/[^a-z0-9]+/gi, '-')}`} className="text-base font-semibold text-[var(--text-primary)]">{name}</h2><Badge tone="outline">{groupEffects.length}</Badge></div>
               </div>
+              {groupEffects.length === 0 ? (
+                <p className="rounded-lg border border-dashed border-[var(--border-subtle)] px-4 py-5 text-xs text-[var(--text-tertiary)]">This group is empty. Move a treatment here using its group selector.</p>
+              ) : (
               <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {groupEffects.map((effect) => (
                   <div key={effect.id} draggable onDragStart={(event) => { autoScroll.start(event.clientY); setDraggedId(effect.id); setDropHint('Choose a position'); lastDropPosition.current = ''; event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', effect.id); }} onDragOver={(event) => { event.preventDefault(); autoScroll.update(event.clientY); event.dataTransfer.dropEffect = 'move'; const rect = event.currentTarget.getBoundingClientRect(); const after = event.clientY >= rect.top + rect.height / 2; const position = effect.id + ':' + after; setDropHint('Place ' + (effects.find((item) => item.id === draggedId)?.name ?? 'item') + (after ? ' after ' : ' before ') + effect.name); if (lastDropPosition.current !== position) { move(draggedId ?? event.dataTransfer.getData('text/plain'), effect.id, after); lastDropPosition.current = position; } }} onDrop={(event) => { event.preventDefault(); autoScroll.stop(); const rect = event.currentTarget.getBoundingClientRect(); move(draggedId ?? event.dataTransfer.getData('text/plain'), effect.id, event.clientY >= rect.top + rect.height / 2); setDraggedId(null); setDropHint(''); lastDropPosition.current = ''; }} onDragEnd={() => { autoScroll.stop(); setDraggedId(null); setDropHint(''); lastDropPosition.current = ''; }} className={`min-w-0 cursor-grab active:cursor-grabbing transition-opacity duration-150 ${draggedId === effect.id ? 'opacity-75' : ''}`}>
@@ -152,6 +155,7 @@ export function EffectsLibraryPage() {
                   </div>
                 ))}
               </div>
+              )}
             </section>
           ))}
         </div>
