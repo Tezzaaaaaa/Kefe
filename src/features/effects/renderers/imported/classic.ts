@@ -31,101 +31,9 @@ function paperNoise(scene: Scene, alpha = 0.05): void {
   ctx.restore();
 }
 
-/* ----------------------------------------------------------- distressed ink */
 
-const distressedInk: LyricRenderer = makeEffect({
-  id: 'distressed-ink',
-  name: 'Distressed Ink',
-  category: 'Handwriting & Ink',
-  description: 'Heavy ink lettering bleeding in from the left through blur, contrast and a soft feather mask.',
-  font: SANS,
-  weight: 800,
-  casing: 'none',
-  size: 0.12,
-  maxWidth: 0.84,
-  lineHeight: 1.12,
-  tracking: -0.03,
-  duration: 2.4,
-  draw(scene) {
-    stage(scene, '#0a0a0c');
-    paperNoise(scene, 0.04);
-    const { ctx, width } = scene;
-    scene.lines.forEach((line, lineIndex) => {
-      const progress = cubicBezier(0.4, 0, 0.2, 1)(clamp((scene.t - lineIndex * 0.16) / 1.5));
-      const y = lineBaseline(scene, lineIndex);
-      const lineW = scene.width * 0.85;
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(width / 2 - lineW / 2, y - scene.sizePx * 1.2, lineW * progress, scene.sizePx * 1.8);
-      ctx.clip();
-      ctx.filter = `blur(${((1 - progress) * scene.sizePx * 0.12).toFixed(2)}px)`;
-      drawLine(scene, line, width / 2, y, { fill: '#f2f0ea', alpha: 0.2 + progress * 0.8 });
-      ctx.filter = 'none';
-      ctx.restore();
-      // Ink bleed halo.
-      ctx.save();
-      ctx.globalAlpha *= (1 - progress) * 0.25;
-      ctx.filter = `blur(${scene.sizePx * 0.18}px)`;
-      drawLine(scene, line, width / 2, y, { fill: '#f2f0ea' });
-      ctx.restore();
-    });
-    vignette(scene);
-  },
-});
 
-/* ----------------------------------------------------------- embossed metal */
 
-const embossedMetal: LyricRenderer = makeEffect({
-  id: 'embossed-metal',
-  name: 'Embossed Metal',
-  category: 'Editorial',
-  description: 'Raised silver lettering with a bevelled relief, directional light and fine brushed grain.',
-  font: DISPLAY,
-  weight: 800,
-  casing: 'none',
-  size: 0.15,
-  maxWidth: 0.82,
-  lineHeight: 1.12,
-  duration: 2.8,
-  draw(scene) {
-    const { ctx, width, height } = scene;
-    const metal = ctx.createLinearGradient(0, 0, width, height);
-    metal.addColorStop(0, '#2a2c30');
-    metal.addColorStop(0.45, '#121316');
-    metal.addColorStop(1, '#050506');
-    ctx.fillStyle = metal;
-    ctx.fillRect(0, 0, width, height);
-    const light = ctx.createRadialGradient(width * 0.32, height * 0.18, 0, width * 0.32, height * 0.18, width * 0.75);
-    light.addColorStop(0, 'rgba(255,255,255,0.12)');
-    light.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = light;
-    ctx.fillRect(0, 0, width, height);
-
-    const appear = easeOutBack(clamp(scene.t / 1.1), 1.2);
-    scene.lines.forEach((line, index) => {
-      const y = lineBaseline(scene, index);
-      const x = width / 2;
-      const scale = 0.96 + 0.04 * appear;
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(scale, scale);
-      ctx.translate(-x, -y);
-      // Bevel shadow / highlight.
-      drawLine(scene, line, x + scene.sizePx * 0.022, y + scene.sizePx * 0.03, { fill: 'rgba(0,0,0,0.65)' });
-      drawLine(scene, line, x - scene.sizePx * 0.018, y - scene.sizePx * 0.022, { fill: 'rgba(255,255,255,0.42)' });
-      const face = ctx.createLinearGradient(0, y - scene.sizePx * 0.7, 0, y + scene.sizePx * 0.4);
-      face.addColorStop(0, '#f7f8fa');
-      face.addColorStop(0.35, '#b9bdc5');
-      face.addColorStop(0.52, '#7d838d');
-      face.addColorStop(0.7, '#c8ccd3');
-      face.addColorStop(1, '#5a606b');
-      drawLine(scene, line, x, y, { fill: face as unknown as string });
-      ctx.restore();
-    });
-    paperNoise(scene, 0.07);
-    vignette(scene);
-  },
-});
 
 /* --------------------------------------------------------------- wrap slide */
 
@@ -231,8 +139,6 @@ const letsBoil: LyricRenderer = makeEffect({
 });
 
 export const CLASSIC_EFFECTS: LyricRenderer[] = [
-  distressedInk,
-  embossedMetal,
   wrapSlide,
   letsBoil,
 ];
