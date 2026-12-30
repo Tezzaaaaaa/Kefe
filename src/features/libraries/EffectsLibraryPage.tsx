@@ -156,11 +156,11 @@ export function EffectsLibraryPage() {
                 onDragOver={(event) => { if (!draggedGroup || draggedGroup === name) return; event.preventDefault(); event.dataTransfer.dropEffect = 'move'; }}
                 onDrop={(event) => { if (!draggedGroup) return; event.preventDefault(); event.stopPropagation(); const rect = event.currentTarget.getBoundingClientRect(); moveGroup(draggedGroup, name, event.clientY >= rect.top + rect.height / 2); setDraggedGroup(null); }}
                 onDragEnd={() => setDraggedGroup(null)}
-                className={`mb-3 flex cursor-grab items-center justify-between border-b border-[var(--border-subtle)] pb-2 active:cursor-grabbing ${draggedGroup === name ? 'opacity-50' : ''}`}
+                className={`mb-3 flex flex-wrap cursor-grab items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2 active:cursor-grabbing ${draggedGroup === name ? 'opacity-50' : ''}`}
                 aria-label={`Drag ${name} group to reorder`}
               >
                 <div className="flex min-w-0 flex-wrap items-center gap-2"><GripVertical className="size-4 text-[var(--text-tertiary)]" aria-hidden="true" /><h2 id={`group-${name.replace(/[^a-z0-9]+/gi, '-')}`} className="text-base font-semibold text-[var(--text-primary)]">{name}</h2><Badge tone="outline">{groupEffects.length}</Badge></div>
-                <span className="text-2xs text-[var(--text-tertiary)]">Drag to reorder</span>
+                <span className="shrink-0 text-2xs text-[var(--text-tertiary)]">Drag to reorder</span>
               </div>
               {groupEffects.length === 0 ? (
                 <p className="rounded-lg border border-dashed border-[var(--border-subtle)] px-4 py-5 text-xs text-[var(--text-tertiary)]">This group is empty. Move a treatment here using its group selector.</p>
@@ -171,7 +171,7 @@ export function EffectsLibraryPage() {
                     {draggedId === effect.id ? (<div className="flex min-h-[220px] flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[var(--accent)] bg-[var(--accent)]/10 p-5 text-center"><GripVertical className="size-5 text-[var(--accent)]" aria-hidden="true" /><span className="text-sm font-semibold text-[var(--text-primary)]">{effect.name}</span><span className="text-xs text-[var(--text-secondary)]">Drop to place here</span></div>) : (<Card className="flex min-w-0 flex-col overflow-hidden">
                       <RendererThumb draw={effectPreviewFrame(effect, 0, PREVIEW_TYPOGRAPHY)} label={`${effect.name} treatment preview`} cycle={effect.previewCycle ?? 4} />
                       <div className="flex flex-1 flex-col gap-2 border-t border-[var(--border-subtle)] p-3.5">
-                        <div className="flex items-center gap-2"><GripVertical className="size-3.5 shrink-0 text-[var(--text-tertiary)]" aria-hidden="true" /><h3 className="min-w-0 flex-1 break-words text-sm font-semibold text-[var(--text-primary)]">{effect.name}</h3>{PREMIUM_TREATMENT_IDS.has(effect.id) && <Badge tone="outline">Premium</Badge>}</div>
+                        <div className="flex min-w-0 flex-wrap items-center gap-2"><GripVertical className="size-3.5 shrink-0 text-[var(--text-tertiary)]" aria-hidden="true" /><h3 className="min-w-0 flex-1 break-words text-sm font-semibold text-[var(--text-primary)]">{effect.name}</h3>{PREMIUM_TREATMENT_IDS.has(effect.id) && <Badge tone="outline">Premium</Badge>}</div>
                         <p className="text-xs leading-relaxed text-[var(--text-secondary)]">{effect.description}</p>
                         <p className="flex items-center gap-1.5 text-2xs text-[var(--text-tertiary)]"><SlidersHorizontal className="size-3" aria-hidden="true" />{effect.controls.length} controls · shared typography</p>
                         <label className="mt-1 flex flex-col gap-1 text-2xs text-[var(--text-tertiary)]">Group
