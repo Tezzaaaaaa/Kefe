@@ -16,9 +16,10 @@ export function useNewProject() {
       if (creating) return null;
       setCreating(true);
       try {
-        const created = await repository.create({ name, aspect: defaultAspect });
-        const doc = await repository.update(created.id, {
-          export: { ...created.export, resolution: defaultResolution, fps: defaultFps, bitrateMbps: defaultBitrate, includeAudio: defaultIncludeAudio },
+        const doc = await repository.create({
+          name,
+          aspect: defaultAspect,
+          export: { resolution: defaultResolution, fps: defaultFps, bitrateMbps: defaultBitrate, includeAudio: defaultIncludeAudio },
         });
         navigate({ name: 'editor', projectId: doc.id });
         toast({ title: 'Project created', description: doc.name, tone: 'success' });
