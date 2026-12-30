@@ -10,8 +10,22 @@ import { useCreateCatalogueProject } from './useCreateCatalogueProject';
 import { CategoryFilter } from './CategoryFilter';
 import { useCatalogueOrder } from './useCatalogueOrder';
 import { useDragAutoScroll } from './useDragAutoScroll';
+import { SIGNATURE_PREMIUM_EFFECTS } from '@/features/effects/renderers/imported/premium';
 
 const PREVIEW_TYPOGRAPHY = { ...defaultTypography(), sizePct: 7.2, weight: 600 };
+const PREMIUM_TREATMENT_IDS = new Set(SIGNATURE_PREMIUM_EFFECTS.map((effect) => effect.id));
+
+/** Keep the designated premium motion treatments ahead of the rest of the catalogue. */
+export function prioritisePremiumTreatments<T extends { id: string; category: string }>(items: readonly T[], category: string): T[] {
+  const premium = items.filter((effect) => PREMIUM_TREATMENT_IDS.has(effect.id));
+  const remaining = items.filter((effect) => !PREMIUM_TREATMENT_IDS.has(effect.id));
+  if (category !== 'all') return [...premium, ...remaining];
+  return [
+    ...premium,
+    ...remaining.filter((effect) => effect.category !== 'LyricFX'),
+    ...remaining.filter((effect) => effect.category === 'LyricFX'),
+  ];
+}
 
 export function EffectsLibraryPage() {
   ensureRenderersRegistered();
@@ -30,10 +44,8 @@ export function EffectsLibraryPage() {
     const matchesQuery = `${effect.name} ${effect.description} ${effect.category}`.toLowerCase().includes(query.trim().toLowerCase());
     return matchesQuery && (category === 'all' || effect.category === category);
   });
-  // Keep each user's saved order, but group LyricFX at the end of the All view.
-  const visible = category === 'all'
-    ? [...filtered.filter((effect) => effect.category !== 'LyricFX'), ...filtered.filter((effect) => effect.category === 'LyricFX')]
-    : filtered;
+  // Premium motion treatments lead every view; saved drag order is retained within each group.
+  const visible = prioritisePremiumTreatments(filtered, category);
 
   return (
     <div className="mx-auto w-full max-w-[var(--page-max)] px-4 py-6 sm:px-6 lg:px-8 lg:py-9">
