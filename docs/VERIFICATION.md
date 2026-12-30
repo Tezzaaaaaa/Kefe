@@ -124,14 +124,14 @@ headless Chromium 158. These are one-off scripts, not part of `npm run check`:
 - Edge contrast of the words at 2.5 s over the 35 visualisers: the median rose for 16 treatments
   (Slam Type 101.6 → 249.6, Script 30.7 → 64.2, Gold Foil 18.1 → 37.3, Nebula Burn 6.8 → 25.1) and
   fell for one — Ember Reveal, 50.7 → 35.3, which was not reworked further. For Light Sweep, Aurora,
-  Holographic, Spotlight and Thermal Heat it depends on the backdrop: clearly better over 13–15
+  Holographic and Spotlight it depends on the backdrop: clearly better over 13–15
   visualisers, clearly worse over 8–9 bright ones where the accidental black used to stand out.
   Void's median was flat (42.1 → 41.4).
 - Void, the default treatment, now paints a body in its own stage colour (`#151b2e` at 90%) behind
   the words already sung. On its own stage at most 0.41% of pixels shift by more than 12 of 255;
   over the brightest visualisers its edge contrast is higher than with the colour fix alone on 21 of
   22 (Ethereal Morph 1.84 → 2.60).
-- Brat, Swash, Ink and Ferrofluid Pulse are dark by design and were left alone. Over Liquid Glass,
+- Brat and Swash are dark by design and were left alone. Over Liquid Glass,
   nearly black at that moment, Brat is invisible and the other two barely visible — exactly as
   before the fix.
 - The built app was driven end to end (new project, all defaults, timed lyrics): the preview and the
