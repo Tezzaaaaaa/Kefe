@@ -62,6 +62,12 @@ const REMOVED_LYRIC_TREATMENT_NAMES = new Set([
   'laser horizon',
   'acrux serif',
   'redline',
+  'thermal heat',
+  'acid fluid',
+  'ferrofluid pulse',
+  'embossed metal',
+  'liquid ink',
+  'distressed ink',
 ]);
 
 function isRemovedLyricTreatment(renderer: { id: string; name: string }): boolean {
@@ -80,7 +86,7 @@ export function ensureRenderersRegistered(): void {
     if (!isRemovedLyricTreatment(renderer)) registerLyricEffect(renderer);
   }
   for (const renderer of [...IMPORTED_EFFECTS, ...GSAP_EFFECTS, ...PREMIUM_OPENING_EFFECTS, ACID_GLOW_EFFECT, JELLY_EFFECT, INK_BLEED_EFFECT, POP_STACK_EFFECT, NEON_FLOW_EFFECT, ECHO_DASH_EFFECT, RANSOM_NOTE_EFFECT, ZOOM_BURST_EFFECT, RISO_SKATE_EFFECT]) {
-    if (!isRemovedLyricTreatment(renderer.name)) registerLyricEffect(renderer);
+    if (!isRemovedLyricTreatment(renderer)) registerLyricEffect(renderer);
   }
   // Register the full lyric-treatment catalogue in the Effects Library.
   // Existing registrations keep their original renderer and visibility.
