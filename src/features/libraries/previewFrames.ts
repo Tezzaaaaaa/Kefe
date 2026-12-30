@@ -150,7 +150,6 @@ export function effectPreviewFrame(
       ctx.fillText('MIDNIGHT CITY', width * 0.055, height * 0.125);
       ctx.restore();
       }
-    const audio = demoBands(cycleTime);
     applyStageFinish(ctx, {
       width,
       height,
