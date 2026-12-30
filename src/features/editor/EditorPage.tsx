@@ -305,7 +305,7 @@ export function EditorPage({ projectId }: { projectId: string }) {
 
   return (
     <EditorProvider value={contextValue}>
-      <div className="flex h-full min-h-0 flex-col">
+      <div className="flex h-full min-h-0 min-w-0 max-w-full flex-col overflow-x-clip">
         <header className="flex h-12 shrink-0 items-center gap-1.5 border-b border-[var(--border-subtle)] bg-[var(--surface-1)] px-2.5">
           <Tooltip label="Back to projects">
             <Button variant="ghost" size="icon-sm" onClick={() => navigate({ name: 'projects' })} aria-label="Back to projects">
@@ -365,7 +365,7 @@ export function EditorPage({ projectId }: { projectId: string }) {
           </div>
         </header>
 
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-clip overflow-y-auto lg:flex-row lg:overflow-hidden">
           <div className="flex shrink-0 flex-col lg:min-h-0 lg:flex-1 lg:shrink">
             <div className="flex h-[42dvh] min-h-[240px] flex-col lg:h-auto lg:min-h-0 lg:flex-1">
               <PreviewStage
@@ -394,7 +394,7 @@ export function EditorPage({ projectId }: { projectId: string }) {
 
           <aside
             aria-label="Composition inspector"
-            className="flex w-full shrink-0 flex-col border-t border-[var(--border-subtle)] bg-[var(--surface-1)] lg:min-h-0 lg:w-[var(--inspector-w)] lg:border-t-0 lg:border-l"
+            className="flex w-full min-w-0 shrink-0 flex-col border-t border-[var(--border-subtle)] bg-[var(--surface-1)] lg:min-h-0 lg:w-[var(--inspector-w)] lg:border-t-0 lg:border-l"
           >
             <nav aria-label="Editor steps" className="grid grid-cols-3 gap-1 border-b border-[var(--border-subtle)] p-2">
               {STEPS.map((entry) => {
@@ -426,7 +426,7 @@ export function EditorPage({ projectId }: { projectId: string }) {
                 <h2 className="text-sm font-semibold text-[var(--text-primary)]">{activeStep.label}</h2>
                 <p className="mt-0.5 text-2xs leading-relaxed text-[var(--text-tertiary)]">{activeStep.description}</p>
               </div>
-              <div className="p-3.5 pb-6">
+              <div className="min-w-0 max-w-full p-3.5 pb-6">
                 {step === 'media' ? <MediaStep /> : null}
                 {step === 'lyrics' ? <LyricsStep /> : null}
                 {step === 'effects' ? <EffectsStep /> : null}
