@@ -47,18 +47,21 @@ export function VisualiserStep() {
             and see the real response.
           </p>
         ) : null}
-        <Slider
-          id="visualiser-dark-fade"
-          label="Dark fade"
-          tone="dark"
-          value={darkFade}
-          min={0}
-          max={1}
-          step={0.01}
-          format={(value: number) => `${Math.round(value * 100)}%`}
-          hint="Fades the visualiser towards black, so lyric type stays legible in front of it."
-          onValueChange={(value) => patchConfig('darkFade', value)}
-        />
+        <div className="grid gap-3 rounded-[var(--r-md)] border border-[var(--border-subtle)] bg-[var(--surface-2)] p-3">
+          <p className="eyebrow">Stage & readability</p>
+          <Slider
+            id="visualiser-dark-fade"
+            label="Dark fade"
+            tone="dark"
+            value={darkFade}
+            min={0}
+            max={1}
+            step={0.01}
+            format={(value: number) => `${Math.round(value * 100)}%`}
+            hint="Fades the visualiser towards black, so lyric type stays legible in front of it."
+            onValueChange={(value) => patchConfig('darkFade', value)}
+          />
+        </div>
       </section>
 
       {/* The selected visualiser's settings sit above the catalogue so changing
