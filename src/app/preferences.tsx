@@ -153,8 +153,18 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
       autoLyrics,
       setAutoLyrics: setAutoLyricsState,
       systemPrefersReducedMotion,
+      defaultAspect,
+      setDefaultAspect: setDefaultAspectState,
+      defaultResolution,
+      setDefaultResolution: setDefaultResolutionState,
+      defaultFps,
+      setDefaultFps: setDefaultFpsState,
+      defaultBitrate,
+      setDefaultBitrate: setDefaultBitrateState,
+      defaultIncludeAudio,
+      setDefaultIncludeAudio: setDefaultIncludeAudioState,
     }),
-    [theme, reduceMotion, autoLyrics, systemPrefersReducedMotion],
+    [theme, reduceMotion, autoLyrics, systemPrefersReducedMotion, defaultAspect, defaultResolution, defaultFps, defaultBitrate, defaultIncludeAudio],
   );
 
   return <PreferencesContext.Provider value={value}>{children}</PreferencesContext.Provider>;
