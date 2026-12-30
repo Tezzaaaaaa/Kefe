@@ -208,42 +208,7 @@ const waveformStretch: LyricRenderer = makeEffect({
   },
 });
 
-/* --------------------------------------------------------------- tunnel zoom */
 
-const tunnelZoom: LyricRenderer = makeEffect({
-  id: 'tunnel-zoom',
-  name: 'Tunnel Zoom',
-  category: 'Typography',
-  description: 'The line periodically tunnels forward with a purple bloom and depth haze.',
-  font: DISPLAY,
-  weight: 700,
-  casing: 'upper',
-  size: 0.14,
-  maxWidth: 0.82,
-  duration: 2.8,
-  draw(scene) {
-    backdrop(scene, '#170c2e', '#06030c');
-    const phase = (scene.t % 1.4) / 1.4;
-    const zoom = phase < 0.5 ? 1 + easeOutCubic(phase * 2) * 0.35 : 1.35 - easeOutCubic((phase - 0.5) * 2) * 0.35;
-    const alpha = phase < 0.5 ? easeOutCubic(phase * 2) : 1 - easeOutCubic((phase - 0.5) * 2);
-    for (let ring = 1; ring <= 4; ring += 1) {
-      const r = (scene.sizePx * 2.2 * ring) / 4 + phase * scene.sizePx * 0.5;
-      scene.ctx.strokeStyle = `rgba(192,132,252,${0.18 * (1 - phase)})`;
-      scene.ctx.lineWidth = 1;
-      scene.ctx.beginPath();
-      scene.ctx.arc(scene.width / 2, scene.anchor, r, 0, Math.PI * 2);
-      scene.ctx.stroke();
-    }
-    centred(scene, {
-      scale: zoom,
-      alpha,
-      fill: phase > 0.5 ? PURPLE : '#fafafa',
-      blur: Math.abs(phase - 0.5) * scene.sizePx * 0.12,
-      shadow: { colour: PURPLE, blur: scene.sizePx * 0.4 },
-    });
-    vignette(scene);
-  },
-});
 
 
 /* ------------------------------------------------------------- zero gravity */
@@ -420,126 +385,12 @@ function withAlphaLocal(colour: string, alpha: number): string {
   return `rgba(${r},${g},${b},${alpha})`;
 }
 
-/* ------------------------------------------------------------- matrix stream */
-
-const matrixStream: LyricRenderer = makeEffect({
-  id: 'matrix-stream',
-  name: 'Matrix Stream',
-  category: 'Typography',
-  description: 'Emerald terminal glow with flicker and a rain of falling code behind the line.',
-  font: MONO,
-  weight: 600,
-  casing: 'upper',
-  size: 0.11,
-  maxWidth: 0.78,
-  duration: 3,
-  draw(scene) {
-    stage(scene, '#010704');
-    const { ctx, width, height } = scene;
-    ctx.save();
-    for (let column = 0; column < 26; column += 1) {
-      const x = (column / 26) * width + scene.sizePx * 0.2;
-      for (let row = 0; row < 9; row += 1) {
-        const y = ((row * 34 + scene.t * (24 + hash(column) * 40) + hash(column * 7) * height) % (height + 80)) - 40;
-        ctx.fillStyle = `rgba(52,211,153,${0.04 + hash(column * 13 + row) * 0.16})`;
-        ctx.font = fontSpec(Math.max(8, scene.sizePx * 0.22), 500, MONO);
-        ctx.fillText(hash(column * 31 + row) > 0.5 ? '1' : '0', x, y);
-      }
-    }
-    ctx.restore();
-    const flicker = 0.7 + 0.3 * Math.sin(scene.t * 18);
-    centred(scene, {
-      alpha: flicker,
-      fill: EMERALD,
-      shadow: { colour: EMERALD, blur: scene.sizePx * 0.34 },
-    });
-    scanlines(scene, 3, 0.18);
-    vignette(scene);
-  },
-});
 
 
-/* -------------------------------------------------------------- crystal glass */
 
-const crystalGlass: LyricRenderer = makeEffect({
-  id: 'crystal-glass',
-  name: 'Crystal Glass',
-  category: 'Typography',
-  description: 'Frosted glass plate with inset highlights, a fine rim and refractive text.',
-  font: SANS,
-  weight: 600,
-  casing: 'none',
-  size: 0.11,
-  maxWidth: 0.72,
-  duration: 4,
-  draw(scene) {
-    backdrop(scene, '#0e1620', '#04070b');
-    const { ctx, width } = scene;
-    const text = scene.lines.join(' ');
-    const panelW = Math.min(width * 0.82, lineWidth(scene, text) + scene.sizePx * 2.8);
-    const panelH = scene.sizePx * 2.2;
-    const x = width / 2 - panelW / 2;
-    const y = scene.anchor - panelH / 2;
-    ctx.save();
-    ctx.fillStyle = 'rgba(255,255,255,0.05)';
-    roundRect(ctx, x, y, panelW, panelH, scene.sizePx * 0.3);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.25)';
-    ctx.lineWidth = 1;
-    roundRect(ctx, x, y, panelW, panelH, scene.sizePx * 0.3);
-    ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,255,255,0.25)';
-    ctx.beginPath();
-    ctx.moveTo(x + scene.sizePx * 0.3, y + panelH - 1);
-    ctx.lineTo(x + panelW - scene.sizePx * 0.3, y + panelH - 1);
-    ctx.stroke();
-    ctx.restore();
-    drawLine(scene, text, width / 2, scene.anchor, {
-      fill: '#ffffff',
-      shadow: { colour: 'rgba(120,200,255,0.35)', blur: scene.sizePx * 0.25 },
-    });
-    ctx.save();
-    ctx.globalAlpha *= 0.12;
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(x + 2, y + 2, panelW - 4, 2);
-    ctx.restore();
-    vignette(scene);
-  },
-});
 
-/* --------------------------------------------------------------- thermal heat */
 
-const thermalHeat: LyricRenderer = makeEffect({
-  id: 'thermal-heat',
-  name: 'Thermal Heat',
-  category: 'Editorial',
-  description: 'Heatmap gradient type from red through amber into blue, breathing with brightness.',
-  font: DISPLAY,
-  weight: 700,
-  casing: 'upper',
-  size: 0.14,
-  maxWidth: 0.82,
-  duration: 2.4,
-  draw(scene) {
-    stage(scene, '#050505');
-    const { ctx, width } = scene;
-    const gradient = ctx.createLinearGradient(width * 0.1, 0, width * 0.9, 0);
-    gradient.addColorStop(0, '#ef4444');
-    gradient.addColorStop(0.45, '#f59e0b');
-    gradient.addColorStop(1, '#3b82f6');
-    const pulse = (Math.sin((scene.t / 1.2) * Math.PI) + 1) / 2;
-    ctx.save();
-    ctx.globalAlpha *= 0.9 + pulse * 0.1;
-    scene.lines.forEach((line, index) => {
-      drawLine(scene, line, width / 2, lineBaseline(scene, index), {
-        fill: gradient as unknown as string,
-        shadow: { colour: 'rgba(245,158,11,0.4)', blur: scene.sizePx * 0.3 },
-      });
-    });
-    ctx.restore();
-    vignette(scene);
-  },
-});
+
 
 /* -------------------------------------------------------------- seismic tremor */
 
@@ -714,128 +565,11 @@ const prismReflection: LyricRenderer = makeEffect({
 });
 
 
-/* ----------------------------------------------------------------- gravity well */
 
-const gravityWell: LyricRenderer = makeEffect({
-  id: 'gravity-well',
-  name: 'Gravity Well',
-  category: 'Typography',
-  description: 'The lyric is pulled out of a blurred spiral singularity into the light.',
-  font: DISPLAY,
-  weight: 800,
-  casing: 'upper',
-  size: 0.13,
-  maxWidth: 0.8,
-  duration: 2.4,
-  draw(scene) {
-    stage(scene, '#030109');
-    const { ctx, width, height } = scene;
-    const phase = (scene.t % 2) / 2;
-    const p = easeOutCubic(clamp(phase / 0.5));
-    for (let ring = 0; ring < 6; ring += 1) {
-      const angle = scene.t * 0.7 + ring * 1.1;
-      ctx.strokeStyle = `rgba(192,132,252,${0.18 * (1 - phase)})`;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      for (let i = 0; i <= 32; i += 1) {
-        const t = i / 32;
-        const r = (scene.sizePx * (0.5 + t * 3.2)) * (0.5 + p * 0.5);
-        const a = angle + t * Math.PI * 3;
-        const x = width / 2 + Math.cos(a) * r;
-        const y = scene.anchor + Math.sin(a) * r * 0.5;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-    }
-    centred(scene, {
-      scale: 1.6 - 0.65 * p,
-      rotate: (1 - p) * -0.17,
-      blur: (1 - p) * scene.sizePx * 0.2,
-      alpha: p,
-      fill: p > 0.55 ? '#fff' : PURPLE,
-      shadow: { colour: PURPLE, blur: scene.sizePx * 0.3 },
-    });
-    ctx.fillStyle = 'rgba(0,0,0,0.9)';
-    ctx.beginPath();
-    ctx.arc(width / 2, height / 2, scene.sizePx * 0.12, 0, Math.PI * 2);
-    ctx.fill();
-    vignette(scene);
-  },
-});
 
-/* -------------------------------------------------------------- volumetric fog */
 
-const volumetricFog: LyricRenderer = makeEffect({
-  id: 'volumetric-fog',
-  name: 'Volumetric Fog',
-  category: 'Typography',
-  description: 'Type half-buried in volumetric haze, lit by a searching spotlight.',
-  font: SANS,
-  weight: 600,
-  casing: 'none',
-  size: 0.13,
-  maxWidth: 0.82,
-  duration: 5,
-  draw(scene) {
-    stage(scene, '#070b10');
-    const { ctx, width, height } = scene;
-    for (let i = 0; i < 5; i += 1) {
-      const x = width * (0.2 + hash(i * 7) * 0.6) + Math.sin(scene.t * 0.2 + i) * width * 0.1;
-      const fog = ctx.createRadialGradient(x, height * (0.4 + hash(i * 11) * 0.3), 0, x, height * 0.5, width * 0.4);
-      fog.addColorStop(0, 'rgba(140,170,210,0.045)');
-      fog.addColorStop(1, 'rgba(140,170,210,0)');
-      ctx.fillStyle = fog;
-      ctx.fillRect(0, 0, width, height);
-    }
-    const search = ((scene.t / 5) % 1) * width;
-    centred(scene, { fill: '#fff', alpha: 0.35 });
-    withClip(ctx, search - width * 0.18, 0, width * 0.36, height, () => {
-      centred(scene, { fill: '#fff', shadow: { colour: 'rgba(160,210,255,0.5)', blur: scene.sizePx * 0.3 } });
-    });
-    vignette(scene);
-  },
-});
 
-/* ------------------------------------------------------------- ferrofluid pulse */
 
-const ferrofluidPulse: LyricRenderer = makeEffect({
-  id: 'ferrofluid-pulse',
-  name: 'Ferrofluid Pulse',
-  category: 'Editorial',
-  description: 'Magnetic ferrofluid spikes breathe through tracking and contrast, dark to lit.',
-  font: DISPLAY,
-  weight: 800,
-  casing: 'upper',
-  size: 0.14,
-  maxWidth: 0.9,
-  tracking: -0.05,
-  duration: 2.8,
-  draw(scene) {
-    stage(scene, '#060608');
-    const { ctx, width } = scene;
-    const p = (Math.sin((scene.t / 1.4) * Math.PI) + 1) / 2;
-    const colour = mixColour('#27272a', '#ffffff', p);
-    const tracking = scene.sizePx * (-0.05 + 0.13 * p);
-    scene.lines.forEach((line, index) => {
-      drawLine(scene, line, width / 2, lineBaseline(scene, index), {
-        fill: colour,
-        tracking,
-        shadow: { colour: 'rgba(56,189,248,0.55)', blur: scene.sizePx * 0.3 * p },
-      });
-    });
-    for (let i = 0; i < 12; i += 1) {
-      const x = width * (0.2 + (i / 11) * 0.6);
-      const h = scene.sizePx * 0.4 * p * (hash(i * 3) + 0.3);
-      ctx.strokeStyle = `rgba(56,189,248,${0.25 * p})`;
-      ctx.beginPath();
-      ctx.moveTo(x, scene.anchor - scene.sizePx * 1.1);
-      ctx.lineTo(x, scene.anchor - scene.sizePx * 1.1 - h);
-      ctx.stroke();
-    }
-    vignette(scene);
-  },
-});
 
 /* ------------------------------------------------------------------ vhs tracking */
 
@@ -949,155 +683,28 @@ const vaporwaveGrid: LyricRenderer = makeEffect({
   },
 });
 
-/* ----------------------------------------------------------------- cyber weave */
-
-const cyberWeave: LyricRenderer = makeEffect({
-  id: 'cyber-weave',
-  name: 'Cyber Weave',
-  category: 'Typography',
-  description: 'Circuit traces weave beneath white type while the underline cycles cyan to rose.',
-  font: DISPLAY,
-  weight: 700,
-  casing: 'upper',
-  size: 0.13,
-  maxWidth: 0.8,
-  duration: 3,
-  draw(scene) {
-    stage(scene, '#04070b');
-    const { ctx, width, height } = scene;
-    const p = (Math.sin((scene.t / 1.5) * Math.PI - Math.PI / 2) + 1) / 2;
-    const colour = mixColour(CYAN, PINK, p);
-    for (let i = 0; i < 7; i += 1) {
-      const y = height * (0.18 + i * 0.1);
-      ctx.strokeStyle = `rgba(56,189,248,${0.08 + hash(i) * 0.12})`;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      for (let x = 0; x <= width; x += 24) {
-        ctx.lineTo(x, y + Math.round(Math.sin(x * 0.02 + i) * 6) * 4);
-      }
-      ctx.stroke();
-    }
-    centred(scene, { fill: '#fff', shadow: { colour, blur: scene.sizePx * 0.22 } });
-    const lineW = Math.max(...scene.lines.map((line) => lineWidth(scene, line)));
-    const y = scene.anchor + scene.sizePx * (scene.lines.length * 0.7 + 0.35);
-    ctx.strokeStyle = colour;
-    ctx.lineWidth = Math.max(1.5, scene.sizePx * 0.025);
-    ctx.shadowColor = colour;
-    ctx.shadowBlur = scene.sizePx * 0.3;
-    ctx.beginPath();
-    ctx.moveTo(width / 2 - lineW / 2, y);
-    ctx.lineTo(width / 2 + lineW / 2, y);
-    ctx.stroke();
-    ctx.shadowBlur = 0;
-    vignette(scene);
-  },
-});
 
 
 
-/* ------------------------------------------------------------------ acid liquid */
 
-const acidLiquid: LyricRenderer = makeEffect({
-  id: 'acid-liquid',
-  name: 'Acid Liquid',
-  category: 'Editorial',
-  description: 'Acid gradient that melts and warps through the glyphs on a rolling diagonal.',
-  font: DISPLAY,
-  weight: 800,
-  casing: 'upper',
-  size: 0.14,
-  maxWidth: 0.82,
-  duration: 3.6,
-  draw(scene) {
-    stage(scene, '#04060a');
-    const { ctx, width } = scene;
-    const p = (Math.sin((scene.t / 1.8) * Math.PI * 2) + 1) / 2;
-    const gradient = ctx.createLinearGradient(width * (0.15 + p * 0.2), 0, width * (0.85 - p * 0.2), scene.height);
-    gradient.addColorStop(0, '#a3e635');
-    gradient.addColorStop(0.5, '#22d3ee');
-    gradient.addColorStop(1, '#f43f5e');
-    const chars = charUnits(scene);
-    chars.forEach((char) => {
-      const dy = Math.sin(scene.t * 2 + char.index * 0.7) * scene.sizePx * 0.05;
-      drawUnit(scene, char, { dy, scaleY: 1 + Math.sin(scene.t * 1.6 + char.index) * 0.04 }, () => {
-        drawLine(scene, char.text, 0, 0, {
-          fill: gradient as unknown as string,
-          shadow: { colour: 'rgba(34,211,238,0.35)', blur: scene.sizePx * 0.18 },
-        });
-      });
-    });
-    vignette(scene);
-  },
-});
 
-/* -------------------------------------------------------------- cyber equalizer */
 
-const cyberEqualizer: LyricRenderer = makeEffect({
-  id: 'cyber-equalizer',
-  name: 'Cyber Equalizer',
-  category: 'Typography',
-  description: 'Equalizer bars rise behind gradient type that reveals from the baseline.',
-  font: DISPLAY,
-  weight: 800,
-  casing: 'upper',
-  size: 0.14,
-  maxWidth: 0.8,
-  duration: 2.4,
-  draw(scene) {
-    stage(scene, '#030608');
-    const { ctx, width, height } = scene;
-    const bars = 28;
-    for (let i = 0; i < bars; i += 1) {
-      const level = (Math.sin(scene.t * 3 + i * 0.6) * 0.5 + 0.5) * (0.15 + hash(i) * 0.55);
-      const barW = width / bars - 3;
-      const x = 2 + i * (width / bars);
-      const colour = mixColour('#34d399', '#f43f5e', i / bars);
-      ctx.fillStyle = withAlphaLocal(colour, 0.2);
-      ctx.fillRect(x, height, barW, -level * height * 0.5);
-    }
-    const gradient = ctx.createLinearGradient(0, scene.anchor + scene.sizePx, 0, scene.anchor - scene.sizePx);
-    gradient.addColorStop(0, '#34d399');
-    gradient.addColorStop(0.5, '#38bdf8');
-    gradient.addColorStop(1, '#f43f5e');
-    const reveal = (Math.sin(scene.t * ((Math.PI * 2) / 1.2)) + 1) / 2;
-    const top = scene.anchor + scene.sizePx * 0.9 - scene.sizePx * 1.8 * (0.4 + reveal * 0.6);
-    withClip(ctx, 0, top, width, height, () => {
-      scene.lines.forEach((line, index) => {
-        drawLine(scene, line, width / 2, lineBaseline(scene, index), {
-          fill: gradient as unknown as string,
-          shadow: { colour: 'rgba(56,189,248,0.4)', blur: scene.sizePx * 0.3 },
-        });
-      });
-    });
-    vignette(scene);
-  },
-});
+
 
 export const LYRICFX_EFFECTS: LyricRenderer[] = [
   karaokeSweep,
   lineFocus,
   genreTheme,
   waveformStretch,
-  tunnelZoom,
   zeroGravity,
   cyberHud,
   harmonySplit,
   vinylGroove,
-  matrixStream,
-  crystalGlass,
-  thermalHeat,
   seismicTremor,
   spatialDoppler,
   quantumShift,
   crtPhosphor,
   prismReflection,
-  gravityWell,
-  volumetricFog,
-  ferrofluidPulse,
   vhsTracking,
   vaporwaveGrid,
-  cyberWeave,
-  acidLiquid,
-  cyberEqualizer,
 ];
