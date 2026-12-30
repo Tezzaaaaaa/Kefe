@@ -30,7 +30,7 @@ type DrawFn = (g: C, e: E) => void;
 interface Def { srcId: string; name: string; num: string; defaultSub: string; fontStack: string; draw: DrawFn; }
 
 const MONO_RISO = new Set(['netwrkz']);
-const DROP_SHADOW = new Set(['krypton-orbit', 'cyber-studio', 'acid-smiley', 'gcl-race', 'billion-bucks', 's-target']);
+const DROP_SHADOW = new Set(['krypton-orbit', 'cyber-studio', 'acid-smiley', 'gcl-race', 'billion-bucks']);
 
 /* Per-emblem studio motion (tx/ty/rot/sx/sy from kt/kk). */
 function motionFor(id: string, kt: number, kk: number, unit: number): { tx: number; ty: number; rot: number; sx: number; sy: number } {
@@ -38,19 +38,15 @@ function motionFor(id: string, kt: number, kk: number, unit: number): { tx: numb
   switch (id) {
     case 'krypton-orbit': ty = Math.sin(kt * 1.8) * unit * 0.014; rot = Math.sin(kt * 0.9) * 0.016; sx = sy = 1 + kk * 0.032; break;
     case 'cyber-studio': rot = kk > 0.35 ? -0.025 * kk : 0; tx = Math.sin(kt * 2.4) * unit * 0.008; sx = 1 + kk * 0.04; sy = 1 - kk * 0.015; break;
-    case 'acrux-serif': sx = sy = 1 + Math.sin(kt * 1.4) * 0.018 + kk * 0.025; rot = Math.sin(kt * 0.85) * 0.018; break;
     case 'xenon-oval': tx = Math.sin(kt * 2.2) * unit * 0.016; sx = sy = 1 + kk * 0.03; break;
     case 'acid-smiley': ty = Math.sin(kt * 1.6) * unit * 0.016; sx = sy = 1 + kk * 0.028; break;
-    case 'laser-horizon': ty = Math.sin(kt * 2.1) * unit * 0.009; sx = sy = 1 + kk * 0.035; break;
     case 'warehouse-strobe': tx = Math.sin(kt * 2.4) * unit * 0.014 + kk * unit * 0.012; sx = 1 + kk * 0.032; break;
     case 'jonda-metal': { const thump = kk > 0.4 ? Math.sin(kt * 62) * kk * unit * 0.010 : 0; tx = thump; sx = sy = 1 + kk * 0.068; break; }
     case 'adp-oval': rot = Math.sin(kt * 1.55) * 0.032; ty = Math.cos(kt * 1.55) * unit * 0.010; break;
     case 'gcl-race': rot = -0.015 + Math.sin(kt * 2.0) * 0.018; tx = Math.sin(kt * 2.0) * unit * 0.014 + kk * unit * 0.010; break;
     case 'billion-bucks': sx = sy = 1 + kk * 0.055; ty = -kk * unit * 0.014 + Math.sin(kt * 1.8) * unit * 0.008; break;
-    case 's-target': sx = sy = 1 + Math.sin(kt * 1.5) * 0.016 - kk * 0.02; break;
     case 'hyper-flare': sx = sy = 1 + kk * 0.025; ty = Math.sin(kt * 1.6) * unit * 0.008; break;
     case 'netwrkz': sx = 1 + Math.sin(kt * 2.1) * 0.022 + kk * 0.038; sy = 1 + kk * 0.022; break;
-    case 'redline': tx = Math.sin(kt * 3.0) * unit * 0.012 + kk * unit * 0.012; rot = -0.012 - kk * 0.022; break;
     case 'discoceria': ty = Math.sin(kt * 1.6) * unit * 0.012; sx = sy = 1 + kk * 0.035; break;
     case 'csp-globe': ty = Math.sin(kt * 1.35) * unit * 0.012; sx = sy = 1 + kk * 0.032; break;
     case 'liquid-chrome': case 'holographic-foil': ty = Math.sin(kt * 1.3) * unit * 0.011; sx = sy = 1 + kk * 0.028; break;
@@ -77,65 +73,7 @@ const DEFS: Def[] = [
       drawSparkle4(g, unit * 0.16, 0, unit * (0.042 + kick * 0.015), t * 0.6, sticker, ink, unit * 0.010);
     },
   },
-  {
-    srcId: 'redline', name: 'REDLINE', num: '09', defaultSub: 'MOTORSPORT  /  PERFORMANCE',
-    fontStack: '"Barlow Condensed", "Teko", "Oxanium", sans-serif',
-    draw(g, e) {
-      const { unit, t, kick, upper, sub } = e;
-      const red = '#f1263d';
-      const w = unit * 0.94; const h = unit * 0.39;
-      const left = -w * 0.5; const top = -h * 0.5;
-      g.save();
-      // A compact race-number panel: hard chamfers, layered rails and a
-      // single clean wordmark keep the treatment legible at every preview size.
-      g.beginPath();
-      g.moveTo(left, top + h * 0.12); g.lineTo(left + w * 0.055, top);
-      g.lineTo(w * 0.91, top); g.lineTo(w * 0.5, top + h * 0.22);
-      g.lineTo(w * 0.455, top + h); g.lineTo(left, top + h);
-      g.lineTo(left + w * 0.035, top + h * 0.52); g.closePath();
-      const plate = g.createLinearGradient(0, top, 0, top + h);
-      plate.addColorStop(0, '#ff5368'); plate.addColorStop(0.42, '#ed1735'); plate.addColorStop(1, '#a90820');
-      g.fillStyle = plate; g.fill();
-      g.strokeStyle = 'rgba(255,255,255,0.72)'; g.lineWidth = unit * 0.004; g.stroke();
-      // Bright race-red plate with a clean white upper rail and dark telemetry trim.
-      g.fillStyle = '#ffffff'; g.fillRect(left + unit * 0.012, top + unit * 0.025, w * 0.78, unit * 0.008);
-      g.fillStyle = 'rgba(35,0,8,0.34)'; g.fillRect(left + unit * 0.012, top + unit * 0.045, w * 0.78, unit * 0.0025);
-      // Dark number panel provides contrast against the red body.
-      g.beginPath(); g.moveTo(left + unit * 0.014, top + h * 0.19);
-      g.lineTo(left + w * 0.205, top + h * 0.19); g.lineTo(left + w * 0.17, top + h * 0.84);
-      g.lineTo(left + unit * 0.014, top + h * 0.84); g.closePath();
-      g.fillStyle = '#171a21'; g.fill();
-      g.fillStyle = '#fff'; g.font = resolveFont('900', '', unit * 0.065, '"Barlow Condensed", sans-serif');
-      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('09', left + w * 0.105, top + h * 0.51);
-      // Tight italic wordmark, optically centred in the available lane.
-      const tx = w * 0.105; const tw = w * 0.69;
-      const fs = fitFontSize(g, upper, tw, '900', 'italic', '"Barlow Condensed", "Teko", "Oxanium", sans-serif', unit * 0.205, unit * 0.052);
-      g.save(); g.translate(tx, top + h * 0.51); g.transform(1, -0.012, -0.075, 1, 0, 0);
-      g.font = resolveFont('900', 'italic', fs, '"Barlow Condensed", "Teko", "Oxanium", sans-serif');
-      g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-      g.shadowColor = 'rgba(255,30,58,0.78)'; g.shadowBlur = unit * (0.012 + kick * 0.022);
-      g.lineWidth = unit * 0.026; g.strokeStyle = '#050609'; g.strokeText(upper, 0, 0);
-      const wordGrad = g.createLinearGradient(0, -fs * 0.55, 0, fs * 0.55);
-      wordGrad.addColorStop(0, '#ffffff'); wordGrad.addColorStop(0.62, '#f2f3f5'); wordGrad.addColorStop(1, '#b9bec7');
-      g.fillStyle = wordGrad; g.fillText(upper, 0, 0);
-      g.shadowBlur = 0; g.strokeStyle = '#ff2948'; g.lineWidth = unit * 0.0025; g.strokeText(upper, 0, 0);
-      g.restore();
-      // Directional speed marks live in the plate margin, never over the title.
-      for (let i = 0; i < 3; i++) {
-        const x = left + w * (0.28 + i * 0.025);
-        g.beginPath(); g.moveTo(x, top + h * 0.79); g.lineTo(x + unit * 0.018, top + h * 0.91);
-        g.strokeStyle = i === 0 ? '#fff' : red; g.lineWidth = unit * 0.0035; g.stroke();
-      }
-      const caption = (sub || 'MOTORSPORT / PERFORMANCE').toUpperCase();
-      g.font = resolveFont('700', '', unit * 0.021, '"Oxanium", sans-serif');
-      g.textAlign = 'right'; g.textBaseline = 'bottom'; g.fillStyle = '#d6d7db';
-      g.fillText(caption, w * 0.455, top + h * 0.94, w * 0.58);
-      // Moving rev marker.
-      const rev = left + w * (0.28 + 0.43 * (0.5 + 0.5 * Math.sin(t * 2.1)));
-      g.fillStyle = red; g.fillRect(rev, top + h * 0.91, w * 0.045, unit * 0.006);
-      g.restore();
-    },
-  },
+
   {
     srcId: 'discoceria', name: 'Discoceria', num: '21', defaultSub: 'THE NIGHT IS YOURS',
     fontStack: '"Syne", "Bungee", "Orbitron", sans-serif',
@@ -440,44 +378,7 @@ const DEFS: Def[] = [
       drawConcaveStar4(g, unit * 0.34, -unit * 0.095, sr2, -0.14 + Math.cos(t * 2.0) * 0.08, yel, blk, unit * 0.016, 0.13);
     },
   },
-  {
-    srcId: 'acrux-serif', name: 'Acrux Serif', num: '40', defaultSub: 'ULTRA',
-    fontStack: '"Cinzel", "Playfair Display", "Orbitron", Georgia, serif',
-    draw(g, e) {
-      const { unit, t, upper, sub, invert } = e;
-      const subTxt = sub.toUpperCase();
-      const red = invert ? '#ffffff' : '#c21d30';
-      const blk = '#0d0d10';
-      const wht = invert ? '#c21d30' : '#ffffff';
-      const rock = Math.sin(t * 0.9) * 0.02;
-      g.save(); g.translate(-unit * 0.19, unit * 0.005); g.rotate(-0.18 + rock);
-      const drawCrescent = (fillCol: string | null, strokeCol: string | null, lw: number, ox: number, oy: number) => {
-        g.save(); g.translate(ox, oy);
-        g.beginPath();
-        g.ellipse(0, 0, unit * 0.215, unit * 0.165, -0.22, Math.PI * 0.42, Math.PI * 1.68);
-        g.ellipse(unit * 0.042, -unit * 0.008, unit * 0.175, unit * 0.130, -0.22, Math.PI * 1.68, Math.PI * 0.42, true);
-        g.closePath(); g.lineJoin = 'round';
-        if (strokeCol && lw > 0) { g.strokeStyle = strokeCol; g.lineWidth = lw; g.stroke(); }
-        if (fillCol) { g.fillStyle = fillCol; g.fill(); }
-        g.restore();
-      };
-      drawCrescent(blk, blk, unit * 0.026, unit * 0.008, unit * 0.010);
-      drawCrescent(red, blk, unit * 0.016, 0, 0);
-      drawCrescent(wht, null, 0, unit * 0.004, -unit * 0.004);
-      drawCrescent(null, red, unit * 0.006, 0, 0);
-      g.restore();
-      const serFam = '"Cinzel", "Playfair Display", Georgia, serif';
-      const fsMain = fitFontSize(g, upper, unit * 0.62, '900', '', serFam, unit * 0.145, unit * 0.052);
-      const fsSub = fitFontSize(g, subTxt, unit * 0.24, '900', '', '"Orbitron", sans-serif', unit * 0.036, unit * 0.024);
-      const items = [
-        { text: upper, x: unit * 0.04, y: -unit * 0.01, font: resolveFont('900', '', fsMain, serFam), track: fsMain * 0.02 },
-        { text: subTxt, x: unit * 0.24, y: unit * 0.072, font: resolveFont('900', '', fsSub, '"Orbitron", sans-serif'), track: fsSub * 0.26 },
-      ];
-      drawSteppedExtrusion(g, items, blk, unit * 0.028, 3, unit * 0.004, unit * 0.005);
-      drawUnitedLayerText(g, items, wht, unit * 0.022, wht);
-      drawUnitedLayerText(g, items, blk, unit * 0.008, red);
-    },
-  },
+
   {
     srcId: 'xenon-oval', name: 'Xenon Oval', num: '41', defaultSub: 'XENON',
     fontStack: '"Anton", "Oswald", "Teko", sans-serif',
@@ -542,54 +443,7 @@ const DEFS: Def[] = [
       g.fillText(`ACID // ${meta}`, 0, unit * 0.125);
     },
   },
-  {
-    srcId: 'laser-horizon', name: 'Laser Horizon', num: '43', defaultSub: 'TRANCE',
-    fontStack: '"Syncopate", "Orbitron", "Michroma", sans-serif',
-    draw(g, e) {
-      const { unit, t, kick, upper, invert } = e;
-      const bw = unit * 0.84; const bh = unit * 0.42;
-      const x0 = -bw / 2; const y0 = -bh / 2;
-      const horizY = y0 + bh * 0.56;
-      const safeTxt = upper;
-      drawRoundRectPath(g, x0, y0, bw, bh, unit * 0.024);
-      const bgGrad = g.createLinearGradient(0, y0, 0, y0 + bh);
-      if (invert) { bgGrad.addColorStop(0, '#f4f6ff'); bgGrad.addColorStop(0.56, '#ffd6ec'); bgGrad.addColorStop(1, '#d6f5ff'); }
-      else { bgGrad.addColorStop(0, '#0b071c'); bgGrad.addColorStop(0.56, '#230a38'); bgGrad.addColorStop(1, '#08182e'); }
-      g.fillStyle = bgGrad; g.fill();
-      g.save(); drawRoundRectPath(g, x0, y0, bw, bh, unit * 0.024); g.clip();
-      const sunR = unit * (0.145 + kick * 0.014);
-      const sunGrad = g.createLinearGradient(0, horizY - sunR, 0, horizY + sunR * 0.1);
-      sunGrad.addColorStop(0, '#ff2a85'); sunGrad.addColorStop(0.55, '#ff9e00'); sunGrad.addColorStop(1, '#00f0ff');
-      g.beginPath(); g.arc(0, horizY - unit * 0.01, sunR, Math.PI, Math.PI * 2); g.closePath();
-      g.fillStyle = sunGrad; g.fill();
-      g.strokeStyle = invert ? 'rgba(13,13,28,0.45)' : 'rgba(0,240,255,0.62)';
-      g.lineWidth = Math.max(1, unit * 0.0045);
-      g.beginPath();
-      const gridPhase = (t * 0.75) % 1;
-      for (let i = 0; i < 6; i++) {
-        const p = (i + gridPhase) / 6;
-        const gy = horizY + Math.pow(p, 1.85) * (y0 + bh - horizY);
-        g.moveTo(x0, gy); g.lineTo(x0 + bw, gy);
-      }
-      for (let i = -5; i <= 5; i++) { g.moveTo(i * unit * 0.045, horizY); g.lineTo(i * unit * 0.18, y0 + bh); }
-      g.stroke();
-      g.strokeStyle = '#ff2a85'; g.lineWidth = unit * 0.009;
-      g.beginPath(); g.moveTo(x0, horizY); g.lineTo(x0 + bw, horizY); g.stroke();
-      const fFam = '"Syncopate", "Orbitron", "Michroma", sans-serif';
-      const fs = fitFontSize(g, safeTxt, bw * 0.86, '700', '', fFam, unit * 0.125, unit * 0.046);
-      g.font = resolveFont('700', '', fs, fFam);
-      g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-      if (!invert) { g.strokeStyle = 'rgba(11,7,28,0.72)'; g.lineWidth = unit * 0.028; g.strokeText(safeTxt, 0, horizY - unit * 0.02); }
-      g.strokeStyle = invert ? '#0b071c' : '#00f0ff'; g.lineWidth = unit * 0.015; g.strokeText(safeTxt, 0, horizY - unit * 0.02);
-      g.fillStyle = invert ? '#0b071c' : '#ffffff'; g.fillText(safeTxt, 0, horizY - unit * 0.02);
-      const glX = x0 + ((t * 0.45) % 1.4 - 0.2) * bw;
-      g.fillStyle = `rgba(255,255,255,${(0.18 + kick * 0.24).toFixed(2)})`;
-      g.fillRect(glX, y0, unit * 0.022, bh);
-      g.restore();
-      drawRoundRectPath(g, x0, y0, bw, bh, unit * 0.024);
-      g.strokeStyle = invert ? '#0b071c' : '#00f0ff'; g.lineWidth = unit * 0.008; g.stroke();
-    },
-  },
+
   {
     srcId: 'warehouse-strobe', name: 'Warehouse Strobe', num: '45', defaultSub: '174 BPM',
     fontStack: '"Barlow Condensed", "Anton", "Orbitron", sans-serif',
@@ -743,36 +597,7 @@ const DEFS: Def[] = [
       drawUnitedLayerText(g, items, null, 0, '#ffffff');
     },
   },
-  {
-    srcId: 's-target', name: 'S Target', num: '51', defaultSub: 'TARGET',
-    fontStack: '"Audiowide", "Orbitron", sans-serif',
-    draw(g, e) {
-      const { unit, kick, upper, invert } = e;
-      const mag = invert ? '#0d0d10' : '#f275b8';
-      const fillMag = invert ? '#ffffff' : '#f56eb8';
-      const blk = '#0d0d10';
-      g.save(); g.rotate(-0.21);
-      g.beginPath(); g.ellipse(0, 0, unit * 0.30, unit * 0.155, 0, 0, Math.PI * 2);
-      g.fillStyle = blk; g.fill();
-      g.beginPath(); g.ellipse(0, 0, unit * 0.255, unit * 0.118, 0, 0, Math.PI * 2);
-      g.strokeStyle = mag; g.lineWidth = unit * 0.011; g.stroke();
-      const reachX = unit * (0.44 + kick * 0.035); const reachY = unit * (0.28 + kick * 0.025);
-      const needle = (x1: number, y1: number, x2: number, y2: number) => {
-        g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2);
-        g.strokeStyle = mag; g.lineWidth = unit * 0.013; g.lineCap = 'round'; g.stroke();
-      };
-      needle(-reachX, 0, -unit * 0.21, 0); needle(unit * 0.21, 0, reachX, 0);
-      needle(0, -reachY, 0, -unit * 0.11); needle(0, unit * 0.11, 0, reachY);
-      g.restore();
-      const fFam = '"Audiowide", "Orbitron", sans-serif';
-      const fs = fitFontSize(g, upper, unit * 0.56, '900', '', fFam, unit * 0.185, unit * 0.056);
-      const items = [{ text: upper, font: resolveFont('900', '', fs, fFam), skew: -0.28 }];
-      drawSteppedExtrusion(g, items, blk, unit * 0.036, 5, unit * 0.0046, unit * 0.0056);
-      drawUnitedLayerText(g, items, blk, unit * 0.032, blk);
-      drawUnitedLayerText(g, items, null, 0, fillMag);
-      drawUnitedLayerText(g, items, 'rgba(255,255,255,0.45)', unit * 0.006, null, -unit * 0.004, -unit * 0.005);
-    },
-  },
+
   {
     srcId: 'hyper-flare', name: 'Hyper Flare', num: '52', defaultSub: 'FLARE',
     fontStack: '"Chakra Petch", "Exo 2", "Kanit", sans-serif',
