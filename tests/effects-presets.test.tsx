@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from '@/app/App';
+import { listLyricEffects } from '@/engine/registries';
 import { ProjectRepository } from '@/data/projectRepository';
 import { catalogueDefaults, ensureRenderersRegistered } from '@/features/registry';
 import { resetDatabase } from './helpers/db';
