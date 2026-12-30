@@ -744,7 +744,7 @@ const DEFS: Def[] = [
       g.stroke();
       g.restore();
     },
-
+  },
   {
     srcId: 'gothic-chrome', name: 'Gothic Chrome', num: '57', defaultSub: 'CHROME',
     fontStack: '"UnifrakturMaguntia", "Cinzel Decorative", Georgia, serif',
