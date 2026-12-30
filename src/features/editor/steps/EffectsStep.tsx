@@ -68,7 +68,9 @@ export function EffectsStep() {
           <section className="grid gap-2.5">
             <SectionLabel
               aside={
-                <Button
+                <div className="flex items-center gap-1.5">
+                  <Badge tone="outline">{renderer.controls.length} controls</Badge>
+                  <Button
                   size="sm"
                   variant="ghost"
                   onClick={() =>
@@ -77,12 +79,15 @@ export function EffectsStep() {
                 >
                   <RotateCcw className="size-3.5" aria-hidden="true" />
                   Reset
-                </Button>
+                  </Button>
+                </div>
               }
             >
               {renderer.name} settings
             </SectionLabel>
-            <Slider
+            <div className="grid gap-3 rounded-[var(--r-md)] border border-[var(--border-subtle)] bg-[var(--surface-2)] p-3">
+              <p className="eyebrow">Stage & readability</p>
+              <Slider
               id="effect-dark-fade"
               label="Dark fade"
               tone="dark"
@@ -112,6 +117,7 @@ export function EffectsStep() {
                 onValueChange={(value) => patchConfig('visibleWords', value)}
               />
             )}
+            </div>
             <RendererControls
               idPrefix={`effect-${renderer.id}`}
               controls={renderer.controls}
