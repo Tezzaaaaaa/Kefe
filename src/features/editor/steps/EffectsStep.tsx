@@ -62,10 +62,10 @@ export function EffectsStep() {
   };
 
   return (
-    <div className="grid gap-5">
+    <div className="grid min-w-0 gap-5">
       {renderer ? (
         <>
-          <section className="grid gap-2.5">
+          <section className="grid min-w-0 gap-2.5">
             <SectionLabel
               aside={
                 <div className="flex items-center gap-1.5">
