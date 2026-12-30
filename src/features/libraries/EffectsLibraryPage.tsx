@@ -16,19 +16,19 @@ const PREVIEW_TYPOGRAPHY = { ...defaultTypography(), sizePct: 7.2, weight: 600 }
 const PREMIUM_TREATMENT_IDS = new Set(SIGNATURE_PREMIUM_EFFECTS.map((effect) => effect.id));
 const GROUP_STORAGE_KEY = 'kefe.lyric-effects.groups.v1';
 
-type TreatmentGroupState = { groups: string[]; assignments: Record<string, string> };
+type TreatmentGroupState = { groups: string[]; assignments: Record<string, string>; order: string[] };
 
 function readTreatmentGroups(): TreatmentGroupState {
   try {
     const value: unknown = JSON.parse(localStorage.getItem(GROUP_STORAGE_KEY) ?? '{}');
-    if (!value || typeof value !== 'object') return { groups: [], assignments: {} };
+    if (!value || typeof value !== 'object') return { groups: [], assignments: {}, order: [] };
     const state = value as Partial<TreatmentGroupState>;
     return {
       groups: Array.isArray(state.groups) ? state.groups.filter((group): group is string => typeof group === 'string' && Boolean(group.trim())) : [],
       assignments: state.assignments && typeof state.assignments === 'object' ? state.assignments : {},
     };
   } catch {
-    return { groups: [], assignments: {} };
+    return { groups: [], assignments: {}, order: [] };
   }
 }
 
@@ -51,7 +51,7 @@ export function EffectsLibraryPage() {
   const [groupState, setGroupState] = React.useState<TreatmentGroupState>(readTreatmentGroups);
   const [newGroupName, setNewGroupName] = React.useState('');
   const [showNewGroup, setShowNewGroup] = React.useState(false);
-  const [draggedId, setDraggedId] = React.useState<string | null>(null);
+  const [draggedId, setDraggedId] = React.useState<string | null>(null);\n  const [draggedGroup, setDraggedGroup] = React.useState<string | null>(null);
   const [dropHint, setDropHint] = React.useState('');
   const lastDropPosition = React.useRef('');
   const autoScroll = useDragAutoScroll();
@@ -64,7 +64,7 @@ export function EffectsLibraryPage() {
   }, [groupState]);
 
   const defaultGroups = React.useMemo(() => [...new Set(effects.map((effect) => effect.category))].sort(), [effects]);
-  const groups = React.useMemo(() => [...defaultGroups, ...groupState.groups.filter((group) => !defaultGroups.includes(group))], [defaultGroups, groupState.groups]);
+  const groups = React.useMemo(() => {\n    const available = [...defaultGroups, ...groupState.groups.filter((group) => !defaultGroups.includes(group))];\n    const saved = groupState.order.filter((group) => available.includes(group));\n    return [...saved, ...available.filter((group) => !saved.includes(group))];\n  }, [defaultGroups, groupState.groups, groupState.order]);
   const getGroup = React.useCallback((id: string, fallback: string) => groupState.assignments[id] || fallback, [groupState.assignments]);
   const filtered = ordered.filter((effect) => {
     const group = getGroup(effect.id, effect.category);
@@ -76,7 +76,7 @@ export function EffectsLibraryPage() {
     .filter((group) => group.effects.length > 0 || groupState.groups.includes(group.name));
   const visibleCount = visibleGroups.reduce((total, group) => total + group.effects.length, 0);
 
-  const moveToGroup = (id: string, group: string) => {
+  const moveGroup = (source: string, target: string, after: boolean) => {\n    if (!source || !target || source === target) return;\n    setGroupState((current) => {\n      const available = [...defaultGroups, ...current.groups.filter((group) => !defaultGroups.includes(group))];\n      const existing = current.order.filter((group) => available.includes(group));\n      const next = [...existing, ...available.filter((group) => !existing.includes(group))];\n      const from = next.indexOf(source);\n      const to = next.indexOf(target);\n      if (from < 0 || to < 0) return current;\n      next.splice(from, 1);\n      const targetIndex = next.indexOf(target);\n      next.splice(targetIndex + (after ? 1 : 0), 0, source);\n      return { ...current, order: next };\n    });\n  };\n\n  const moveToGroup = (id: string, group: string) => {
     setGroupState((current) => {
       const assignments = { ...current.assignments };
       const effect = effects.find((item) => item.id === id);
@@ -89,7 +89,7 @@ export function EffectsLibraryPage() {
   const createGroup = () => {
     const name = newGroupName.trim();
     if (!name || groups.some((group) => group.toLowerCase() === name.toLowerCase())) return;
-    setGroupState((current) => ({ ...current, groups: [...current.groups, name] }));
+    setGroupState((current) => ({ ...current, groups: [...current.groups, name], order: [...groups, name] }));
     setNewGroupName('');
     setShowNewGroup(false);
     setCategory(name);
@@ -121,7 +121,7 @@ export function EffectsLibraryPage() {
           <Button size="sm" variant="ghost" type="button" onClick={() => { setShowNewGroup(false); setNewGroupName(''); }}>Cancel</Button>
         </form>
       )}
-      <p className="mt-3 flex items-center gap-1.5 text-2xs text-[var(--text-tertiary)]"><GripVertical className="size-3.5" aria-hidden="true" />Drag cards to reorder within the library. Use each card’s group selector to move it between groups.</p>
+      <p className="mt-3 flex items-center gap-1.5 text-2xs text-[var(--text-tertiary)]"><GripVertical className="size-3.5" aria-hidden="true" />Drag group headers to reorder whole groups. Drag treatment cards to reorder treatments, or use each card’s group selector to move it between groups.</p>
       <p className="sr-only" aria-live="polite">{draggedId ? dropHint : ''}</p>
       {visibleCount === 0 ? (
         <EmptyState className="mt-6" icon={<Type className="size-4" aria-hidden="true" />} title="No treatments match" description={`Nothing matches “${query}”. Try another word or group.`} action={<Button variant="secondary" onClick={() => { setQuery(''); setCategory('all'); }}>Clear filters</Button>} />
@@ -129,8 +129,17 @@ export function EffectsLibraryPage() {
         <div className="mt-6 space-y-9">
           {visibleGroups.map(({ name, effects: groupEffects }) => (
             <section key={name} aria-labelledby={`group-${name.replace(/[^a-z0-9]+/gi, '-')}`}>
-              <div className="mb-3 flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
-                <div className="flex items-center gap-2"><h2 id={`group-${name.replace(/[^a-z0-9]+/gi, '-')}`} className="text-base font-semibold text-[var(--text-primary)]">{name}</h2><Badge tone="outline">{groupEffects.length}</Badge></div>
+              <div
+                draggable={category === 'all' && !query.trim()}
+                onDragStart={(event) => { event.stopPropagation(); setDraggedGroup(name); event.dataTransfer.effectAllowed = 'move'; event.dataTransfer.setData('text/plain', name); }}
+                onDragOver={(event) => { if (!draggedGroup || draggedGroup === name) return; event.preventDefault(); event.dataTransfer.dropEffect = 'move'; }}
+                onDrop={(event) => { if (!draggedGroup) return; event.preventDefault(); event.stopPropagation(); const rect = event.currentTarget.getBoundingClientRect(); moveGroup(draggedGroup, name, event.clientY >= rect.top + rect.height / 2); setDraggedGroup(null); }}
+                onDragEnd={() => setDraggedGroup(null)}
+                className={`mb-3 flex cursor-grab items-center justify-between border-b border-[var(--border-subtle)] pb-2 active:cursor-grabbing ${draggedGroup === name ? 'opacity-50' : ''}`}
+                aria-label={`Drag ${name} group to reorder`}
+              >
+                <div className="flex items-center gap-2"><GripVertical className="size-4 text-[var(--text-tertiary)]" aria-hidden="true" /><h2 id={`group-${name.replace(/[^a-z0-9]+/gi, '-')}`} className="text-base font-semibold text-[var(--text-primary)]">{name}</h2><Badge tone="outline">{groupEffects.length}</Badge></div>
+                <span className="text-2xs text-[var(--text-tertiary)]">Drag to reorder</span>
               </div>
               {groupEffects.length === 0 ? (
                 <p className="rounded-lg border border-dashed border-[var(--border-subtle)] px-4 py-5 text-xs text-[var(--text-tertiary)]">This group is empty. Move a treatment here using its group selector.</p>
