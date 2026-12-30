@@ -97,7 +97,7 @@ export function RendererControls({ controls, config, onChange, idPrefix }: Rende
   if (controls.length === 0) {
     return (
       <p className="rounded-[var(--r-md)] border border-dashed border-[var(--border-subtle)] bg-[var(--surface-2)] px-3 py-3 text-xs leading-relaxed text-[var(--text-tertiary)]">
-        This treatment uses the shared typography and stage settings; it has no additional renderer-specific controls.
+        This renderer uses its built-in design and shared stage settings; there are no additional renderer-specific controls.
       </p>
     );
   }
