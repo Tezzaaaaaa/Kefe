@@ -534,33 +534,7 @@ const crtPhosphor: LyricRenderer = makeEffect({
   },
 });
 
-/* ------------------------------------------------------------- prism reflection */
 
-const prismReflection: LyricRenderer = makeEffect({
-  id: 'prism-reflection',
-  name: 'Prism Reflection',
-  category: 'Typography',
-  description: 'Cyan and rose ghost reflections separate from the white glyphs like a prism.',
-  font: DISPLAY,
-  weight: 700,
-  casing: 'upper',
-  size: 0.14,
-  maxWidth: 0.82,
-  duration: 3.2,
-  draw(scene) {
-    stage(scene, '#04070c');
-    const { width } = scene;
-    const p = (Math.sin((scene.t / 1.6) * Math.PI - Math.PI / 2) + 1) / 2;
-    const spread = scene.sizePx * (0.03 + p * 0.14);
-    scene.lines.forEach((line, index) => {
-      const y = lineBaseline(scene, index);
-      drawLine(scene, line, width / 2 - spread, y, { fill: `rgba(56,189,248,${0.75 - p * 0.5})` });
-      drawLine(scene, line, width / 2 + spread, y, { fill: `rgba(244,63,94,${0.75 - p * 0.5})` });
-    });
-    centred(scene, { scale: 1 + p * 0.04, fill: '#fff' });
-    vignette(scene);
-  },
-});
 
 
 
@@ -702,7 +676,6 @@ export const LYRICFX_EFFECTS: LyricRenderer[] = [
   spatialDoppler,
   quantumShift,
   crtPhosphor,
-  prismReflection,
   vhsTracking,
   vaporwaveGrid,
 ];
