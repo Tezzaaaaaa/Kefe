@@ -464,43 +464,72 @@ const sliceEffect: LyricRenderer = makeEffect({
   id: 'slice',
   name: 'Slice',
   category: 'Typography',
-  description: 'Slot-machine glitch lettering cut into horizontal bands that jitter before locking.',
-  font: MONO,
+  description: 'Precision-cut typography fractured into luminous horizontal planes, then drawn into perfect alignment.',
+  font: DISPLAY,
   weight: 800,
   casing: 'upper',
-  size: 0.18,
-  maxWidth: 0.78,
-  lineHeight: 1.08,
-  duration: 3.6,
+  size: 0.19,
+  maxWidth: 0.82,
+  lineHeight: 1.04,
+  duration: 3.8,
   draw(scene) {
     const { ctx, width, height, t } = scene;
-    stage(scene, '#000');
-    const bands = 10;
-    const lock = clamp(t / 2.4);
-    ctx.save();
+    const settle = clamp(t / 2.15);
+    const bands = 13;
+    const reveal = easeOutExpo(settle);
+    const maxOffset = scene.sizePx * 0.22 * (1 - reveal);
+
+    // Fine spectral edge layers make each cut feel like a physical slice.
     for (let band = 0; band < bands; band += 1) {
       const top = (height / bands) * band;
-      const jitter = (1 - lock) * (hash(band * 9 + Math.floor(t * 18)) - 0.5) * scene.sizePx * 0.5;
-      const glitch = Math.sin(t * 16 + band) > 0.82 && lock < 0.8;
+      const bandHeight = height / bands + 1;
+      const seed = hash(band * 19 + 4);
+      const pulse = Math.sin(t * 9 - band * 0.72);
+      const offset = (seed - 0.5) * maxOffset + pulse * maxOffset * 0.16;
       ctx.save();
       ctx.beginPath();
-      ctx.rect(0, top, width, height / bands);
+      ctx.rect(0, top, width, bandHeight);
       ctx.clip();
-      ctx.translate(glitch ? jitter * 2.2 : jitter, 0);
+
+      ctx.globalAlpha *= 0.26 * (1 - reveal * 0.35);
       scene.lines.forEach((line, index) => {
-        drawLine(scene, line, width / 2, lineBaseline(scene, index), {
-          fill: glitch ? (band % 2 ? '#ff004c' : '#00fff0') : '#f5f5f5',
-          alpha: 1 - Math.abs(0.5 - lock) * 0.2,
+        drawLine(scene, line, width / 2 + offset - scene.sizePx * 0.035, lineBaseline(scene, index), {
+          fill: '#62e7f5',
         });
       });
+      ctx.globalAlpha = 1;
+      scene.lines.forEach((line, index) => {
+        drawLine(scene, line, width / 2 + offset, lineBaseline(scene, index), {
+          fill: '#f4f7fb',
+          shadow: { colour: 'rgba(160,205,255,0.26)', blur: scene.sizePx * 0.13 },
+        });
+      });
+
+      // A restrained hot edge appears only while the slices are settling.
+      if (settle < 0.9 && band % 3 === 0) {
+        ctx.globalAlpha *= (1 - reveal) * 0.48;
+        scene.lines.forEach((line, index) => {
+          drawLine(scene, line, width / 2 + offset + scene.sizePx * 0.035, lineBaseline(scene, index), {
+            fill: '#ff668c',
+          });
+        });
+      }
       ctx.restore();
     }
+
+    // A narrow scanning cut travels through the lettering, not across the canvas.
+    const scanY = scene.anchor - scene.sizePx * 1.05 + ((t * 0.72) % 1) * scene.sizePx * 2.1;
+    const scan = ctx.createLinearGradient(0, scanY - 2, 0, scanY + 2);
+    scan.addColorStop(0, 'rgba(255,255,255,0)');
+    scan.addColorStop(0.5, 'rgba(210,245,255,0.55)');
+    scan.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    ctx.fillStyle = scan;
+    ctx.fillRect(width * 0.08, scanY - 2, width * 0.84, 4);
     ctx.restore();
-    scanlines(scene, 3, 0.16);
-    vignette(scene);
   },
 });
-
 /* ------------------------------------------------------------------ 15 swash */
 
 const swashEffect: LyricRenderer = makeEffect({
