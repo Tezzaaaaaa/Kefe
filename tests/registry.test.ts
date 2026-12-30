@@ -53,6 +53,12 @@ function lineView(overrides: Partial<LyricView> = {}): LyricView {
 describe('renderer catalogue', () => {
   it('registers unique, complete lyric treatments', () => {
     const effects = listLyricEffects();
+    expect(effects.map((effect) => effect.name)).not.toEqual(expect.arrayContaining([
+      'Cyber Equalizer', 'Cinematic Noir', 'Liquid Chrome', 'Romantic Script', 'Editorial',
+      'Gothic Atmosphere', 'Paper & Brush', 'Brutalist Pop', 'Clean Minimal', 'Cyber Weave',
+      'Volumetric Fog', 'Gravity Well', 'Crystal Glass', 'Matrix Stream', 'Tunnel Zoom',
+      'S Target', 'Laser Horizon', 'Acrux Serif', 'REDLINE',
+    ]));
     expect(effects.some((effect) => effect.id === 'void' || effect.id === 'script')).toBe(false);
     expect(getLyricEffect('void')).toBeNull();
     expect(getLyricEffect('script')).toBeNull();
