@@ -59,7 +59,7 @@ export function DashboardPage() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[var(--page-max)] px-4 py-6 sm:px-6 lg:px-8 lg:py-9">
+    <div className="mx-auto w-full min-w-0 max-w-[var(--page-max)] overflow-x-clip px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-9">
       <header className="flex flex-col items-center gap-3 border-b border-[var(--border-subtle)] pb-7 text-center">
         <KefeAnimatedLogo className="h-16 sm:h-20" />
         <div className="flex flex-col items-center">
