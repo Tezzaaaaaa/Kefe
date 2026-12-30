@@ -10,6 +10,8 @@ import type { LyricView } from '@/engine/contracts';
 import { defaultTypography } from '@/domain/project';
 import { ensureStackLoaded, fontStackFor } from '@/features/typography/fonts';
 import { applyStageFinish } from '@/engine/finish';
+import { applyDarkFade, darkFade } from '@/engine/fade';
+import { overVisualiser } from '@/engine/backdrop';
 
 const DEMO_LINE = 'Hold the light';
 const DEMO_NEXT = 'until it answers';
@@ -61,6 +63,7 @@ export function effectPreviewFrame(
   renderer: LyricRenderer,
   time: number,
   typography: TypographySettings = defaultTypography(),
+  visualiser?: { renderer: VisualiserRenderer; config: Record<string, string | number | boolean>; enabled: boolean },
 ) {
   const projectStack = fontStackFor(typography.familyId);
   ensureStackLoaded(renderer.fontStack ?? projectStack);
@@ -98,13 +101,31 @@ export function effectPreviewFrame(
     sheen.addColorStop(1, 'rgba(232,210,160,0)');
     ctx.fillStyle = sheen;
     ctx.fillRect(0, 0, width, height);
+    const audio = demoBands(cycleTime);
+    if (visualiser?.enabled) {
+      visualiser.renderer.draw({
+        ctx,
+        width,
+        height,
+        time: cycleTime + time,
+        duration: 8,
+        audio,
+        config: visualiser.config,
+        typography,
+        fontStack: projectStack,
+        video: null,
+        reduceMotion: false,
+      });
+      applyDarkFade(ctx, width, height, darkFade(visualiser.config));
+    }
+    const effectCtx = visualiser?.enabled ? overVisualiser(ctx, width, height) : ctx;
     renderer.draw({
-      ctx,
+      ctx: effectCtx,
       width,
       height,
       time: cycleTime + time,
       duration: 8,
-      audio: demoBands(cycleTime),
+      audio,
       config: renderer.defaultConfig,
       typography,
       fontStack: projectStack,
