@@ -1,4 +1,5 @@
-import { ArrowUpRight, Badge, Button } from '@/design/primitives';
+import { ArrowUpRight } from 'lucide-react';
+import { Badge, Button } from '@/design/primitives';
 
 export function KefeMusicPlayersLibraryPage() {
   const openStandalone = (path: string, name: string) => {
