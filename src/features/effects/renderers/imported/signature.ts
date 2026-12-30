@@ -459,137 +459,7 @@ const sparkEffect: LyricRenderer = makeEffect({
   },
 });
 
-/* ------------------------------------------------------------------ 13 stamp */
 
-const stampEffect: LyricRenderer = makeEffect({
-  id: 'stamp',
-  name: 'Stamp',
-  category: 'Typography',
-  description: 'A confident rubber stamp pressing in: oversized and blurred on arrival, a crisp double rule, chipped ink and one contact ring.',
-  font: '"Anton", Impact, "Arial Narrow", sans-serif',
-  weight: 400,
-  casing: 'upper',
-  size: 0.2,
-  maxWidth: 0.78,
-  lineHeight: 1.02,
-  duration: 3.4,
-  draw(scene) {
-    const { ctx, width, height, t } = scene;
-    ctx.fillStyle = '#4a63ea';
-    ctx.fillRect(0, 0, width, height);
-
-    // Paper tooth.
-    ctx.save();
-    for (let i = 0; i < 2600; i += 1) {
-      ctx.fillStyle = `rgba(255,255,255,${0.02 + hash(i * 3) * 0.05})`;
-      ctx.fillRect(hash(i * 7) * width, hash(i * 13) * height, 1, 1);
-    }
-    ctx.restore();
-
-    // The press, keyed like a real stamp: arrive oversized and blurred,
-    // overshoot on contact, then settle at a confident tilt.
-    let scale: number;
-    let rot: number;
-    let alpha: number;
-    let blur: number;
-    if (t < 0.14) {
-      const p = easeOutExpo(t / 0.14);
-      scale = 2.3 - 1.3 * p;
-      rot = (-7 + 3 * p) * (Math.PI / 180);
-      alpha = clamp(t / 0.07);
-      blur = (1 - p) * 4;
-    } else if (t < 0.21) {
-      scale = 1 - 0.04 * ((t - 0.14) / 0.07);
-      rot = (-4 * Math.PI) / 180;
-      alpha = 1;
-      blur = 0;
-    } else if (t < 0.28) {
-      scale = 0.96 + 0.08 * ((t - 0.21) / 0.07);
-      rot = (-4 * Math.PI) / 180;
-      alpha = 1;
-      blur = 0;
-    } else {
-      scale = 1.04 - 0.04 * clamp((t - 0.28) / 0.07);
-      rot = (-4 * Math.PI) / 180;
-      alpha = 1;
-      blur = 0;
-    }
-    const fade = t > 2.7 ? clamp((3.4 - t) / 0.7) : 1;
-    if (alpha * fade <= 0.001) return;
-
-    // Contact shake — a function of time only, so scrubbing replays it.
-    const shake = t >= 0.14 && t < 0.2 ? (hash(Math.floor(t * 60) * 17) - 0.5) * width * 0.008 : 0;
-
-    ctx.save();
-    ctx.translate(width / 2 + shake, scene.anchor);
-    ctx.rotate(rot);
-    ctx.scale(scale, scale);
-    ctx.translate(-width / 2, -scene.anchor);
-    ctx.globalAlpha *= alpha * fade;
-    if (blur > 0.05) ctx.filter = `blur(${blur.toFixed(2)}px)`;
-
-    // Stamp frame: a confident double rule sized to the line block.
-    setFont(scene, scene.sizePx, scene.weight);
-    const textW = Math.max(...scene.lines.map((line) => ctx.measureText(line).width + scene.trackingPx * line.length));
-    const boxW = Math.min(width * 0.86, textW + scene.sizePx * 1.1);
-    const blockH = (scene.lines.length - 1) * scene.lineHeightPx + scene.sizePx;
-    const boxH = Math.max(scene.sizePx * 2.4, blockH + scene.sizePx * 1.7);
-    const x = width / 2 - boxW / 2;
-    const y = scene.anchor - boxH / 2;
-    ctx.strokeStyle = scene.color;
-    ctx.lineWidth = Math.max(3, scene.sizePx * 0.075);
-    roundRect(ctx, x, y, boxW, boxH, scene.sizePx * 0.18);
-    ctx.stroke();
-    ctx.lineWidth = Math.max(1.5, scene.sizePx * 0.03);
-    roundRect(ctx, x + scene.sizePx * 0.12, y + scene.sizePx * 0.12, boxW - scene.sizePx * 0.24, boxH - scene.sizePx * 0.24, scene.sizePx * 0.12);
-    ctx.stroke();
-
-    scene.lines.forEach((line, index) => {
-      drawLine(scene, line, width / 2, lineBaseline(scene, index), {
-        fill: scene.color,
-        shadow: { colour: 'rgba(10,20,60,0.45)', blur: scene.sizePx * 0.04, y: scene.sizePx * 0.025 },
-      });
-    });
-
-    setFont(scene, Math.max(8, scene.sizePx * 0.17), 700, MONO);
-    ctx.fillStyle = scene.color;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'alphabetic';
-    ctx.globalAlpha *= 0.8;
-    ctx.fillText('KEFE · PRESSED · APPROVED', width / 2, y + boxH - scene.sizePx * 0.28);
-    ctx.globalAlpha /= 0.8;
-
-    // Chipped ink: plate-coloured speckles sit invisibly on the plate and
-    // eat into the letters and rules, the way a worn stamp presses.
-    ctx.save();
-    const speck = Math.floor(boxW * boxH * 0.01);
-    for (let i = 0; i < speck; i += 1) {
-      const sx = x + hash(i * 5 + 2) * boxW;
-      const sy = y + hash(i * 9 + 4) * boxH;
-      ctx.fillStyle = `rgba(74,99,234,${0.35 + hash(i) * 0.6})`;
-      ctx.fillRect(sx, sy, 1 + hash(i * 3) * 1.8, 1 + hash(i * 7) * 1.6);
-    }
-    ctx.restore();
-    ctx.restore();
-
-    // Contact ring: one quick breath of the frame at the moment of press.
-    const ringAge = t - 0.14;
-    if (ringAge > 0 && ringAge < 0.35) {
-      const rp = ringAge / 0.35;
-      ctx.save();
-      ctx.globalAlpha = (1 - rp) * 0.5;
-      ctx.strokeStyle = scene.color;
-      ctx.lineWidth = Math.max(2, scene.sizePx * 0.05) * (1 - rp * 0.6);
-      const grow = 1 + rp * 0.3;
-      const rw = boxW * grow;
-      const rh = boxH * grow;
-      roundRect(ctx, width / 2 - rw / 2, scene.anchor - rh / 2, rw, rh, scene.sizePx * 0.2);
-      ctx.stroke();
-      ctx.restore();
-    }
-    vignette(scene);
-  },
-});
 
 /* ------------------------------------------------------------------ 14 slice */
 
@@ -711,82 +581,7 @@ const swashEffect: LyricRenderer = makeEffect({
   },
 });
 
-/* ------------------------------------------------------------------ 16 round */
 
-const roundEffect: LyricRenderer = makeEffect({
-  id: 'round',
-  name: 'Round',
-  category: 'Typography',
-  description: 'Sculpted rounded display type in satin coral resin, with precise bevel lighting and a deep dimensional shadow.',
-  font: '"Fredoka", "Baloo 2", "Arial Rounded MT Bold", sans-serif',
-  weight: 700,
-  casing: 'none',
-  size: 0.19,
-  maxWidth: 0.84,
-  lineHeight: 1.08,
-  duration: 4.4,
-  draw(scene) {
-    const { ctx, width, height, t } = scene;
-    radial(scene, [[0, '#25233a'], [0.62, '#121321'], [1, '#080910']], 0.5, 0.44, 0.86);
-
-    const keyLight = ctx.createRadialGradient(width * 0.28, height * 0.12, 0, width * 0.28, height * 0.12, width * 0.72);
-    keyLight.addColorStop(0, 'rgba(255,195,174,0.18)');
-    keyLight.addColorStop(0.55, 'rgba(255,125,104,0.045)');
-    keyLight.addColorStop(1, 'rgba(255,125,104,0)');
-    ctx.fillStyle = keyLight;
-    ctx.fillRect(0, 0, width, height);
-
-    // Subtle architectural rings create a clean studio-like sense of scale.
-    ctx.save();
-    ctx.globalAlpha *= 0.12;
-    ctx.strokeStyle = '#f6a28e';
-    ctx.lineWidth = Math.max(1, width * 0.0012);
-    for (let i = 0; i < 3; i += 1) {
-      ctx.beginPath();
-      ctx.ellipse(width * 0.5, scene.anchor, width * (0.22 + i * 0.105), scene.sizePx * (1.05 + i * 0.34), 0, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    ctx.restore();
-
-    const words = wordUnits(scene);
-    for (const word of words) {
-      const local = clamp((t - word.index * 0.12) / 0.62);
-      if (local <= 0) continue;
-      const settle = easeOutBack(local, 1.22);
-      drawUnit(scene, word, {
-        alpha: Math.min(1, local * 1.7),
-        scale: 0.78 + settle * 0.22,
-        scaleY: 0.9 + settle * 0.1,
-        rotate: (hash(word.index * 19) - 0.5) * 0.025 * (1 - easeOutCubic(local)),
-      }, () => {
-        // Extrusion is a single continuous dark-to-warm sidewall.
-        for (let layer = 14; layer >= 1; layer -= 1) {
-          drawLine(scene, word.text, layer * scene.sizePx * 0.012, layer * scene.sizePx * 0.026, {
-            fill: mixColour('#25121b', '#9d3e36', (14 - layer) / 16),
-          });
-        }
-        const face = ctx.createLinearGradient(0, -scene.sizePx * 0.62, 0, scene.sizePx * 0.54);
-        face.addColorStop(0, '#fff0e8');
-        face.addColorStop(0.18, '#ffc5b2');
-        face.addColorStop(0.52, '#f18470');
-        face.addColorStop(0.84, '#d9564f');
-        face.addColorStop(1, '#8f3540');
-        drawLine(scene, word.text, 0, 0, {
-          fill: face as unknown as string,
-          stroke: '#421e28',
-          lineWidth: scene.sizePx * 0.045,
-          shadow: { colour: 'rgba(0,0,0,0.62)', blur: scene.sizePx * 0.22, y: scene.sizePx * 0.09 },
-        });
-        // Small top-left rim light gives the rounded face a soft resin finish.
-        drawLine(scene, word.text, -scene.sizePx * 0.008, -scene.sizePx * 0.02, {
-          fill: 'rgba(255,255,255,0.25)',
-          alpha: 0.66,
-        });
-      });
-    }
-    vignette(scene);
-  },
-});
 
 /* ------------------------------------------------------------------ 17 brush */
 
@@ -945,67 +740,7 @@ const spinEffect: LyricRenderer = makeEffect({
   },
 });
 
-/* ------------------------------------------------------------------- 19 ink */
 
-const inkEffect: LyricRenderer = makeEffect({
-  id: 'ink',
-  name: 'Ink',
-  category: 'Handwriting & Ink',
-  description: 'Calligraphic write-on in dark teal ink on vermilion, with splatter drops and a final flourish.',
-  font: '"Mr Dafoe", "Great Vibes", "Snell Roundhand", cursive',
-  weight: 400,
-  casing: 'none',
-  size: 0.25,
-  maxWidth: 0.78,
-  lineHeight: 1.05,
-  duration: 4.4,
-  draw(scene) {
-    const { ctx, width, height, t } = scene;
-    ctx.fillStyle = '#ff3334';
-    ctx.fillRect(0, 0, width, height);
-    const progress = easeOutCubic(clamp(t / 1.8));
-    const totalWidth = Math.max(...scene.lines.map((line) => lineWidth(scene, line)));
-    const left = width / 2 - totalWidth / 2;
-
-    scene.lines.forEach((line, index) => {
-      const y = lineBaseline(scene, index);
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(left - 20, y - scene.sizePx, Math.max(0, totalWidth * progress + 20), scene.sizePx * 2);
-      ctx.clip();
-      drawLine(scene, line, width / 2, y, {
-        fill: '#081a1a',
-        shadow: { colour: 'rgba(0,20,18,0.45)', blur: scene.sizePx * 0.04, y: scene.sizePx * 0.02 },
-      });
-      ctx.restore();
-    });
-
-    // Ink droplets.
-    for (let i = 0; i < 26; i += 1) {
-      const tau = t - hash(i * 3) * 1.6;
-      if (tau < 0 || tau > 1.4) continue;
-      const x = left + hash(i * 11) * totalWidth + tau * (hash(i * 5) - 0.5) * scene.sizePx * 2;
-      const y = scene.anchor + (hash(i * 7) - 0.5) * scene.sizePx * 2 + tau * scene.sizePx * 0.35;
-      ctx.fillStyle = withAlpha('#081a1a', 0.8 * (1 - tau / 1.4));
-      ctx.beginPath();
-      ctx.arc(x, y, scene.sizePx * (0.008 + hash(i * 13) * 0.03) * (1 - tau / 1.6), 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    const flourish = clamp((t - 2.1) / 1.1);
-    if (flourish > 0) {
-      ctx.strokeStyle = '#081a1a';
-      ctx.lineWidth = scene.sizePx * 0.035;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      const y = scene.anchor + scene.sizePx * 0.92;
-      ctx.moveTo(left, y);
-      ctx.quadraticCurveTo(width / 2, y + scene.sizePx * 0.22, left + totalWidth * flourish, y);
-      ctx.stroke();
-    }
-    vignette(scene);
-  },
-});
 
 /* --------------------------------------------------------------- 20 dust off */
 
@@ -1142,12 +877,9 @@ export const SIGNATURE_BASE_EFFECTS: LyricRenderer[] = [
   emberEffect,
   sparkEffect,
   BUBBLEGUM_EFFECT,
-  stampEffect,
   sliceEffect,
   swashEffect,
-  roundEffect,
   brushEffect,
   spinEffect,
-  inkEffect,
   dustEffect,
 ];

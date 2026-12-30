@@ -41,16 +41,13 @@ function motionFor(id: string, kt: number, kk: number, unit: number): { tx: numb
     case 'xenon-oval': tx = Math.sin(kt * 2.2) * unit * 0.016; sx = sy = 1 + kk * 0.03; break;
     case 'acid-smiley': ty = Math.sin(kt * 1.6) * unit * 0.016; sx = sy = 1 + kk * 0.028; break;
     case 'warehouse-strobe': tx = Math.sin(kt * 2.4) * unit * 0.014 + kk * unit * 0.012; sx = 1 + kk * 0.032; break;
-    case 'jonda-metal': { const thump = kk > 0.4 ? Math.sin(kt * 62) * kk * unit * 0.010 : 0; tx = thump; sx = sy = 1 + kk * 0.068; break; }
     case 'adp-oval': rot = Math.sin(kt * 1.55) * 0.032; ty = Math.cos(kt * 1.55) * unit * 0.010; break;
     case 'gcl-race': rot = -0.015 + Math.sin(kt * 2.0) * 0.018; tx = Math.sin(kt * 2.0) * unit * 0.014 + kk * unit * 0.010; break;
     case 'billion-bucks': sx = sy = 1 + kk * 0.055; ty = -kk * unit * 0.014 + Math.sin(kt * 1.8) * unit * 0.008; break;
     case 'hyper-flare': sx = sy = 1 + kk * 0.025; ty = Math.sin(kt * 1.6) * unit * 0.008; break;
     case 'netwrkz': sx = 1 + Math.sin(kt * 2.1) * 0.022 + kk * 0.038; sy = 1 + kk * 0.022; break;
-    case 'discoceria': ty = Math.sin(kt * 1.6) * unit * 0.012; sx = sy = 1 + kk * 0.035; break;
     case 'csp-globe': ty = Math.sin(kt * 1.35) * unit * 0.012; sx = sy = 1 + kk * 0.032; break;
     case 'liquid-chrome': case 'holographic-foil': ty = Math.sin(kt * 1.3) * unit * 0.011; sx = sy = 1 + kk * 0.028; break;
-    case 'acid-melt': sx = 1 + Math.sin(kt * 1.25) * 0.018 + kk * 0.022; sy = 1 - Math.sin(kt * 1.25) * 0.016 + kk * 0.018; ty = Math.sin(kt * 1.0) * unit * 0.012; break;
     case 'lcd-matrix': ty = Math.sin(kt * 1.1) * unit * 0.005; sx = sy = 1 + kk * 0.014; break;
     case 'tdr-tech': tx = kk > 0.45 ? Math.sin(kt * 48) * kk * unit * 0.006 : 0; sx = sy = 1 + kk * 0.022; break;
     case 'fisheye-sphere': ty = Math.sin(kt * 1.45) * unit * 0.015; sx = 1 + Math.sin(kt * 1.45) * 0.018 + kk * 0.035; break;
@@ -74,51 +71,6 @@ const DEFS: Def[] = [
     },
   },
 
-  {
-    srcId: 'discoceria', name: 'Discoceria', num: '21', defaultSub: 'THE NIGHT IS YOURS',
-    fontStack: '"Syne", "Bungee", "Orbitron", sans-serif',
-    draw(g, e) {
-      const { unit, t, kick, energy, upper, sub } = e;
-      const r = unit * (0.145 + kick * 0.006);
-      // Club-light rays sit behind a single, crisp mirror ball.
-      g.save(); g.translate(0, -unit * 0.17);
-      for (let i = 0; i < 12; i++) {
-        const a = (i / 12) * Math.PI * 2 + t * 0.08;
-        g.beginPath(); g.moveTo(Math.cos(a) * r * 1.1, Math.sin(a) * r * 1.1);
-        g.lineTo(Math.cos(a) * r * (2.1 + 0.12 * Math.sin(t * 1.7 + i)), Math.sin(a) * r * (2.1 + 0.12 * Math.sin(t * 1.7 + i)));
-        g.strokeStyle = ['rgba(255,76,205,.52)','rgba(77,220,255,.46)','rgba(255,220,112,.40)'][i % 3]!;
-        g.lineWidth = unit * 0.004; g.stroke();
-      }
-      const halo = g.createRadialGradient(-r * 0.2, -r * 0.25, r * 0.05, 0, 0, r * 2.0);
-      halo.addColorStop(0, 'rgba(255,255,255,0.32)'); halo.addColorStop(0.42, 'rgba(158,111,255,0.18)'); halo.addColorStop(1, 'rgba(158,111,255,0)');
-      g.fillStyle = halo; g.beginPath(); g.arc(0, 0, r * 2, 0, Math.PI * 2); g.fill();
-      drawWireSphere(g, 0, 0, r, t * (0.9 + energy * 0.55), 0.30, '#211b35', '#e9e3ff', unit * 0.007, [-0.72,-0.46,-0.2,0.08,0.36,0.64], 12, false);
-      g.beginPath(); g.arc(0, 0, r * 1.08, 0, Math.PI * 2); g.strokeStyle = 'rgba(255,255,255,0.8)'; g.lineWidth = unit * 0.004; g.stroke();
-      // Four moving specular tiles.
-      for (let i = 0; i < 4; i++) {
-        const a = t * 0.8 + i * Math.PI / 2;
-        g.beginPath(); g.arc(Math.cos(a) * r * 0.72, Math.sin(a) * r * 0.72, unit * (0.009 + kick * 0.003), 0, Math.PI * 2);
-        g.fillStyle = '#fff'; g.fill();
-      }
-      g.restore();
-      // Stacked club wordmark with deliberate hierarchy.
-      const fam = '"Syne", "Bungee", sans-serif';
-      const fs = fitFontSize(g, upper, unit * 0.86, '900', '', fam, unit * 0.128, unit * 0.045);
-      g.save(); g.font = resolveFont('900', '', fs, fam); g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.shadowColor = 'rgba(181,121,255,0.42)'; g.shadowBlur = unit * (0.014 + kick * 0.018);
-      g.lineJoin = 'round'; g.strokeStyle = '#181321'; g.lineWidth = unit * 0.032; g.strokeText(upper, 0, unit * 0.075);
-      const grad = g.createLinearGradient(0, unit * 0.01, 0, unit * 0.15);
-      grad.addColorStop(0, '#fff'); grad.addColorStop(0.45, '#e7d8ff'); grad.addColorStop(1, '#a78bfa');
-      g.fillStyle = grad; g.fillText(upper, 0, unit * 0.075); g.shadowBlur = 0;
-      const label = (sub || 'THE NIGHT IS YOURS').toUpperCase();
-      g.font = resolveFont('800', '', unit * 0.026, '"Oxanium", sans-serif');
-      const labelW = Math.min(unit * 0.62, g.measureText(label).width + unit * 0.06);
-      drawRoundRectPath(g, -labelW / 2, unit * 0.175, labelW, unit * 0.052, unit * 0.026);
-      g.fillStyle = '#1b1726'; g.fill(); g.strokeStyle = '#a98bff'; g.lineWidth = unit * 0.0035; g.stroke();
-      g.fillStyle = '#f6efff'; g.textAlign = 'center'; g.fillText(label, 0, unit * 0.201);
-      g.restore();
-    },
-  },
   {
     srcId: 'csp-globe', name: 'CSP Globe', num: '33', defaultSub: 'GLOBAL CREATIVE NETWORK',
     fontStack: '"Michroma", "Orbitron", "Oxanium", sans-serif',
@@ -252,72 +204,6 @@ const DEFS: Def[] = [
       const g2 = 0.84 + 0.28 * Math.cos(t * 2.6) + kick * 0.34;
       drawSparkle4(g, -unit * 0.31, -unit * 0.095, unit * 0.058 * g1, t * 0.2, '#ffffff', '#1c1b22', unit * 0.011);
       drawSparkle4(g, unit * 0.32, unit * 0.085, unit * 0.046 * g2, -t * 0.25, '#ffffff', '#1c1b22', unit * 0.010);
-      g.restore();
-    },
-  },
-  {
-    srcId: 'acid-melt', name: 'Acid Melt', num: '37', defaultSub: 'LIQUID ACID',
-    fontStack: '"Unbounded", "Syne", sans-serif',
-    draw(g, e) {
-      const { unit, t, kick, upper } = e;
-      const fam = '"Unbounded", "Syne", sans-serif';
-      const fs = fitFontSize(g, upper, unit * 0.84, '900', '', fam, unit * 0.195, unit * 0.052);
-      const font = resolveFont('900', '', fs, fam);
-      const y = -unit * 0.018;
-      g.save(); g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineCap = 'round';
-      const measured = g.measureText(upper).width;
-      // Build one connected liquid silhouette: the drips overlap the glyph
-      // baseline instead of hanging below it as separate decorations.
-      g.shadowColor = 'rgba(145,255,0,0.58)'; g.shadowBlur = unit * (0.022 + kick * 0.022);
-      g.lineWidth = unit * 0.048; g.strokeStyle = '#10170a'; g.strokeText(upper, 0, y + unit * 0.012);
-      g.fillStyle = '#10170a'; g.fillText(upper, 0, y + unit * 0.012);
-      const dripCount = Math.max(4, Math.min(7, Math.ceil(upper.length * 0.48)));
-      const dripBase = y + fs * 0.325;
-      for (let i = 0; i < dripCount; i++) {
-        const fraction = (i + 0.5) / dripCount;
-        const x = -measured * 0.40 + measured * 0.80 * fraction;
-        const pulse = 0.5 + 0.5 * Math.sin(t * 1.18 + i * 1.61);
-        const dropH = unit * (0.045 + pulse * 0.070 + kick * 0.022);
-        const dropW = unit * (0.010 + (i % 3) * 0.004);
-        const rootY = dripBase - unit * 0.012;
-        g.beginPath();
-        g.moveTo(x - dropW, rootY);
-        g.bezierCurveTo(x - dropW * 0.95, rootY + dropH * 0.28, x - dropW * 0.52, rootY + dropH * 0.82, x, rootY + dropH);
-        g.bezierCurveTo(x + dropW * 0.52, rootY + dropH * 0.82, x + dropW * 0.95, rootY + dropH * 0.28, x + dropW, rootY);
-        g.closePath();
-        const dropGrad = g.createLinearGradient(x - dropW, rootY, x + dropW, rootY + dropH);
-        dropGrad.addColorStop(0, '#dfff65'); dropGrad.addColorStop(0.48, '#83d500'); dropGrad.addColorStop(1, '#4c8500');
-        g.fillStyle = dropGrad; g.fill();
-        g.strokeStyle = '#547f08'; g.lineWidth = unit * 0.0025; g.stroke();
-      }
-      // Main face: acid-lime enamel with a darker lower meniscus.
-      g.strokeStyle = '#557f08'; g.lineWidth = unit * 0.018; g.strokeText(upper, 0, y);
-      const grad = g.createLinearGradient(0, y - fs * 0.58, 0, y + fs * 0.58);
-      grad.addColorStop(0, '#f5ffbd'); grad.addColorStop(0.16, '#d6ff4a');
-      grad.addColorStop(0.43, '#83d900'); grad.addColorStop(0.62, '#c9f53a');
-      grad.addColorStop(0.86, '#6cae00'); grad.addColorStop(1, '#eaff88');
-      g.fillStyle = grad; g.fillText(upper, 0, y);
-      // Restrained inner highlight and a travelling wet reflection.
-      g.save(); g.globalCompositeOperation = 'source-atop';
-      g.fillStyle = 'rgba(255,255,220,0.18)';
-      g.fillText(upper, -unit * 0.001, -unit * 0.004);
-      const sweepX = ((t * 0.16) % 1.35 - 0.65) * unit;
-      const shine = g.createLinearGradient(sweepX - unit * 0.09, -fs, sweepX + unit * 0.09, fs);
-      shine.addColorStop(0, 'rgba(255,255,255,0)'); shine.addColorStop(0.46, 'rgba(255,255,255,0.04)');
-      shine.addColorStop(0.5, 'rgba(255,255,255,0.62)'); shine.addColorStop(0.54, 'rgba(255,255,255,0.03)');
-      shine.addColorStop(1, 'rgba(255,255,255,0)');
-      g.fillStyle = shine; g.fillText(upper, 0, y);
-      g.restore();
-      // Small specular beads finish the lowest drops without adding clutter.
-      for (let i = 0; i < dripCount; i++) {
-        const fraction = (i + 0.5) / dripCount;
-        const x = -measured * 0.40 + measured * 0.80 * fraction;
-        const pulse = 0.5 + 0.5 * Math.sin(t * 1.18 + i * 1.61);
-        const dropH = unit * (0.045 + pulse * 0.070 + kick * 0.022);
-        const dropW = unit * (0.010 + (i % 3) * 0.004);
-        g.beginPath(); g.ellipse(x - dropW * 0.22, dripBase + dropH * 0.68, dropW * 0.18, dropH * 0.10, -0.4, 0, Math.PI * 2);
-        g.fillStyle = 'rgba(255,255,220,0.72)'; g.fill();
-      }
       g.restore();
     },
   },
@@ -486,29 +372,6 @@ const DEFS: Def[] = [
       g.restore();
       drawRoundRectPath(g, x0, y0, bw, bh, unit * 0.016);
       g.strokeStyle = fg; g.lineWidth = unit * 0.008; g.stroke();
-    },
-  },
-  {
-    srcId: 'jonda-metal', name: 'Jonda Metal', num: '46', defaultSub: 'HEAVY METAL',
-    fontStack: '"Cinzel", "Oranienbaum", Georgia, serif',
-    draw(g, e) {
-      const { unit, t, kick, upper, sub, invert } = e;
-      drawMetalFlaredWord(g, upper, unit, true, invert);
-      const caption = (sub || 'HEAVY METAL').toUpperCase();
-      g.save(); g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.font = resolveFont('700', '', unit * 0.025, '"Cinzel", Georgia, serif');
-      const ruleW = unit * 0.66;
-      g.strokeStyle = invert ? 'rgba(20,22,30,.62)' : 'rgba(224,231,242,.72)';
-      g.lineWidth = unit * 0.003;
-      g.beginPath(); g.moveTo(-ruleW / 2, unit * 0.255); g.lineTo(ruleW / 2, unit * 0.255); g.stroke();
-      g.fillStyle = invert ? '#252a35' : '#dce2ec';
-      g.fillText(caption, 0, unit * 0.292);
-      const x = -ruleW / 2 + ((t * 0.26 + kick * 0.08) % 1) * ruleW;
-      const glint = g.createLinearGradient(x - unit * 0.06, 0, x + unit * 0.06, 0);
-      glint.addColorStop(0, 'rgba(255,255,255,0)'); glint.addColorStop(0.5, 'rgba(255,255,255,0.95)'); glint.addColorStop(1, 'rgba(255,255,255,0)');
-      g.strokeStyle = glint; g.lineWidth = unit * 0.012;
-      g.beginPath(); g.moveTo(x - unit * 0.05, unit * 0.255); g.lineTo(x + unit * 0.05, unit * 0.255); g.stroke();
-      g.restore();
     },
   },
   {
