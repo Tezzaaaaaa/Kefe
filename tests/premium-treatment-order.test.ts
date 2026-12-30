@@ -10,12 +10,12 @@ describe('premium lyric treatment ordering', () => {
       { id: 'scrawl', category: 'Handwriting & Ink' },
       { id: 'lyricfx-extra', category: 'LyricFX' },
     ];
-    const input = [ordinary[0]!, premium[0]!, ordinary[2]!, premium[1]!, ordinary[1]!];
+    const input = [ordinary[0]!, ...premium, ordinary[2]!, ordinary[1]!];
 
     const result = prioritisePremiumTreatments(input, 'all');
 
     const premiumCount = premium.length;
-    expect(result.slice(0, 2).map((effect) => effect.id)).toEqual([premium[0]!.id, premium[1]!.id]);
+    expect(result.slice(0, premiumCount).map((effect) => effect.id)).toEqual(premium.map((effect) => effect.id));
     expect(result.slice(premiumCount).map((effect) => effect.id)).toEqual(['brat', 'scrawl', 'lyricfx-extra']);
   });
 
