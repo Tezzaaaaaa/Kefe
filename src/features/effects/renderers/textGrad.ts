@@ -91,7 +91,11 @@ function interpolate(a: RGB, b: RGB, t: number, space: string): RGB {
 }
 function shiftedPalette(config: Record<string, string | number | boolean>, time: number): RGB[] {
   const preset = PALETTES.find(p=>p.value===readString(config,'palette','aurora')) ?? PALETTES[0];
-  const source = ['stop1','stop2','stop3','stop4'].map((key,i)=>readString(config,key,preset.colours[i]!));
+  const aurora = PALETTES[0].colours;
+  const source = ['stop1','stop2','stop3','stop4'].map((key,i)=>{
+    const custom = readString(config,key,aurora[i]!);
+    return custom.toLowerCase() === aurora[i]!.toLowerCase() ? preset.colours[i]! : custom;
+  });
   const hue = readNumber(config,'hueShift',0) + (readBoolean(config,'autoHue',false) ? time*0.035 : 0);
   return source.map(colour=>{
     const [h,s,l]=rgbToHsl(rgb(colour));
@@ -153,7 +157,7 @@ export const TEXT_GRAD_EFFECT: LyricRenderer = {
     { key:'stroke', label:'Gradient stroke', type:'switch', default:false, group:'Stroke & Fill' },
     { key:'strokeWidth', label:'Stroke width', type:'slider', min:0.5, max:8, step:0.25, default:1.5, group:'Stroke & Fill' },
     { key:'fill', label:'Gradient fill', type:'switch', default:true, group:'Stroke & Fill' },
-    { key:'blendAmount', label:'Gradient blend', type:'slider', min:0, max:1, step:0.01, default:1, group:'Stroke & Fill' },
+    { key:'blendAmount', label:'Fill opacity', type:'slider', min:0, max:1, step:0.01, default:1, group:'Stroke & Fill' },
   ],
   defaultConfig: {
     palette:'aurora', stop1:'#55f5d0', stop2:'#4c8dff', stop3:'#c26cff', stop4:'#ff77b7',
