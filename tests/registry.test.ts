@@ -58,6 +58,7 @@ describe('renderer catalogue', () => {
       'Gothic Atmosphere', 'Paper & Brush', 'Brutalist Pop', 'Clean Minimal', 'Cyber Weave',
       'Volumetric Fog', 'Gravity Well', 'Crystal Glass', 'Matrix Stream', 'Tunnel Zoom',
       'S Target', 'Laser Horizon', 'Acrux Serif', 'REDLINE',
+      'Thermal Heat', 'Acid Fluid', 'Ferrofluid Pulse', 'Embossed Metal', 'Liquid Ink', 'Distressed Ink',
     ]));
     expect(effects.filter((effect) => effect.name === 'Liquid Chrome').map((effect) => effect.id))
       .toEqual(['y2k-liquid-chrome']);
