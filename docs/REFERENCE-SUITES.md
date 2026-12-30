@@ -24,7 +24,7 @@ The two source modules are `src/features/effects/renderers/signature.ts` and
 | --- | --- | --- | --- |
 | Freehand | Signature | `lyric-effect-suite` · Freehand | Uses the demo's own stroke-glyph table (51 keys) with its jitter, per-letter rotation/scale, centripetal Catmull-Rom resampling, multi-pass draw and 380 ms arrow write-on. Text is uppercased and indented like the source |
 | Neon 3D | Signature | `lyric-effect-suite` · Neon 3D | Software reproduction of the three.js tube: the demo's neon glyph table, centripetal splines, magenta palette, outer bloom / tube wall / white core passes and additive glow on its own dark plate. No three.js is bundled |
-| Title Sequence | Signature | `lyric-effect-suite` · Title sequence | 4.5 s cinematic build with six themes (golden, ice, noir, emerald, crimson, mono): per-letter blur/scale in, RGB split, 380 px rule, sweep flare and grain |
+| Title Sequence | Signature | Supplied title-card GIF | One word per card with a radial twirl in and out, over yellow, black, green, white and cyan |
 | Kinetic Pop | Kinetic | `lyric-effects-studio` · #06 | Spring pop per word, nudged by the beat |
 | Typewriter | Kinetic | `lyric-effects-studio` · #07 | Character reveal with a blinking block cursor |
 | Typewriter Fill | Kinetic | Swash Motion · Typewriter Fill | Sequential letter-by-letter writing; each line stretches to full width and lines share the frame height, followed by a nearest-neighbour pixelation pass and a separate bloom pass |

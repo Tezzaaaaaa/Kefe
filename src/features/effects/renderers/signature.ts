@@ -12,7 +12,7 @@ import { readBoolean, readNumber, readString } from '@/engine/contracts';
 import { drawTrackedText, fontSpec, measureTracked, withAlpha } from '@/engine/text';
 import { nearestWeight } from '@/features/typography/fonts';
 import { drawFreehand, layoutFreehand } from './lettering';
-import { drawTitleSequence, TITLE_THEMES, titleTheme } from './titleSequence';
+import { titleSequence } from './titleSequence';
 import {
   alignmentX,
   drawAccentHalo,
@@ -215,70 +215,6 @@ const freehand: LyricRenderer = {
 };
 
 /* ------------------------------------------------------------------- neon 3d */
-
-
-/* ------------------------------------------------------------ title sequence */
-
-const titleSequence: LyricRenderer = {
-  kind: 'lyric',
-  id: 'title-sequence',
-  name: 'Title Sequence',
-  description:
-    'Six-theme cinematic title cards: parallax mountains, god-rays and bokeh, per-letter rise with chroma split, specular sweep and two-stage bloom.',
-  category: 'Typography',
-  controls: [
-    {
-      key: 'theme',
-      label: 'Theme',
-      type: 'select',
-      default: 'golden',
-      options: TITLE_THEMES.map((theme) => ({ value: theme.id, label: theme.name })),
-    },
-    { key: 'kicker', label: 'Kicker', type: 'text', default: 'THE STUDIO PRESENTS' },
-    { key: 'bloom', label: 'Bloom', type: 'slider', min: 0, max: 1, step: 0.01, default: 0.7, format: (v: number) => `${Math.round(v * 100)}%` },
-    { key: 'grain', label: 'Film grain', type: 'slider', min: 0, max: 1, step: 0.01, default: 0.5, format: (v: number) => `${Math.round(v * 100)}%` },
-    { key: 'flare', label: 'Anamorphic flare', type: 'slider', min: 0, max: 1, step: 0.01, default: 0.6, format: (v: number) => `${Math.round(v * 100)}%` },
-    { key: 'rays', label: 'God rays', type: 'slider', min: 0, max: 1, step: 0.01, default: 0.6, format: (v: number) => `${Math.round(v * 100)}%` },
-    { key: 'camera', label: 'Camera drift', type: 'slider', min: 0, max: 1, step: 0.01, default: 0.6, format: (v: number) => `${Math.round(v * 100)}%` },
-  ],
-  defaultConfig: {
-    theme: 'golden',
-    kicker: 'THE STUDIO PRESENTS',
-    bloom: 0.7,
-    grain: 0.5,
-    flare: 0.6,
-    rays: 0.6,
-    camera: 0.6,
-  },
-  draw(frame) {
-    const prepared = prepareLine(frame, { maxWidthFraction: 0.88, maxLines: 2 });
-    if (!prepared.visible) return;
-    const title = prepared.layout.lines.join(' ').trim();
-    if (!title) return;
-
-    // The reference card runs its own 4.5 s timeline. Map the lyric's time on
-    // screen onto that timeline so a short line still gets its full beat.
-    const duration = Math.max(0.8, prepared.lineDuration);
-    const time = (Math.min(prepared.elapsed, duration) / duration) * 4.5;
-
-    drawTitleSequence(frame.ctx, {
-      width: frame.width,
-      height: frame.height,
-      title,
-      kicker: readString(frame.config, 'kicker', 'THE STUDIO PRESENTS'),
-      time,
-      theme: titleTheme(readString(frame.config, 'theme', 'golden')),
-      bloom: readNumber(frame.config, 'bloom', 0.7),
-      grain: readNumber(frame.config, 'grain', 0.5),
-      flare: readNumber(frame.config, 'flare', 0.6),
-      rays: readNumber(frame.config, 'rays', 0.6),
-      camera: readNumber(frame.config, 'camera', 0.6),
-      alpha: lineAlpha(prepared),
-    });
-  },
-};
-
-
 
 
 /* --------------------------------------------------------------- cyber hud */
