@@ -455,42 +455,83 @@ const quantumShift: LyricRenderer = makeEffect({
   id: 'quantum-shift',
   name: 'Quantum Shift',
   category: 'Typography',
-  description: 'Hexadecimal decode: the lyric resolves out of shifting hex pairs in terminal green.',
-  font: MONO,
-  weight: 600,
+  description: 'A spectral typographic signal resolves from quantum noise into crisp, iridescent lettering.',
+  font: DISPLAY,
+  weight: 700,
   casing: 'upper',
-  size: 0.11,
-  maxWidth: 0.8,
-  duration: 3,
+  size: 0.13,
+  maxWidth: 0.82,
+  duration: 3.6,
   draw(scene) {
-    stage(scene, '#010604');
-    const { ctx } = scene;
+    const { ctx, width, t } = scene;
     const target = scene.lines.join(' ');
-    const lock = clamp(scene.t / 2.4);
-    const chars = Array.from(target).map((char, index) => {
+    const progress = clamp(t / 2.5);
+    const resolved = easeOutExpo(progress);
+    const glyphs = '∆◇⌁╳∿⌘⋄';
+    const decoded = Array.from(target).map((char, index) => {
       if (char === ' ') return ' ';
-      if (index / target.length < lock) return char;
-      return '0123456789ABCDEF'[Math.floor(hash(index * 7 + Math.floor(scene.t * 20)) * 16)] ?? '0';
-    });
-    const text = chars.join('');
+      const threshold = clamp(progress * 1.22 - (index / Math.max(1, target.length)) * 0.18);
+      return hash(index * 31 + Math.floor(t * 15)) < threshold
+        ? char
+        : glyphs[Math.floor(hash(index * 13 + Math.floor(t * 22)) * glyphs.length)] ?? '◇';
+    }).join('');
+
+    // Two offset probability states converge into one clean signal.
     ctx.save();
-    setFont(scene);
-    drawLine(scene, text, scene.width / 2, scene.anchor, {
-      fill: EMERALD,
-      shadow: { colour: EMERALD, blur: scene.sizePx * 0.28 },
+    ctx.globalAlpha *= (1 - resolved) * 0.42;
+    drawLine(scene, target, width / 2 - scene.sizePx * 0.045, scene.anchor, {
+      fill: '#8b7cff',
+      shadow: { colour: 'rgba(139,124,255,0.62)', blur: scene.sizePx * 0.22 },
+    });
+    ctx.globalAlpha = (1 - resolved) * 0.34;
+    drawLine(scene, target, width / 2 + scene.sizePx * 0.045, scene.anchor, {
+      fill: '#62e7f5',
+      shadow: { colour: 'rgba(98,231,245,0.58)', blur: scene.sizePx * 0.2 },
+    });
+    ctx.restore();
+
+    ctx.save();
+    ctx.globalAlpha *= 0.45 + resolved * 0.55;
+    drawLine(scene, decoded, width / 2, scene.anchor, {
+      fill: '#d9f8f5',
+      shadow: { colour: 'rgba(98,231,245,0.45)', blur: scene.sizePx * 0.16 },
       tracking: scene.trackingPx,
     });
     ctx.restore();
-    setFont(scene, Math.max(7, scene.sizePx * 0.24), 500, MONO);
-    ctx.fillStyle = 'rgba(52,211,153,0.55)';
+
+    // Delicate orbital arcs frame the signal without becoming a backdrop.
+    const orbit = scene.sizePx * 0.92;
+    ctx.save();
+    ctx.translate(width / 2, scene.anchor);
+    ctx.rotate(t * 0.22);
+    ctx.strokeStyle = 'rgba(150,190,255,0.3)';
+    ctx.lineWidth = Math.max(0.7, scene.sizePx * 0.009);
+    ctx.setLineDash([scene.sizePx * 0.08, scene.sizePx * 0.12]);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, orbit * 1.55, orbit * 0.48, -0.12, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // Tiny signal points brighten as the letters lock into place.
+    for (let i = 0; i < 12; i += 1) {
+      const angle = i * 2.399 + t * 0.38;
+      const radius = orbit * (1.05 + hash(i * 7) * 0.78);
+      const x = width / 2 + Math.cos(angle) * radius * 1.45;
+      const y = scene.anchor + Math.sin(angle) * radius * 0.48;
+      const alpha = (0.18 + hash(i * 17) * 0.42) * (0.35 + resolved * 0.65);
+      ctx.fillStyle = `rgba(185,225,255,${alpha})`;
+      ctx.beginPath();
+      ctx.arc(x, y, 0.7 + hash(i * 23) * 1.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    setFont(scene, Math.max(7, scene.sizePx * 0.19), 500, MONO);
+    ctx.fillStyle = 'rgba(172,205,255,0.62)';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
-    ctx.fillText(`0x${Math.floor(scene.t * 97).toString(16).toUpperCase().padStart(4, '0')}_RESOLVE`, scene.width / 2, scene.anchor + scene.sizePx * 0.9);
-    scanlines(scene, 3, 0.14);
-    vignette(scene);
+    ctx.fillText('SIGNAL / COLLAPSE', width / 2, scene.anchor + scene.sizePx * 0.98);
   },
 });
-
 
 /* ---------------------------------------------------------------- crt phosphor */
 
