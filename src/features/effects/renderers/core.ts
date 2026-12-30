@@ -1,4 +1,4 @@
-/** Core lyric treatments: Apple and Clean Minimal. */
+/** Core lyric treatment retained outside the imported renderer suites. */
 import type { LyricRenderer } from '@/engine/contracts';
 import { readBoolean, readNumber } from '@/engine/contracts';
 import { drawTrackedText, fontSpec, measureTracked, withAlpha } from '@/engine/text';
@@ -9,7 +9,6 @@ import {
   drawBlock,
   drawFrameMarks,
   drawStageScrim,
-  easeInOutCubic,
   easeOutCubic,
   prepareLine,
 } from '../shared';
@@ -171,4 +170,4 @@ const apple: LyricRenderer = {
 
 
 
-export const CORE_EFFECTS: LyricRenderer[] = [apple, cleanMinimal];
+export const CORE_EFFECTS: LyricRenderer[] = [apple];
