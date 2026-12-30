@@ -11,7 +11,7 @@ import { configFromControls, readBoolean, readString } from '@/engine/contracts'
 import { ensureStackLoaded } from '@/features/typography/fonts';
 import { alignmentX } from '../../shared';
 import {
-  applyRisographGrain, clamp, drawBackdrop, drawConcaveStar4, drawMetalFlaredWord,
+  applyRisographGrain, clamp, drawBackdrop, drawConcaveStar4,
   drawRoundRectPath, drawSparkle4, drawStar5Path, drawSteppedExtrusion, drawStickerText,
   drawTrackedLocal, drawUnitedLayerText, drawWireSphere, ensureFxSize,
   fitFontSize, getCachedNormalField, getFisheyeCanvas, makeChromeGradient, makeOffscreen,
