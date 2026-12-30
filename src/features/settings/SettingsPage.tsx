@@ -131,7 +131,7 @@ export function SettingsPage() {
         <Card className="p-4">
           <SectionLabel as="h2">Appearance</SectionLabel>
           <div className="mt-3 grid gap-3">
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="text-xs font-medium text-[var(--text-primary)]">Theme</p>
                 <p className="mt-0.5 text-2xs text-[var(--text-tertiary)]">Applies immediately and is remembered.</p>
