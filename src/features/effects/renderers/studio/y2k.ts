@@ -650,41 +650,101 @@ const DEFS: Def[] = [
     fontStack: '"Plus Jakarta Sans", "Inter", "Fredoka", sans-serif',
     draw(g, e) {
       const { unit, t, kick, text, invert } = e;
-      const safeTxt = text;
-      const pillW = unit * 0.72; const pillH = unit * 0.28;
-      const r = pillH / 2;
-      const x0 = -pillW / 2; const y0 = -pillH / 2;
+      const fam = '"Plus Jakarta Sans", "Inter", "Fredoka", sans-serif';
+      const canvasW = unit * 1.18;
+      const canvasH = unit * 0.46;
+      const off = makeOffscreen(canvasW, canvasH);
+      if (!off) return;
+      const { ctx: layer, canvas } = off;
+      const fs = fitFontSize(layer, text, canvasW * 0.94, '700', '', fam, unit * 0.205, unit * 0.075);
+      layer.clearRect(0, 0, canvasW, canvasH);
+      layer.font = resolveFont('700', '', fs, fam);
+      layer.textAlign = 'center';
+      layer.textBaseline = 'middle';
+      layer.fillStyle = invert ? '#e8f5ff' : '#eaffff';
+      layer.shadowColor = 'rgba(64,205,255,0.38)';
+      layer.shadowBlur = unit * 0.025;
+      layer.fillText(text, canvasW / 2, canvasH / 2);
+
+      // The lyric stays legible while a moving optical lens magnifies the
+      // actual glyph pixels beneath it — not a second, unrelated text layer.
+      const lensR = unit * (0.185 + kick * 0.006);
+      const lensD = lensR * 2;
+      const zoom = 1.58 + kick * 0.10;
+      const travel = Math.sin(t * 0.72) * canvasW * 0.235;
+      const lensX = travel;
+      const lensY = Math.sin(t * 0.48) * unit * 0.012;
       g.save();
-      g.shadowColor = invert ? 'rgba(60,70,84,0.42)' : 'rgba(18,132,240,0.48)';
-      g.shadowBlur = unit * (0.065 + kick * 0.018); g.shadowOffsetY = unit * 0.028;
-      drawRoundRectPath(g, x0, y0, pillW, pillH, r);
-      g.fillStyle = invert ? '#596370' : '#0f74d8'; g.fill();
+      g.globalAlpha *= 0.98;
+      g.drawImage(canvas, -canvasW / 2, -canvasH / 2, canvasW, canvasH);
       g.restore();
-      drawRoundRectPath(g, x0, y0, pillW, pillH, r);
-      const bodyGrad = g.createLinearGradient(0, y0, 0, y0 + pillH);
-      if (invert) { bodyGrad.addColorStop(0, '#303740'); bodyGrad.addColorStop(0.52, '#626c78'); bodyGrad.addColorStop(0.84, '#b8c3d0'); bodyGrad.addColorStop(1, '#e6eef7'); }
-      else { bodyGrad.addColorStop(0, '#0c4fa3'); bodyGrad.addColorStop(0.42, '#1d83e8'); bodyGrad.addColorStop(0.80, '#44d8ff'); bodyGrad.addColorStop(1, '#b8f7ff'); }
-      g.fillStyle = bodyGrad; g.fill();
-      g.strokeStyle = invert ? '#2c333c' : '#1b5c9e'; g.lineWidth = unit * 0.008; g.stroke();
-      g.save(); drawRoundRectPath(g, x0, y0, pillW, pillH, r); g.clip();
-      const shimX = Math.sin(t * 0.9) * pillW * 0.08;
-      const specW = pillW * 0.90; const specH = pillH * 0.50;
-      const specGrad = g.createLinearGradient(0, y0 + unit * 0.008, 0, y0 + specH);
-      specGrad.addColorStop(0, 'rgba(255,255,255,0.84)'); specGrad.addColorStop(0.55, 'rgba(255,255,255,0.34)'); specGrad.addColorStop(1, 'rgba(255,255,255,0.06)');
-      drawRoundRectPath(g, -specW / 2 + shimX, y0 + pillH * 0.045, specW, specH, specH / 2);
-      g.fillStyle = specGrad; g.fill();
-      const glowGrad = g.createRadialGradient(0, y0 + pillH * 0.92, unit * 0.02, 0, y0 + pillH * 0.92, pillW * 0.48);
-      glowGrad.addColorStop(0, `rgba(255,255,255,${(0.45 + kick * 0.25).toFixed(2)})`); glowGrad.addColorStop(1, 'rgba(255,255,255,0)');
-      g.fillStyle = glowGrad; g.fillRect(x0, y0 + pillH * 0.48, pillW, pillH * 0.52);
+
+      g.save();
+      g.translate(lensX, lensY);
+      g.beginPath();
+      g.arc(0, 0, lensR, 0, Math.PI * 2);
+      g.clip();
+      const sourceD = lensD / zoom;
+      const sourceX = canvasW / 2 + lensX - sourceD / 2;
+      const sourceY = canvasH / 2 + lensY - sourceD / 2;
+      g.drawImage(
+        canvas,
+        Math.max(0, Math.min(canvasW - sourceD, sourceX)),
+        Math.max(0, Math.min(canvasH - sourceD, sourceY)),
+        sourceD,
+        sourceD,
+        -lensR,
+        -lensR,
+        lensD,
+        lensD,
+      );
+
+      // Layered cool refraction and soft internal reflections.
+      const glass = g.createLinearGradient(-lensR, -lensR, lensR, lensR);
+      glass.addColorStop(0, 'rgba(255,255,255,0.34)');
+      glass.addColorStop(0.34, 'rgba(160,235,255,0.10)');
+      glass.addColorStop(0.72, 'rgba(67,190,255,0.16)');
+      glass.addColorStop(1, 'rgba(255,255,255,0.28)');
+      g.fillStyle = glass;
+      g.fillRect(-lensR, -lensR, lensD, lensD);
+      const sheen = g.createLinearGradient(-lensR, -lensR * 0.85, lensR * 0.35, lensR * 0.25);
+      sheen.addColorStop(0, 'rgba(255,255,255,0.56)');
+      sheen.addColorStop(0.42, 'rgba(255,255,255,0.12)');
+      sheen.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = sheen;
+      g.fillRect(-lensR, -lensR, lensD, lensD);
       g.restore();
-      const fFam = '"Plus Jakarta Sans", "Inter", "Fredoka", sans-serif';
-      const fs = fitFontSize(g, safeTxt, pillW * 0.72, '700', '', fFam, unit * 0.125, unit * 0.048);
-      g.font = resolveFont('700', '', fs, fFam);
-      g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillStyle = 'rgba(0,22,52,0.42)'; g.fillText(safeTxt, 0, unit * 0.008);
-      g.fillStyle = '#ffffff'; g.fillText(safeTxt, 0, 0);
+
+      // Polished double rim, chromatic edge light and a restrained drop shadow.
+      g.save();
+      g.shadowColor = 'rgba(18,155,220,0.42)';
+      g.shadowBlur = unit * (0.045 + kick * 0.012);
+      g.lineWidth = unit * 0.012;
+      g.strokeStyle = 'rgba(255,255,255,0.94)';
+      g.beginPath();
+      g.arc(lensX, lensY, lensR - g.lineWidth * 0.5, 0, Math.PI * 2);
+      g.stroke();
+      g.shadowBlur = 0;
+      g.lineWidth = unit * 0.004;
+      g.strokeStyle = 'rgba(82,205,255,0.82)';
+      g.beginPath();
+      g.arc(lensX, lensY, lensR * 0.91, 0, Math.PI * 2);
+      g.stroke();
+      g.restore();
+
+      // A tiny moving highlight sells the curved glass surface.
+      g.save();
+      g.translate(lensX, lensY);
+      g.rotate(-0.48 + Math.sin(t * 0.55) * 0.08);
+      g.strokeStyle = 'rgba(255,255,255,0.78)';
+      g.lineWidth = Math.max(1.5, unit * 0.006);
+      g.lineCap = 'round';
+      g.beginPath();
+      g.arc(0, 0, lensR * 0.78, Math.PI * 1.18, Math.PI * 1.62);
+      g.stroke();
+      g.restore();
     },
-  },
+
   {
     srcId: 'gothic-chrome', name: 'Gothic Chrome', num: '57', defaultSub: 'CHROME',
     fontStack: '"UnifrakturMaguntia", "Cinzel Decorative", Georgia, serif',
