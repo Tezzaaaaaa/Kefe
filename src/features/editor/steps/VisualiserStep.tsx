@@ -1,4 +1,6 @@
 import { Badge, Divider, SectionLabel, Slider, Switch } from '@/design/primitives';
+import { RotateCcw } from 'lucide-react';
+import { Button } from '@/design/primitives';
 import { readNumber } from '@/engine/contracts';
 import { getVisualiser, listVisualisers } from '@/engine/registries';
 import { ensureRenderersRegistered } from '@/features/registry';
@@ -65,7 +67,19 @@ export function VisualiserStep() {
         <>
           <Divider />
           <section className={project.visualiser.enabled ? 'grid gap-2.5' : 'pointer-events-none grid gap-2.5 opacity-45'}>
-            <SectionLabel aside={<Badge tone="outline">Selected</Badge>}>{renderer.name} settings</SectionLabel>
+            <SectionLabel
+              aside={
+                <div className="flex items-center gap-1.5">
+                  <Badge tone="outline">{renderer.controls.length} controls</Badge>
+                  <Button size="sm" variant="ghost" onClick={() =>
+                    patch({ visualiser: { ...project.visualiser, config: { ...renderer.defaultConfig, darkFade } } })
+                  }>
+                    <RotateCcw className="size-3.5" aria-hidden="true" />
+                    Reset
+                  </Button>
+                </div>
+              }
+            >{renderer.name} settings</SectionLabel>
             <RendererControls
               idPrefix={`visualiser-${renderer.id}`}
               controls={renderer.controls}
