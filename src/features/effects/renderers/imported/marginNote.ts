@@ -394,6 +394,123 @@ function elapsedSeconds(line: LyricView): number {
   return clamp01(line.progress) * span;
 }
 
+/* ---------------------------------------------------------- desk backdrop */
+
+/**
+ * A quiet overhead writing-desk scene: warm timber, a sheet of lightly ruled
+ * paper, and a fountain pen resting beside it. The lyric ink is drawn over the
+ * paper by the existing note-writing animation.
+ */
+function drawDeskBackdrop(ctx: CanvasRenderingContext2D, width: number, height: number): void {
+  ctx.save();
+
+  // Full-frame warm timber desktop.
+  const wood = ctx.createLinearGradient(0, 0, width, height);
+  wood.addColorStop(0, '#806044');
+  wood.addColorStop(0.48, '#a27a53');
+  wood.addColorStop(1, '#65472f');
+  ctx.fillStyle = wood;
+  ctx.fillRect(0, 0, width, height);
+
+  // Long, understated grain lines.
+  for (let i = 0; i < 34; i += 1) {
+    const y = (i / 34) * height;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.bezierCurveTo(width * 0.28, y + Math.sin(i * 1.7) * height * 0.012,
+      width * 0.7, y - Math.cos(i * 0.9) * height * 0.01, width, y + Math.sin(i) * height * 0.008);
+    ctx.strokeStyle = i % 3 === 0 ? 'rgba(48, 29, 17, 0.13)' : 'rgba(238, 203, 158, 0.07)';
+    ctx.lineWidth = Math.max(1, height * 0.0015);
+    ctx.stroke();
+  }
+
+  // Paper sheet with a soft lift and a warm, uncoated surface.
+  const paperX = width * 0.065;
+  const paperY = height * 0.075;
+  const paperW = width * 0.59;
+  const paperH = height * 0.85;
+  ctx.shadowColor = 'rgba(25, 14, 7, 0.42)';
+  ctx.shadowBlur = height * 0.035;
+  ctx.shadowOffsetX = width * 0.008;
+  ctx.shadowOffsetY = height * 0.014;
+  ctx.fillStyle = '#f2eee3';
+  ctx.fillRect(paperX, paperY, paperW, paperH);
+  ctx.shadowColor = 'transparent';
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetX = 0;
+  ctx.shadowOffsetY = 0;
+
+  // Fine paper edge and subtle ruled lines, kept clear behind the handwriting.
+  ctx.strokeStyle = 'rgba(91, 79, 62, 0.18)';
+  ctx.lineWidth = Math.max(1, height * 0.001);
+  ctx.strokeRect(paperX, paperY, paperW, paperH);
+  const ruleStart = paperY + height * 0.105;
+  const ruleGap = height * 0.067;
+  for (let y = ruleStart; y < paperY + paperH - height * 0.035; y += ruleGap) {
+    ctx.beginPath();
+    ctx.moveTo(paperX + width * 0.035, y);
+    ctx.lineTo(paperX + paperW - width * 0.025, y);
+    ctx.strokeStyle = 'rgba(103, 139, 157, 0.17)';
+    ctx.stroke();
+  }
+  // A faint red margin rule gives the sheet its notebook character.
+  ctx.beginPath();
+  ctx.moveTo(paperX + width * 0.075, paperY + height * 0.025);
+  ctx.lineTo(paperX + width * 0.075, paperY + paperH - height * 0.025);
+  ctx.strokeStyle = 'rgba(181, 91, 79, 0.28)';
+  ctx.stroke();
+
+  // Dark lacquer fountain pen resting diagonally to the right of the page.
+  ctx.save();
+  ctx.translate(width * 0.79, height * 0.49);
+  ctx.rotate(-0.62);
+  const penLength = height * 0.66;
+  const penWidth = Math.max(8, height * 0.022);
+  ctx.shadowColor = 'rgba(25, 14, 7, 0.38)';
+  ctx.shadowBlur = height * 0.018;
+  ctx.shadowOffsetX = width * 0.006;
+  ctx.shadowOffsetY = height * 0.012;
+  const barrel = ctx.createLinearGradient(-penWidth, 0, penWidth, 0);
+  barrel.addColorStop(0, '#17191b');
+  barrel.addColorStop(0.28, '#55585a');
+  barrel.addColorStop(0.52, '#202326');
+  barrel.addColorStop(1, '#090b0d');
+  ctx.fillStyle = barrel;
+  ctx.beginPath();
+  ctx.roundRect(-penWidth * 0.5, -penLength * 0.39, penWidth, penLength * 0.78, penWidth * 0.45);
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetX = 0;
+  ctx.shadowOffsetY = 0;
+  ctx.fillStyle = '#b99a62';
+  ctx.fillRect(-penWidth * 0.52, -penLength * 0.25, penWidth * 1.04, height * 0.008);
+  ctx.fillRect(-penWidth * 0.52, penLength * 0.22, penWidth * 1.04, height * 0.008);
+  // Tapered metal nib.
+  ctx.fillStyle = '#c6b58e';
+  ctx.beginPath();
+  ctx.moveTo(-penWidth * 0.48, penLength * 0.39);
+  ctx.lineTo(penWidth * 0.48, penLength * 0.39);
+  ctx.lineTo(0, penLength * 0.49);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(51, 44, 32, 0.7)';
+  ctx.lineWidth = Math.max(1, height * 0.001);
+  ctx.beginPath();
+  ctx.moveTo(0, penLength * 0.405);
+  ctx.lineTo(0, penLength * 0.485);
+  ctx.stroke();
+  ctx.restore();
+
+  // Soft vignette to keep the paper as the visual focus.
+  const vignette = ctx.createRadialGradient(width * 0.46, height * 0.48, height * 0.18, width * 0.5, height * 0.5, width * 0.78);
+  vignette.addColorStop(0, 'rgba(25, 16, 9, 0)');
+  vignette.addColorStop(1, 'rgba(25, 16, 9, 0.22)');
+  ctx.fillStyle = vignette;
+  ctx.fillRect(0, 0, width, height);
+  ctx.restore();
+}
+
 /* -------------------------------------------------------------------- draw */
 
 interface RowDrawOptions {
@@ -509,6 +626,8 @@ function drawRow(frame: LyricFrame, row: PlacedRow, options: RowDrawOptions): vo
 
 function draw(frame: LyricFrame): void {
   const { width, height, config, line, typography, reduceMotion } = frame;
+
+  drawDeskBackdrop(frame.ctx, width, height);
 
   const ink = readString(config, 'ink', INK);
   const margin = readNumber(config, 'margin', 0.112);
