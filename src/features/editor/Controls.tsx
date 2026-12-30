@@ -1,5 +1,5 @@
 import * as React from 'react';
-import type { ControlDefinition, ControlOption } from '@/engine/contracts';
+import type { ControlDefinition } from '@/engine/contracts';
 import { Field, Input, Select, Slider, Switch } from '@/design/primitives';
 import type { FaderTone } from '@/design/primitives';
 import { cn } from '@/lib/cn';
