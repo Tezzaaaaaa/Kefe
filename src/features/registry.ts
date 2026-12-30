@@ -51,7 +51,7 @@ export function ensureRenderersRegistered(): void {
     registerLyricEffect(renderer);
   }
   for (const renderer of [...IMPORTED_EFFECTS, ...GSAP_EFFECTS, ACID_GLOW_EFFECT, JELLY_EFFECT, INK_BLEED_EFFECT, POP_STACK_EFFECT, NEON_FLOW_EFFECT, ECHO_DASH_EFFECT, RANSOM_NOTE_EFFECT, ZOOM_BURST_EFFECT, RISO_SKATE_EFFECT]) {
-    if (!isRemovedLyricTreatment(renderer)) registerLyricEffect(renderer);
+    registerLyricEffect(renderer);
   }
   // Register the full lyric-treatment catalogue in the Effects Library.
   // Existing registrations keep their original renderer and visibility.
