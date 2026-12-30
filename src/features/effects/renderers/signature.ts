@@ -278,79 +278,7 @@ const titleSequence: LyricRenderer = {
   },
 };
 
-/* --------------------------------------------------------- chromatic split */
 
-
-const liquidInk: LyricRenderer = {
-  kind: 'lyric',
-  id: 'liquid-ink',
-  name: 'Liquid Ink',
-  description:
-    'The reference ink morph: the line softens into a 4 px blur at 30% opacity, holds, then resolves — a 1.5 s class toggle with a 0.5 s transition.',
-  category: 'Editorial',
-  controls: [
-    { key: 'hold', label: 'Hold time', type: 'slider', min: 0.6, max: 3, step: 0.1, default: 1.5, format: (v: number) => `${v.toFixed(1)}s` },
-    { key: 'blur', label: 'Morph blur', type: 'slider', min: 0, max: 16, step: 0.5, default: 4, format: (v: number) => `${v.toFixed(1)}px` },
-    { key: 'dim', label: 'Morph opacity', type: 'slider', min: 0.1, max: 0.8, step: 0.01, default: 0.3, format: (v: number) => `${Math.round(v * 100)}%` },
-  ],
-  defaultConfig: { hold: 1.5, blur: 4, dim: 0.3 },
-  draw(frame) {
-    const prepared = prepareLine(frame, { maxWidthFraction: 0.82, maxLines: 3 });
-    if (!prepared.visible) return;
-    const { ctx, typography } = frame;
-    const hold = readNumber(frame.config, 'hold', 1.5);
-    const maxBlur = readNumber(frame.config, 'blur', 4);
-    const dim = readNumber(frame.config, 'dim', 0.3);
-    const alpha = lineAlpha(prepared);
-    const size = prepared.layout.sizePx;
-
-    // Class toggles every `hold` seconds; filter/opacity transition over 0.5 s.
-    const period = hold * 2;
-    const phase = ((prepared.elapsed % period) + period) % period;
-    const morphing = phase >= hold;
-    const since = morphing ? phase - hold : phase;
-    const ramp = Math.min(1, Math.max(0, since / 0.5));
-    const eased = ramp * ramp * (3 - 2 * ramp);
-    const amount = morphing ? eased : 1 - eased;
-    const blur = maxBlur * (size / 13) * amount;
-
-    drawStageScrim(frame, 0.1, 0.28);
-    drawAccentHalo(frame, prepared.anchor, frame.width * 0.4, typography.accentColor, 0.05 + frame.audio.level * 0.05);
-
-    // Wet-on-wet bleed: two chromatic ghosts sit under the crisp ink, so the
-    // type looks printed into a surface even before the morph begins.
-    ctx.save();
-    ctx.globalAlpha *= alpha;
-    ctx.filter = `blur(${Math.max(2, maxBlur * (size / 13) * 0.9).toFixed(2)}px)`;
-    drawBlock(frame, prepared, {
-      fill: typography.accentColor,
-      alpha: 0.24,
-      offsetX: -size * 0.035,
-      offsetY: size * 0.02,
-    });
-    drawBlock(frame, prepared, {
-      fill: typography.color,
-      alpha: 0.18,
-      offsetX: size * 0.045,
-      offsetY: -size * 0.012,
-    });
-    ctx.restore();
-
-    ctx.save();
-    ctx.globalAlpha *= alpha * (1 - (1 - dim) * amount);
-    if (blur > 0.2) {
-      try {
-        ctx.filter = `blur(${blur.toFixed(2)}px)`;
-      } catch {
-        // Canvas filter unsupported; opacity still carries the morph.
-      }
-    }
-    drawBlock(frame, prepared, { fill: typography.color, alpha: 0.92 });
-    drawBlock(frame, prepared, { fill: withAlpha(typography.color, 0.55), offsetY: -size * 0.006 });
-    ctx.restore();
-    ctx.filter = 'none';
-  },
-};
 
 
 /* --------------------------------------------------------------- cyber hud */
@@ -976,7 +904,6 @@ export const SIGNATURE_EFFECTS: LyricRenderer[] = [
   titleSequence,
   verdia,
   insomnyacs,
-  liquidInk,
   cyberHud,
   crt,
   kineticPop,
