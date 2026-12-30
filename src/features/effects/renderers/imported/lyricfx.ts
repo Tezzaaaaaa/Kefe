@@ -7,6 +7,7 @@ import { fontSpec } from '@/engine/text';
 import {
   charUnits,
   clamp,
+  easeOutExpo,
   drawLine,
   drawUnit,
   hash,
