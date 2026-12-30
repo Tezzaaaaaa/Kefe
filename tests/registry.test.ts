@@ -138,6 +138,36 @@ describe('renderer catalogue', () => {
     expect(() => moji!.draw(baseFrame({ config: { ...moji!.defaultConfig }, reduceMotion: true }))).not.toThrow();
   });
 
+  it('keeps renderer settings schemas complete, valid and free of duplicate controls', () => {
+    const renderers = [...listLyricEffects(), ...listVisualisers(), ...listBackgrounds()];
+    for (const renderer of renderers) {
+      const keys = renderer.controls.map((control) => control.key);
+      expect(new Set(keys).size, renderer.id).toBe(keys.length);
+      for (const control of renderer.controls) {
+        expect(control.label.trim().length, `${renderer.id}:${control.key} label`).toBeGreaterThan(0);
+        expect(Object.prototype.hasOwnProperty.call(renderer.defaultConfig, control.key), `${renderer.id}:${control.key} default`).toBe(true);
+        expect(renderer.defaultConfig[control.key], `${renderer.id}:${control.key} default value`).toEqual(control.default);
+        if (control.type === 'slider') {
+          expect(control.min, `${renderer.id}:${control.key} min`).toBeTypeOf('number');
+          expect(control.max, `${renderer.id}:${control.key} max`).toBeTypeOf('number');
+          expect(control.step ?? 1, `${renderer.id}:${control.key} step`).toBeGreaterThan(0);
+          expect(Number(control.default), `${renderer.id}:${control.key} default in range`).toBeGreaterThanOrEqual(control.min!);
+          expect(Number(control.default), `${renderer.id}:${control.key} default in range`).toBeLessThanOrEqual(control.max!);
+        }
+        if (control.type === 'select') {
+          expect(control.options?.length, `${renderer.id}:${control.key} options`).toBeGreaterThan(0);
+          expect(control.options?.some((option) => option.value === control.default), `${renderer.id}:${control.key} selected default`).toBe(true);
+        }
+      }
+    }
+
+    // These two deliberately preserve fixed reference looks rather than expose
+    // arbitrary styling controls: Apple follows the shared typography system;
+    // Radial Op-Art is a fixed shader composition.
+    expect(getLyricEffect('apple')?.controls).toHaveLength(0);
+    expect(getVisualiser('grey-opart')?.controls).toHaveLength(0);
+  });
+
   it('returns null for unknown ids rather than throwing', () => {
     expect(getLyricEffect('nope')).toBeNull();
     expect(getBackground('nope')).toBeNull();
