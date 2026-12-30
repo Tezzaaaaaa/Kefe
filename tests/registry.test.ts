@@ -58,7 +58,7 @@ describe('renderer catalogue', () => {
       'Gothic Atmosphere', 'Paper & Brush', 'Brutalist Pop', 'Clean Minimal', 'Cyber Weave',
       'Volumetric Fog', 'Gravity Well', 'Crystal Glass', 'Matrix Stream', 'Tunnel Zoom',
       'S Target', 'Laser Horizon', 'Acrux Serif', 'REDLINE',
-      'Thermal Heat', 'Acid Fluid', 'Ferrofluid Pulse', 'Embossed Metal', 'Liquid Ink', 'Distressed Ink',
+      'Thermal Heat', 'Acid Liquid', 'Ferrofluid Pulse', 'Embossed Metal', 'Liquid Ink', 'Distressed Ink',
     ]));
     expect(effects.filter((effect) => effect.name === 'Liquid Chrome').map((effect) => effect.id))
       .toEqual(['y2k-liquid-chrome']);
@@ -66,13 +66,7 @@ describe('renderer catalogue', () => {
     expect(getLyricEffect('void')).toBeNull();
     expect(getLyricEffect('script')).toBeNull();
     expect(effects.length).toBeGreaterThanOrEqual(6);
-    const premiumOpeners = effects.filter((effect) => effect.id.startsWith('premium-'));
-    expect(premiumOpeners).toHaveLength(7);
-    expect(premiumOpeners.every((effect) => effect.openingCard)).toBe(true);
-    for (const effect of premiumOpeners) {
-      expect(effect.controls.map((control) => control.key)).toEqual(['songTitle', 'artistName', 'introDuration', 'outroDuration', 'accent']);
-      expect(effect.category).not.toBe('Song Intro');
-    }
+    expect(effects.some((effect) => effect.id.startsWith('premium-'))).toBe(false);
     expect(getLyricEffect('typewriter-fill')?.name).toBe('Typewriter Fill');
     expect(getLyricEffect('typewriter-fill')?.fontStack).toContain('Big Shoulders Display');
     expect(getLyricEffect('typewriter-fill')?.controls.map((control) => control.key)).toEqual([
