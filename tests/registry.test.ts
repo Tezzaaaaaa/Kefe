@@ -168,6 +168,17 @@ describe('renderer catalogue', () => {
     expect(getVisualiser('grey-opart')?.controls).toHaveLength(0);
   });
 
+  it('exposes the important sphere and Liquid Glass tuning controls', () => {
+    for (const id of ['grey-classic', 'grey-spikes']) {
+      const renderer = getVisualiser(id);
+      expect(renderer?.controls.map((control) => control.key)).toContain('speed');
+      expect(renderer?.defaultConfig.speed).toBe(1);
+    }
+    const liquidGlass = getVisualiser('liquid-glass');
+    expect(liquidGlass?.controls.map((control) => control.key)).toContain('opacity');
+    expect(liquidGlass?.defaultConfig.opacity).toBe(1);
+  });
+
   it('returns null for unknown ids rather than throwing', () => {
     expect(getLyricEffect('nope')).toBeNull();
     expect(getBackground('nope')).toBeNull();
