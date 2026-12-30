@@ -71,14 +71,14 @@ export function EffectsStep() {
                 <div className="flex items-center gap-1.5">
                   <Badge tone="outline">{renderer.controls.length} controls</Badge>
                   <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() =>
-                    patch({ effect: { id: renderer.id, config: { ...renderer.defaultConfig, darkFade, visibleWords } } })
-                  }
-                >
-                  <RotateCcw className="size-3.5" aria-hidden="true" />
-                  Reset
+                    size="sm"
+                    variant="ghost"
+                    onClick={() =>
+                      patch({ effect: { id: renderer.id, config: { ...renderer.defaultConfig, darkFade, visibleWords } } })
+                    }
+                  >
+                    <RotateCcw className="size-3.5" aria-hidden="true" />
+                    Reset
                   </Button>
                 </div>
               }
@@ -88,35 +88,35 @@ export function EffectsStep() {
             <div className="grid gap-3 rounded-[var(--r-md)] border border-[var(--border-subtle)] bg-[var(--surface-2)] p-3">
               <p className="eyebrow">Stage & readability</p>
               <Slider
-              id="effect-dark-fade"
-              label="Dark fade"
-              tone="dark"
-              value={darkFade}
-              min={0}
-              max={1}
-              step={0.01}
-              format={(value: number) => `${Math.round(value * 100)}%`}
-              hint="Dims the stage behind this treatment, so its type reads clearly over a visualiser."
-              onValueChange={(value) => patchConfig('darkFade', value)}
-            />
-            {wordSync ? (
-              <p className="text-2xs leading-relaxed text-[var(--text-tertiary)]">
-                Word-synced treatment · the full line and its word clock are used automatically.
-              </p>
-            ) : (
-              <Slider
-                id="effect-visible-words"
-                label="Words on screen"
-                tone="mint"
-                value={visibleWords}
-                min={1}
-                max={MAX_VISIBLE_WORDS}
-                step={1}
-                format={(value) => `${Math.round(value)} ${Math.round(value) === 1 ? 'word' : 'words'}`}
-                hint="Controls how many words from the current lyric line appear at once across every treatment."
-                onValueChange={(value) => patchConfig('visibleWords', value)}
+                id="effect-dark-fade"
+                label="Dark fade"
+                tone="dark"
+                value={darkFade}
+                min={0}
+                max={1}
+                step={0.01}
+                format={(value: number) => `${Math.round(value * 100)}%`}
+                hint="Dims the stage behind this treatment, so its type reads clearly over a visualiser."
+                onValueChange={(value) => patchConfig('darkFade', value)}
               />
-            )}
+              {wordSync ? (
+                <p className="text-2xs leading-relaxed text-[var(--text-tertiary)]">
+                  Word-synced treatment · the full line and its word clock are used automatically.
+                </p>
+              ) : (
+                <Slider
+                  id="effect-visible-words"
+                  label="Words on screen"
+                  tone="mint"
+                  value={visibleWords}
+                  min={1}
+                  max={MAX_VISIBLE_WORDS}
+                  step={1}
+                  format={(value) => `${Math.round(value)} ${Math.round(value) === 1 ? 'word' : 'words'}`}
+                  hint="Controls how many words from the current lyric line appear at once across every treatment."
+                  onValueChange={(value) => patchConfig('visibleWords', value)}
+                />
+              )}
             </div>
             <RendererControls
               idPrefix={`effect-${renderer.id}`}
@@ -131,7 +131,7 @@ export function EffectsStep() {
                   lines={project.lyrics.lines}
                   value={String(project.effect.config.bratFrameMap ?? '{}')}
                   wordsPerFrame={project.effect.config.bratWordsPerFrame === 'all'
-                    ? Math.max(1, ...project.lyrics.lines.map((line) => line.text.trim().split(/\s+/).filter(Boolean).length))
+                    ? Math.max(1, ...project.lyrics.lines.map((line) => line.text.trim().split(/\\s+/).filter(Boolean).length))
                     : Math.max(1, Number(project.effect.config.bratWordsPerFrame ?? 1) || 1)}
                   defaultColour={String(project.effect.config.bratPalette ?? 'green')}
                   peaks={clock.peaks}
