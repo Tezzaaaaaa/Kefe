@@ -14,7 +14,7 @@ import { readNumber } from '@/engine/contracts';
 import { MAX_VISIBLE_WORDS, visibleWordCount } from '@/engine/text';
 import { listLyricEffects } from '@/engine/registries';
 import { ensureRenderersRegistered } from '@/features/registry';
-import { getLyricEffect } from '@/engine/registries';
+import { getLyricEffect, getVisualiser } from '@/engine/registries';
 import { TypographyControls } from '@/features/typography/TypographyControls';
 import { createPreset, loadPresets, removePreset, type TypePreset } from '@/features/typography/presets';
 import { RendererControls, TreatmentPicker } from '../Controls';
@@ -32,6 +32,7 @@ export function EffectsStep() {
   const previewTypography = React.useMemo(() => ({ ...defaultTypography(), sizePct: 7.2, weight: 600 }), []);
   const { ordered: orderedEffects } = useCatalogueOrder(effects, 'kefe.lyric-effects.order.v2');
   const renderer = getLyricEffect(project.effect.id);
+  const previewVisualiser = getVisualiser(project.visualiser.id);
   const [presets, setPresets] = React.useState<TypePreset[]>(() => loadPresets());
   const [presetName, setPresetName] = React.useState('');
   const darkFade = readNumber(project.effect.config, 'darkFade', 0);
@@ -161,7 +162,11 @@ export function EffectsStep() {
             name: effect.name,
             description: effect.description,
             category: effect.category,
-            preview: effectPreviewFrame(effect, 0, previewTypography),
+            preview: effectPreviewFrame(effect, 0, previewTypography, previewVisualiser ? {
+              renderer: previewVisualiser,
+              config: project.visualiser.config,
+              enabled: project.visualiser.enabled,
+            } : undefined),
             cycle: effect.previewCycle ?? 4,
           }))}
           onSelect={(id) => {
