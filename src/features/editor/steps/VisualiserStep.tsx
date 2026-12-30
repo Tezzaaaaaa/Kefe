@@ -107,6 +107,7 @@ export function VisualiserStep() {
         </p>
         <TreatmentPicker
           label="Visualiser"
+          selectionNavigation
           value={project.visualiser.id}
           items={orderedVisualisers.map((visualiser) => ({
             id: visualiser.id,
