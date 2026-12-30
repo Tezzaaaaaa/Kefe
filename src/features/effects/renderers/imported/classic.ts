@@ -3,7 +3,6 @@ import type { LyricRenderer } from '@/engine/contracts';
 import {
   charUnits,
   clamp,
-  cubicBezier,
   drawLine,
   easeOutBack,
   easeOutCubic,
@@ -17,19 +16,8 @@ import {
   type Scene,
 } from './runtime';
 
-const SANS = '"Inter", ui-sans-serif, system-ui, sans-serif';
 const MONO = '"Space Mono", ui-monospace, monospace';
-const DISPLAY = '"Jost", "Avenir Next", "Helvetica Neue", Arial, sans-serif';
 
-function paperNoise(scene: Scene, alpha = 0.05): void {
-  const { ctx, width, height } = scene;
-  ctx.save();
-  for (let i = 0; i < 2400; i += 1) {
-    ctx.fillStyle = `rgba(255,255,255,${alpha * hash(i * 5)})`;
-    ctx.fillRect(hash(i * 7) * width, hash(i * 11) * height, 1, 1);
-  }
-  ctx.restore();
-}
 
 
 
