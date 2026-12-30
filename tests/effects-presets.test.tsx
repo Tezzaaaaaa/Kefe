@@ -152,7 +152,8 @@ describe('treatment library', () => {
   it('keeps deleted treatments out of the library', () => {
     const names = listLyricEffects().map((effect) => effect.name);
     expect(names).not.toEqual(expect.arrayContaining([
-      'Thermal Heat', 'Acid Liquid', 'Ferrofluid Pulse', 'Embossed Metal', 'Liquid Ink', 'Distressed Ink',
+      'Thermal Heat', 'Acid Fluid', 'Acid Melt', 'Acid Liquid', 'Ferrofluid Pulse', 'Embossed Metal', 'Liquid Ink', 'Distressed Ink',
+      'Ink', 'Round', 'Discoceria', 'Jonda Metal', 'Stamp', 'Prism Reflection',
       'Cinematic Noir', 'Romantic Script', 'Editorial', 'Gothic Atmosphere', 'Paper & Brush', 'Brutalist Pop',
       'Clean Minimal', 'Cyber Weave', 'Volumetric Fog', 'Gravity Well', 'Crystal Glass', 'Matrix Stream',
       'Tunnel Zoom', 'S Target', 'Laser Horizon', 'Acrux Serif', 'REDLINE',
