@@ -154,6 +154,7 @@ export function EffectsStep() {
         </p>
         <TreatmentPicker
           label="Lyric treatment"
+          selectionNavigation
           value={project.effect.id}
           items={orderedEffects.map((effect) => ({
             id: effect.id,
