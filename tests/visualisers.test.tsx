@@ -61,8 +61,14 @@ describe('visualisers', () => {
     expect(toggle).toBeChecked();
     await user.click(toggle);
     expect(toggle).not.toBeChecked();
-    await user.click(toggle);
 
+    // Turning output off must not disable the renderer picker or its inspector.
+    const disabledPicker = screen.getByRole('radiogroup', { name: 'Visualiser' });
+    await user.click(within(disabledPicker).getByRole('radio', { name: /^Particle Orb/ }));
+    await screen.findByText('Particle Orb settings');
+    expect(toggle).not.toBeChecked();
+
+    await user.click(toggle);
     await user.click(screen.getByRole('radio', { name: /^Particle Orb/ }));
     await screen.findByText('Particle Orb settings');
 
