@@ -29,7 +29,7 @@ export function VisualisersLibraryPage() {
   });
 
   return (
-    <div className="mx-auto w-full max-w-[var(--page-max)] px-4 py-6 sm:px-6 lg:px-8 lg:py-9">
+    <div className="mx-auto w-full min-w-0 max-w-[var(--page-max)] overflow-x-clip px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-9">
       <header className="flex flex-col gap-4 border-b border-[var(--border-subtle)] pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="eyebrow">Library</p>
@@ -53,7 +53,7 @@ export function VisualisersLibraryPage() {
               {draggedId === visualiser.id ? (<div className="flex min-h-[220px] flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[var(--accent)] bg-[var(--accent)]/10 p-5 text-center"><GripVertical className="size-5 text-[var(--accent)]" aria-hidden="true" /><span className="text-sm font-semibold text-[var(--text-primary)]">{visualiser.name}</span><span className="text-xs text-[var(--text-secondary)]">Drop to place here</span></div>) : (<Card className="flex min-w-0 flex-col overflow-hidden">
                 <div className="bg-[#0b0b0e]"><RendererThumb draw={visualiserPreviewFrame(visualiser, 0)} label={`${visualiser.name} visualiser preview`} cycle={6} /></div>
                 <div className="flex flex-1 flex-col gap-2 border-t border-[var(--border-subtle)] p-3.5">
-                  <div className="flex items-center gap-2"><GripVertical className="size-3.5 shrink-0 text-[var(--text-tertiary)]" aria-hidden="true" /><h2 className="text-sm font-semibold text-[var(--text-primary)]">{visualiser.name}</h2><Badge tone="outline">{visualiser.category}</Badge></div>
+                  <div className="flex min-w-0 flex-wrap items-center gap-2"><GripVertical className="size-3.5 shrink-0 text-[var(--text-tertiary)]" aria-hidden="true" /><h2 className="min-w-0 flex-1 break-words text-sm font-semibold text-[var(--text-primary)]">{visualiser.name}</h2><Badge tone="outline">{visualiser.category}</Badge></div>
                   <p className="text-xs leading-relaxed text-[var(--text-secondary)]">{visualiser.description}</p>
                   <p className="flex items-center gap-1.5 text-2xs text-[var(--text-tertiary)]"><SlidersHorizontal className="size-3" aria-hidden="true" />{visualiser.controls.length} controls</p>
                   <Button size="sm" variant="secondary" className="mt-auto justify-start" loading={pending === visualiser.id} onClick={() => void create(visualiser.id, `${visualiser.name} study`, { visualiser: { enabled: true, id: visualiser.id, config: { ...visualiser.defaultConfig } } })}><Plus className="size-3.5" aria-hidden="true" />Start a project with this visualiser</Button>
