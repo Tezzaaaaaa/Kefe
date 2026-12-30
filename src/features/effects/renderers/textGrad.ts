@@ -168,7 +168,6 @@ export const TEXT_GRAD_EFFECT: LyricRenderer = {
     const {layout}=prepared;
     const weight=nearestWeight(typography.familyId,typography.weight);
     ctx.font=fontSpec(layout.sizePx,weight,prepared.stack);
-    const totalWidth=Math.max(1,...layout.lines.map(text=>measureTracked(ctx,text,layout.trackingPx).width));
     const top=prepared.anchor-layout.totalHeight/2;
     const palette=shiftedPalette(frame.config,time);
     const space=readString(frame.config,'blend','oklab');
@@ -183,7 +182,6 @@ export const TEXT_GRAD_EFFECT: LyricRenderer = {
     const drawFill=readBoolean(frame.config,'fill',true);
     const drawStroke=readBoolean(frame.config,'stroke',false);
     const strokeWidth=readNumber(frame.config,'strokeWidth',1.5)*layout.sizePx/100;
-    const spaceWidth=ctx.measureText(' ').width+layout.trackingPx;
     const lineWidths=layout.lines.map(text=>measureTracked(ctx,text,layout.trackingPx).width);
     let charIndex=0, wordIndex=0;
     const wordCounts=layout.lines.map(text=>text.trim()?text.trim().split(/\s+/).length:0);
@@ -195,7 +193,7 @@ export const TEXT_GRAD_EFFECT: LyricRenderer = {
       let cursor=alignmentX(typography.align,width)-lineWidth*(typography.align==='center'?0.5:typography.align==='right'?1:0);
       const baseline=top+layout.lineHeightPx*(lineIndex+0.5)+layout.sizePx*0.34;
       let inWord=false;
-      glyphs.forEach((glyph,glyphIndex)=>{
+      glyphs.forEach((glyph)=>{
         const metrics=ctx.measureText(glyph);
         const advance=metrics.width+layout.trackingPx;
         const isSpace=/\s/.test(glyph);
@@ -208,7 +206,7 @@ export const TEXT_GRAD_EFFECT: LyricRenderer = {
           const glyphW=Math.max(2,metrics.width+2), glyphH=Math.max(2,bounds+2);
           const unit=staggerBy==='line'?lineIndex:staggerBy==='word'?wordIndex-1:charIndex;
           const delay=unit*stagger;
-          const localTime=Math.max(0,time-prepared.lineStartMs/1000-delay);
+          const localTime=Math.max(0,prepared.elapsed-delay);
           const phase=motion==='none'?0:localTime*speed;
           const reveal=motion==='reveal'?clamp(localTime/0.32):1;
           const angle=angleBase+(motion==='sweep'?phase*0.65:phase*0.12);
