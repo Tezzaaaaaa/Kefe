@@ -31,7 +31,6 @@ The two source modules are `src/features/effects/renderers/signature.ts` and
 | Scrawl | Signature | SVGator · Handwriting / Writing Animation · centreline reveal | Connected Meow Script lettering is raster-skeletonised to centreline paths, then revealed in writing order through the original glyph contours with length-weighted stroke timing, rounded joins and a subtle wet-ink lead |
 | Chromatic Split | Optical | `lyric-effects-studio` · #11 | Warm/cool channel passes offset around clean type; separation widens on the beat |
 | Anamorphic Streak | Optical | `lyric-effects-studio` · #31 | Horizontal lens streak with a travelling hot spot and a soft bloom behind the type |
-| Liquid Ink | Atmospheric | `lyric-effects-studio` · #13 | Radial ink clouds drift behind a per-word liquid wobble |
 | Cyber HUD | Retro | `lyric-effects-studio` · #19 | Targeting brackets, ticks, scan line, REC state and a real progress readout |
 | CRT Phosphor | Retro | `lyric-effects-studio` · #35 | Colour fringing, scanlines, rolling band, flicker and phosphor glow |
 | Aurora Wave | Atmospheric | `lyric-effects-studio` · #36 | Gradient-filled type over flowing aurora ribbons with three palettes |
@@ -79,7 +78,7 @@ enforced by `tests/registry.test.ts`; every treatment is exercised against seven
 ## Deliberately not ported
 
 The remaining 34 CSS cards in `lyric-effects-studio.html` are not in this build. They are mostly
-small DOM-effect variations (for example VHS tracking, matrix stream, holo flare, thermal heat,
+small DOM-effect variations (for example VHS tracking, matrix stream, holo flare,
 vaporwave grid). Adding one means writing a canvas renderer and controls, not copying a class:
 `docs/EXTENDING.md` has the recipe. The other eight Ethereal presets use the same engine as Fluid
 Aurora and can be exposed by appending to `auroraPresets`.
