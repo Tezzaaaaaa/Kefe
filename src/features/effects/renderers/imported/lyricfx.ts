@@ -9,7 +9,6 @@ import {
   clamp,
   drawLine,
   drawUnit,
-  easeOutCubic,
   hash,
   lineBaseline,
   lineWidth,
@@ -20,7 +19,6 @@ import {
   setFont,
   stage,
   vignette,
-  withClip,
   wordUnits,
   type Scene,
 } from './runtime';
