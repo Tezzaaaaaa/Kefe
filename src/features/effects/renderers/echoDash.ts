@@ -3,8 +3,9 @@
  * white, yellow, pink and violet echo of itself behind.
  *
  * The echo is the line redrawn where it was a few milliseconds earlier, so the
- * trail stretches with speed and folds away as the words settle. Lines take
- * turns travelling right and left. Easing and ramp were measured from a GIF.
+ * trail stretches with speed and folds away as the words settle. Each lyric
+ * line gets a stable, varied travel direction, with the echo always trailing
+ * behind the moving text. Easing and ramp were measured from a GIF.
  */
 import type { LyricRenderer } from '@/engine/contracts';
 import { readNumber, readString } from '@/engine/contracts';
@@ -101,7 +102,11 @@ export const ECHO_DASH_EFFECT: LyricRenderer = {
     const top = Math.max(height * 0.08, Math.min(height * 0.92 - step * layout.lines.length, prepared.anchor - (step * layout.lines.length) / 2));
 
     const travel = Math.max(0.5, Math.min(readNumber(frame.config, 'travel', TRAVEL_SECONDS), prepared.lineDuration * 0.85));
-    const leftward = line.index % 2 === 1;
+    // Use a stable integer hash so directions feel varied, but never flicker
+    // or change while a line is animating. The echo follows positionAt, so its
+    // glow naturally trails on the correct side in either direction.
+    const directionHash = Math.imul(line.index + 1, 0x45d9f3b);
+    const leftward = ((directionHash >>> 16) & 1) === 1;
     const start = width * MARGIN;
     const distance = Math.max(0, width - start * 2 - block);
     const positionAt = (elapsed: number) => {
