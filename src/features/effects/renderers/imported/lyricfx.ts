@@ -540,7 +540,7 @@ const crtPhosphor: LyricRenderer = makeEffect({
   id: 'crt-phosphor',
   name: 'CRT Phosphor',
   category: 'Typography',
-  description: 'Green phosphor terminal with scanlines, a soft refresh roll and analog flicker.',
+  description: 'Convincing curved-glass CRT depth, layered phosphor extrusion, RGB triads, beam refresh and analogue bloom.',
   font: MONO,
   weight: 700,
   casing: 'upper',
@@ -548,30 +548,117 @@ const crtPhosphor: LyricRenderer = makeEffect({
   maxWidth: 0.78,
   duration: 4,
   draw(scene) {
-    stage(scene, '#020603');
-    const { ctx, width, height } = scene;
-    const glow = ctx.createRadialGradient(width / 2, scene.anchor, 0, width / 2, scene.anchor, width * 0.5);
-    glow.addColorStop(0, 'rgba(34,197,94,0.16)');
-    glow.addColorStop(1, 'rgba(34,197,94,0)');
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, width, height);
-    const flicker = 0.9 + 0.1 * Math.sin(scene.t * 26);
-    centred(scene, {
-      alpha: flicker,
-      fill: '#4ade80',
-      shadow: { colour: '#22c55e', blur: scene.sizePx * 0.28 },
-    });
+    const { ctx, width, height, t } = scene;
+    const cx = width / 2;
+    const cy = scene.anchor;
+    const screenW = width * 0.88;
+    const screenH = Math.min(height * 0.76, scene.sizePx * 3.7);
+    const x = cx - screenW / 2;
+    const y = cy - screenH / 2;
+    const pulse = 0.94 + Math.sin(t * 31) * 0.025 + Math.sin(t * 7.3) * 0.025;
+
+    // Deep glass chassis and curved phosphor field.
+    const chassis = ctx.createLinearGradient(x, y, x + screenW, y + screenH);
+    chassis.addColorStop(0, '#243b32');
+    chassis.addColorStop(0.22, '#080f0d');
+    chassis.addColorStop(0.72, '#020806');
+    chassis.addColorStop(1, '#172a23');
     ctx.save();
-    ctx.globalAlpha = 0.16;
-    const roll = ((scene.t / 4) % 1) * height;
-    const band = ctx.createLinearGradient(0, roll - height * 0.12, 0, roll + height * 0.12);
-    band.addColorStop(0, 'rgba(74,222,128,0)');
-    band.addColorStop(0.5, 'rgba(74,222,128,0.5)');
-    band.addColorStop(1, 'rgba(74,222,128,0)');
-    ctx.fillStyle = band;
-    ctx.fillRect(0, roll - height * 0.12, width, height * 0.24);
+    roundRect(ctx, x - scene.sizePx * 0.12, y - scene.sizePx * 0.12, screenW + scene.sizePx * 0.24, screenH + scene.sizePx * 0.24, scene.sizePx * 0.32);
+    ctx.fillStyle = chassis;
+    ctx.shadowColor = 'rgba(0,0,0,0.8)';
+    ctx.shadowBlur = scene.sizePx * 0.45;
+    ctx.shadowOffsetY = scene.sizePx * 0.16;
+    ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = 'rgba(154,218,184,0.22)';
+    ctx.lineWidth = Math.max(1, scene.sizePx * 0.025);
+    ctx.stroke();
     ctx.restore();
-    scanlines(scene, 2.5, 0.35);
+
+    const glass = ctx.createRadialGradient(cx, cy - screenH * 0.2, 0, cx, cy, screenW * 0.62);
+    glass.addColorStop(0, '#10291d');
+    glass.addColorStop(0.68, '#06130d');
+    glass.addColorStop(1, '#010503');
+    ctx.save();
+    roundRect(ctx, x, y, screenW, screenH, scene.sizePx * 0.24);
+    ctx.clip();
+    ctx.fillStyle = glass;
+    ctx.fillRect(x, y, screenW, screenH);
+
+    // Perspective phosphor shadow layers create a genuinely dimensional glyph face.
+    for (let depth = 8; depth >= 1; depth -= 1) {
+      const offset = depth * scene.sizePx * 0.012;
+      ctx.globalAlpha = 0.18 + (8 - depth) * 0.035;
+      scene.lines.forEach((line, index) => drawLine(scene, line, cx + offset, lineBaseline(scene, index) + offset, {
+        fill: depth > 4 ? '#073d22' : '#087b3c',
+      }));
+    }
+    ctx.globalAlpha = pulse;
+    scene.lines.forEach((line, index) => {
+      drawLine(scene, line, cx, lineBaseline(scene, index), {
+        fill: '#a5ffc0',
+        shadow: { colour: '#39ff78', blur: scene.sizePx * 0.38 },
+      });
+      drawLine(scene, line, cx - scene.sizePx * 0.012, lineBaseline(scene, index) - scene.sizePx * 0.012, {
+        fill: 'rgba(236,255,240,0.78)',
+        shadow: { colour: 'rgba(89,255,142,0.7)', blur: scene.sizePx * 0.13 },
+      });
+    });
+
+    // Fine RGB phosphor triads and horizontal beam structure.
+    ctx.globalCompositeOperation = 'screen';
+    ctx.globalAlpha = 0.14;
+    const dot = Math.max(1, scene.sizePx * 0.012);
+    for (let py = y; py < y + screenH; py += dot * 3.2) {
+      for (let px = x; px < x + screenW; px += dot * 3.2) {
+        ctx.fillStyle = '#ff5a5a'; ctx.fillRect(px, py, dot, dot * 1.8);
+        ctx.fillStyle = '#62ff9a'; ctx.fillRect(px + dot, py, dot, dot * 1.8);
+        ctx.fillStyle = '#6b9dff'; ctx.fillRect(px + dot * 2, py, dot, dot * 1.8);
+      }
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 0.19;
+    for (let py = y; py < y + screenH; py += Math.max(2, scene.sizePx * 0.055)) {
+      ctx.fillStyle = '#000';
+      ctx.fillRect(x, py, screenW, Math.max(1, scene.sizePx * 0.012));
+    }
+
+    // Refresh beam rolls down the curved tube with a soft phosphor afterglow.
+    const roll = y + ((t * 0.42) % 1) * screenH;
+    const beam = ctx.createLinearGradient(0, roll - screenH * 0.12, 0, roll + screenH * 0.12);
+    beam.addColorStop(0, 'rgba(80,255,145,0)');
+    beam.addColorStop(0.48, 'rgba(80,255,145,0.015)');
+    beam.addColorStop(0.5, 'rgba(180,255,205,0.2)');
+    beam.addColorStop(0.54, 'rgba(80,255,145,0.045)');
+    beam.addColorStop(1, 'rgba(80,255,145,0)');
+    ctx.fillStyle = beam;
+    ctx.fillRect(x, roll - screenH * 0.12, screenW, screenH * 0.24);
+
+    // Curved-glass reflections and edge falloff.
+    const reflection = ctx.createLinearGradient(x, y, x + screenW * 0.7, y + screenH);
+    reflection.addColorStop(0, 'rgba(220,255,235,0.13)');
+    reflection.addColorStop(0.18, 'rgba(220,255,235,0.035)');
+    reflection.addColorStop(0.42, 'rgba(220,255,235,0)');
+    reflection.addColorStop(1, 'rgba(0,0,0,0.26)');
+    ctx.fillStyle = reflection;
+    ctx.fillRect(x, y, screenW, screenH);
+    const edge = ctx.createRadialGradient(cx, cy, screenH * 0.12, cx, cy, screenW * 0.62);
+    edge.addColorStop(0, 'rgba(0,0,0,0)');
+    edge.addColorStop(0.72, 'rgba(0,0,0,0.04)');
+    edge.addColorStop(1, 'rgba(0,0,0,0.72)');
+    ctx.fillStyle = edge;
+    ctx.fillRect(x, y, screenW, screenH);
+    ctx.restore();
+
+    // Small hardware-style status marks sit outside the active glass.
+    setFont(scene, Math.max(6, scene.sizePx * 0.13), 500, MONO);
+    ctx.fillStyle = 'rgba(145,255,177,0.62)';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText('PHOSPHOR / PERSISTENCE', x + scene.sizePx * 0.04, y + screenH + scene.sizePx * 0.2);
+    ctx.textAlign = 'right';
+    ctx.fillText('60 Hz  ·  RGB', x + screenW - scene.sizePx * 0.04, y + screenH + scene.sizePx * 0.2);
     vignette(scene);
   },
 });
@@ -591,43 +678,155 @@ const vhsTracking: LyricRenderer = makeEffect({
   id: 'vhs-tracking',
   name: 'VHS Tracking',
   category: 'Typography',
-  description: 'Analog tape tracking error with amber type, glitch bands and a PLAY timestamp.',
+  description: 'A dimensional analogue tape playback deck with chroma-separated lettering, unstable tracking bands, tape noise and embossed OSD.',
   font: MONO,
-  weight: 600,
+  weight: 700,
   casing: 'upper',
   size: 0.11,
   maxWidth: 0.8,
   duration: 4,
   draw(scene) {
-    stage(scene, '#050505');
-    const { ctx, width, height } = scene;
-    const jitter = Math.sin(scene.t * 13) * 4;
-    const bands = 5;
-    for (let band = 0; band < bands; band += 1) {
-      const y = ((scene.t * 18 + band * 74) % (height + 40)) - 20;
-      ctx.fillStyle = 'rgba(255,255,255,0.06)';
-      ctx.fillRect(0, y, width, 2);
+    const { ctx, width, height, t } = scene;
+    const cx = width / 2;
+    const cy = scene.anchor;
+    const panelW = width * 0.88;
+    const panelH = Math.min(height * 0.78, scene.sizePx * 4.0);
+    const x = cx - panelW / 2;
+    const y = cy - panelH / 2;
+    const phase = t * 0.7;
+    const wobble = Math.sin(t * 12.7) * scene.sizePx * 0.018;
+    const tracking = (Math.sin(t * 2.8) * 0.5 + 0.5);
+
+    // Recessed tape-deck surface with bevelled, layered depth.
+    const shell = ctx.createLinearGradient(x, y, x + panelW, y + panelH);
+    shell.addColorStop(0, '#55504a');
+    shell.addColorStop(0.12, '#17191d');
+    shell.addColorStop(0.58, '#080a0e');
+    shell.addColorStop(1, '#343238');
+    ctx.save();
+    roundRect(ctx, x - scene.sizePx * 0.13, y - scene.sizePx * 0.13, panelW + scene.sizePx * 0.26, panelH + scene.sizePx * 0.26, scene.sizePx * 0.22);
+    ctx.fillStyle = shell;
+    ctx.shadowColor = 'rgba(0,0,0,0.85)';
+    ctx.shadowBlur = scene.sizePx * 0.5;
+    ctx.shadowOffsetY = scene.sizePx * 0.17;
+    ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+    ctx.lineWidth = Math.max(1, scene.sizePx * 0.025);
+    ctx.stroke();
+
+    const inset = ctx.createLinearGradient(x, y, x, y + panelH);
+    inset.addColorStop(0, '#080c12');
+    inset.addColorStop(0.55, '#15131a');
+    inset.addColorStop(1, '#05070b');
+    roundRect(ctx, x, y, panelW, panelH, scene.sizePx * 0.12);
+    ctx.fillStyle = inset;
+    ctx.fill();
+    ctx.save();
+    roundRect(ctx, x, y, panelW, panelH, scene.sizePx * 0.12);
+    ctx.clip();
+
+    // Tape transport rails and recessed mechanical details.
+    ctx.strokeStyle = 'rgba(194,201,211,0.16)';
+    ctx.lineWidth = Math.max(1, scene.sizePx * 0.018);
+    for (let i = 0; i < 4; i += 1) {
+      const yy = y + panelH * (0.13 + i * 0.045);
+      ctx.beginPath(); ctx.moveTo(x + panelW * 0.06, yy); ctx.lineTo(x + panelW * 0.94, yy); ctx.stroke();
     }
+    // Two subtle reel hubs imply physical tape transport behind the image.
+    for (let side = -1; side <= 1; side += 2) {
+      const rx = cx + side * panelW * 0.31;
+      const ry = y + panelH * 0.27;
+      const radius = panelH * 0.115;
+      const spin = phase * side;
+      ctx.fillStyle = 'rgba(5,7,10,0.72)';
+      ctx.beginPath(); ctx.arc(rx, ry, radius * 1.18, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(198,205,215,0.26)';
+      ctx.lineWidth = Math.max(1, scene.sizePx * 0.018);
+      ctx.beginPath(); ctx.arc(rx, ry, radius, 0, Math.PI * 2); ctx.stroke();
+      ctx.save();
+      ctx.translate(rx, ry); ctx.rotate(spin);
+      for (let spoke = 0; spoke < 3; spoke += 1) {
+        ctx.rotate(Math.PI * 2 / 3);
+        ctx.strokeStyle = 'rgba(228,190,130,0.45)';
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(radius * 0.78, 0); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Chromatic ghost channels and a thick, physically offset text extrusion.
+    const textY = cy + panelH * 0.08;
+    for (let depth = 7; depth >= 1; depth -= 1) {
+      const d = depth * scene.sizePx * 0.012;
+      scene.lines.forEach((line, index) => drawLine(scene, line, cx + d, lineBaseline(scene, index) + d, {
+        fill: depth > 4 ? '#382817' : '#8a5a24',
+        alpha: 0.72,
+      }));
+    }
+    ctx.globalAlpha = 0.42;
+    scene.lines.forEach((line, index) => drawLine(scene, line, cx - scene.sizePx * 0.045 + wobble, lineBaseline(scene, index), {
+      fill: '#ff4b75',
+      shadow: { colour: 'rgba(255,40,100,0.5)', blur: scene.sizePx * 0.12 },
+    }));
+    ctx.globalAlpha = 0.5;
+    scene.lines.forEach((line, index) => drawLine(scene, line, cx + scene.sizePx * 0.045 - wobble, lineBaseline(scene, index), {
+      fill: '#48d9ff',
+      shadow: { colour: 'rgba(50,210,255,0.5)', blur: scene.sizePx * 0.12 },
+    }));
+    ctx.globalAlpha = 1;
+    scene.lines.forEach((line, index) => drawLine(scene, line, cx + wobble, lineBaseline(scene, index), {
+      fill: '#f5dfb7',
+      shadow: { colour: 'rgba(255,184,91,0.35)', blur: scene.sizePx * 0.18 },
+    }));
+
+    // Tracking faults shear narrow strips of the actual lyric, never a generic full-screen glitch.
+    const faultY = y + panelH * (0.4 + tracking * 0.38);
+    const faultH = Math.max(2, scene.sizePx * 0.14);
     ctx.save();
-    ctx.translate(jitter, 0);
-    scene.lines.forEach((line, index) => {
-      drawLine(scene, line, width / 2, lineBaseline(scene, index), {
-        fill: AMBER,
-        shadow: { colour: 'rgba(251,191,36,0.35)', blur: scene.sizePx * 0.2 },
-      });
-    });
+    ctx.beginPath(); ctx.rect(x, faultY, panelW, faultH); ctx.clip();
+    ctx.translate(Math.sin(t * 24) * scene.sizePx * 0.22, 0);
+    ctx.globalAlpha = 0.86;
+    scene.lines.forEach((line, index) => drawLine(scene, line, cx + wobble, lineBaseline(scene, index), { fill: '#fff0d5' }));
     ctx.restore();
-    ctx.save();
-    ctx.globalAlpha *= 0.7;
-    ctx.fillStyle = '#000';
-    ctx.fillRect(0, height - scene.sizePx * 0.55, width, scene.sizePx * 0.55);
-    setFont(scene, Math.max(7, scene.sizePx * 0.24), 500, MONO);
-    ctx.fillStyle = EMERALD;
+
+    // Tape dropout, head-switch noise and moving horizontal sync bars.
+    for (let i = 0; i < 9; i += 1) {
+      const yy = y + ((t * (18 + i * 2) + i * panelH * 0.19) % panelH);
+      const bandW = panelW * (0.12 + hash(i * 17) * 0.7);
+      const bx = x + hash(i * 29) * (panelW - bandW);
+      ctx.fillStyle = i % 3 === 0 ? 'rgba(255,238,208,0.18)' : 'rgba(90,210,230,0.11)';
+      ctx.fillRect(bx, yy, bandW, Math.max(1, scene.sizePx * 0.018));
+    }
+    const headNoise = y + panelH - scene.sizePx * 0.16;
+    ctx.fillStyle = 'rgba(255,255,255,0.18)';
+    ctx.fillRect(x, headNoise, panelW, scene.sizePx * 0.05);
+
+    // Glass reflection over the deck display.
+    const sheen = ctx.createLinearGradient(x, y, x + panelW * 0.72, y + panelH);
+    sheen.addColorStop(0, 'rgba(255,255,255,0.12)');
+    sheen.addColorStop(0.3, 'rgba(255,255,255,0.025)');
+    sheen.addColorStop(0.65, 'rgba(255,255,255,0)');
+    sheen.addColorStop(1, 'rgba(0,0,0,0.28)');
+    ctx.fillStyle = sheen;
+    ctx.fillRect(x, y, panelW, panelH);
+    ctx.restore();
+
+    // Raised on-screen display with tactile segmented labels.
+    setFont(scene, Math.max(7, scene.sizePx * 0.19), 600, MONO);
+    ctx.fillStyle = '#f0d8a9';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.shadowColor = 'rgba(0,0,0,0.9)';
+    ctx.shadowBlur = scene.sizePx * 0.08;
+    ctx.fillText('SP  •  TRACKING', x + scene.sizePx * 0.12, y + scene.sizePx * 0.1);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#9ce7d2';
+    ctx.fillText('CH 03  /  STEREO', x + panelW - scene.sizePx * 0.12, y + scene.sizePx * 0.1);
     ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('PLAY ► 0:02:14', width / 2, height - scene.sizePx * 0.27);
-    ctx.restore();
-    scanlines(scene, 3, 0.24);
+    ctx.textBaseline = 'bottom';
+    ctx.fillStyle = '#f6e5c8';
+    ctx.fillText('▶ PLAY   00:02:14   SP', cx, y + panelH - scene.sizePx * 0.12);
+    ctx.shadowBlur = 0;
     vignette(scene);
   },
 });
