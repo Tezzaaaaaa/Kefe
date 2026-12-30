@@ -186,9 +186,6 @@ export const TEXT_GRAD_EFFECT: LyricRenderer = {
     const strokeWidth=readNumber(frame.config,'strokeWidth',1.5)*layout.sizePx/100;
     const lineWidths=layout.lines.map(text=>measureTracked(ctx,text,layout.trackingPx).width);
     let charIndex=0, wordIndex=0;
-    const wordCounts=layout.lines.map(text=>text.trim()?text.trim().split(/\s+/).length:0);
-    const totalWords=wordCounts.reduce((a,b)=>a+b,0);
-    const maxChars=layout.lines.reduce((a,text)=>a+Array.from(text).length,0);
     layout.lines.forEach((textLine,lineIndex)=>{
       const glyphs=Array.from(textLine);
       const lineWidth=lineWidths[lineIndex]??0;
