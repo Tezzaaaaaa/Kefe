@@ -64,12 +64,12 @@ export function VisualiserStep() {
         </div>
       </section>
 
-      {/* The selected visualiser's settings sit above the catalogue so changing
-          them never means scrolling past every other card. */}
+      {/* Configuration stays available while output is hidden; disabling a layer
+          must never lock its controls or prevent choosing a different renderer. */}
       {renderer ? (
         <>
           <Divider />
-          <section className={project.visualiser.enabled ? 'grid gap-2.5' : 'pointer-events-none grid gap-2.5 opacity-45'}>
+          <section className="grid gap-2.5">
             <SectionLabel
               aside={
                 <div className="flex items-center gap-1.5">
@@ -94,8 +94,13 @@ export function VisualiserStep() {
       ) : null}
 
       <Divider />
-      <section className={project.visualiser.enabled ? 'grid gap-2.5' : 'pointer-events-none grid gap-2.5 opacity-45'}>
+      <section className="grid gap-2.5">
         <SectionLabel aside={<Badge tone="outline">{visualisers.length}</Badge>}>Choose a visualiser</SectionLabel>
+        {!project.visualiser.enabled ? (
+          <p className="text-2xs leading-relaxed text-[var(--text-tertiary)]">
+            Output is hidden. You can still choose and configure a visualiser; turn it on whenever you are ready to preview it.
+          </p>
+        ) : null}
         <p className="text-2xs leading-relaxed text-[var(--text-tertiary)]">
           The current visualiser is selected. Picking another one keeps your dark fade and loads its own settings
           above this list.
