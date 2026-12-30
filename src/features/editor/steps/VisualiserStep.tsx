@@ -28,8 +28,8 @@ export function VisualiserStep() {
     });
 
   return (
-    <div className="grid gap-5">
-      <section className="grid gap-2.5">
+    <div className="grid min-w-0 gap-5">
+      <section className="grid min-w-0 gap-2.5">
         <SectionLabel aside={<Badge tone={project.visualiser.enabled ? 'success' : 'outline'}>{project.visualiser.enabled ? 'On' : 'Off'}</Badge>}>
           Visualiser
         </SectionLabel>
