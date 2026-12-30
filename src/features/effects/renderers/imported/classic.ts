@@ -13,7 +13,6 @@ import {
   setFont,
   stage,
   vignette,
-  type Scene,
 } from './runtime';
 
 const MONO = '"Space Mono", ui-monospace, monospace';
