@@ -13,6 +13,7 @@
 import type { ControlDefinition, LyricFrame, LyricRenderer } from '@/engine/contracts';
 import { configFromControls, readBoolean, readNumber, readString } from '@/engine/contracts';
 import { clamp, makeOffscreen, type C } from './y2kShared';
+import { engravedFrame, flourish, goldDust, METALS } from '../luxe';
 import { HELLO_SEGMENTS } from './helloSegments';
 
 /* ------------------------------------------------------------------ shared utils */
@@ -506,6 +507,7 @@ const helloControls: ControlDefinition[] = [
   { key: 'helloMode', label: 'Effect', type: 'select', default: 'draw', options: [
     { value: 'draw', label: 'Draw-On' }, { value: 'loop', label: 'Loop Ribbon' }, { value: 'beat', label: 'Beat Glow' },
   ], group: 'Hello' },
+  { key: 'atelier', label: 'Atelier detailing', type: 'switch', default: true, group: 'Hello' },
   { key: 'glow', label: 'Glow', type: 'slider', default: 1.15, min: 0.2, max: 2.0, step: 0.05, group: 'Hello' },
   { key: 'speed', label: 'Speed', type: 'slider', default: 1.0, min: 0.2, max: 2.5, step: 0.05, group: 'Hello' },
   { key: 'tube', label: 'Tube', type: 'slider', default: 1.0, min: 0.6, max: 1.6, step: 0.05, group: 'Hello' },
@@ -610,11 +612,21 @@ const HELLO_EFFECT: LyricRenderer = baseRenderer({
     const maxTextW = w * 0.84;
     const baseSize = isPortrait ? Math.min(w * 0.26, h * 0.15) : Math.min(w * 0.22, h * 0.36);
     c.font = `400 ${Math.round(baseSize)}px "Sacramento", cursive, sans-serif`;
-    const measuredW = c.measureText(rawText).width;
-    const fontSize = measuredW > maxTextW ? Math.max(28, baseSize * (maxTextW / measuredW)) : baseSize;
+    // Long or portrait lines stack instead of shrinking to a thin strip.
+    const rows = Math.min(3, Math.max(1, Math.ceil(c.measureText(rawText).width / (maxTextW * (isPortrait ? 1.05 : 1.5)))));
+    const words = rawText.split(/\s+/);
+    const perRow = rawText.length / rows;
+    const textLines: string[] = [];
+    for (const word of words) {
+      const last = textLines[textLines.length - 1];
+      if (last !== undefined && (last.length + word.length / 2 < perRow || textLines.length >= rows)) textLines[textLines.length - 1] = `${last} ${word}`;
+      else textLines.push(word);
+    }
+    const measuredW = Math.max(...textLines.map((line) => c.measureText(line).width));
+    const fontSize = measuredW > maxTextW ? baseSize * (maxTextW / measuredW) : baseSize;
     const textFont = `400 ${Math.round(fontSize)}px "Sacramento", cursive, sans-serif`;
     c.font = textFont;
-    const finalW = Math.min(maxTextW, Math.max(fontSize * 1.5, c.measureText(rawText).width));
+    const finalW = Math.min(maxTextW, Math.max(fontSize * 1.5, ...textLines.map((line) => c.measureText(line).width)));
     const leftX = (w - finalW) * 0.5; const rightX = leftX + finalW; const centerY = h * 0.51;
     const makeSpectralGrad = (alpha: number) => {
       const g = c.createLinearGradient(leftX - finalW * 0.15, centerY, rightX + finalW * 0.15, centerY);
@@ -622,21 +634,22 @@ const HELLO_EFFECT: LyricRenderer = baseRenderer({
       return g;
     };
     const strokeBase = Math.max(3, fontSize * 0.055 * tubeThickness);
+    const perLine = (paint: (line: string, y: number) => void) => textLines.forEach((line, i) => paint(line, centerY + (i - (textLines.length - 1) / 2) * fontSize * 1.12));
     const wipeW = finalW * Math.min(1.06, drawProgress * 1.06);
     c.save();
     c.beginPath(); c.rect(leftX - fontSize * 0.35, 0, wipeW + fontSize * 0.5, h); c.clip();
     c.font = textFont; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineCap = 'round';
     c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = makeSpectralGrad(Math.min(0.45, 0.28 * glowAmt));
     c.lineWidth = strokeBase * 2.45; c.shadowColor = sampleSpectrumCSS(phase * 0.35, 0.72); c.shadowBlur = Math.min(38, fontSize * 0.25 * glowAmt);
-    c.strokeText(rawText, w * 0.5, centerY); c.restore();
+    perLine((line, y) => c.strokeText(line, w * 0.5, y)); c.restore();
     c.save(); c.globalCompositeOperation = 'screen'; c.strokeStyle = makeSpectralGrad(Math.min(0.85, 0.65 * glowAmt));
-    c.lineWidth = strokeBase * 1.4; c.strokeText(rawText, w * 0.5, centerY); c.restore();
+    c.lineWidth = strokeBase * 1.4; perLine((line, y) => c.strokeText(line, w * 0.5, y)); c.restore();
     c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = makeSpectralGrad(0.78);
-    c.lineWidth = strokeBase * 0.90; c.strokeText(rawText, w * 0.5, centerY);
-    c.fillStyle = makeSpectralGrad(0.44); c.fillText(rawText, w * 0.5, centerY); c.restore();
+    c.lineWidth = strokeBase * 0.90; perLine((line, y) => c.strokeText(line, w * 0.5, y));
+    c.fillStyle = makeSpectralGrad(0.44); perLine((line, y) => c.fillText(line, w * 0.5, y)); c.restore();
     const specOff = Math.max(0.75, strokeBase * 0.14);
     c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = `rgba(255,255,255,${Math.min(0.80, 0.56 * shimmer)})`;
-    c.lineWidth = Math.max(1.1, strokeBase * 0.24); c.strokeText(rawText, w * 0.5 - specOff, centerY - specOff); c.restore();
+    c.lineWidth = Math.max(1.1, strokeBase * 0.24); perLine((line, y) => c.strokeText(line, w * 0.5 - specOff, y - specOff)); c.restore();
     c.restore();
     if (helloMode === 'draw' && drawProgress > 0.02 && drawProgress < 0.98) {
       const sx = leftX + wipeW - fontSize * 0.05; const sr = Math.max(16, fontSize * 0.22 * glowAmt);
@@ -649,8 +662,23 @@ const HELLO_EFFECT: LyricRenderer = baseRenderer({
       c.restore();
     }
   }
+  const atelier = readBoolean(frame.config, 'atelier', true);
+  if (atelier) {
+    const clock = frame.reduceMotion ? 0 : st.elapsed;
+    goldDust(c, w, h, clock, METALS.champagne, 55);
+    // Neon scrollwork under the word, lit in the same spectrum as the tube.
+    const y = h * (h > w * 1.15 ? 0.73 : 0.79);
+    c.save();
+    c.shadowColor = sampleSpectrumCSS(phase * 0.35, 0.9);
+    c.shadowBlur = Math.min(w, h) * 0.035 * glowAmt;
+    flourish(c, w / 2, y, Math.min(w * 0.56, h * 0.9), drawProgress, METALS.platinum);
+    c.restore();
+    flourish(c, w / 2, y, Math.min(w * 0.56, h * 0.9), drawProgress, METALS.platinum);
+    engravedFrame(c, w, h, METALS.champagne, 0.45);
+  }
   const metaSize = Math.max(9.5, Math.min(12, Math.min(w, h) * 0.017));
-  const marginX = w * 0.065; const bottomY = h - Math.max(metaSize * 1.9, h * 0.06);
+  // Keep the footer inside the engraved corners.
+  const marginX = w * (atelier ? 0.14 : 0.065); const bottomY = h - Math.max(metaSize * (atelier ? 3 : 1.9), h * (atelier ? 0.085 : 0.06));
   c.save();
   c.font = `400 ${metaSize}px "Inter", "Helvetica Neue", Arial, sans-serif`;
   c.fillStyle = 'rgba(255,255,255,0.38)';

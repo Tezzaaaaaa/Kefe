@@ -3,6 +3,10 @@
 
 /* Techna Sans Regular — bundled local font used across the LyricFX group. */
 /* Faces for the Inkbleed print treatments. */
+@import '@fontsource/great-vibes/400.css';
+@import '@fontsource/meow-script/400.css';
+@import '@fontsource/sacramento/400.css';
+@import '@fontsource/waiting-for-the-sunrise/400.css';
 @import '@fontsource/anton/400.css';
 @import '@fontsource/bebas-neue/400.css';
 @import '@fontsource/league-gothic/400.css';

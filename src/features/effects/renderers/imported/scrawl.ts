@@ -1,3 +1,5 @@
+import { readBoolean, readString } from '@/engine/contracts';
+import { flourish, gilt, glint, goldDust, metalFor } from '../luxe';
 import type { LyricRenderer } from '@/engine/contracts';
 import { fontSpec, withAlpha } from '@/engine/text';
 import {
@@ -208,10 +210,16 @@ export const SCRAWL_EFFECT: LyricRenderer = makeEffect({
   casing: 'none',
   size: 0.22,
   maxWidth: 0.84,
-  maxLines: 2,
+  maxLines: 4,
   lineHeight: 1.14,
   tracking: 0,
   duration: 4.8,
+  controls: [
+    { key: 'leaf', label: 'Ink', type: 'select', default: 'gold', options: [
+      { value: 'gold', label: 'Gold leaf' }, { value: 'rose', label: 'Rose gold' }, { value: 'platinum', label: 'Platinum' }, { value: 'champagne', label: 'Champagne' }, { value: 'ink', label: 'Original ivory ink' },
+    ], group: 'Atelier' },
+    { key: 'detailing', label: 'Flourish & gold dust', type: 'switch', default: true, group: 'Atelier' },
+  ],
   draw(scene) {
     const { ctx, width, height, t, sizePx } = scene;
     const skeleton = buildSkeleton(scene);
@@ -284,7 +292,24 @@ export const SCRAWL_EFFECT: LyricRenderer = makeEffect({
     inkCtx.globalCompositeOperation = 'destination-in';
     inkCtx.drawImage(mask, 0, 0);
     inkCtx.restore();
-    ctx.drawImage(ink, 0, 0);
+    const leaf = readString(scene.frame.config, 'leaf', 'gold');
+    const metal = metalFor(leaf);
+    const clock = scene.reduced ? 0 : scene.elapsed;
+    const detailing = readBoolean(scene.frame.config, 'detailing', true);
+    const lastLine = lineBaseline(scene, scene.lines.length - 1);
+    if (detailing) goldDust(ctx, width, height, clock, metal, 36);
+    if (leaf === 'ink') ctx.drawImage(ink, 0, 0);
+    else {
+      const box = { top: lineBaseline(scene, 0) - sizePx * 0.75, bottom: lastLine + sizePx * 0.35 };
+      gilt(ctx, width, height, sizePx, box, metal, clock, (g) => g.drawImage(ink, 0, 0), scene.lines.length);
+    }
+    if (detailing) {
+      flourish(ctx, width / 2, Math.min(lastLine + sizePx * 0.62, height * 0.9), Math.min(width * 0.6, sizePx * 5), clamp((t - writingTime * 0.7) / 1.1), metal);
+      if (progress >= 1 && !scene.reduced) {
+        const beat = (t - writingTime) % 1.4;
+        glint(ctx, width / 2 + Math.sin(Math.floor((t - writingTime) / 1.4) * 2.4) * width * 0.22, lineBaseline(scene, 0) - sizePx * 0.45, sizePx * 0.3, Math.sin(clamp(beat / 0.8) * Math.PI));
+      }
+    }
 
     // Fresh ink gets a fleeting warm glint at the leading edge, then settles to the final ink.
     if (activePoint && progress < 1 && !scene.reduced) {

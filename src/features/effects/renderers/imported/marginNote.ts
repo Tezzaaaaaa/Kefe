@@ -22,6 +22,7 @@ import {
 } from '@/engine/contracts';
 import { anchorY, drawTrackedText, fontSpec, measureTracked, withAlpha, wrapText } from '@/engine/text';
 import { hashNoise } from '../../shared';
+import { engravedFrame, flourish, glint, METALS } from '../luxe';
 
 /**
  * Thin marker hand of the reference note: tall ascenders, a small x-height and
@@ -33,7 +34,8 @@ const HAND_STACK =
 const CAPTION_STACK = '"JetBrains Mono", "Space Mono", ui-monospace, SFMono-Regular, Menlo, monospace';
 
 const INK = '#f5f2ec';
-const CAPTION_INK = '#ece8e1';
+const CAPTION_INK = '#6b5434';
+const PAPER_INK = '#1b2140';
 /** Steps in the dust tile set: one tile per eighth of the ink removed. */
 const DUST_STEPS = 8;
 /** Rows a single lyric may wrap to before it is squeezed instead. */
@@ -73,6 +75,14 @@ const controls: ControlDefinition[] = [
     default: 0.025,
     format: (value: number) => `${(value * 100).toFixed(1)}% of stage height`,
     group: 'Caption',
+  },
+  {
+    key: 'stationery',
+    label: 'Stationery',
+    type: 'select',
+    default: 'atelier',
+    options: [{ value: 'atelier', label: 'Atelier (gilt)' }, { value: 'classic', label: 'Classic desk' }],
+    group: 'Handwriting',
   },
   {
     key: 'ink',
@@ -360,7 +370,7 @@ function drawCaption(frame: LyricFrame, baseline: number, x: number, sizePx: num
   const cased = casing === 'upper' ? text.toUpperCase() : casing === 'keep' ? text : text.toLowerCase();
   ctx.save();
   ctx.font = fontSpec(sizePx, 400, CAPTION_STACK);
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+  ctx.shadowColor = 'rgba(255, 252, 244, 0.6)';
   ctx.shadowBlur = sizePx * 0.6;
   ctx.shadowOffsetY = sizePx * 0.06;
   ctx.globalAlpha *= 0.9;
@@ -425,9 +435,10 @@ function drawDeskBackdrop(ctx: CanvasRenderingContext2D, width: number, height: 
   }
 
   // Paper sheet with a soft lift and a warm, uncoated surface.
+  const portrait = height > width * 1.15;
   const paperX = width * 0.065;
   const paperY = height * 0.075;
-  const paperW = width * 0.59;
+  const paperW = width * (portrait ? 0.87 : 0.59);
   const paperH = height * 0.85;
   ctx.shadowColor = 'rgba(25, 14, 7, 0.42)';
   ctx.shadowBlur = height * 0.035;
@@ -462,10 +473,11 @@ function drawDeskBackdrop(ctx: CanvasRenderingContext2D, width: number, height: 
 
   // Dark lacquer fountain pen resting diagonally to the right of the page.
   ctx.save();
-  ctx.translate(width * 0.79, height * 0.49);
-  ctx.rotate(-0.62);
-  const penLength = height * 0.66;
-  const penWidth = Math.max(8, height * 0.022);
+  // On a tall stage the pen lies across the foot of the page.
+  ctx.translate(width * (portrait ? 0.46 : 0.79), height * (portrait ? 0.84 : 0.49));
+  ctx.rotate(portrait ? -1.45 : -0.62);
+  const penLength = portrait ? width * 0.66 : height * 0.66;
+  const penWidth = Math.max(8, Math.min(width, height) * (portrait ? 0.035 : 0.022));
   ctx.shadowColor = 'rgba(25, 14, 7, 0.38)';
   ctx.shadowBlur = height * 0.018;
   ctx.shadowOffsetX = width * 0.006;
@@ -508,6 +520,62 @@ function drawDeskBackdrop(ctx: CanvasRenderingContext2D, width: number, height: 
   vignette.addColorStop(1, 'rgba(25, 16, 9, 0.22)');
   ctx.fillStyle = vignette;
   ctx.fillRect(0, 0, width, height);
+  ctx.restore();
+}
+
+/** Gilt edge, engraved corners, wax seal and gold pen fittings over the desk. */
+function drawAtelierDetails(ctx: CanvasRenderingContext2D, width: number, height: number, time: number): void {
+  const paperX = width * 0.065;
+  const paperY = height * 0.075;
+  const portrait = height > width * 1.15;
+  const paperW = width * (portrait ? 0.87 : 0.59);
+  const paperH = height * 0.85;
+  ctx.save();
+  ctx.translate(paperX, paperY);
+  engravedFrame(ctx, paperW, paperH, METALS.gold, 0.95);
+  ctx.restore();
+
+  const r = Math.min(width, height) * 0.062;
+  const sx = paperX + paperW - r * 0.25;
+  const sy = paperY + paperH - r * 1.6;
+  ctx.save();
+  ctx.shadowColor = 'rgba(20,6,4,0.5)'; ctx.shadowBlur = r * 0.45; ctx.shadowOffsetY = r * 0.18;
+  const wax = ctx.createRadialGradient(sx - r * 0.35, sy - r * 0.4, r * 0.1, sx, sy, r * 1.15);
+  wax.addColorStop(0, '#c2414a'); wax.addColorStop(0.6, '#86141f'); wax.addColorStop(1, '#4a070f');
+  ctx.fillStyle = wax;
+  ctx.beginPath();
+  for (let i = 0; i <= 64; i += 1) {
+    const a = (i / 64) * Math.PI * 2;
+    const rr = r * (1 + Math.sin(a * 5 + 1) * 0.05 + Math.sin(a * 11) * 0.025);
+    ctx.lineTo(sx + Math.cos(a) * rr, sy + Math.sin(a) * rr);
+  }
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.strokeStyle = 'rgba(255,205,190,0.4)'; ctx.lineWidth = r * 0.07;
+  ctx.beginPath(); ctx.arc(sx, sy, r * 0.68, 0, Math.PI * 2); ctx.stroke();
+  // A pressed scroll and star, so the seal carries no lettering of its own.
+  flourish(ctx, sx, sy + r * 0.24, r * 1.05, 1, METALS.gold);
+  glint(ctx, sx, sy - r * 0.14, r * 0.32, 0.95, '#f3d58c');
+  ctx.restore();
+
+  // Gold bands, nib and a travelling highlight on the pen.
+  ctx.save();
+  ctx.translate(width * (portrait ? 0.46 : 0.79), height * (portrait ? 0.84 : 0.49));
+  ctx.rotate(portrait ? -1.45 : -0.62);
+  const length = portrait ? width * 0.66 : height * 0.66;
+  const pen = Math.max(8, Math.min(width, height) * (portrait ? 0.035 : 0.022));
+  const metal = ctx.createLinearGradient(-pen * 0.55, 0, pen * 0.55, 0);
+  metal.addColorStop(0, '#7a5418'); metal.addColorStop(0.3, '#fff0b8'); metal.addColorStop(0.55, '#c89a42'); metal.addColorStop(1, '#5c3d10');
+  ctx.fillStyle = metal;
+  for (const [at, depth] of [[-0.39, 0.035], [-0.25, 0.02], [-0.215, 0.006], [0.22, 0.02], [0.34, 0.05]] as const) {
+    ctx.fillRect(-pen * 0.54, length * at, pen * 1.08, length * depth);
+  }
+  ctx.beginPath();
+  ctx.moveTo(-pen * 0.44, length * 0.39); ctx.lineTo(pen * 0.44, length * 0.39); ctx.lineTo(0, length * 0.49);
+  ctx.fill();
+  ctx.strokeStyle = '#4a3108'; ctx.lineWidth = Math.max(1, pen * 0.06);
+  ctx.beginPath(); ctx.moveTo(0, length * 0.42); ctx.lineTo(0, length * 0.485); ctx.stroke();
+  glint(ctx, -pen * 0.15, -length * 0.3 + ((time * 0.12) % 1) * length * 0.6, pen * 0.9, 0.55);
   ctx.restore();
 }
 
@@ -628,11 +696,22 @@ function draw(frame: LyricFrame): void {
   const { width, height, config, line, typography, reduceMotion } = frame;
 
   drawDeskBackdrop(frame.ctx, width, height);
+  if (readString(config, 'stationery', 'atelier') === 'atelier') {
+    drawAtelierDetails(frame.ctx, width, height, reduceMotion ? 0 : frame.time);
+  }
 
-  const ink = readString(config, 'ink', INK);
+  // The default near-white marker vanishes on the cream sheet, so it writes in
+  // fountain-pen blue-black unless the user picks a colour of their own.
+  const chosen = readString(config, 'ink', INK);
+  const ink = chosen.toLowerCase() === INK.toLowerCase() ? PAPER_INK : chosen;
+  const atelier = readString(config, 'stationery', 'atelier') === 'atelier';
+  // The atelier page fills the sheet with a larger hand.
+  const hand = atelier ? 1.45 : 1;
   const margin = readNumber(config, 'margin', 0.112);
-  const sizePx = Math.max(6, readNumber(config, 'handSize', 0.059) * height);
-  const captionSize = Math.max(5, readNumber(config, 'captionSize', 0.025) * height);
+  const portrait = height > width * 1.15;
+  const stageSize = portrait ? width * 1.25 : height;
+  const sizePx = Math.max(6, readNumber(config, 'handSize', 0.059) * stageSize * hand);
+  const captionSize = Math.max(5, readNumber(config, 'captionSize', 0.025) * Math.min(height, width * 1.25));
   const lineGap = sizePx * Math.max(0.5, readNumber(config, 'lineGap', 0.97));
   const keep = Math.max(1, Math.min(6, Math.round(readNumber(config, 'keepNotes', 4))));
   const condense = Math.max(0.5, Math.min(1.2, readNumber(config, 'condense', 1.11)));
@@ -643,10 +722,10 @@ function draw(frame: LyricFrame): void {
   const grain = clamp01(readNumber(config, 'grain', 0.45));
   const trackingPx = sizePx * 0.018;
 
-  const left = width * margin;
+  const left = width * (atelier ? Math.max(margin, 0.155) : margin);
   const visualColumn = Math.max(
     sizePx * 2,
-    width * Math.max(0.1, readNumber(config, 'noteWidth', 0.3)),
+    width * (portrait ? 0.68 : Math.min(atelier ? 0.48 : 1, Math.max(0.1, readNumber(config, 'noteWidth', 0.3)) * hand)),
   );
   const column = { visual: visualColumn, wrap: visualColumn / condense };
   const stackTop =

@@ -228,7 +228,7 @@ export function createScene(frame: LyricFrame, options: ImportedOptions): Scene 
   let layoutSizePx = options.category === 'LyricFX' ? textSizePx : sizePx;
   let lines: string[] = [];
   let trackingPx = 0;
-  for (let attempt = 0; attempt < 8; attempt += 1) {
+  for (let attempt = 0; attempt < 18; attempt += 1) {
     ctx.font = fontSpec(layoutSizePx, weight, stack);
     trackingPx = trackingEm * layoutSizePx;
     lines = [];

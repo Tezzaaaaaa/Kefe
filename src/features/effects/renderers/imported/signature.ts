@@ -1,3 +1,5 @@
+import { readBoolean, readString } from '@/engine/contracts';
+import { engravedFrame, ensureFace, flourish, gilt, glint, goldDust, metalFor, velvet } from '../luxe';
 /**
  * Signature group — the twenty-two bespoke lyric treatments from the
  * reference studio, rebuilt on Canvas2D.
@@ -586,93 +588,66 @@ const brushEffect: LyricRenderer = makeEffect({
   id: 'brush',
   name: 'Brush',
   category: 'Handwriting & Ink',
-  description: 'Calligraphic script brushed onto deep green with an ink sheen and a tapered gold swash.',
+  description: 'Gold-leaf calligraphy written across velvet, with an engraved frame, hand-drawn scrollwork and drifting gold dust.',
   font: '"Great Vibes", "Snell Roundhand", cursive',
   weight: 400,
   casing: 'none',
-  size: 0.23,
-  maxWidth: 0.78,
+  size: 0.21,
+  maxWidth: 0.76,
   lineHeight: 1.12,
   duration: 4.6,
+  controls: [
+    { key: 'metal', label: 'Leaf', type: 'select', default: 'gold', options: [
+      { value: 'gold', label: 'Gold' }, { value: 'rose', label: 'Rose gold' }, { value: 'platinum', label: 'Platinum' }, { value: 'champagne', label: 'Champagne' },
+    ], group: 'Atelier' },
+    { key: 'velvet', label: 'Velvet', type: 'select', default: 'emerald', options: [
+      { value: 'emerald', label: 'Emerald' }, { value: 'midnight', label: 'Midnight' }, { value: 'bordeaux', label: 'Bordeaux' }, { value: 'noir', label: 'Noir' },
+    ], group: 'Atelier' },
+    { key: 'frame', label: 'Engraved frame', type: 'switch', default: true, group: 'Atelier' },
+    { key: 'dust', label: 'Gold dust', type: 'switch', default: true, group: 'Atelier' },
+  ],
   draw(scene) {
-    const { ctx, width, height, t } = scene;
-    radial(scene, [[0, '#1e6350'], [0.7, '#0c2f26'], [1, '#08211b']], 0.5, 0.42, 0.85);
-    // Lamp warmth falling from the top right.
-    const lamp = ctx.createRadialGradient(width * 0.86, height * 0.04, 0, width * 0.86, height * 0.04, width * 0.7);
-    lamp.addColorStop(0, 'rgba(240,220,160,0.12)');
-    lamp.addColorStop(1, 'rgba(240,220,160,0)');
-    ctx.fillStyle = lamp;
-    ctx.fillRect(0, 0, width, height);
+    const { ctx, width, height, t, textSizePx: size, frame } = scene;
+    const metal = metalFor(readString(frame.config, 'metal', 'gold'));
+    const clock = scene.reduced ? 0 : scene.elapsed;
+    ensureFace(`400 ${Math.round(size)}px "Great Vibes"`);
+    velvet(ctx, width, height, clock, readString(frame.config, 'velvet', 'emerald'));
+    if (readBoolean(frame.config, 'dust', true)) goldDust(ctx, width, height, clock, metal);
+    if (readBoolean(frame.config, 'frame', true)) engravedFrame(ctx, width, height, metal);
 
     const words = wordUnits(scene);
-    words.forEach((word) => {
-      const local = clamp((t - word.index * 0.32) / 0.85);
-      if (local <= 0) return;
-      const reveal = easeOutCubic(local);
-      const x0 = word.x - word.width / 2;
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(x0 - scene.sizePx * 0.14, word.y - scene.sizePx, (word.width + scene.sizePx * 0.28) * reveal, scene.sizePx * 2);
-      ctx.clip();
-      // The word drifts into place as the brush uncovers it.
-      ctx.translate((1 - reveal) * -scene.sizePx * 0.05, 0);
-      const grad = ctx.createLinearGradient(0, word.y - scene.sizePx * 0.7, 0, word.y + scene.sizePx * 0.5);
-      grad.addColorStop(0, '#fdf3d8');
-      grad.addColorStop(0.55, '#f1e4c3');
-      grad.addColorStop(1, '#d9bf88');
-      drawLine(scene, word.text, word.x, word.y, {
-        fill: grad as unknown as string,
-        shadow: { colour: 'rgba(0,0,0,0.5)', blur: scene.sizePx * 0.07, y: scene.sizePx * 0.035 },
-      });
-      // One ink sheen passes over the word once it is fully revealed —
-      // painted onto the glyphs themselves, never across the background.
-      const sheen = clamp((t - word.index * 0.32 - 0.55) / 0.55);
-      if (sheen > 0 && sheen < 1) {
-        const bandX = x0 - scene.sizePx * 0.3 + (word.width + scene.sizePx * 0.6) * sheen;
-        const bandW = scene.sizePx * 0.45;
-        const shine = ctx.createLinearGradient(bandX - bandW, 0, bandX + bandW, 0);
-        shine.addColorStop(0, 'rgba(255,255,255,0)');
-        shine.addColorStop(0.5, 'rgba(255,255,255,0.55)');
-        shine.addColorStop(1, 'rgba(255,255,255,0)');
-        drawLine(scene, word.text, word.x, word.y, {
-          fill: shine as unknown as string,
-          alpha: 0.85,
-        });
+    const heads: Array<[number, number, number]> = [];
+    const box = {
+      top: lineBaseline(scene, 0) - size * 0.75,
+      bottom: lineBaseline(scene, scene.lines.length - 1) + size * 0.35,
+    };
+    gilt(ctx, width, height, size, box, metal, clock, (g) => {
+      setFont(scene);
+      g.font = ctx.font;
+      g.textAlign = 'center';
+      g.textBaseline = 'alphabetic';
+      g.fillStyle = '#fff';
+      for (const word of words) {
+        const local = scene.reduced ? 1 : clamp((t - word.index * 0.32) / 0.85);
+        if (local <= 0) continue;
+        const reveal = easeOutCubic(local);
+        const x0 = word.x - word.width / 2 - size * 0.2;
+        const span = (word.width + size * 0.4) * reveal;
+        g.save();
+        g.beginPath();
+        g.rect(x0, word.y - size, span, size * 1.6);
+        g.clip();
+        g.fillText(word.text, word.x, word.y);
+        g.restore();
+        if (local < 1) heads.push([x0 + span - size * 0.15, word.y - size * 0.2, Math.sin(local * Math.PI)]);
       }
-      ctx.restore();
-    });
+    }, scene.lines.length);
+    // The nib catches the light as it writes.
+    for (const [x, y, a] of heads) glint(ctx, x, y, size * 0.2, a * 0.85);
 
-    // A tapered calligraphic swash draws itself under the line.
-    const flourish = easeOutCubic(clamp((t - 1.15) / 1.3));
-    if (flourish > 0.01) {
-      const lastY = lineBaseline(scene, scene.lines.length - 1) + scene.sizePx * 0.95;
-      const x0 = width * 0.18;
-      const span = width * 0.64;
-      const grad = ctx.createLinearGradient(x0, 0, x0 + span, 0);
-      grad.addColorStop(0, '#e9cd8a');
-      grad.addColorStop(1, '#c9a45c');
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      const steps = 22;
-      for (let i = 0; i <= steps; i += 1) {
-        const u = (i / steps) * flourish;
-        const px = x0 + span * u;
-        const py = lastY + Math.sin(u * Math.PI) * scene.sizePx * 0.12;
-        const hw = scene.sizePx * (0.045 * (1 - u) ** 1.1 + 0.008);
-        if (i === 0) ctx.moveTo(px, py - hw);
-        else ctx.lineTo(px, py - hw);
-      }
-      for (let i = steps; i >= 0; i -= 1) {
-        const u = (i / steps) * flourish;
-        const px = x0 + span * u;
-        const py = lastY + Math.sin(u * Math.PI) * scene.sizePx * 0.12;
-        const hw = scene.sizePx * (0.045 * (1 - u) ** 1.1 + 0.008);
-        ctx.lineTo(px, py + hw);
-      }
-      ctx.closePath();
-      ctx.fill();
-    }
-    grain(scene, 700, 0.045);
+    const under = lineBaseline(scene, scene.lines.length - 1) + size * 0.62;
+    flourish(ctx, width / 2, Math.min(under, height * 0.86), Math.min(width * 0.62, size * 5.2), easeOutCubic(clamp((t - 0.9) / 1.4)), metal);
+    grain(scene, 500, 0.04);
     vignette(scene);
   },
 });
