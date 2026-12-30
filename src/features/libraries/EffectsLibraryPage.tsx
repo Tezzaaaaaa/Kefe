@@ -89,7 +89,7 @@ export function EffectsLibraryPage() {
       const existing = current.order.filter((group) => available.includes(group));
       const next = [...existing, ...available.filter((group) => !existing.includes(group))];
       const from = next.indexOf(source);
-      if (from < 0 || to < 0) return current;
+      if (from < 0 || next.indexOf(target) < 0) return current;
       next.splice(from, 1);
       const targetIndex = next.indexOf(target);
       next.splice(targetIndex + (after ? 1 : 0), 0, source);

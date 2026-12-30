@@ -7,7 +7,7 @@
  * controls, and its demo-audio kick becomes the frame audio bands.
  */
 import type { ControlDefinition, LyricFrame, LyricRenderer } from '@/engine/contracts';
-import { configFromControls, readBoolean, readString } from '@/engine/contracts';
+import { configFromControls, readBoolean, readNumber, readString } from '@/engine/contracts';
 import { ensureStackLoaded } from '@/features/typography/fonts';
 import { alignmentX } from '../../shared';
 import {
@@ -18,6 +18,7 @@ import {
   resolveFont, shadeAcidChromeField, updateHoloFoilTexture,
   type BackdropKind, type C,
 } from './y2kShared';
+import { drawStudioBackdrop, emblemLayer, LAYER_SIZE, PAD_3D, shade3D, type Finish3D } from './y2k3d';
 
 interface E {
   unit: number; t: number; kick: number; energy: number;
@@ -538,14 +539,14 @@ const DEFS: Def[] = [
         }
       }
       // Sample the pixel font on a tiny offscreen and redraw as LED dots.
-      const sampleW = 42; const sampleH = 12;
+      const sampleW = 76; const sampleH = 20;
       const src = makeOffscreen(sampleW, sampleH);
       let pxData: Uint8ClampedArray | null = null;
       if (src) {
         const lg = src.ctx;
         lg.clearRect(0, 0, sampleW, sampleH);
         const safeTxt = text.toUpperCase();
-        const lfs = fitFontSize(lg, safeTxt, sampleW * 0.94, '700', '', fam, 10.5, 5.5);
+        const lfs = fitFontSize(lg, safeTxt, sampleW * 0.94, '700', '', fam, 17, 8);
         lg.font = resolveFont('700', '', lfs, fam);
         lg.textAlign = 'center'; lg.textBaseline = 'middle'; lg.fillStyle = '#fff';
         lg.fillText(safeTxt, sampleW / 2, sampleH / 2 + 0.5);
@@ -842,7 +843,13 @@ const DEFS: Def[] = [
 
 function controlsFor(def: Def): ControlDefinition[] {
   return [
-    { key: 'backdrop', label: 'Backdrop', type: 'select', default: 'cloud', options: [
+    { key: 'finish', label: '3D finish', type: 'select', default: 'gloss', options: [
+      { value: 'gloss', label: 'Gloss 3D' }, { value: 'chrome', label: 'Liquid chrome' }, { value: 'candy', label: 'Candy' }, { value: 'flat', label: 'Original flat' },
+    ], group: '3D' },
+    { key: 'depth', label: 'Depth', type: 'slider', default: 0.6, min: 0.1, max: 1, step: 0.05, format: (v) => `${Math.round(v * 100)}%`, group: '3D' },
+    { key: 'tilt', label: '3D turn', type: 'slider', default: 0.6, min: 0, max: 1, step: 0.05, format: (v) => `${Math.round(v * 100)}%`, group: '3D' },
+    { key: 'backdrop', label: 'Backdrop', type: 'select', default: 'studio', options: [
+      { value: 'studio', label: 'Y2K 3D studio' },
       { value: 'cloud', label: 'Cloud sky' }, { value: 'black', label: 'Black' }, { value: 'paper', label: 'Paper' },
     ], group: 'Studio' },
     { key: 'invertInk', label: 'Invert ink', type: 'switch', default: false, group: 'Studio' },
@@ -871,8 +878,10 @@ function makeRenderer(def: Def): LyricRenderer {
       if (w <= 0 || h <= 0) return;
       ensureStackLoaded(def.fontStack);
       const cfg = frame.config;
-      const backdropRaw = readString(cfg, 'backdrop', 'cloud');
+      const backdropRaw = readString(cfg, 'backdrop', 'studio');
+      const studio = backdropRaw === 'studio';
       const backdrop: BackdropKind = backdropRaw === 'black' || backdropRaw === 'paper' ? backdropRaw : 'cloud';
+      const finish = readString(cfg, 'finish', 'gloss');
       const invert = readBoolean(cfg, 'invertInk', false);
       const useSticker = readBoolean(cfg, 'stickerOutline', true);
       const motionMode = readString(cfg, 'motion', 'dynamic');
@@ -891,15 +900,20 @@ function makeRenderer(def: Def): LyricRenderer {
       const ink = invert ? secondary : primary;
       const sticker = invert ? primary : secondary;
       const isMono = MONO_RISO.has(def.srcId);
-      drawBackdrop(g, w, h, tRaw, backdrop);
-      if (!isMono) applyRisographGrain(g, w, h, tRaw, !frame.reduceMotion, backdrop);
+      if (studio) drawStudioBackdrop(g, w, h, tRaw);
+      else {
+        drawBackdrop(g, w, h, tRaw, backdrop);
+        if (!isMono) applyRisographGrain(g, w, h, tRaw, !frame.reduceMotion, backdrop);
+      }
       // Entry spring from the line start.
       const startMs = frame.line.startMs ?? 0;
       const p = frame.line.upcoming ? 1 : clamp((frame.time * 1000 - startMs) / 450, 0, 1);
       const spring = p >= 1 ? 1 : 1 - Math.pow(2, -7 * p) * Math.cos(p * Math.PI * 2.2);
       const entryScale = 0.90 + spring * 0.10;
       const entryAlpha = Math.min(1, p * 2.4);
-      const unit = Math.min(w, h) * clamp(frame.typography.sizePct / 7.2, 0.55, 1.7);
+      const baseUnit = Math.min(w, h) * clamp(frame.typography.sizePct / 7.2, 0.55, 1.7);
+      // The 3D versions sit larger, without widening past the frame.
+      const unit = finish === 'flat' ? baseUnit : Math.min(baseUnit * 1.22, w * 0.82);
       const m = motionFor(def.srcId, t, kick, unit);
       const cx = alignmentX(frame.typography.align, w);
       const cy = frame.typography.position === 'upper' ? h * 0.3 : frame.typography.position === 'lower' ? h * 0.72 : h * 0.5;
@@ -914,7 +928,31 @@ function makeRenderer(def: Def): LyricRenderer {
       g.rotate(m.rot * mMult);
       g.scale(m.sx * entryScale, m.sy * entryScale);
       g.lineJoin = 'round'; g.lineCap = 'round'; g.miterLimit = 2;
-      if (DROP_SHADOW.has(def.srcId)) {
+      const layer = finish === 'flat' ? null : emblemLayer();
+      let solid: HTMLCanvasElement | null = null;
+      const box3d = unit * 1.28;
+      if (layer) {
+        const dg = layer.ctx;
+        dg.save();
+        dg.translate(LAYER_SIZE / 2, LAYER_SIZE / 2);
+        dg.scale(LAYER_SIZE / box3d, LAYER_SIZE / box3d);
+        dg.lineJoin = 'round'; dg.lineCap = 'round'; dg.miterLimit = 2;
+        // Flat soft halos read as a grey box once lit, so skip them in 3D.
+        def.draw(dg, { ...e, backdrop: 'black' });
+        dg.restore();
+        const turn = readNumber(cfg, 'tilt', 0.6);
+        // Backing-store pixels per logical unit, so HD exports stay sharp.
+        const density = Math.hypot(g.getTransform?.().a ?? 1, g.getTransform?.().b ?? 0);
+        solid = shade3D(box3d * PAD_3D * density, {
+          finish: finish as Finish3D,
+          yaw: turn * (0.14 + Math.sin(t * 0.9) * 0.3 + kick * 0.06),
+          pitch: turn * (-0.16 + Math.sin(t * 0.7) * 0.1),
+          depth: 0.02 + readNumber(cfg, 'depth', 0.6) * 0.17,
+          time: t, kick,
+        });
+      }
+      if (solid) g.drawImage(solid, -box3d * PAD_3D / 2, -box3d * PAD_3D / 2, box3d * PAD_3D, box3d * PAD_3D);
+      else if (DROP_SHADOW.has(def.srcId)) {
         const box = Math.max(64, Math.ceil(unit * 1.28));
         const off = makeOffscreen(box, box);
         if (off) {
@@ -932,7 +970,7 @@ function makeRenderer(def: Def): LyricRenderer {
         } else def.draw(g, e);
       } else def.draw(g, e);
       g.restore();
-      if (isMono) applyRisographGrain(g, w, h, tRaw, !frame.reduceMotion, backdrop);
+      if (isMono && !studio) applyRisographGrain(g, w, h, tRaw, !frame.reduceMotion, backdrop);
     },
   };
 }
