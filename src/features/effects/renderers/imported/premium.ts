@@ -143,32 +143,7 @@ const liquidMask: LyricRenderer = makeEffect({
   },
 });
 
-/* --------------------------------------------------------------- 23 editorial */
 
-const editorial: LyricRenderer = makeEffect({
-  id: 'editorial',
-  name: 'Editorial',
-  category: 'LyricFX',
-  description: 'Word-by-word editorial stagger with a soft upward slide.',
-  font: DISPLAY,
-  weight: 700,
-  casing: 'none',
-  size: 0.12,
-  maxWidth: 0.82,
-  duration: 2,
-  draw(scene) {
-    backdrop(scene);
-    const words = wordUnits(scene);
-    for (const word of words) {
-      const progress = easePremium(clamp((scene.t - word.index * 0.15) / 0.8));
-      if (progress <= 0) continue;
-      drawUnit(scene, word, { alpha: progress, dy: (1 - progress) * scene.sizePx * 0.36 }, () => {
-        drawLine(scene, word.text, 0, 0, { fill: '#f5f7fb' });
-      });
-    }
-    vignette(scene);
-  },
-});
 
 /* ------------------------------------------------------------ 24 cinematic 3D */
 
@@ -1477,7 +1452,6 @@ const spiral: LyricRenderer = makeEffect({
 export const SIGNATURE_PREMIUM_EFFECTS: LyricRenderer[] = [
   typewriter,
   liquidMask,
-  editorial,
   cinematic3d,
   flip,
   lineSlide,
