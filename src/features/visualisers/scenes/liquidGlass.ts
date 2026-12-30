@@ -30,7 +30,8 @@ export const liquidGlass = (() => {
           { value: 'droplets', label: 'Speaker Droplets' },
         ],
       },
-      { key: 'reactivity', label: 'Audio reactivity', type: 'slider', min: 0, max: 3, step: 0.05, default: 1.2, format: (v: number) => `${v.toFixed(2)}×` },
+      { key: 'reactivity', label: 'Audio reactivity', type: 'slider', min: 0, max: 3, step: 0.05, default: 1.2, format: (v: number) => `${v.toFixed(2)}×`, group: 'Audio response' },
+      { key: 'opacity', label: 'Opacity', type: 'slider', min: 0.2, max: 1, step: 0.01, default: 1, format: (v: number) => `${Math.round(v * 100)}%`, group: 'Appearance' },
     ],
     draw(frame: FrameBase) {
       return drawGL(frame, (gl, width, height) => {
@@ -67,7 +68,7 @@ export const liquidGlass = (() => {
         if (loc.mid) gl.uniform1f(loc.mid, frame.audio.mid);
         if (loc.treble) gl.uniform1f(loc.treble, frame.audio.treble);
         if (loc.react) gl.uniform1f(loc.react, typeof frame.config.reactivity === 'number' ? frame.config.reactivity : 1.2);
-        if (loc.opacity) gl.uniform1f(loc.opacity, 1);
+        if (loc.opacity) gl.uniform1f(loc.opacity, typeof frame.config.opacity === 'number' ? frame.config.opacity : 1);
         if (loc.style) gl.uniform1f(loc.style, STYLES[typeof frame.config.style === 'string' ? frame.config.style : 'surface'] ?? 0);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       });
