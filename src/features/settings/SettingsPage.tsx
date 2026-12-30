@@ -12,8 +12,10 @@ import {
   DialogHeader,
   DialogTitle,
   Divider,
+  Field,
   Kbd,
   SectionLabel,
+  Select,
   Switch,
   useToast,
 } from '@/design/primitives';
@@ -33,8 +35,9 @@ const SHORTCUTS: { keys: string[]; action: string; context: string }[] = [
 ];
 
 export function SettingsPage() {
-  const { theme, setTheme, reduceMotion, setReduceMotion, systemPrefersReducedMotion, autoLyrics, setAutoLyrics } =
-    usePreferences();
+  const { theme, setTheme, reduceMotion, setReduceMotion, systemPrefersReducedMotion, autoLyrics, setAutoLyrics,
+    defaultAspect, setDefaultAspect, defaultResolution, setDefaultResolution, defaultFps, setDefaultFps,
+    defaultBitrate, setDefaultBitrate, defaultIncludeAudio, setDefaultIncludeAudio } = usePreferences();
   const repository = useProjectRepository();
   const { toast } = useToast();
   const [usage, setUsage] = React.useState<{ used: number; quota: number } | null>(null);
@@ -174,6 +177,33 @@ export function SettingsPage() {
               onCheckedChange={setAutoLyrics}
             />
           </div>
+        </Card>
+
+        <Card className="p-4">
+          <SectionLabel as="h2">New project defaults</SectionLabel>
+          <p className="mt-1 text-2xs leading-relaxed text-[var(--text-tertiary)]">
+            Applied to new compositions only. Existing projects keep their own aspect ratio and export settings.
+          </p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <Field label="Canvas aspect ratio">
+              <Select aria-label="Default aspect ratio" value={defaultAspect} onValueChange={(value) => setDefaultAspect(value as '16:9' | '9:16' | '1:1')}
+                options={[{ value: '16:9', label: 'Landscape · 16:9' }, { value: '9:16', label: 'Portrait · 9:16' }, { value: '1:1', label: 'Square · 1:1' }]} />
+            </Field>
+            <Field label="Export resolution">
+              <Select aria-label="Default export resolution" value={String(defaultResolution)} onValueChange={(value) => setDefaultResolution(Number(value) === 720 ? 720 : 1080)}
+                options={[{ value: '720', label: '720p · lighter files' }, { value: '1080', label: '1080p · higher detail' }]} />
+            </Field>
+            <Field label="Frame rate">
+              <Select aria-label="Default frame rate" value={String(defaultFps)} onValueChange={(value) => setDefaultFps(Number(value) === 60 ? 60 : 30)}
+                options={[{ value: '30', label: '30 fps · standard' }, { value: '60', label: '60 fps · smoother motion' }]} />
+            </Field>
+            <Field label="Video bitrate">
+              <Select aria-label="Default video bitrate" value={String(defaultBitrate)} onValueChange={(value) => setDefaultBitrate(Number(value))}
+                options={[{ value: '4', label: '4 Mbps · compact' }, { value: '8', label: '8 Mbps · balanced' }, { value: '12', label: '12 Mbps · high quality' }, { value: '16', label: '16 Mbps · very high quality' }]} />
+            </Field>
+          </div>
+          <Divider />
+          <Switch label="Include source audio in exports" description="Enabled by default for new projects that use an audio track." checked={defaultIncludeAudio} onCheckedChange={setDefaultIncludeAudio} />
         </Card>
 
         <Card className="p-4">
