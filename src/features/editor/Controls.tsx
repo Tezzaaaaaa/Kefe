@@ -116,13 +116,13 @@ export function RendererControls({ controls, config, onChange, idPrefix }: Rende
         <section
           key={section.group}
           aria-label={section.group}
-          className="grid gap-3 rounded-[var(--r-md)] border border-[var(--border-subtle)] bg-[var(--surface-2)] p-3"
+          className="grid min-w-0 gap-3 rounded-[var(--r-md)] border border-[var(--border-subtle)] bg-[var(--surface-2)] p-3"
         >
           <div className="flex items-center justify-between gap-2">
             <h4 className="eyebrow">{section.group}</h4>
             <span className="numeric text-2xs text-[var(--text-tertiary)]">{section.controls.length}</span>
           </div>
-          <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2">
+          <div className="grid min-w-0 gap-x-4 gap-y-4 sm:grid-cols-2">
             {section.controls.map((control) => {
               const id = `${idPrefix}-${control.key}`;
               const value = config[control.key] ?? control.default;
@@ -248,7 +248,7 @@ export function TreatmentPicker({ label, items, value, onSelect }: TreatmentPick
         role="radiogroup"
         aria-label={label}
         tabIndex={0}
-        className="flex gap-2 overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:thin] snap-x snap-mandatory scroll-smooth"
+        className="flex w-full min-w-0 max-w-full gap-2 overflow-x-auto overscroll-x-contain pb-2 [scrollbar-width:thin] snap-x snap-mandatory scroll-smooth"
       >
         {items.map((item) => {
           const selected = item.id === value;
