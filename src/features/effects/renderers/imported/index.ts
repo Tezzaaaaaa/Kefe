@@ -11,6 +11,8 @@ import { KINETIC_SPRAY_EFFECT } from './kineticSpray';
 import { LIQUID_CHROME_3D_EFFECT } from './liquidChrome';
 import { CHRISTMAS_EFFECT } from './christmas';
 import { NEW_YEAR_2027_EFFECT } from './newYear2027';
+import { SCULPT_EFFECTS } from './sculpt13';
+import { KINETIC_5_EFFECTS } from './kinetic5';
 
 /**
  * The complete imported catalogue, in the reference studio's order:
@@ -30,4 +32,6 @@ export const IMPORTED_EFFECTS: LyricRenderer[] = [
   LIQUID_CHROME_3D_EFFECT,
   CHRISTMAS_EFFECT,
   NEW_YEAR_2027_EFFECT,
+  ...SCULPT_EFFECTS,
+  ...KINETIC_5_EFFECTS,
 ];
