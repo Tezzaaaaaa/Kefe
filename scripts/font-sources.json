@@ -697,6 +697,23 @@
       "foundry": "google"
     },
     {
+      "family": "IBM Plex Mono",
+      "slug": "ibm-plex-mono",
+      "generic": "monospace",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "kind": "static",
+      "weights": [
+        400,
+        500,
+        700
+      ],
+      "picker": true,
+      "foundry": "google"
+    },
+    {
       "family": "Instrument Sans",
       "slug": "instrument-sans",
       "generic": "sans-serif",

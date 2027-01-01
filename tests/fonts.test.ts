@@ -64,6 +64,26 @@ const webFaces = blocks.filter((block) => !block.family.endsWith(' Fallback'));
 const fallbackFaces = blocks.filter((block) => block.family.endsWith(' Fallback'));
 
 describe('font sources', () => {
+  it('never links a third-party font host anywhere in src/ or public/', () => {
+    const hosts = ['fonts.googleapis.com', 'fonts.gstatic.com', 'api.fontshare.com', 'cdn.fontshare.com', 'use.typekit.net'];
+    const offenders: string[] = [];
+    const walk = (dir: string): void => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        const full = join(dir, entry.name);
+        if (entry.isDirectory()) {
+          walk(full);
+          continue;
+        }
+        if (!/\.(html|css|ts|tsx|js|mjs)$/.test(entry.name)) continue;
+        const body = readFileSync(full, 'utf8');
+        for (const host of hosts) if (body.includes(host)) offenders.push(`${full}: ${host}`);
+      }
+    };
+    walk(join(root, 'src'));
+    walk(join(root, 'public'));
+    expect(offenders).toEqual([]);
+  });
+
   it('never links a third-party font host in the document shell', () => {
     const html = read('index.html');
     for (const host of ['fonts.googleapis.com', 'fonts.gstatic.com', 'api.fontshare.com', 'use.typekit.net']) {

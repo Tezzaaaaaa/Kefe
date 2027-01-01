@@ -99,6 +99,7 @@ const PICKER: PickerEntry[] = [
   { id: 'courier-prime', label: 'Courier Prime', category: 'Mono', specimen: 'A typed confession', description: 'Typewriter face for letter and archive treatments.' },
   { id: 'trispace', label: 'Trispace', category: 'Mono', specimen: 'THREE WIDTHS', description: 'Semi-monospaced technical face.' },
   { id: 'vt323', label: 'VT323', category: 'Mono', specimen: 'SIGNAL RECEIVED', description: 'Pixel terminal face; use sparingly and at large sizes.' },
+  { id: 'ibm-plex-mono', label: 'IBM Plex Mono', category: 'Mono', specimen: 'QUEUE 00:03:41', description: 'Engineered mono with clear digits; the TC-90 player’s terminal face.' },
   { id: '6809-chargen', label: '6809 Chargen', category: 'Mono', specimen: '10 PRINT HELLO', description: 'Dot-matrix character generator, Typodermic public domain (CC0).' },
   { id: 'nk57-monospace', label: 'NK57 Monospace', category: 'Mono', specimen: 'const lyric = 1', description: 'Programmer monospace in 60 styles, Typodermic public domain (CC0).' },
   // ---- Script / handwriting --------------------------------------------

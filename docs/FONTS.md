@@ -39,7 +39,7 @@ Only SIL Open Font License 1.1, Apache-2.0 and CC0 1.0 families ship. Nothing he
 personal-use, demo or trial cut, and the retired Fontshare families (closed-source ITF
 Free Font License) were replaced by the licence-clean faces listed in the table below.
 
-## Bundled families (115 families, 161 files)
+## Bundled families (116 families, 167 files)
 
 | Family | Foundry | Licence | Weights | Subsets | Loading | Source package |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -85,6 +85,7 @@ Free Font License) were replaced by the licence-clean faces listed in the table 
 | Geist | Google Fonts | OFL-1.1 | 100 900 | latin, latin-ext | lazy (on view/select) | `@fontsource-variable/geist@6.0.2` |
 | Grand Hotel | Google Fonts | OFL-1.1 | 400 | latin, latin-ext | lazy (on view/select) | `@fontsource/grand-hotel@6.0.0` |
 | Great Vibes | Google Fonts | OFL-1.1 | 400 | latin | lazy (on view/select) | `@fontsource/great-vibes@6.0.4` |
+| IBM Plex Mono | Google Fonts | OFL-1.1 | 400, 500, 700 | latin, latin-ext | lazy (on view/select) | `@fontsource/ibm-plex-mono@6.0.2` |
 | Instrument Sans | Google Fonts | OFL-1.1 | 400 700 | latin, latin-ext | lazy (on view/select) | `@fontsource-variable/instrument-sans@6.0.1` |
 | Instrument Serif | Google Fonts | OFL-1.1 | 400 | latin, latin-ext | core (immediate) | `@fontsource/instrument-serif@6.0.1` |
 | Inter | Google Fonts | OFL-1.1 | 100 900 | latin, latin-ext | core (immediate) | `@fontsource-variable/inter@6.0.3` |

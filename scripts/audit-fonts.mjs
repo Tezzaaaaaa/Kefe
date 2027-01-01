@@ -232,16 +232,44 @@ async function checkDeclaredFamilies(faceData) {
  * their original CDN links. They are never part of the studio shell, so the
  * audit reports them instead of failing on them.
  */
-async function noteStandalonePages() {
+/**
+ * Standalone demo pages under `public/footage/pages/` are iframed on demand, so
+ * they carry their own stylesheets instead of importing the app bundle. They
+ * used to reach for Google Fonts; now they must self-host too, and every font
+ * they reference has to exist on disk next to the page.
+ */
+async function checkStandalonePages() {
   const pagesDir = path.join(ROOT, 'public/footage/pages');
   const pages = await walk(pagesDir, (file) => file.endsWith('.html')).catch(() => []);
-  const linked = [];
+  let refs = 0;
   for (const page of pages) {
+    const name = path.relative(ROOT, page);
     const html = await fs.readFile(page, 'utf8');
-    if (FORBIDDEN_HOSTS.some((host) => html.includes(host))) linked.push(path.basename(page));
+    for (const host of FORBIDDEN_HOSTS) {
+      if (html.includes(host)) fail(`${name} still links the font CDN ${host}`);
+    }
+    for (const match of html.matchAll(/url\(\s*["']?([^"')]+\.(?:woff2|woff|ttf|otf))["']?\s*\)/g)) {
+      const ref = match[1];
+      refs += 1;
+      if (/^(?:https?:)?\/\//.test(ref)) {
+        fail(`${name} references the remote font ${ref}`);
+        continue;
+      }
+      const resolved = path.join(path.dirname(page), ref);
+      if (!(await fs.access(resolved).then(() => true, () => false))) {
+        fail(`${name} points at a missing font ${ref}`);
+      }
+    }
+    // Faces that fetch a file must swap; local()-only metric fallbacks have
+    // nothing to download and need no font-display rule.
+    for (const block of html.split('@font-face').slice(1)) {
+      const rule = block.slice(0, block.indexOf('}'));
+      if (!rule.includes('url(')) continue;
+      if (!/font-display:\s*swap/.test(rule)) fail(`${name} has a downloaded @font-face without font-display: swap`);
+    }
   }
-  if (linked.length > 0) {
-    notes.push(`standalone demo page(s) iframed on demand keep their own CDN links: ${linked.join(', ')}`);
+  if (pages.length > 0) {
+    notes.push(`standalone page(s) self-host ${refs} font file(s), no CDN: ${pages.map((page) => path.basename(page)).join(', ')}`);
   }
 }
 
@@ -283,7 +311,7 @@ async function main() {
   const { families } = await checkStylesheet();
   const faceData = await checkLicenses();
   await checkDeclaredFamilies(faceData);
-  await noteStandalonePages();
+  await checkStandalonePages();
   await checkDist();
 
   process.stdout.write(`Kefe font audit — ${families.length} families\n`);

@@ -1289,6 +1289,38 @@ export const FONT_FACE_DATA: Record<string, VendoredFontFace> = {
       "descent": 0.2759807295251204
     }
   },
+  "ibm-plex-mono": {
+    "slug": "ibm-plex-mono",
+    "family": "IBM Plex Mono",
+    "generic": "monospace",
+    "foundry": "google",
+    "subsets": [
+      "latin",
+      "latin-ext"
+    ],
+    "weights": [
+      400,
+      500,
+      700
+    ],
+    "variable": false,
+    "picker": true,
+    "license": {
+      "spdx": "OFL-1.1",
+      "holder": "Copyright © 2017 IBM Corp. with Reserved Font Name \"Plex\"",
+      "url": "https://fontsource.org/fonts/ibm-plex-mono",
+      "file": "src/assets/fonts/ibm-plex-mono/LICENSE.txt"
+    },
+    "source": {
+      "package": "@fontsource/ibm-plex-mono",
+      "version": "6.0.2"
+    },
+    "metric": {
+      "sizeAdjust": 0.817,
+      "ascent": 1.2545899632802937,
+      "descent": 0.3365973072215423
+    }
+  },
   "instrument-sans": {
     "slug": "instrument-sans",
     "family": "Instrument Sans",

@@ -39,6 +39,11 @@ Two further families are committed as their own files rather than through Fontso
 - **Risaltyp** by gluk (SIL OFL 1.1 with Reserved Font Name Risaltyp) —
   `src/assets/fonts/risaltyp/`, used by the Riso Skate treatment.
 
+The standalone player pages under `public/footage/pages/` (TC-90 Hi-Fi and the visualisers) are
+iframed on demand and keep their own stylesheets; they self-host copies of Inter and IBM Plex Mono
+in `public/footage/pages/fonts/` under the same OFL-1.1 terms, so no page in the repository reaches
+for a font CDN.
+
 The Fontshare families (Satoshi, Clash Display, Cabinet Grotesk, Chillax, Ranade) are **not**
 shipped: they are closed-source under the ITF Free Font License, which forbids redistributing the
 files and forbids offering them as selectable fonts in a design tool such as this one. The picker
