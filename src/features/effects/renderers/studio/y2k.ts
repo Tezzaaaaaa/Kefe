@@ -13,9 +13,9 @@ import { alignmentX } from '../../shared';
 import {
   applyRisographGrain, clamp, drawBackdrop, drawConcaveStar4,
   drawRoundRectPath, drawSparkle4, drawStar5Path, drawSteppedExtrusion, drawStickerText,
-  drawTrackedLocal, drawUnitedLayerText, drawWireSphere, ensureFxSize,
-  fitFontSize, getCachedNormalField, getFisheyeCanvas, makeChromeGradient, makeOffscreen,
-  resolveFont, shadeAcidChromeField, updateHoloFoilTexture,
+  drawUnitedLayerText, ensureFxSize,
+  fitFontSize, getFisheyeCanvas, makeChromeGradient, makeOffscreen,
+  resolveFont, updateHoloFoilTexture,
   type BackdropKind, type C,
 } from './y2kShared';
 import { drawStudioBackdrop, emblemLayer, LAYER_SIZE, PAD_3D, shade3D, type Finish3D } from './y2k3d';
@@ -31,7 +31,7 @@ type DrawFn = (g: C, e: E) => void;
 interface Def { srcId: string; name: string; num: string; defaultSub: string; fontStack: string; draw: DrawFn; }
 
 const MONO_RISO = new Set(['netwrkz']);
-const DROP_SHADOW = new Set(['krypton-orbit', 'cyber-studio', 'acid-smiley', 'gcl-race', 'billion-bucks']);
+const DROP_SHADOW = new Set(['krypton-orbit', 'cyber-studio', 'acid-smiley', 'billion-bucks']);
 
 /* Per-emblem studio motion (tx/ty/rot/sx/sy from kt/kk). */
 function motionFor(id: string, kt: number, kk: number, unit: number): { tx: number; ty: number; rot: number; sx: number; sy: number } {
@@ -43,18 +43,11 @@ function motionFor(id: string, kt: number, kk: number, unit: number): { tx: numb
     case 'acid-smiley': ty = Math.sin(kt * 1.6) * unit * 0.016; sx = sy = 1 + kk * 0.028; break;
     case 'warehouse-strobe': tx = Math.sin(kt * 2.4) * unit * 0.014 + kk * unit * 0.012; sx = 1 + kk * 0.032; break;
     case 'adp-oval': rot = Math.sin(kt * 1.55) * 0.032; ty = Math.cos(kt * 1.55) * unit * 0.010; break;
-    case 'gcl-race': rot = -0.015 + Math.sin(kt * 2.0) * 0.018; tx = Math.sin(kt * 2.0) * unit * 0.014 + kk * unit * 0.010; break;
     case 'billion-bucks': sx = sy = 1 + kk * 0.055; ty = -kk * unit * 0.014 + Math.sin(kt * 1.8) * unit * 0.008; break;
-    case 'hyper-flare': sx = sy = 1 + kk * 0.025; ty = Math.sin(kt * 1.6) * unit * 0.008; break;
     case 'netwrkz': sx = 1 + Math.sin(kt * 2.1) * 0.022 + kk * 0.038; sy = 1 + kk * 0.022; break;
-    case 'csp-globe': ty = Math.sin(kt * 1.35) * unit * 0.012; sx = sy = 1 + kk * 0.032; break;
     case 'liquid-chrome': case 'holographic-foil': ty = Math.sin(kt * 1.3) * unit * 0.011; sx = sy = 1 + kk * 0.028; break;
-    case 'lcd-matrix': ty = Math.sin(kt * 1.1) * unit * 0.005; sx = sy = 1 + kk * 0.014; break;
-    case 'tdr-tech': tx = kk > 0.45 ? Math.sin(kt * 48) * kk * unit * 0.006 : 0; sx = sy = 1 + kk * 0.022; break;
     case 'fisheye-sphere': ty = Math.sin(kt * 1.45) * unit * 0.015; sx = 1 + Math.sin(kt * 1.45) * 0.018 + kk * 0.035; break;
     case 'aqua-gel': ty = Math.sin(kt * 1.65) * unit * 0.018; sx = 1 + kk * 0.026; sy = 1 + kk * 0.018; break;
-    case 'gothic-chrome': ty = Math.sin(kt * 1.15) * unit * 0.012; sx = sy = 1 + kk * 0.028; break;
-    case 'rave-hazard': rot = Math.sin(kt * 2.2) * 0.012; sx = sy = 1 + kk * 0.042; break;
     default: ty = Math.sin(kt * 1.35) * unit * 0.011; sx = sy = 1 + kk * 0.04;
   }
   return { tx, ty, rot, sx, sy };
@@ -72,40 +65,6 @@ const DEFS: Def[] = [
     },
   },
 
-  {
-    srcId: 'csp-globe', name: 'CSP Globe', num: '33', defaultSub: 'GLOBAL CREATIVE NETWORK',
-    fontStack: '"Michroma", "Orbitron", "Oxanium", sans-serif',
-    draw(g, e) {
-      const { unit, t, kick, energy, upper, sub } = e;
-      const r = unit * (0.155 + kick * 0.004);
-      // Orbital grid, illuminated meridians and a moving satellite node.
-      g.save(); g.translate(0, -unit * 0.17);
-      const glow = g.createRadialGradient(-r * 0.2, -r * 0.3, r * 0.04, 0, 0, r * 1.9);
-      glow.addColorStop(0, 'rgba(81,218,255,0.26)'); glow.addColorStop(1, 'rgba(81,218,255,0)');
-      g.fillStyle = glow; g.beginPath(); g.arc(0, 0, r * 1.9, 0, Math.PI * 2); g.fill();
-      drawWireSphere(g, 0, 0, r, t * (0.38 + energy * 0.72), 0.48, '#0c2639', '#aeeaff', unit * 0.006, [-0.76,-0.54,-0.30,0,0.30,0.54,0.76], 14, false);
-      g.beginPath(); g.arc(0, 0, r * 1.04, 0, Math.PI * 2); g.strokeStyle = '#d9f8ff'; g.lineWidth = unit * 0.004; g.stroke();
-      g.save(); g.rotate(-0.28);
-      g.beginPath(); g.ellipse(0, 0, r * 1.72, r * 0.54, 0, 0, Math.PI * 2);
-      g.strokeStyle = '#3bd7ff'; g.lineWidth = unit * 0.008; g.stroke();
-      const a = t * 0.92;
-      g.beginPath(); g.arc(Math.cos(a) * r * 1.72, Math.sin(a) * r * 0.54, unit * (0.012 + kick * 0.003), 0, Math.PI * 2);
-      g.fillStyle = '#fff'; g.shadowColor = '#39d8ff'; g.shadowBlur = unit * 0.03; g.fill(); g.shadowBlur = 0;
-      g.restore(); g.restore();
-      const fam = '"Michroma", "Orbitron", sans-serif';
-      const fs = fitFontSize(g, upper, unit * 0.86, '800', '', fam, unit * 0.108, unit * 0.038);
-      g.save(); g.font = resolveFont('800', '', fs, fam); g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.lineJoin = 'round'; g.strokeStyle = '#07131e'; g.lineWidth = unit * 0.034; g.strokeText(upper, 0, unit * 0.075);
-      const grad = g.createLinearGradient(0, unit * 0.015, 0, unit * 0.14);
-      grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.46, '#9beaff'); grad.addColorStop(1, '#3a9ec4');
-      g.fillStyle = grad; g.fillText(upper, 0, unit * 0.075);
-      g.fillStyle = '#6ddcf8'; g.font = resolveFont('700', '', unit * 0.024, '"Orbitron", sans-serif');
-      const label = (sub || 'GLOBAL CREATIVE NETWORK').toUpperCase();
-      const track = Math.min(unit * 0.012, unit * 0.7 / Math.max(1, label.length));
-      drawTrackedLocal(g, label, 0, unit * 0.18, track, '#b9efff', null, 0);
-      g.restore();
-    },
-  },
   {
     srcId: 'liquid-chrome', name: 'Liquid Chrome', num: '34', defaultSub: 'LIQUID METAL',
     fontStack: '"Orbitron", "Syncopate", sans-serif',
@@ -402,30 +361,6 @@ const DEFS: Def[] = [
     },
   },
   {
-    srcId: 'gcl-race', name: 'GCL Race', num: '48', defaultSub: 'RACE',
-    fontStack: '"Audiowide", "Russo One", "Orbitron", sans-serif',
-    draw(g, e) {
-      const { unit, kick, upper, invert } = e;
-      const red = invert ? '#0d0d10' : '#f24857';
-      const blk = '#0d0d10';
-      g.save(); g.rotate(-0.15);
-      g.beginPath(); g.ellipse(0, 0, unit * 0.375, unit * 0.155, 0, 0, Math.PI * 2);
-      g.fillStyle = red; g.fill();
-      g.beginPath(); g.ellipse(0, 0, unit * 0.34, unit * 0.128, 0, 0, Math.PI * 2);
-      g.fillStyle = blk; g.fill();
-      g.restore();
-      const fFam = '"Audiowide", "Russo One", "Orbitron", sans-serif';
-      const fs = fitFontSize(g, upper, unit * 0.62, '700', '', fFam, unit * 0.165, unit * 0.052);
-      const items = [{ text: upper, font: resolveFont('700', '', fs, fFam), sx: 1.08, skew: -0.26 }];
-      drawSteppedExtrusion(g, items, blk, unit * 0.032, 3, unit * 0.004, unit * 0.005);
-      drawUnitedLayerText(g, items, '#ffffff', unit * 0.024, '#ffffff');
-      drawUnitedLayerText(g, items, null, 0, red);
-      const sp = 1 + kick * 0.25;
-      drawConcaveStar4(g, -unit * 0.25, unit * 0.102, unit * 0.034 * sp, 0, '#ffffff', null, 0, 0.14);
-      drawConcaveStar4(g, unit * 0.24, -unit * 0.112, unit * 0.038 * sp, 0, '#ffffff', null, 0, 0.14);
-    },
-  },
-  {
     srcId: 'billion-bucks', name: 'Billion Bucks', num: '50', defaultSub: 'BUCKS',
     fontStack: '"Barlow Condensed", "Kanit", "Teko", sans-serif',
     draw(g, e) {
@@ -462,168 +397,6 @@ const DEFS: Def[] = [
     },
   },
 
-  {
-    srcId: 'hyper-flare', name: 'Hyper Flare', num: '52', defaultSub: 'FLARE',
-    fontStack: '"Chakra Petch", "Exo 2", "Kanit", sans-serif',
-    draw(g, e) {
-      const { unit, t, kick, upper, invert } = e;
-      const red = invert ? '#0d0d10' : '#f24b55';
-      const blk = '#0d0d10';
-      g.save(); g.translate(-unit * 0.21, 0); g.rotate(0.24 + Math.sin(t * 0.9) * 0.02);
-      const sp = 1 + kick * 0.08;
-      g.beginPath();
-      g.moveTo(0, -unit * 0.165 * sp);
-      g.lineTo(unit * 0.042, -unit * 0.045);
-      g.lineTo(unit * 0.145 * sp, -unit * 0.01);
-      g.lineTo(unit * 0.048, unit * 0.038);
-      g.lineTo(-unit * 0.055 * sp, unit * 0.31 * sp);
-      g.lineTo(-unit * 0.068, unit * 0.048);
-      g.lineTo(-unit * 0.16 * sp, unit * 0.022);
-      g.lineTo(-unit * 0.046, -unit * 0.035);
-      g.closePath(); g.fillStyle = blk; g.fill();
-      g.restore();
-      const fFam = '"Chakra Petch", "Exo 2", "Kanit", sans-serif';
-      const fs = fitFontSize(g, upper, unit * 0.68, '700', 'italic', fFam, unit * 0.15, unit * 0.052);
-      const items = [{ text: upper, x: unit * 0.02, y: -unit * 0.012, font: resolveFont('700', 'italic', fs, fFam), skew: -0.14 }];
-      drawUnitedLayerText(g, items, blk, unit * 0.046, blk);
-      drawUnitedLayerText(g, items, '#ffffff', unit * 0.022, '#ffffff');
-      drawUnitedLayerText(g, items, null, 0, red);
-    },
-  },
-  {
-    srcId: 'lcd-matrix', name: 'LCD Matrix', num: '53', defaultSub: '192kbps',
-    fontStack: '"Silkscreen", "VT323", monospace',
-    draw(g, e) {
-      const { unit, t, kick, energy, text, sub, invert } = e;
-      const bezelOuter = invert ? '#1e2420' : '#1b201e';
-      const screenBg = invert ? '#150e06' : '#0a1510';
-      const screenBg2 = invert ? '#1f150a' : '#0e2017';
-      const ledLit = invert ? '#ffb833' : '#4eff78';
-      const ledDim = invert ? 'rgba(255,184,51,0.11)' : 'rgba(78,255,120,0.09)';
-      const bloomCol = invert ? 'rgba(255,184,51,0.45)' : 'rgba(78,255,120,0.45)';
-      const meta = sub.slice(0, 12);
-      const lcdW = unit * 0.84; const lcdH = unit * 0.34;
-      const x0 = -lcdW / 2; const y0 = -lcdH / 2;
-      drawRoundRectPath(g, x0 - unit * 0.022, y0 - unit * 0.024, lcdW + unit * 0.044, lcdH + unit * 0.048, unit * 0.026);
-      const bGrad = g.createLinearGradient(0, y0 - unit * 0.024, 0, y0 + lcdH + unit * 0.024);
-      bGrad.addColorStop(0, '#3a423e'); bGrad.addColorStop(0.5, bezelOuter); bGrad.addColorStop(1, '#0c0f0e');
-      g.fillStyle = bGrad; g.fill(); g.strokeStyle = '#070908'; g.lineWidth = unit * 0.008; g.stroke();
-      drawRoundRectPath(g, x0, y0, lcdW, lcdH, unit * 0.014);
-      const sGrad = g.createLinearGradient(0, y0, 0, y0 + lcdH);
-      sGrad.addColorStop(0, screenBg); sGrad.addColorStop(0.55, screenBg2); sGrad.addColorStop(1, screenBg);
-      g.fillStyle = sGrad; g.fill();
-      g.save(); drawRoundRectPath(g, x0, y0, lcdW, lcdH, unit * 0.014); g.clip();
-      const cols = 44; const rows = 14;
-      const cellW = lcdW / cols; const cellH = lcdH / rows;
-      g.fillStyle = ledDim;
-      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-        g.fillRect(x0 + c * cellW + cellW * 0.16, y0 + r * cellH + cellH * 0.16, cellW * 0.68, cellH * 0.68);
-      }
-      const fam = '"Silkscreen", "VT323", monospace';
-      g.font = resolveFont('700', '', Math.max(7, unit * 0.028), fam);
-      g.textAlign = 'left'; g.textBaseline = 'top'; g.fillStyle = ledLit;
-      g.fillText('PLAY ►  STEREO', x0 + unit * 0.032, y0 + unit * 0.022);
-      g.textAlign = 'right';
-      g.fillText(meta.toUpperCase(), x0 + lcdW - unit * 0.032, y0 + unit * 0.022);
-      const vuCount = 5;
-      for (let side = -1; side <= 1; side += 2) {
-        for (let i = 0; i < vuCount; i++) {
-          const wave = 0.25 + 0.55 * Math.abs(Math.sin(t * (3.2 + i * 0.85) + side * 1.1 + i));
-          const lvl = Math.min(1, wave * 0.65 + kick * 0.55 + energy * 0.35);
-          const litSegs = Math.max(1, Math.round(lvl * 6));
-          const bx = side < 0 ? x0 + unit * 0.032 + i * unit * 0.015 : x0 + lcdW - unit * 0.032 - (vuCount - i) * unit * 0.015;
-          for (let s = 0; s < litSegs; s++) {
-            g.fillStyle = ledLit;
-            g.fillRect(bx, y0 + lcdH - unit * 0.032 - s * unit * 0.018, unit * 0.010, unit * 0.012);
-          }
-        }
-      }
-      // Sample the pixel font on a tiny offscreen and redraw as LED dots.
-      const sampleW = 76; const sampleH = 20;
-      const src = makeOffscreen(sampleW, sampleH);
-      let pxData: Uint8ClampedArray | null = null;
-      if (src) {
-        const lg = src.ctx;
-        lg.clearRect(0, 0, sampleW, sampleH);
-        const safeTxt = text.toUpperCase();
-        const lfs = fitFontSize(lg, safeTxt, sampleW * 0.94, '700', '', fam, 17, 8);
-        lg.font = resolveFont('700', '', lfs, fam);
-        lg.textAlign = 'center'; lg.textBaseline = 'middle'; lg.fillStyle = '#fff';
-        lg.fillText(safeTxt, sampleW / 2, sampleH / 2 + 0.5);
-        try { pxData = lg.getImageData(0, 0, sampleW, sampleH).data; } catch { pxData = null; }
-      }
-      const drawX0 = -lcdW * 0.34; const drawY0 = -lcdH * 0.22;
-      const dw = (lcdW * 0.68) / sampleW; const dh = (lcdH * 0.56) / sampleH;
-      g.save(); g.shadowColor = bloomCol; g.shadowBlur = unit * (0.014 + kick * 0.010); g.fillStyle = ledLit;
-      if (pxData) {
-        for (let r = 0; r < sampleH; r++) for (let c = 0; c < sampleW; c++) {
-          const a = pxData[(r * sampleW + c) * 4 + 3]!;
-          if (a > 90) g.fillRect(drawX0 + c * dw + dw * 0.12, drawY0 + r * dh + dh * 0.12, dw * 0.78, dh * 0.78);
-        }
-      } else {
-        g.font = resolveFont('700', '', unit * 0.09, fam); g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillText(text.toUpperCase(), 0, 0);
-      }
-      g.restore();
-      g.fillStyle = 'rgba(0,0,0,0.22)';
-      for (let sy = y0; sy < y0 + lcdH; sy += Math.max(2, unit * 0.010)) g.fillRect(x0, sy, lcdW, Math.max(1, unit * 0.004));
-      g.restore();
-    },
-  },
-  {
-    srcId: 'tdr-tech', name: 'tDR Tech', num: '54', defaultSub: 'ケフェ',
-    fontStack: '"Michroma", "Audiowide", "Syne", "Noto Sans JP", "Orbitron", sans-serif',
-    draw(g, e) {
-      const { unit, t, upper, sub, invert } = e;
-      const bg = invert ? '#0d0e12' : '#f7f7f5';
-      const fg = invert ? '#f7f7f5' : '#0d0e12';
-      const acc = '#ff3b1d';
-      const kata = sub.slice(0, 8);
-      const bw = unit * 0.80; const bh = unit * 0.40;
-      const bx = -bw / 2; const by = -bh / 2;
-      g.fillStyle = bg; g.fillRect(bx, by, bw, bh);
-      g.strokeStyle = fg; g.lineWidth = unit * 0.008; g.strokeRect(bx, by, bw, bh);
-      g.fillStyle = acc;
-      g.fillRect(bx, by, unit * 0.036, bh);
-      g.fillRect(bx + unit * 0.036, by, bw * 0.38, unit * 0.016);
-      const ch = unit * 0.026;
-      g.strokeStyle = fg; g.lineWidth = unit * 0.005; g.beginPath();
-      for (const [cx, cy] of [[bx - ch * 0.6, by - ch * 0.6], [bx + bw + ch * 0.6, by - ch * 0.6], [bx - ch * 0.6, by + bh + ch * 0.6], [bx + bw + ch * 0.6, by + bh + ch * 0.6]] as Array<[number, number]>) {
-        g.moveTo(cx - ch * 0.5, cy); g.lineTo(cx + ch * 0.5, cy);
-        g.moveTo(cx, cy - ch * 0.5); g.lineTo(cx, cy + ch * 0.5);
-      }
-      g.stroke();
-      g.font = resolveFont('700', '', Math.max(7, unit * 0.026), '"Orbitron", "Inter", monospace');
-      g.textAlign = 'right'; g.textBaseline = 'top'; g.fillStyle = fg;
-      g.fillText('SYS//002  TDR-2000™', bx + bw - unit * 0.026, by + unit * 0.026);
-      g.fillStyle = acc;
-      g.fillText('STEREO · LIVE', bx + bw - unit * 0.026, by + unit * 0.058);
-      const safeTxt = upper;
-      const fsMain = fitFontSize(g, safeTxt, bw * 0.66, '800', '', '"Michroma", "Audiowide", "Syne", sans-serif', unit * 0.145, unit * 0.05);
-      g.font = resolveFont('800', '', fsMain, '"Michroma", "Audiowide", "Syne", sans-serif');
-      g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = fg;
-      g.fillText(safeTxt, bx + unit * 0.068, -unit * 0.02);
-      g.font = resolveFont('900', '', unit * 0.056, '"Noto Sans JP", sans-serif');
-      g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillStyle = acc;
-      g.fillText(kata, bx + bw - unit * 0.028, -unit * 0.015);
-      g.strokeStyle = fg; g.lineWidth = unit * 0.005; g.beginPath();
-      g.moveTo(bx + unit * 0.036, by + bh - unit * 0.092); g.lineTo(bx + bw, by + bh - unit * 0.092); g.stroke();
-      const bcX = bx + unit * 0.068; const bcY = by + bh - unit * 0.072; const bcH = unit * 0.050;
-      const bars = [2, 1, 3, 1, 1, 2, 4, 1, 2, 1, 1, 3, 2, 1, 2, 2, 1, 3, 1, 1, 2, 1, 3, 2];
-      let cx = bcX; g.fillStyle = fg;
-      for (let i = 0; i < bars.length; i++) {
-        const bwBar = bars[i]! * unit * 0.0052;
-        if (i % 2 === 0) g.fillRect(cx, bcY, bwBar, bcH);
-        cx += bwBar + unit * 0.004;
-      }
-      const scanFrac = (Math.sin(t * 2.2) * 0.5 + 0.5);
-      g.fillStyle = acc;
-      g.fillRect(bcX + scanFrac * (cx - bcX), bcY - unit * 0.004, unit * 0.006, bcH + unit * 0.008);
-      g.font = resolveFont('700', '', Math.max(7, unit * 0.024), '"Inter", sans-serif');
-      g.textAlign = 'right'; g.textBaseline = 'bottom'; g.fillStyle = fg;
-      g.fillText('TOKYO · BRISBANE · 002', bx + bw - unit * 0.028, by + bh - unit * 0.022);
-    },
-  },
   {
     srcId: 'fisheye-sphere', name: 'Fisheye Sphere', num: '55', defaultSub: 'OPTIC',
     fontStack: '"Anton", sans-serif',
@@ -746,99 +519,7 @@ const DEFS: Def[] = [
       g.restore();
     },
   },
-  {
-    srcId: 'gothic-chrome', name: 'Gothic Chrome', num: '57', defaultSub: 'CHROME',
-    fontStack: '"UnifrakturMaguntia", "Cinzel Decorative", Georgia, serif',
-    draw(g, e) {
-      const { unit, t, kick, text, invert, backdrop } = e;
-      const mw = 360; const mh = 180; const mUnit = mh;
-      const safeTxt = text;
-      const fam = '"UnifrakturMaguntia", "Cinzel Decorative", Georgia, serif';
-      const field = getCachedNormalField(`goth-ch|${safeTxt}`, mw, mh, (mg, w, h) => {
-        const fs = fitFontSize(mg, safeTxt, w * 0.76, '700', '', fam, mUnit * 0.56, mUnit * 0.18);
-        mg.font = resolveFont('700', '', fs, fam);
-        drawTrackedLocal(mg, safeTxt, w / 2, h * 0.50, fs * 0.045, '#fff', '#fff', 1.2);
-      }, { metaballChoke: false, radii: [1, 3, 6], weights: [0.46, 0.34, 0.20], bumpScale: 13.5, domePow: 0.76 });
-      const drawW = unit * 0.88; const drawH = drawW * (mh / mw);
-      g.save(); g.strokeStyle = invert ? '#181a24' : '#c8d6ea'; g.lineWidth = unit * 0.009; g.lineCap = 'round';
-      for (const side of [-1, 1]) {
-        g.beginPath(); g.moveTo(side * unit * 0.33, -unit * 0.04);
-        g.quadraticCurveTo(side * unit * 0.44, -unit * 0.02, side * unit * 0.42, unit * 0.06); g.stroke();
-      }
-      g.restore();
-      if (backdrop !== 'black') {
-        g.save();
-        const halo = g.createRadialGradient(0, 0, unit * 0.06, 0, 0, unit * 0.42);
-        halo.addColorStop(0, 'rgba(14,16,24,0.34)'); halo.addColorStop(1, 'rgba(14,16,24,0)');
-        g.fillStyle = halo; g.fillRect(-drawW / 2, -drawH / 2, drawW, drawH);
-        g.restore();
-      }
-      const shaded = field ? shadeAcidChromeField(field, t * 0.9, kick, invert, 13.5) : null;
-      if (shaded) g.drawImage(shaded, -drawW / 2, -drawH / 2, drawW, drawH);
-      else {
-        const fs = fitFontSize(g, safeTxt, drawW * 0.76, '700', '', fam, unit * 0.2, unit * 0.05);
-        g.font = resolveFont('700', '', fs, fam); g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillStyle = '#c8d6ea'; g.fillText(safeTxt, 0, 0);
-      }
-      const sp = 1 + kick * 0.45;
-      drawConcaveStar4(g, -unit * 0.16, -unit * 0.09, unit * 0.028 * sp, 0, '#ffffff', null, 0, 0.12);
-      drawConcaveStar4(g, unit * 0.21, unit * 0.075, unit * 0.022 * sp, 0.2, '#ffffff', null, 0, 0.12);
-    },
-  },
-  {
-    srcId: 'rave-hazard', name: 'Rave Hazard', num: '58', defaultSub: '2000',
-    fontStack: '"Barlow Condensed", "Anton", "Chakra Petch", sans-serif',
-    draw(g, e) {
-      const { unit, t, kick, upper, sub, invert } = e;
-      const yel = invert ? '#ffffff' : '#ffe000';
-      const blk = '#0d0d10';
-      const safeTxt = upper;
-      const badge = sub.toUpperCase().slice(0, 6);
-      const bw = unit * 0.80; const bh = unit * 0.36;
-      const bx = -bw / 2; const by = -bh / 2;
-      g.fillStyle = blk;
-      drawRoundRectPath(g, bx + unit * 0.014, by + unit * 0.018, bw, bh, unit * 0.016); g.fill();
-      g.save(); drawRoundRectPath(g, bx, by, bw, bh, unit * 0.016);
-      g.fillStyle = yel; g.fill(); g.clip();
-      const stripeW = unit * 0.036;
-      const scroll = ((t * unit * 0.08 + kick * unit * 0.03) % (stripeW * 2));
-      g.fillStyle = blk; g.beginPath();
-      for (let sx = bx - bh - stripeW * 2 + scroll; sx < bx + bw + bh + stripeW * 2; sx += stripeW * 2) {
-        g.moveTo(sx, by); g.lineTo(sx + stripeW, by);
-        g.lineTo(sx + stripeW - bh, by + bh); g.lineTo(sx - bh, by + bh);
-        g.closePath();
-      }
-      g.fill(); g.restore();
-      drawRoundRectPath(g, bx, by, bw, bh, unit * 0.016);
-      g.strokeStyle = blk; g.lineWidth = unit * 0.012; g.stroke();
-      const inW = bw * 0.88; const inH = bh * 0.62;
-      g.fillStyle = blk; g.fillRect(-inW / 2, -inH / 2, inW, inH);
-      g.strokeStyle = yel; g.lineWidth = unit * 0.008; g.strokeRect(-inW / 2, -inH / 2, inW, inH);
-      g.font = resolveFont('700', '', Math.max(7, unit * 0.025), '"Chakra Petch", "Orbitron", sans-serif');
-      g.textAlign = 'center'; g.textBaseline = 'top'; g.fillStyle = yel;
-      g.fillText('WARNING // STEREO RAVE SPEC', 0, -inH / 2 + unit * 0.016);
-      const fFam = '"Barlow Condensed", "Anton", "Chakra Petch", sans-serif';
-      const fs = fitFontSize(g, safeTxt, inW * 0.90, '900', 'italic', fFam, unit * 0.145, unit * 0.052);
-      g.font = resolveFont('900', 'italic', fs, fFam);
-      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffffff';
-      g.fillText(safeTxt, 0, unit * 0.016);
-      const sx = bx + bw - unit * 0.045; const sy = by + unit * 0.042;
-      const sr = unit * (0.082 + kick * 0.012);
-      g.save(); g.translate(sx, sy); g.rotate(-0.18 + Math.sin(t * 2.0) * 0.08);
-      const pts = 12; g.beginPath();
-      for (let i = 0; i < pts * 2; i++) {
-        const a = (i * Math.PI) / pts; const r = i % 2 === 0 ? sr : sr * 0.72;
-        if (i === 0) g.moveTo(Math.cos(a) * r, Math.sin(a) * r); else g.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-      }
-      g.closePath();
-      g.fillStyle = invert ? '#ff3b1d' : '#ff2e4c'; g.fill();
-      g.strokeStyle = blk; g.lineWidth = unit * 0.008; g.stroke();
-      g.font = resolveFont('900', '', Math.max(7, unit * 0.032), '"Anton", sans-serif');
-      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffffff';
-      g.fillText(badge, 0, unit * 0.002);
-      g.restore();
-    },
-  },
+
 ];
 
 function controlsFor(def: Def): ControlDefinition[] {
