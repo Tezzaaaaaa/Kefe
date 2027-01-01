@@ -418,6 +418,8 @@ const kineticPop: LyricRenderer = {
   description:
     'Words pop from 40% scale to full size on the reference cubic-bezier(.16, 1, .3, 1) curve, one every 150 ms.',
   category: 'Typography',
+  // Catalogue thumbnail loop: pop-in, brief hold, repeat — showcase timing only.
+  previewCycle: 2.6,
   controls: [
     { key: 'stagger', label: 'Stagger', type: 'slider', min: 50, max: 400, step: 10, default: 150, format: (v: number) => `${Math.round(v)}ms` },
     { key: 'duration', label: 'Pop duration', type: 'slider', min: 0.15, max: 0.8, step: 0.01, default: 0.35, format: (v: number) => `${v.toFixed(2)}s` },

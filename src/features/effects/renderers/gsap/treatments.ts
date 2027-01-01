@@ -113,6 +113,8 @@ function treatment(definition: {
   name: string;
   description: string;
   controls: ControlDefinition[];
+  /** Catalogue thumbnail loop length; showcase timing only, never the effect. */
+  previewCycle?: number;
   play: (cue: Cue) => void;
 }): LyricRenderer {
   const { play, ...rest } = definition;
@@ -241,6 +243,7 @@ const choreography = treatment({
   id: 'gsap-choreography',
   name: 'Choreography',
   description: 'Your own entrance and exit: choose the split, move, ease and order, timed to each lyric line.',
+  previewCycle: 3.2,
   controls: [
     { key: 'split', label: 'Split into', type: 'select', default: 'letters', options: options(SPLITS), group: 'Enter' },
     { key: 'move', label: 'Move', type: 'select', default: 'rise', options: options(MOVE_LABELS), group: 'Enter' },
@@ -374,6 +377,7 @@ const flightPath = treatment({
   id: 'gsap-flight-path',
   name: 'Flight Path',
   description: 'Letters bank along a curved path in single file, land in the line, then fly on.',
+  previewCycle: 4,
   controls: [
     { key: 'route', label: 'Path', type: 'select', default: 'swoop', options: options(ROUTES) },
     { key: 'side', label: 'Arrive from', type: 'select', default: 'right', options: options({ right: 'Right', left: 'Left' }) },
@@ -447,6 +451,7 @@ const trampoline = treatment({
   id: 'gsap-trampoline',
   name: 'Trampoline',
   description: 'Letters drop onto a taut string that sinks and rings under every landing, then flings them off.',
+  previewCycle: 3.6,
   controls: [
     { key: 'drop', label: 'Drop time', type: 'slider', min: 0.8, max: 3.5, step: 0.1, default: 1.8, format: seconds, hint: SHORTENED },
     { key: 'bounce', label: 'Bounciness', type: 'slider', min: 0.1, max: 0.9, step: 0.05, default: 0.6 },
@@ -636,6 +641,7 @@ const reflow = treatment({
   id: 'gsap-reflow',
   name: 'Reflow',
   description: 'Each line lands as an oversized type block, then its words fly down into the finished line.',
+  previewCycle: 4,
   controls: [
     { key: 'block', label: 'Block time', type: 'slider', min: 0, max: 2.5, step: 0.1, default: 0.5, format: seconds, hint: 'How long the big block holds.' },
     { key: 'flow', label: 'Reflow time', type: 'slider', min: 0.4, max: 2, step: 0.1, default: 1, format: seconds, hint: SHORTENED },
@@ -712,6 +718,7 @@ const mosaic = treatment({
   id: 'gsap-mosaic',
   name: 'Mosaic',
   description: 'A ripple of accent tiles crosses the line and leaves the type behind it, then takes it away again.',
+  previewCycle: 3.2,
   controls: [
     { key: 'tile', label: 'Tile size', type: 'slider', min: 0.2, max: 1.4, step: 0.05, default: 0.42, format: (value) => `${value.toFixed(2)} em` },
     { key: 'order', label: 'Ripple from', type: 'select', default: 'center', options: options({ center: 'Centre', edges: 'Edges', start: 'Top left', end: 'Bottom right', random: 'Everywhere' }) },
@@ -817,6 +824,7 @@ const blowout = treatment({
   id: 'gsap-blowout',
   name: 'Blowout',
   description: 'The line assembles like an explosion in reverse, holds, then blows apart and falls away.',
+  previewCycle: 3.4,
   controls: [
     { key: 'force', label: 'Force', type: 'slider', min: 0.2, max: 1, step: 0.05, default: 0.6 },
     { key: 'weight', label: 'Gravity', type: 'slider', min: 0, max: 1, step: 0.05, default: 0.5 },
