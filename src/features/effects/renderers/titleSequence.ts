@@ -11,6 +11,7 @@ import type { ControlDefinition, LyricFrame, LyricRenderer, LyricView } from '@/
 import { configFromControls, readNumber, readString } from '@/engine/contracts';
 import { ensureStackLoaded } from '@/features/typography/fonts';
 import { clamp, lerp, makeOffscreen, type C } from './studio/y2kShared';
+import { paperTooth, shadeHex, softVignette } from '../premiumFinish';
 
 const FACE = '"Bebas Neue"';
 const FRAME_MS = 34.5;
@@ -191,8 +192,15 @@ export const titleSequence: LyricRenderer = {
     const count = Math.max(0, line.index) * 2 + (word?.order ?? 0);
     const card = CARDS.find((c) => c.value === readString(config, 'card', 'cycle')) ?? CARDS[count % CARDS.length]!;
     g.save();
-    g.fillStyle = card.paper;
+    const paperGrad = g.createLinearGradient(0, 0, 0, h);
+    paperGrad.addColorStop(0, shadeHex(card.paper, 0.03));
+    paperGrad.addColorStop(1, shadeHex(card.paper, -0.045));
+    g.fillStyle = paperGrad;
     g.fillRect(0, 0, w, h);
+    // A whisper of paper tooth so the flat card reads as printed stock.
+    const seed = Array.from(card.value).reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
+    paperTooth(g, w, h, seed, Math.min(1600, Math.round((w * h) / 9000)), 0.04);
+    softVignette(g, w, h, 0.07);
     g.restore();
     if (!word) return;
 

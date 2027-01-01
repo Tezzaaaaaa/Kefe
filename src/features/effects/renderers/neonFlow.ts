@@ -12,6 +12,7 @@ import { drawTrackedText, fontSpec, measureTracked } from '@/engine/text';
 import { ensureStackLoaded } from '@/features/typography/fonts';
 import { alignmentX, prepareLine, type PreparedLine } from '../shared';
 import { blur } from './acidGlow';
+import { radialPool } from '../premiumFinish';
 
 const STACK = '"Anton", Impact, "Arial Narrow", sans-serif';
 /** Seconds for the ramp to repeat. */
@@ -166,8 +167,8 @@ export const NEON_FLOW_EFFECT: LyricRenderer = {
     const { ctx, width, height, typography, reduceMotion } = frame;
     ensureStackLoaded(STACK);
     if (readString(frame.config, 'backdrop', 'black') === 'black') {
-      ctx.fillStyle = '#000000';
-      ctx.fillRect(0, 0, width, height);
+      radialPool(ctx, width, height, [[0, '#0a0618'], [0.5, '#030309'], [1, '#000000']], 0.5, 0.46, 0.85);
+      radialPool(ctx, width, height, [[0, 'rgba(88,48,190,0.20)'], [1, 'rgba(88,48,190,0)']], 0.5, 0.5, 0.55);
     }
 
     const prepared = prepareLine(
@@ -199,7 +200,7 @@ export const NEON_FLOW_EFFECT: LyricRenderer = {
       }
       const p = phase[j]! + shift;
       const c = (((p - Math.floor(p)) * STEPS) | 0) * 3;
-      const white = lit * 0.3;
+      const white = lit * 0.38;
       data[i] = colours[c]! + (214 - colours[c]!) * white;
       data[i + 1] = colours[c + 1]! + (200 - colours[c + 1]!) * white;
       data[i + 2] = colours[c + 2]! + (255 - colours[c + 2]!) * white;

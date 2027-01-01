@@ -5,6 +5,7 @@
  */
 import type { LyricRenderer } from '@/engine/contracts';
 import { readNumber, readBoolean } from '@/engine/contracts';
+import { hairlineFrame, radialPool, shadeHex } from '../premiumFinish';
 
 const PALETTE = ['#2110E8', '#F323A4', '#F20D2E', '#39D9F1'] as const;
 const INK = '#08090D';
@@ -40,8 +41,23 @@ export const POP_STACK_EFFECT: LyricRenderer = {
 
     ctx.save();
     if (blueStage) {
-      ctx.fillStyle = STAGE;
-      ctx.fillRect(0, 0, width, height);
+      // Pooled electric-blue stage with halftone dot fields fading out of the
+      // far corners, like a printed comic cover.
+      radialPool(ctx, width, height, [[0, '#2b74ff'], [0.55, STAGE], [1, '#042b9e']], 0.5, 0.42, 0.85);
+      ctx.save();
+      ctx.fillStyle = '#ffffff';
+      const dotStep = Math.max(10, width * 0.022);
+      for (let gy = dotStep; gy < height; gy += dotStep) {
+        for (let gx = dotStep; gx < width; gx += dotStep) {
+          const corner = Math.min(gx / (width * 0.24), gy / (height * 0.34), (width - gx) / (width * 0.24), (height - gy) / (height * 0.34));
+          if (corner <= 0 || corner >= 1) continue;
+          ctx.globalAlpha = corner * 0.1;
+          ctx.beginPath();
+          ctx.arc(gx, gy, dotStep * 0.16 * corner + 0.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
     }
 
     const text = line.text.toLocaleUpperCase();
@@ -86,22 +102,32 @@ export const POP_STACK_EFFECT: LyricRenderer = {
         const colourIndex = Math.min(PALETTE.length - 1, Math.floor(((depth - layer) / Math.max(1, depth - 1)) * PALETTE.length));
         ctx.lineWidth = Math.max(2, fittedSize * 0.035);
         ctx.strokeStyle = INK;
-        ctx.fillStyle = PALETTE[colourIndex]!;
+        const plateColour = PALETTE[colourIndex]!;
+        const plate = ctx.createLinearGradient(0, -fittedSize * 0.62, 0, fittedSize * 0.5);
+        plate.addColorStop(0, shadeHex(plateColour, 0.16));
+        plate.addColorStop(0.55, plateColour);
+        plate.addColorStop(1, shadeHex(plateColour, -0.13));
+        ctx.fillStyle = plate;
         ctx.strokeText(glyph, offset * 0.18, offset);
         ctx.fillText(glyph, offset * 0.18, offset);
       }
 
-      // White face with a thick black comic-ink contour.
+      // White face with a thick black comic-ink contour, lit from above.
       ctx.lineWidth = Math.max(3, fittedSize * 0.055);
       ctx.strokeStyle = INK;
       ctx.strokeText(glyph, 0, 0);
-      ctx.fillStyle = PAPER;
+      const face = ctx.createLinearGradient(0, -fittedSize * 0.62, 0, fittedSize * 0.5);
+      face.addColorStop(0, '#ffffff');
+      face.addColorStop(0.55, PAPER);
+      face.addColorStop(1, '#cfdefc');
+      ctx.fillStyle = face;
       ctx.fillText(glyph, 0, 0);
       ctx.restore();
 
       cursor += advance + fittedSpacing;
     });
 
+    if (blueStage) hairlineFrame(ctx, width, height, 'rgba(255,255,255,0.28)');
     ctx.restore();
   },
 };

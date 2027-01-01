@@ -10,6 +10,7 @@ import type { LyricFrame, LyricRenderer } from '@/engine/contracts';
 import { readNumber, readString } from '@/engine/contracts';
 import { ensureStackLoaded } from '@/features/typography/fonts';
 import { alignmentX, hashNoise, prepareLine } from '../shared';
+import { radialPool, softVignette } from '../premiumFinish';
 
 const STACK = '"Jost", "League Spartan", "Futura", sans-serif';
 const EM = 240;
@@ -75,10 +76,16 @@ function makeSprite(glyph: string, face: string, side: string, grain: number): S
   ctx.fillStyle = face;
   drawGlyph(ctx, glyph, PAD + EM * 0.9);
 
-  // The side is the same silhouette in the darker ink.
+  // The side is the same silhouette in the darker ink, shaded to its base.
   sctx.drawImage(top, 0, 0);
   sctx.globalCompositeOperation = 'source-in';
   sctx.fillStyle = side;
+  sctx.fillRect(0, 0, w, h);
+  sctx.globalCompositeOperation = 'source-atop';
+  const sideShade = sctx.createLinearGradient(0, 0, 0, h);
+  sideShade.addColorStop(0, 'rgba(255,255,255,0.10)');
+  sideShade.addColorStop(1, 'rgba(0,0,0,0.24)');
+  sctx.fillStyle = sideShade;
   sctx.fillRect(0, 0, w, h);
 
   if (grain > 0) {
@@ -88,6 +95,15 @@ function makeSprite(glyph: string, face: string, side: string, grain: number): S
       ctx.fillRect(hashNoise(i) * w, hashNoise(i + 517) * h, 2.5, 2.5);
     }
   }
+  // Studio light over the face: a sheen up top settling into shade below.
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-atop';
+  const sheen = ctx.createLinearGradient(0, PAD * 0.3, 0, h * 0.98);
+  sheen.addColorStop(0, 'rgba(255,255,255,0.20)');
+  sheen.addColorStop(0.42, 'rgba(255,255,255,0)');
+  sheen.addColorStop(1, 'rgba(0,0,0,0.16)');
+  ctx.fillStyle = sheen;
+  ctx.fillRect(0, 0, w, h);
   return { face: top, side: under, advance };
 }
 
@@ -127,9 +143,9 @@ export const RETRO_STACK_EFFECT: LyricRenderer = {
   draw(frame: LyricFrame) {
     const { ctx, width, height, audio, reduceMotion, typography } = frame;
     ensureStackLoaded(STACK);
-    if (readString(frame.config, 'stage', 'black') === 'black') {
-      ctx.fillStyle = '#030303';
-      ctx.fillRect(0, 0, width, height);
+    const onBlack = readString(frame.config, 'stage', 'black') === 'black';
+    if (onBlack) {
+      radialPool(ctx, width, height, [[0, '#1c0f0a'], [0.55, '#070403'], [1, '#030303']], 0.5, 0.44, 0.85);
     }
     const prepared = prepareLine(frame, { fontStack: STACK, sizeMultiplier: 4.6, maxWidthFraction: 0.74, maxLines: 3 });
     if (!prepared.visible || typeof document === 'undefined') return;
@@ -205,6 +221,7 @@ export const RETRO_STACK_EFFECT: LyricRenderer = {
         }
       }
     }
+    if (onBlack) softVignette(ctx, width, height, 0.2);
     ctx.restore();
   },
 };
