@@ -111,6 +111,37 @@ function drawRoughLettering(scene: Scene, line: string, baseline: number, lineIn
           ctx.stroke();
         }
         ctx.restore();
+
+        // Broken dark hairline skips expose the black canvas through the wet paint.
+        if (texture > 0.12) {
+          ctx.save();
+          ctx.globalAlpha *= texture * 0.5;
+          ctx.strokeStyle = '#000';
+          ctx.lineCap = 'round';
+          for (let segment = 0; segment < points.length - 1; segment += 1) {
+            const [ax, ay] = points[segment]!;
+            const [bx, by] = points[segment + 1]!;
+            const dx = (bx - ax) * sizePx;
+            const dy = (by - ay) * sizePx;
+            const length = Math.hypot(dx, dy);
+            const nx = length > 0 ? -dy / length : 0;
+            const ny = length > 0 ? dx / length : 1;
+            for (let scratchIndex = 0; scratchIndex < 3; scratchIndex += 1) {
+              const scratchSeed = seed + segment * 53 + scratchIndex * 17;
+              const along = 0.18 + hash(scratchSeed) * 0.62;
+              const offset = (hash(scratchSeed + 3) - 0.5) * strokeWidth * 0.72;
+              const scratchLength = Math.min(length * 0.34, sizePx * (0.025 + hash(scratchSeed + 7) * 0.09));
+              const sx = ax * sizePx + dx * along + nx * offset;
+              const sy = ay * sizePx + dy * along + ny * offset;
+              ctx.lineWidth = Math.max(0.65, sizePx * (0.004 + hash(scratchSeed + 11) * 0.009));
+              ctx.beginPath();
+              ctx.moveTo(sx, sy);
+              ctx.lineTo(sx + (dx / Math.max(1, length)) * scratchLength, sy + (dy / Math.max(1, length)) * scratchLength);
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+        }
       });
     } else {
       ctx.font = scene.ctx.font;
