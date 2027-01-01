@@ -11,7 +11,7 @@ import type { LyricFrame, LyricRenderer } from '@/engine/contracts';
 import { readBoolean, readNumber, readString } from '@/engine/contracts';
 import { drawTrackedText, fontSpec, measureTracked, withAlpha } from '@/engine/text';
 import { nearestWeight } from '@/features/typography/fonts';
-import { drawFreehand, layoutFreehand } from './lettering';
+import { freehand } from './chalkboard';
 import { titleSequence } from './titleSequence';
 import {
   alignmentX,
@@ -160,59 +160,6 @@ function drawWord(
   ctx.restore();
 }
 
-
-/* ------------------------------------------------------------------ freehand */
-
-const freehand: LyricRenderer = {
-  kind: 'lyric',
-  id: 'freehand',
-  name: 'Freehand',
-  description:
-    'Hand-lettered marker strokes from the reference: a jittered stroke alphabet written on letter by letter, three passes per line and crayon grain.',
-  category: 'Handwriting & Ink',
-  controls: [
-    { key: 'speed', label: 'Writing speed', type: 'slider', min: 0.25, max: 2, step: 0.05, default: 1, format: (v: number) => `${v.toFixed(2)}×` },
-    { key: 'wobble', label: 'Hand wobble', type: 'slider', min: 0, max: 2, step: 0.01, default: 1, format: (v: number) => `${Math.round(v * 100)}%` },
-    { key: 'grain', label: 'Crayon grain', type: 'slider', min: 0, max: 1, step: 0.01, default: 0.8, format: (v: number) => `${Math.round(v * 100)}%` },
-    { key: 'reveal', label: 'Write-on reveal', type: 'switch', default: true },
-  ],
-  defaultConfig: { speed: 1, wobble: 1, grain: 0.8, reveal: true },
-  draw(frame) {
-    const prepared = prepareLine(frame, { maxWidthFraction: 0.9, maxLines: 4 });
-    if (!prepared.visible) return;
-    const layout = layoutFreehand(prepared.layout.lines);
-    if (layout.items.length === 0) return;
-
-    const { ctx, width, height, typography } = frame;
-    const speed = readNumber(frame.config, 'speed', 1);
-    const wobble = readNumber(frame.config, 'wobble', 1);
-    const grain = readNumber(frame.config, 'grain', 0.8);
-    const reveal = readBoolean(frame.config, 'reveal', true);
-    const alpha = lineAlpha(prepared);
-
-    const scale = Math.min((width * 0.9) / layout.width, (height * 0.7) / layout.height, 170);
-    const originX = (width - layout.width * scale) / 2;
-    const originY = (height * 0.88 - layout.height * scale) / 2 + height * 0.02;
-
-    // Fit the reference's own write-on timeline into the lyric's time on screen
-    // instead of running it at wall-clock speed and cutting letters off.
-    const span = Math.max(0.35, (prepared.lineDuration * 0.82) / Math.max(0.25, speed));
-    const clock = reveal ? (prepared.elapsed / span) * (layout.end + 400) : layout.end + 400;
-
-    drawFreehand(ctx, layout, {
-      scale,
-      originX,
-      originY,
-      clock,
-      ink: typography.color,
-      wobble,
-      grain,
-      alpha,
-      reveal,
-      grainFrame: Math.floor(frame.time * 8),
-    });
-  },
-};
 
 /* ------------------------------------------------------------------- neon 3d */
 
