@@ -10,6 +10,7 @@
  *  - `chromatic-split` → Verdia (fiesta confetti, two-tone zigzag glyphs, 3D shadow)
  */
 import type { ControlDefinition, LyricFrame, LyricRenderer } from '@/engine/contracts';
+import { mixHex, shadeHex, softVignette } from '../premiumFinish';
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
 }
@@ -512,13 +513,18 @@ const goldenHour: LyricRenderer = {
           g.strokeStyle = cw.ink;
           g.lineWidth = Math.max(1.8, fontSize * 0.036);
           g.strokeText(ch, 0, 0);
-          g.fillStyle = cw.ink;
+          const inkGrad = g.createLinearGradient(0, -fontSize * 0.72, 0, fontSize * 0.28);
+          inkGrad.addColorStop(0, '#ffffff');
+          inkGrad.addColorStop(0.55, cw.ink);
+          inkGrad.addColorStop(1, mixHex(cw.ink, '#ffcf8a', 0.55));
+          g.fillStyle = inkGrad;
           g.fillText(ch, 0, 0);
           g.restore();
         }
         cursorX += cwGlyph + tr;
       }
     }
+    softVignette(g, w, h, 0.08);
     g.restore();
   },
 };
@@ -595,7 +601,11 @@ const hatchSign: LyricRenderer = {
       for (let d = shadowDepth; d >= 2; d -= 2) g.fillText(txt, w * 0.5 + d, y + d * 0.85);
       g.restore();
 
-      g.fillStyle = cw.ink;
+      const faceGrad = g.createLinearGradient(0, y - fontSize * 0.75, 0, y + fontSize * 0.25);
+      faceGrad.addColorStop(0, shadeHex(cw.ink, 0.05));
+      faceGrad.addColorStop(0.6, cw.ink);
+      faceGrad.addColorStop(1, shadeHex(cw.ink, -0.14));
+      g.fillStyle = faceGrad;
       g.fillText(txt, w * 0.5, y);
       if (hatchInside) {
         g.fillStyle = hatchInside;
@@ -711,11 +721,16 @@ const insomnyacs: LyricRenderer = {
           g.rotate(jitterRot);
           g.scale(scale * jitX, scale * jitY);
 
+          g.shadowColor = 'rgba(10,10,14,0.28)';
+          g.shadowBlur = fontSize * 0.06;
+          g.shadowOffsetY = fontSize * 0.02;
           g.fillStyle = cw.backing;
           g.strokeStyle = cw.backing;
           g.lineWidth = Math.max(4, fontSize * 0.085);
           for (let d = backingOff; d >= 2; d -= 2) g.fillText(ch, d, d * 0.55);
           g.strokeText(ch, 0, 0);
+          g.shadowBlur = 0;
+          g.shadowOffsetY = 0;
 
           g.strokeStyle = '#111111';
           g.lineWidth = Math.max(2, fontSize * 0.032);
@@ -792,6 +807,12 @@ function renderVerdiaChar(
     vg.closePath();
     vg.fill();
   }
+  const sheen = vg.createLinearGradient(0, by - fontSize * 0.8, 0, by + fontSize * 0.2);
+  sheen.addColorStop(0, 'rgba(255,255,255,0.16)');
+  sheen.addColorStop(0.45, 'rgba(255,255,255,0)');
+  sheen.addColorStop(1, 'rgba(0,0,0,0.10)');
+  vg.fillStyle = sheen;
+  vg.fillRect(0, 0, box, box);
   vg.restore();
 
   targetCtx.drawImage(verdiaGlyphCanvas, x - cx, y - by);

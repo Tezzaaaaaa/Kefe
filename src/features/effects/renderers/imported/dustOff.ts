@@ -4,7 +4,7 @@
  * leaving clean polished lettering. Runs once per line.
  */
 import type { LyricRenderer } from '@/engine/contracts';
-import { drawLine, hash, lineBaseline, lineWidth, makeEffect, vignette, type Scene } from './runtime';
+import { drawLine, grain, hash, lineBaseline, lineWidth, makeEffect, vignette, type Scene } from './runtime';
 
 const unit = (v: number) => Math.max(0, Math.min(1, v));
 const smooth = (v: number) => { const t = unit(v); return t * t * (3 - 2 * t); };
@@ -133,7 +133,7 @@ function drawDust(scene: Scene): void {
   const u = Math.min(width, height);
 
   const backdrop = ctx.createRadialGradient(width / 2, height / 2, 0, width / 2, height / 2, Math.hypot(width, height) * 0.55);
-  backdrop.addColorStop(0, '#231b14');
+  backdrop.addColorStop(0, '#2b2016');
   backdrop.addColorStop(1, '#070504');
   ctx.fillStyle = backdrop;
   ctx.fillRect(0, 0, width, height);
@@ -256,6 +256,7 @@ function drawDust(scene: Scene): void {
   }
 
   ctx.restore();
+  grain(scene, 900, 0.04);
   vignette(scene);
 }
 

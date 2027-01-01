@@ -11,6 +11,7 @@ import { applyCasing } from '@/engine/text';
 import { ensureStackLoaded } from '@/features/typography/fonts';
 import { alignmentX, hashNoise, prepareLine } from '../shared';
 import { blur } from './acidGlow';
+import { radialPool, shadeHex, softVignette } from '../premiumFinish';
 
 const STACK = '"Archivo Black", "Anton", Impact, sans-serif';
 /** Sprite resolution: font size the letters are lit at, and the margin round them. */
@@ -200,8 +201,7 @@ export const JELLY_EFFECT: LyricRenderer = {
     ensureStackLoaded(STACK);
     const stage = STAGES[readString(frame.config, 'stage', 'blue')];
     if (stage) {
-      ctx.fillStyle = stage;
-      ctx.fillRect(0, 0, width, height);
+      radialPool(ctx, width, height, [[0, shadeHex(stage, 0.12)], [0.55, stage], [1, shadeHex(stage, -0.16)]], 0.5, 0.42, 0.85);
     }
     const prepared = prepareLine(frame, { fontStack: STACK });
     if (!prepared.visible || typeof document === 'undefined') return;
@@ -264,6 +264,7 @@ export const JELLY_EFFECT: LyricRenderer = {
         ctx.restore();
       }
     }
+    if (stage) softVignette(ctx, width, height, 0.16);
     ctx.restore();
   },
 };

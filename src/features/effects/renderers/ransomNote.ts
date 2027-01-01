@@ -126,6 +126,13 @@ function makeScrap(glyph: string, seed: number, mono: boolean, mix: boolean): Sc
     ctx.fillStyle = i % 2 ? 'rgba(0,0,0,0.16)' : 'rgba(255,255,255,0.2)';
     ctx.fillRect(PAD + rand() * wide, PAD + rand() * tall, 1.6, 1.6);
   }
+  // Cut-paper bevel: light caught on the top edge, shade along the base.
+  const bevel = ctx.createLinearGradient(0, PAD, 0, PAD + tall);
+  bevel.addColorStop(0, 'rgba(255,255,255,0.13)');
+  bevel.addColorStop(0.35, 'rgba(255,255,255,0)');
+  bevel.addColorStop(1, 'rgba(0,0,0,0.10)');
+  ctx.fillStyle = bevel;
+  ctx.fillRect(PAD - 4, PAD - 4, wide + 8, tall + 8);
   return { canvas, width: wide, height: tall };
 }
 

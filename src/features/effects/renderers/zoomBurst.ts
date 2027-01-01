@@ -12,6 +12,7 @@ import { applyCasing } from '@/engine/text';
 import { ensureStackLoaded } from '@/features/typography/fonts';
 import { hashNoise, prepareLine } from '../shared';
 import { wordAt } from './jelly';
+import { radialPool, shadeHex } from '../premiumFinish';
 
 const STACK = '"Inter", "Archivo Black", Arial, sans-serif';
 
@@ -152,8 +153,7 @@ export const ZOOM_BURST_EFFECT: LyricRenderer = {
     const { ctx, width, height, audio, time, reduceMotion, typography } = frame;
     ensureStackLoaded(STACK);
     const tone = TONES.find((t) => t.id === readString(frame.config, 'tone', 'violet')) ?? TONES[0]!;
-    ctx.fillStyle = tone.dark;
-    ctx.fillRect(0, 0, width, height);
+    radialPool(ctx, width, height, [[0, shadeHex(tone.dark, 0.3)], [0.55, tone.dark], [1, shadeHex(tone.dark, -0.4)]], 0.5, 0.46, 0.85);
     const prepared = prepareLine(frame, { fontStack: STACK });
     if (!prepared.visible || typeof document === 'undefined') return;
 

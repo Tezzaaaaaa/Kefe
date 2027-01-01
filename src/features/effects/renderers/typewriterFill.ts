@@ -7,6 +7,7 @@
 import type { LyricFrame, LyricRenderer, LyricView } from '@/engine/contracts';
 import { readBoolean, readNumber, readString } from '@/engine/contracts';
 import { applyCasing, fontSpec } from '@/engine/text';
+import { softVignette } from '../premiumFinish';
 
 const STACK = '"Big Shoulders Display", Impact, "Arial Narrow", sans-serif';
 const WEIGHT = 900;
@@ -131,7 +132,7 @@ function draw(frame: LyricFrame): void {
   const { ctx, width, height, line, time, typography, config, reduceMotion } = frame;
   const colour = readString(config, 'colour', '#ff6a00');
   const backdrop = ctx.createRadialGradient(width / 2, height / 2, 0, width / 2, height / 2, Math.hypot(width, height) * 0.55);
-  backdrop.addColorStop(0, '#160c05');
+  backdrop.addColorStop(0, '#1e1006');
   backdrop.addColorStop(1, '#030201');
   ctx.fillStyle = backdrop;
   ctx.fillRect(0, 0, width, height);
@@ -249,6 +250,14 @@ function draw(frame: LyricFrame): void {
     }
   }
   ctx.restore();
+  // Glass finish over the panel: edge falloff and a faint diagonal sheen.
+  softVignette(ctx, width, height, 0.38);
+  const sheen = ctx.createLinearGradient(0, 0, width, height);
+  sheen.addColorStop(0, 'rgba(255,190,120,0.05)');
+  sheen.addColorStop(0.45, 'rgba(255,190,120,0)');
+  sheen.addColorStop(1, 'rgba(0,0,0,0.10)');
+  ctx.fillStyle = sheen;
+  ctx.fillRect(0, 0, width, height);
 }
 
 export const typewriterFill: LyricRenderer = {
