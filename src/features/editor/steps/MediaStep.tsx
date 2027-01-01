@@ -62,7 +62,7 @@ export function MediaStep() {
   return (
     <div className="grid gap-5">
       <section className="grid gap-3">
-        <SectionLabel aside={<Badge tone="outline">1 source</Badge>}>Composition media</SectionLabel>
+        <SectionLabel aside={<Badge tone="outline">{media ? '1 source' : '0 sources'}</Badge>}>Composition media</SectionLabel>
 
         <input
           ref={inputRef}
@@ -181,7 +181,7 @@ export function MediaStep() {
               action={
                 <Button
                   size="sm"
-                  variant="primary"
+                  variant="secondary"
                   onClick={() => inputRef.current?.click()}
                   loading={mediaBusy}
                   loadingLabel="Importing…"

@@ -180,7 +180,7 @@ export function FootageLibraryPage() {
         </h1>
         <p className="mt-1 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)]">
           Curated direction for real footage, procedural backgrounds rendered inside Kefe Studio, and standalone live
-          pages you can open full screen. Stock media is not bundled and is never downloaded automatically — you
+          pages you can open full screen. Bundled loops ship with Kefe and are marked Bundled. Stock clips from Pexels are linked, not bundled, and are never downloaded automatically — you
           review and import it yourself.
         </p>
       </header>
@@ -380,7 +380,7 @@ export function FootageLibraryPage() {
                           </li>
                           <li>{entry.duration}</li>
                         </ul>
-                        <p className="mt-auto truncate pt-1 text-2xs text-[var(--text-tertiary)]" title={entry.licence}>
+                        <p className="mt-auto pt-1 text-2xs leading-relaxed break-words text-[var(--text-tertiary)]" title={entry.licence}>
                           {entry.source} · {entry.licence}
                         </p>
                         {entry.kind === 'local-loop' && entry.loopSlug ? (

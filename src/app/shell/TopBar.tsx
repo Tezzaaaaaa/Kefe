@@ -1,9 +1,9 @@
-import * as React from 'react';
 import { ChevronRight, Menu, Moon, Search, Sun } from 'lucide-react';
 import { Button, IconButton, Kbd, Tooltip, useToast } from '@/design/primitives';
 import { usePreferences } from '@/app/preferences';
 import { ROUTE_TITLES, navigate, type Route } from '@/app/router';
 import { cn } from '@/lib/cn';
+import { isMacPlatform } from '@/lib/platform';
 
 interface TopBarProps {
   route: Route;
@@ -16,14 +16,8 @@ export function TopBar({ route, onOpenPalette, onOpenMobileNav }: TopBarProps) {
   const { toast } = useToast();
   const title = ROUTE_TITLES[route.name];
 
-  const [isMac, setIsMac] = React.useState(true);
-  React.useEffect(() => {
-    const platform =
-      (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform ??
-      navigator.platform ??
-      '';
-    setIsMac(!/win|linux/i.test(platform));
-  }, []);
+  const isMac = isMacPlatform();
+  const onHome = title === 'Studio';
 
   const toggleTheme = () => {
     const next = theme === 'dark' ? 'light' : 'dark';
@@ -42,6 +36,7 @@ export function TopBar({ route, onOpenPalette, onOpenMobileNav }: TopBarProps) {
       <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm">
         <button
           type="button"
+          aria-current={onHome ? 'page' : undefined}
           onClick={() => navigate({ name: 'dashboard' })}
           className={cn(
             'shrink-0 rounded-[var(--r-xs)] text-[var(--text-tertiary)] transition-colors hover:text-[var(--text-primary)]',
@@ -50,10 +45,14 @@ export function TopBar({ route, onOpenPalette, onOpenMobileNav }: TopBarProps) {
         >
           Studio
         </button>
-        <ChevronRight className="size-3.5 shrink-0 text-[var(--text-disabled)]" aria-hidden="true" />
-        <span aria-current="page" className="truncate font-medium text-[var(--text-primary)]">
-          {title}
-        </span>
+        {onHome ? null : (
+          <>
+            <ChevronRight className="size-3.5 shrink-0 text-[var(--text-disabled)]" aria-hidden="true" />
+            <span aria-current="page" className="truncate font-medium text-[var(--text-primary)]">
+              {title}
+            </span>
+          </>
+        )}
       </nav>
 
       <div className="ml-auto flex items-center gap-1">

@@ -21,14 +21,17 @@ import { usePreferences } from '@/app/preferences';
 import { useProjectRepository } from '@/app/services';
 import { formatBytes, pluralize } from '@/lib/format';
 import { cn } from '@/lib/cn';
+import { isMacPlatform } from '@/lib/platform';
+
+const MOD = isMacPlatform() ? '⌘' : 'Ctrl';
 
 const SHORTCUTS: { keys: string[]; action: string; context: string }[] = [
   { keys: ['Space'], action: 'Play or pause', context: 'Editor' },
   { keys: ['←', '→'], action: 'Seek 1 second', context: 'Editor' },
   { keys: ['Shift', '←/→'], action: 'Seek 5 seconds', context: 'Editor' },
   { keys: ['Home'], action: 'Return to start', context: 'Editor' },
-  { keys: ['⌘', 'S'], action: 'Save now', context: 'Editor' },
-  { keys: ['⌘', 'K'], action: 'Command palette', context: 'Global' },
+  { keys: [MOD, 'S'], action: 'Save now', context: 'Editor' },
+  { keys: [MOD, 'K'], action: 'Command palette', context: 'Global' },
   { keys: ['Esc'], action: 'Close dialog or menu', context: 'Global' },
 ];
 

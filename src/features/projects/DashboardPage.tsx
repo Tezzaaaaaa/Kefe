@@ -216,7 +216,7 @@ export function DashboardPage() {
             },
             {
               title: 'Visualisers',
-              description: 'Six audio-reactive scenes driven by a real analyser.',
+              description: '53 audio-reactive scenes driven by a real analyser.',
               icon: <AudioLines className="size-4" aria-hidden="true" />,
               route: { name: 'visualisers' } as const,
             },
