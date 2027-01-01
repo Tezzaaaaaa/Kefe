@@ -13,6 +13,7 @@
 import type { LyricRenderer } from '@/engine/contracts';
 import { readBoolean, readNumber } from '@/engine/contracts';
 import { clampNum, renderKineticSprayLayer } from './strokeEngine';
+import { radialPool } from '../../premiumFinish';
 
 export const KINETIC_SPRAY_EFFECT: LyricRenderer = {
   kind: 'lyric',
@@ -47,10 +48,9 @@ export const KINETIC_SPRAY_EFFECT: LyricRenderer = {
   draw(frame) {
     const { ctx, width, height } = frame;
     const invert = readBoolean(frame.config, 'invert', false);
-    ctx.save();
-    ctx.fillStyle = invert ? '#f4f3ef' : '#000000';
-    ctx.fillRect(0, 0, width, height);
-    ctx.restore();
+    radialPool(ctx, width, height, invert
+      ? [[0, '#ffffff'], [0.55, '#f4f3ef'], [1, '#e7e4dc']]
+      : [[0, '#141416'], [0.6, '#050506'], [1, '#000000']]);
     const text = frame.line.text.trim();
     if (!text || frame.line.upcoming) return;
 

@@ -19,6 +19,7 @@ import type { LyricRenderer } from '@/engine/contracts';
 import { readBoolean, readNumber, readString } from '@/engine/contracts';
 import { ensureStackLoaded } from '@/features/typography/fonts';
 import { clampNum, mulberry32, surface } from './strokeEngine';
+import { radialPool } from '../../premiumFinish';
 
 interface Palette {
   id: string;
@@ -306,12 +307,14 @@ function drawSnowLayer(c: CanvasRenderingContext2D, w: number, h: number, p: Par
 
 function drawCheckerboard(c: CanvasRenderingContext2D, w: number, h: number, size: number): void {
   const s = size || 18;
-  c.fillStyle = '#121815';
-  c.fillRect(0, 0, w, h);
+  radialPool(c, w, h, [[0, '#182019'], [0.6, '#121815'], [1, '#0b100e']]);
+  c.save();
+  c.globalAlpha = 0.55;
   c.fillStyle = '#1e2622';
   for (let y = 0; y < h; y += s) {
     for (let x = Math.floor(y / s) % 2 === 0 ? 0 : s; x < w; x += s * 2) c.fillRect(x, y, s, s);
   }
+  c.restore();
 }
 
 function drawBasePlate(c: CanvasRenderingContext2D, w: number, h: number, p: Params): void {

@@ -23,6 +23,7 @@ import {
   surface,
   type Stroke,
 } from './strokeEngine';
+import { radialPool } from '../../premiumFinish';
 
 interface BrushParams {
   text: string;
@@ -144,10 +145,9 @@ export const DRY_BRUSH_EFFECT: LyricRenderer = {
     const { ctx, width, height } = frame;
     const text = frame.line.text.trim();
     const invert = readBoolean(frame.config, 'invert', false);
-    ctx.save();
-    ctx.fillStyle = invert ? '#f4f3ef' : '#000000';
-    ctx.fillRect(0, 0, width, height);
-    ctx.restore();
+    radialPool(ctx, width, height, invert
+      ? [[0, '#ffffff'], [0.55, '#f4f3ef'], [1, '#e7e4dc']]
+      : [[0, '#141416'], [0.6, '#050506'], [1, '#000000']]);
     if (!text || frame.line.upcoming) return;
 
     const params: BrushParams = {

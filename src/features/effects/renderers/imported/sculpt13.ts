@@ -18,6 +18,7 @@ import type { ControlDefinition, LyricRenderer } from '@/engine/contracts';
 import { configFromControls, readBoolean, readNumber, readString } from '@/engine/contracts';
 import { ensureStackLoaded } from '@/features/typography/fonts';
 import { clampNum as clamp, surface } from './strokeEngine';
+import { radialPool, shadeHex } from '../../premiumFinish';
 
 interface SculptAudio {
   bass: number;
@@ -93,16 +94,21 @@ function plate(
 ): boolean {
   if (!CUR.layers.base) {
     const sq = Math.max(10, Math.round(Math.min(w, h) * 0.04));
-    c.fillStyle = '#181a20';
-    c.fillRect(0, 0, w, h);
+    radialPool(c, w, h, [[0, '#20242e'], [0.6, '#181a20'], [1, '#101218']]);
+    c.save();
+    c.globalAlpha = 0.45;
     c.fillStyle = '#252832';
     for (let y = 0; y < h; y += sq) {
       for (let x = (Math.floor(y / sq) % 2) * sq; x < w; x += sq * 2) c.fillRect(x, y, sq, sq);
     }
+    c.restore();
     return true;
   }
-  c.fillStyle = fallbackHex;
-  c.fillRect(0, 0, w, h);
+  radialPool(c, w, h, [
+    [0, shadeHex(fallbackHex, 0.05)],
+    [0.6, fallbackHex],
+    [1, shadeHex(fallbackHex, -0.09)],
+  ]);
   return false;
 }
 

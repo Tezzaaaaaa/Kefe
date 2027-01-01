@@ -7,6 +7,7 @@
  */
 import { readNumber, readString, type LyricRenderer } from '@/engine/contracts';
 import { clamp, drawLine, makeEffect, type Scene } from './runtime';
+import { radialPool, shadeHex } from '../../premiumFinish';
 
 const PALETTES: Record<string, { background: string; foreground: string }> = {
   green: { background: '#8ace00', foreground: '#000000' },
@@ -148,8 +149,12 @@ const bratEffect: LyricRenderer = makeEffect({
     const rawText = frames[frameIndex] ?? frames[0] ?? '';
     const text = casing === 'upper' ? rawText.toUpperCase() : casing === 'keep' ? rawText : rawText.toLowerCase();
 
-    ctx.fillStyle = palette.background;
-    ctx.fillRect(0, 0, width, height);
+    // Flat Brat colour, gently pooled so the frame feels lit rather than dead.
+    radialPool(ctx, width, height, [
+      [0, shadeHex(palette.background, 0.08)],
+      [0.55, palette.background],
+      [1, shadeHex(palette.background, -0.10)],
+    ], 0.5, 0.46, 0.85);
 
     const blur = readNumber(scene.frame.config, 'bratBlur', 1.25);
     const measured = ctx.measureText(text).width;

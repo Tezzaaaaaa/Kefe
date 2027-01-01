@@ -10,6 +10,7 @@ import type { ControlDefinition, LyricFrame, LyricRenderer } from '@/engine/cont
 import { readNumber } from '@/engine/contracts';
 import { anchorY, applyCasing, drawTrackedText, fontSpec, measureTracked, withAlpha, wrapText } from '@/engine/text';
 import { ensureStackLoaded, nearestWeight } from '@/features/typography/fonts';
+import { radialPool, shadeHex } from '../../premiumFinish';
 
 export type Fill = string | CanvasGradient | CanvasPattern;
 
@@ -550,8 +551,11 @@ export function vignette(scene: Scene): void {
 }
 
 export function stage(scene: Scene, colour = '#080b11'): void {
-  scene.ctx.fillStyle = colour;
-  scene.ctx.fillRect(0, 0, scene.width, scene.height);
+  radialPool(scene.ctx, scene.width, scene.height, [
+    [0, shadeHex(colour, 0.10)],
+    [0.6, colour],
+    [1, shadeHex(colour, -0.20)],
+  ], 0.5, 0.44, 0.85);
 }
 
 export function scanlines(scene: Scene, spacing = 3, alpha = 0.12): void {
