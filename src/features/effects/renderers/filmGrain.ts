@@ -8,6 +8,7 @@ import { readBoolean, readNumber, readString } from '@/engine/contracts';
 import { applyCasing, drawTrackedText, fontSpec, layoutTextBlock } from '@/engine/text';
 import { alignmentX, easeOutCubic, hashNoise } from '../shared';
 import { ensureFace } from './luxe';
+import { drawWantedPoster } from './wantedPoster';
 
 type C = CanvasRenderingContext2D;
 
@@ -333,11 +334,12 @@ export const filmGrain: LyricRenderer = {
   kind: 'lyric',
   id: 'film-grain',
   name: 'Film Grain',
-  description: 'A 1960s western print: wood-type titles over a dusk frontier, heavy grain, scratches, gate weave and reel burns.',
+  description: 'A 1960s western print: a worn wanted bill in spurred wood type, with film grain, scratches, gate weave and reel burns.',
   category: 'Editorial',
   fontStack: FACES.western,
   controls: [
-    { key: 'scene', label: 'Scene', type: 'select', default: 'frontier', options: [
+    { key: 'scene', label: 'Scene', type: 'select', default: 'poster', options: [
+      { value: 'poster', label: 'Wanted bill' },
       { value: 'frontier', label: 'Frontier dusk' },
       { value: 'card', label: 'Saloon title card' },
       { value: 'footage', label: 'My background, graded' },
@@ -353,10 +355,10 @@ export const filmGrain: LyricRenderer = {
     { key: 'weave', label: 'Gate weave', type: 'slider', min: 0, max: 1, step: 0.01, default: 0.4, format: pct },
     { key: 'leak', label: 'Light leak', type: 'slider', min: 0, max: 1, step: 0.01, default: 0.35, format: pct },
   ],
-  defaultConfig: { scene: 'frontier', face: 'western', grain: 0.55, letterbox: true, flicker: 0.35, dust: 0.55, weave: 0.4, leak: 0.35 },
+  defaultConfig: { scene: 'poster', face: 'western', grain: 0.55, letterbox: true, flicker: 0.35, dust: 0.55, weave: 0.4, leak: 0.35 },
   draw(frame) {
     const { ctx, width, height, audio, line, time, config } = frame;
-    const scene = readString(config, 'scene', 'frontier');
+    const scene = readString(config, 'scene', 'poster');
     const stack = FACES[readString(config, 'face', 'western')] ?? "'Rye', serif";
     const grain = readNumber(config, 'grain', 0.55);
     const flicker = frame.reduceMotion ? 0 : readNumber(config, 'flicker', 0.35);
@@ -365,14 +367,16 @@ export const filmGrain: LyricRenderer = {
     const leak = readNumber(config, 'leak', 0.35);
     const letterbox = readBoolean(config, 'letterbox', true);
     const seed = Math.abs(Math.floor(time * 24));
-    ensureFace(fontSpec(48, 400, stack));
+    const poster = scene === 'poster';
+    ensureFace(fontSpec(48, 400, poster ? FACES.wanted! : stack));
 
     const jx = (hashNoise(seed * 1.7) - 0.5) * weave * width * 0.006;
     const jy = (hashNoise(seed * 2.9) - 0.5) * weave * height * 0.008;
 
     ctx.save();
     ctx.translate(jx, jy);
-    if (scene === 'card') titleCard(ctx, width, height);
+    if (poster) drawWantedPoster(frame);
+    else if (scene === 'card') titleCard(ctx, width, height);
     else if (scene === 'footage') {
       // Push whatever is underneath towards a faded sepia print.
       ctx.save();
@@ -387,13 +391,13 @@ export const filmGrain: LyricRenderer = {
       ctx.restore();
     } else frontier(ctx, width, height, time);
 
-    if (!line.upcoming && line.text.trim()) lettering(frame, stack);
+    if (!poster && !line.upcoming && line.text.trim()) lettering(frame, stack);
     ctx.restore();
 
     // Vignette from the projector lens.
     const vignette = ctx.createRadialGradient(width / 2, height / 2, Math.min(width, height) * 0.3, width / 2, height / 2, Math.hypot(width, height) * 0.56);
     vignette.addColorStop(0, 'rgba(20,9,2,0)');
-    vignette.addColorStop(1, 'rgba(14,6,1,0.78)');
+    vignette.addColorStop(1, poster ? 'rgba(14,6,1,0.45)' : 'rgba(14,6,1,0.78)');
     ctx.fillStyle = vignette;
     ctx.fillRect(0, 0, width, height);
 
@@ -401,14 +405,15 @@ export const filmGrain: LyricRenderer = {
       // Reel burn creeping in from the edges, lifted by the music.
       ctx.save();
       ctx.globalCompositeOperation = 'screen';
+      const burnStrength = poster ? 0.35 : 1;
       for (const [side, speed, phase] of [[0, 0.31, 0], [1, 0.23, 2.4]] as const) {
         const pulse = unit(0.55 + 0.45 * Math.sin(time * speed * 2 + phase));
         const x = width * (side ? 1.02 : -0.02);
         const y = height * (0.5 + 0.35 * Math.sin(time * speed + phase));
         const r = Math.max(width, height) * 0.42;
         const burn = ctx.createRadialGradient(x, y, 0, x, y, r);
-        burn.addColorStop(0, `rgba(255,190,80,${unit(leak * pulse * (0.7 + audio.level))})`);
-        burn.addColorStop(0.45, `rgba(220,70,20,${leak * pulse * 0.4})`);
+        burn.addColorStop(0, `rgba(255,190,80,${unit(leak * pulse * burnStrength * (0.7 + audio.level))})`);
+        burn.addColorStop(0.45, `rgba(220,70,20,${leak * pulse * burnStrength * 0.4})`);
         burn.addColorStop(1, 'rgba(180,40,10,0)');
         ctx.fillStyle = burn;
         ctx.fillRect(0, 0, width, height);
@@ -416,7 +421,7 @@ export const filmGrain: LyricRenderer = {
       ctx.restore();
     }
 
-    drawGrain(ctx, width, height, grain, seed);
+    drawGrain(ctx, width, height, poster ? grain * 0.45 : grain, seed);
 
     if (flicker > 0.01) {
       const swing = (hashNoise(seed * 0.91) - 0.5) * flicker;
@@ -424,7 +429,8 @@ export const filmGrain: LyricRenderer = {
       ctx.fillRect(0, 0, width, height);
     }
 
-    damage(ctx, width, height, dust, time, seed);
-    gate(ctx, width, height, letterbox, jx * 0.5);
+    damage(ctx, width, height, poster ? dust * 0.6 : dust, time, seed);
+    // The bill has its own timber surround, so it skips the projector gate.
+    if (!poster) gate(ctx, width, height, letterbox, jx * 0.5);
   },
 };
