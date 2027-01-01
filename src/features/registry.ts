@@ -41,16 +41,6 @@ import { VISUALISER_RENDERERS } from './visualisers/renderers';
 import { SUITE_VISUALISERS } from './visualisers/scenes';
 import { IMPORTED_VISUALISERS } from './visualisers/imported';
 
-const REMOVED_Y2K_EFFECT_IDS = new Set([
-  'y2k-gothic-chrome',
-  'y2k-rave-hazard',
-  'y2k-tdr-tech',
-  'y2k-lcd-matrix',
-  'y2k-hyper-flare',
-  'y2k-gcl-race',
-  'y2k-csp-globe',
-]);
-
 let done = false;
 
 export function ensureRenderersRegistered(): void {
@@ -58,7 +48,7 @@ export function ensureRenderersRegistered(): void {
   // Studio treatments converted from the supplied standalone studios lead the
   // library: Y2K emblems, Inkbleed print presets, Lyric FX scenes, Zohran posters.
   for (const renderer of [
-    ...Y2K_EFFECTS.filter((item) => !REMOVED_Y2K_EFFECT_IDS.has(item.id)),
+    ...Y2K_EFFECTS,
     ...INKBLEED_STUDIO_EFFECTS,
     ...LYRIC_FX_EFFECTS,
     ...ZOHRAN_EFFECTS,
