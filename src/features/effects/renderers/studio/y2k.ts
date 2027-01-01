@@ -19,6 +19,7 @@ import {
   type BackdropKind, type C,
 } from './y2kShared';
 import { drawStudioBackdrop, emblemLayer, LAYER_SIZE, PAD_3D, shade3D, type Finish3D } from './y2k3d';
+import { softVignette } from '../../premiumFinish';
 
 interface E {
   unit: number; t: number; kick: number; energy: number;
@@ -31,7 +32,6 @@ type DrawFn = (g: C, e: E) => void;
 interface Def { srcId: string; name: string; num: string; defaultSub: string; fontStack: string; draw: DrawFn; }
 
 const MONO_RISO = new Set(['netwrkz']);
-const DROP_SHADOW = new Set(['krypton-orbit', 'cyber-studio', 'acid-smiley', 'billion-bucks']);
 
 /* Per-emblem studio motion (tx/ty/rot/sx/sy from kt/kk). */
 function motionFor(id: string, kt: number, kk: number, unit: number): { tx: number; ty: number; rot: number; sx: number; sy: number } {
@@ -654,9 +654,19 @@ function makeRenderer(def: Def): LyricRenderer {
           time: t, kick,
         });
       }
-      if (solid) g.drawImage(solid, -box3d * PAD_3D / 2, -box3d * PAD_3D / 2, box3d * PAD_3D, box3d * PAD_3D);
-      else if (DROP_SHADOW.has(def.srcId)) {
-        const box = Math.max(64, Math.ceil(unit * 1.28));
+      if (solid) {
+        // Ground the 3D emblem with a soft cast shadow on the backdrop.
+        g.save();
+        g.shadowColor = 'rgba(13, 13, 16, 0.22)';
+        g.shadowBlur = Math.max(2, unit * 0.05);
+        g.shadowOffsetX = 0;
+        g.shadowOffsetY = Math.max(1, unit * 0.025);
+        g.drawImage(solid, -box3d * PAD_3D / 2, -box3d * PAD_3D / 2, box3d * PAD_3D, box3d * PAD_3D);
+        g.restore();
+      } else {
+        // Flat finish: render to a generous offscreen so every emblem — not
+        // just a chosen few — sits on the stage with a soft contact shadow.
+        const box = Math.max(64, Math.ceil(unit * 1.9));
         const off = makeOffscreen(box, box);
         if (off) {
           const dg = off.ctx;
@@ -665,15 +675,16 @@ function makeRenderer(def: Def): LyricRenderer {
           def.draw(dg, e);
           dg.restore();
           g.save();
-          g.shadowColor = 'rgba(13, 13, 16, 0.25)';
-          g.shadowBlur = Math.max(2, unit * 0.032);
-          g.shadowOffsetX = 0; g.shadowOffsetY = Math.max(1, unit * 0.016);
+          g.shadowColor = 'rgba(13, 13, 16, 0.22)';
+          g.shadowBlur = Math.max(2, unit * 0.04);
+          g.shadowOffsetX = 0; g.shadowOffsetY = Math.max(1, unit * 0.02);
           g.drawImage(off.canvas, -box / 2, -box / 2, box, box);
           g.restore();
         } else def.draw(g, e);
-      } else def.draw(g, e);
+      }
       g.restore();
       if (isMono && !studio) applyRisographGrain(g, w, h, tRaw, !frame.reduceMotion, backdrop);
+      softVignette(g, w, h, 0.12);
     },
   };
 }
