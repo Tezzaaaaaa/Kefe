@@ -17,7 +17,6 @@ import {
   roundRect,
   scanlines,
   setFont,
-  stage,
   vignette,
   wordUnits,
   type Scene,
@@ -249,14 +248,52 @@ const cyberHud: LyricRenderer = makeEffect({
   maxWidth: 0.74,
   duration: 4,
   draw(scene) {
-    stage(scene, '#050505');
-    const { ctx, width } = scene;
+    const { ctx, width, height } = scene;
+    // Futuristic tech stage: deep gradient, faint blueprint grid and side glow
+    // pools behind the amber plate, so the frame reads as a lit console.
+    const bg = ctx.createLinearGradient(0, 0, 0, height);
+    bg.addColorStop(0, '#0a1018');
+    bg.addColorStop(0.55, '#05070c');
+    bg.addColorStop(1, '#030409');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, width, height);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(56,189,248,0.055)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    const gridStep = Math.max(26, width * 0.042);
+    for (let gx = gridStep; gx < width; gx += gridStep) {
+      ctx.moveTo(gx, 0);
+      ctx.lineTo(gx, height);
+    }
+    for (let gy = gridStep; gy < height; gy += gridStep) {
+      ctx.moveTo(0, gy);
+      ctx.lineTo(width, gy);
+    }
+    ctx.stroke();
+    ctx.globalCompositeOperation = 'screen';
+    const glowPool = (gx: number, gy: number, radius: number, colour: string) => {
+      const glow = ctx.createRadialGradient(gx, gy, 0, gx, gy, radius);
+      glow.addColorStop(0, colour);
+      glow.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(gx, gy, radius, 0, Math.PI * 2);
+      ctx.fill();
+    };
+    glowPool(width * 0.22, height * 0.5, width * 0.34, 'rgba(251,191,36,0.10)');
+    glowPool(width * 0.8, height * 0.46, width * 0.32, 'rgba(56,189,248,0.11)');
+    ctx.restore();
     const panelW = Math.min(width * 0.8, Math.max(...scene.lines.map((line) => lineWidth(scene, line))) + scene.sizePx * 2.4);
     const panelH = scene.sizePx * 2.4;
     const x = width / 2 - panelW / 2;
     const y = scene.anchor - panelH / 2;
     ctx.save();
-    ctx.fillStyle = 'rgba(251,191,36,0.05)';
+    const panelFill = ctx.createLinearGradient(0, y, 0, y + panelH);
+    panelFill.addColorStop(0, 'rgba(251,191,36,0.13)');
+    panelFill.addColorStop(0.6, 'rgba(251,191,36,0.04)');
+    panelFill.addColorStop(1, 'rgba(56,189,248,0.06)');
+    ctx.fillStyle = panelFill;
     roundRect(ctx, x, y, panelW, panelH, scene.sizePx * 0.18);
     ctx.fill();
     ctx.strokeStyle = 'rgba(251,191,36,0.9)';
@@ -277,6 +314,25 @@ const cyberHud: LyricRenderer = makeEffect({
       ctx.lineTo(cx!, cy! + corner! * sy!);
       ctx.stroke();
     });
+    // Inner hairline frame and a light band sweeping the plate on a 2.8s loop.
+    ctx.strokeStyle = 'rgba(251,191,36,0.28)';
+    ctx.lineWidth = 1;
+    const inner = Math.max(3, scene.sizePx * 0.07);
+    roundRect(ctx, x + inner, y + inner, panelW - inner * 2, panelH - inner * 2, scene.sizePx * 0.12);
+    ctx.stroke();
+    const sweepP = (scene.t % 2.8) / 2.8;
+    const bandW = panelW * 0.16;
+    const sweepX = x - bandW + sweepP * (panelW + bandW * 2);
+    const sweep = ctx.createLinearGradient(sweepX, 0, sweepX + bandW, 0);
+    sweep.addColorStop(0, 'rgba(251,191,36,0)');
+    sweep.addColorStop(0.5, 'rgba(253,230,138,0.13)');
+    sweep.addColorStop(1, 'rgba(251,191,36,0)');
+    ctx.save();
+    roundRect(ctx, x, y, panelW, panelH, scene.sizePx * 0.18);
+    ctx.clip();
+    ctx.fillStyle = sweep;
+    ctx.fillRect(sweepX, y, bandW, panelH);
+    ctx.restore();
     ctx.restore();
     scene.lines.forEach((line, index) => {
       drawLine(scene, line, width / 2, lineBaseline(scene, index) + scene.sizePx * 0.05, {

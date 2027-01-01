@@ -51,7 +51,7 @@ function motionFor(id: string, kt: number, kk: number, unit: number): { tx: numb
     case 'liquid-chrome': case 'holographic-foil': ty = Math.sin(kt * 1.3) * unit * 0.011; sx = sy = 1 + kk * 0.028; break;
     case 'lcd-matrix': ty = Math.sin(kt * 1.1) * unit * 0.005; sx = sy = 1 + kk * 0.014; break;
     case 'tdr-tech': tx = kk > 0.45 ? Math.sin(kt * 48) * kk * unit * 0.006 : 0; sx = sy = 1 + kk * 0.022; break;
-    case 'fisheye-sphere': ty = Math.sin(kt * 1.45) * unit * 0.015; sx = 1 + Math.sin(kt * 1.45) * 0.018 + kk * 0.035; break;
+    case 'fisheye-sphere': ty = Math.sin(kt * 1.45) * unit * 0.015; sx = sy = 1 + Math.sin(kt * 1.45) * 0.018 + kk * 0.035; break;
     case 'aqua-gel': ty = Math.sin(kt * 1.65) * unit * 0.018; sx = 1 + kk * 0.026; sy = 1 + kk * 0.018; break;
     case 'gothic-chrome': ty = Math.sin(kt * 1.15) * unit * 0.012; sx = sy = 1 + kk * 0.028; break;
     case 'rave-hazard': rot = Math.sin(kt * 2.2) * 0.012; sx = sy = 1 + kk * 0.042; break;
@@ -635,6 +635,18 @@ const DEFS: Def[] = [
       const fam = '"Anton", sans-serif';
       const fish = getFisheyeCanvas(text, sub || 'OPTIC', s, bend, invert, rollX, fam);
       const drawR = unit * 0.35;
+      // Halo and a soft floor shadow ground the sphere in the studio backdrop.
+      g.save();
+      const halo = g.createRadialGradient(0, 0, drawR * 0.2, 0, 0, drawR * 1.55);
+      halo.addColorStop(0, invert ? 'rgba(90,140,255,0.20)' : 'rgba(120,130,160,0.15)');
+      halo.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = halo;
+      g.fillRect(-drawR * 1.55, -drawR * 1.55, drawR * 3.1, drawR * 3.1);
+      g.fillStyle = invert ? 'rgba(0,0,0,0.45)' : 'rgba(20,22,34,0.20)';
+      g.beginPath();
+      g.ellipse(0, drawR * 1.04, drawR * 0.82, drawR * 0.15, 0, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
       if (fish) g.drawImage(fish, -drawR, -drawR, drawR * 2, drawR * 2);
       else {
         g.beginPath(); g.arc(0, 0, drawR, 0, Math.PI * 2);
@@ -642,8 +654,18 @@ const DEFS: Def[] = [
         g.font = resolveFont('900', '', unit * 0.12, fam); g.textAlign = 'center'; g.textBaseline = 'middle';
         g.fillStyle = invert ? '#f4f3f6' : '#0d0d10'; g.fillText(text.toUpperCase(), 0, 0);
       }
+      // Crisp specular kiss clipped to the limb, over the baked sphere shading.
+      g.save();
+      g.beginPath(); g.arc(0, 0, drawR, 0, Math.PI * 2); g.clip();
+      const kiss = g.createRadialGradient(-drawR * 0.38, -drawR * 0.44, 0, -drawR * 0.38, -drawR * 0.44, drawR * 0.6);
+      kiss.addColorStop(0, 'rgba(255,255,255,0.22)');
+      kiss.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = kiss;
+      g.fillRect(-drawR, -drawR, drawR * 2, drawR * 2);
+      g.restore();
       g.save(); g.beginPath(); g.arc(0, 0, drawR, 0, Math.PI * 2);
-      g.strokeStyle = invert ? '#ffffff' : '#0d0d10'; g.lineWidth = unit * 0.012; g.stroke(); g.restore();
+      g.globalAlpha = 0.9;
+      g.strokeStyle = invert ? '#ffffff' : '#141318'; g.lineWidth = unit * 0.008; g.stroke(); g.restore();
     },
   },
   {
