@@ -2,7 +2,7 @@
  * LyricFX group — the thirty-four motion / glow / cyber modules from the
  * reference LyricFX grid, rebuilt for the composition canvas.
  */
-import type { LyricRenderer } from '@/engine/contracts';
+import { readNumber, type LyricRenderer } from '@/engine/contracts';
 import { fontSpec } from '@/engine/text';
 import {
   charUnits,
@@ -499,39 +499,74 @@ const crtPhosphor: LyricRenderer = makeEffect({
   id: 'crt-phosphor',
   name: 'CRT Phosphor',
   category: 'Typography',
-  description: 'Green phosphor terminal with scanlines, a soft refresh roll and analog flicker.',
+  description: 'Green phosphor terminal, rebuilt from the reference GIF: the lyric types itself out character by character behind a solid block cursor on pure black, after an intro blink and blackout beat, then blinks at the end.',
   font: MONO,
-  weight: 700,
-  casing: 'upper',
+  weight: 500,
   size: 0.11,
   maxWidth: 0.78,
   duration: 4,
   draw(scene) {
-    stage(scene, '#020603');
-    const { ctx, width, height } = scene;
-    const glow = ctx.createRadialGradient(width / 2, scene.anchor, 0, width / 2, scene.anchor, width * 0.5);
-    glow.addColorStop(0, 'rgba(34,197,94,0.16)');
-    glow.addColorStop(1, 'rgba(34,197,94,0)');
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, width, height);
-    const flicker = 0.9 + 0.1 * Math.sin(scene.t * 26);
-    centred(scene, {
-      alpha: flicker,
-      fill: '#4ade80',
-      shadow: { colour: '#22c55e', blur: scene.sizePx * 0.28 },
-    });
+    const { ctx, width: w, height: h } = scene;
+    // Pure tube black (the GIF background samples at #040204).
+    ctx.fillStyle = '#040204';
+    ctx.fillRect(0, 0, w, h);
+
+    const speed = Math.max(0.1, readNumber(scene.frame.config, 'speed', 1));
+    const t = scene.reduced ? 0 : scene.elapsed * speed;
+    const INTRO = 0.65;
+
+    // The opening beat: cursor lit, a short phosphor decay, then a full
+    // blackout before the typing begins.
+    if (!scene.reduced && t >= 0.3 && t < 0.6) return;
+    const dim = !scene.reduced && t >= 0.2 && t < 0.3 ? 0.85 : 1;
+
+    const lines = scene.lines;
+    const total = lines.reduce((sum, line) => sum + line.length, 0) + Math.max(0, lines.length - 1);
+    const lineDurMs = scene.frame.line.endMs - scene.frame.line.startMs;
+    const typeWindow = lineDurMs > 0 ? Math.max(0.5, (lineDurMs / 1000) * 0.82) : 3.2;
+    let reveal: number;
+    if (scene.reduced) {
+      reveal = total;
+    } else if (t <= INTRO) {
+      reveal = 0;
+    } else {
+      const progress = clamp((t - INTRO) / typeWindow);
+      reveal = progress >= 1 ? total : Math.min(total, Math.floor(progress * total));
+    }
+    const typing = reveal < total;
+    const cursorOn = scene.reduced || typing ? true : t % 0.67 < 0.38;
+
     ctx.save();
-    ctx.globalAlpha = 0.16;
-    const roll = ((scene.t / 4) % 1) * height;
-    const band = ctx.createLinearGradient(0, roll - height * 0.12, 0, roll + height * 0.12);
-    band.addColorStop(0, 'rgba(74,222,128,0)');
-    band.addColorStop(0.5, 'rgba(74,222,128,0.5)');
-    band.addColorStop(1, 'rgba(74,222,128,0)');
-    ctx.fillStyle = band;
-    ctx.fillRect(0, roll - height * 0.12, width, height * 0.24);
+    ctx.globalAlpha = dim;
+    ctx.shadowColor = 'rgba(60,253,4,0.5)';
+    ctx.shadowBlur = scene.sizePx * 0.1;
+    let remaining = reveal;
+    const cursorHolder: { pos: { x: number; y: number } | null } = { pos: null };
+    lines.forEach((line, index) => {
+      const startX = w / 2 - lineWidth(scene, line) / 2;
+      const baseY = lineBaseline(scene, index);
+      const take = Math.max(0, Math.min(line.length, remaining));
+      if (take > 0) {
+        drawLine(scene, line.slice(0, take), startX, baseY, { fill: '#3cfd04', align: 'left' });
+      }
+      if (cursorHolder.pos === null) {
+        const partial = line.slice(0, take);
+        const advance = partial ? lineWidth(scene, partial) + scene.trackingPx : 0;
+        cursorHolder.pos = { x: startX + advance, y: baseY };
+      }
+      remaining -= line.length + 1;
+    });
+    const cursorPos = cursorHolder.pos;
+    if (cursorOn && cursorPos) {
+      ctx.fillStyle = '#3cfd04';
+      ctx.fillRect(
+        cursorPos.x,
+        cursorPos.y - scene.sizePx * 0.82,
+        scene.sizePx * 0.62,
+        scene.sizePx * 1.04,
+      );
+    }
     ctx.restore();
-    scanlines(scene, 2.5, 0.35);
-    vignette(scene);
   },
 });
 
