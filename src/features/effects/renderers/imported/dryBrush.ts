@@ -11,19 +11,21 @@ import {
   type Scene,
 } from './runtime';
 
-type Scratch = { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D };
+type Scratch = { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D; mask: HTMLCanvasElement; maskCtx: CanvasRenderingContext2D };
 let scratch: Scratch | null = null;
 
 function textureCanvas(width: number, height: number): Scratch | null {
   if (!scratch) {
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
-    if (!ctx) return null;
-    scratch = { canvas, ctx };
+    const mask = document.createElement('canvas');
+    const maskCtx = mask.getContext('2d');
+    if (!ctx || !maskCtx) return null;
+    scratch = { canvas, ctx, mask, maskCtx };
   }
   if (scratch.canvas.width !== width || scratch.canvas.height !== height) {
-    scratch.canvas.width = width;
-    scratch.canvas.height = height;
+    scratch.canvas.width = scratch.mask.width = width;
+    scratch.canvas.height = scratch.mask.height = height;
   }
   return scratch;
 }
@@ -90,15 +92,15 @@ export const DRY_BRUSH_EFFECT: LyricRenderer = makeEffect({
     // Sparse, short bristle skips are clipped to the actual letterforms.
     const surface = textureCanvas(width, height);
     if (surface && texture > 0) {
-      const { canvas, ctx: grain } = surface;
+      const { canvas, ctx: grain, mask, maskCtx } = surface;
       grain.clearRect(0, 0, width, height);
+      maskCtx.clearRect(0, 0, width, height);
+      maskCtx.font = ctx.font;
+      maskCtx.textAlign = 'center';
+      maskCtx.textBaseline = 'alphabetic';
+      maskCtx.fillStyle = '#fff';
+      lines.forEach((line, index) => maskCtx.fillText(line, width / 2, lineBaseline(scene, index)));
       grain.save();
-      grain.font = ctx.font;
-      grain.textAlign = 'center';
-      grain.textBaseline = 'alphabetic';
-      grain.fillStyle = '#fff';
-      lines.forEach((line, index) => grain.fillText(line, width / 2, lineBaseline(scene, index)));
-      grain.globalCompositeOperation = 'source-in';
       grain.globalAlpha = 0.18 + texture * 0.5;
       const top = scene.anchor - scene.lineHeightPx * lines.length * 0.62;
       const bottom = scene.anchor + scene.lineHeightPx * lines.length * 0.48;
@@ -109,6 +111,8 @@ export const DRY_BRUSH_EFFECT: LyricRenderer = makeEffect({
         grain.fillStyle = i % 4 === 0 ? 'rgba(0,0,0,0.85)' : 'rgba(255,255,255,0.7)';
         grain.fillRect(x, y, length, Math.max(0.7, sizePx * 0.006));
       }
+      grain.globalCompositeOperation = 'destination-in';
+      grain.drawImage(mask, 0, 0);
       grain.restore();
       ctx.save();
       ctx.globalAlpha *= texture;
