@@ -232,7 +232,7 @@ export function Sidebar({ route, onNavigate, onNewProject, mobileOpen, onCloseMo
           )}
           <div className={cn('mt-2 flex items-center gap-2 px-1.5 pb-0.5', collapsed && 'lg:justify-center lg:px-0')}>
             <span className="size-1.5 shrink-0 rounded-full bg-[var(--success)]" aria-hidden="true" />
-            <p className={cn('truncate text-2xs text-[var(--text-tertiary)]', collapsed && 'lg:hidden')}>
+            <p className={cn('text-2xs leading-snug text-[var(--text-tertiary)] break-words', collapsed && 'lg:hidden')}>
               Local workspace · saved in this browser
             </p>
           </div>
