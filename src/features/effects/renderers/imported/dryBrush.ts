@@ -1,6 +1,5 @@
 import type { LyricRenderer } from '@/engine/contracts';
 import { readBoolean, readNumber } from '@/engine/contracts';
-import { withAlpha } from '@/engine/text';
 import {
   clamp,
   hash,
@@ -9,30 +8,6 @@ import {
   setFont,
   type Scene,
 } from './runtime';
-
-type Scratch = {
-  paint: HTMLCanvasElement;
-  paintCtx: CanvasRenderingContext2D;
-  mask: HTMLCanvasElement;
-  maskCtx: CanvasRenderingContext2D;
-};
-let scratch: Scratch | null = null;
-
-function getScratch(width: number, height: number): Scratch | null {
-  if (!scratch) {
-    const paint = document.createElement('canvas');
-    const paintCtx = paint.getContext('2d');
-    const mask = document.createElement('canvas');
-    const maskCtx = mask.getContext('2d');
-    if (!paintCtx || !maskCtx) return null;
-    scratch = { paint, paintCtx, mask, maskCtx };
-  }
-  if (scratch.paint.width !== width || scratch.paint.height !== height) {
-    scratch.paint.width = scratch.mask.width = width;
-    scratch.paint.height = scratch.mask.height = height;
-  }
-  return scratch;
-}
 
 function drawRoughLettering(scene: Scene, line: string, baseline: number, lineIndex: number, texture: number): number {
   const { ctx, width, sizePx } = scene;
@@ -160,7 +135,6 @@ export const DRY_BRUSH_EFFECT: LyricRenderer = makeEffect({
     const pulse = reduced ? 1 : 1 - flicker * (0.11 + 0.09 * (0.5 + 0.5 * Math.sin(elapsed * 14.28)));
     const texture = readNumber(scene.frame.config, 'texture', 0.9);
     const ink = '#f7f6f2';
-    const surface = getScratch(width, height);
 
     ctx.save();
     ctx.globalAlpha *= pulse;
@@ -180,35 +154,6 @@ export const DRY_BRUSH_EFFECT: LyricRenderer = makeEffect({
       const textWidth = drawRoughLettering(scene, line, baseline, index, texture);
       ctx.restore();
 
-      // A clipped dry-grain pass removes fine fragments from the glyph edges.
-      if (surface && texture > 0) {
-        const { paint, paintCtx, mask, maskCtx } = surface;
-        paintCtx.clearRect(0, 0, width, height);
-        maskCtx.clearRect(0, 0, width, height);
-        maskCtx.font = ctx.font;
-        maskCtx.textAlign = 'center';
-        maskCtx.textBaseline = 'alphabetic';
-        maskCtx.fillStyle = '#fff';
-        maskCtx.fillText(line, width / 2, baseline);
-        paintCtx.save();
-        paintCtx.globalAlpha = 0.28 + texture * 0.52;
-        for (let i = 0; i < Math.round(width * height / 720); i += 1) {
-          const seed = i * 17.31 + index * 193.7;
-          const x = width / 2 - textWidth * 0.56 + hash(seed + 2) * textWidth * 1.12;
-          const y = baseline - sizePx * 0.88 + hash(seed + 4) * sizePx * 1.02;
-          const length = sizePx * (0.008 + hash(seed + 6) * 0.07);
-          paintCtx.fillStyle = i % 3 === 0 ? 'rgba(0,0,0,0.9)' : 'rgba(255,255,255,0.7)';
-          paintCtx.fillRect(x, y, length, Math.max(0.6, sizePx * 0.004));
-        }
-        paintCtx.globalCompositeOperation = 'destination-in';
-        paintCtx.drawImage(mask, 0, 0);
-        paintCtx.restore();
-        ctx.save();
-        ctx.globalCompositeOperation = 'destination-out';
-        ctx.globalAlpha *= texture;
-        ctx.drawImage(paint, 0, 0);
-        ctx.restore();
-      }
     });
 
     if (readBoolean(scene.frame.config, 'underline', true) && lines.length) {
