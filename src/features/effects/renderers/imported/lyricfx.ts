@@ -452,11 +452,43 @@ const spatialDoppler: LyricRenderer = makeEffect({
 
 /* --------------------------------------------------------------- quantum shift */
 
+const QUANTUM_ORIENT: Array<{ sx: number; sy: number; rot: number }> = [
+  { sx: -1, sy: 1, rot: 0 },
+  { sx: 1, sy: 1, rot: 0 },
+  { sx: 1, sy: 1, rot: Math.PI / 2 },
+  { sx: 1, sy: -1, rot: 0 },
+  { sx: -1, sy: -1, rot: 0 },
+  { sx: 1, sy: 1, rot: -Math.PI / 2 },
+];
+
+function quantumCharTransform(t: number, index: number): { sx: number; sy: number; rot: number } {
+  const segDur = 0.3 + hash(index * 3 + 1) * 0.24;
+  const local = (t + hash(index * 7 + 2) * 10) / segDur;
+  const seg = Math.floor(local);
+  const frac = local - seg;
+  const u = frac < 0.42 ? frac / 0.42 : 1;
+  const e = u * u * (3 - 2 * u);
+  const dir = hash(index * 11 + 5) > 0.5 ? 1 : -1;
+  const startOff = Math.floor(hash(index * 13 + 7) * QUANTUM_ORIENT.length);
+  const idxA = (((startOff + dir * seg) % QUANTUM_ORIENT.length) + QUANTUM_ORIENT.length) % QUANTUM_ORIENT.length;
+  const idxB = (((startOff + dir * (seg + 1)) % QUANTUM_ORIENT.length) + QUANTUM_ORIENT.length) % QUANTUM_ORIENT.length;
+  const A = QUANTUM_ORIENT[idxA]!;
+  const B = QUANTUM_ORIENT[idxB]!;
+  let drot = B.rot - A.rot;
+  while (drot > Math.PI) drot -= Math.PI * 2;
+  while (drot < -Math.PI) drot += Math.PI * 2;
+  return {
+    sx: A.sx + (B.sx - A.sx) * e,
+    sy: A.sy + (B.sy - A.sy) * e,
+    rot: A.rot + drot * e,
+  };
+}
+
 const quantumShift: LyricRenderer = makeEffect({
   id: 'quantum-shift',
   name: 'Quantum Shift',
   category: 'Typography',
-  description: 'Hexadecimal decode: the lyric resolves out of shifting hex pairs in terminal green.',
+  description: 'Hexadecimal decode meets quantum tumble: characters resolve out of shifting hex pairs, then endlessly flip through mirrored and rotated superposition states over a premium filament-and-stardust backdrop.',
   font: MONO,
   weight: 600,
   casing: 'upper',
@@ -464,30 +496,164 @@ const quantumShift: LyricRenderer = makeEffect({
   maxWidth: 0.8,
   duration: 3,
   draw(scene) {
-    stage(scene, '#010604');
-    const { ctx } = scene;
-    const target = scene.lines.join(' ');
-    const lock = clamp(scene.t / 2.4);
-    const chars = Array.from(target).map((char, index) => {
-      if (char === ' ') return ' ';
-      if (index / target.length < lock) return char;
-      return '0123456789ABCDEF'[Math.floor(hash(index * 7 + Math.floor(scene.t * 20)) * 16)] ?? '0';
-    });
-    const text = chars.join('');
+    const { ctx, width: w, height: h } = scene;
+    const t = scene.reduced ? 0 : scene.t;
+    const beat = scene.reduced ? 0 : clamp(scene.audio.beat * 0.8 + scene.audio.bass * 0.35);
+    const anchor = scene.anchor;
+
+    // ---- Premium backdrop: deep stage, aurora blooms, stardust, filaments, orbit rings
+    const stageGr = ctx.createLinearGradient(0, 0, 0, h);
+    stageGr.addColorStop(0, '#04100b');
+    stageGr.addColorStop(0.55, '#020a07');
+    stageGr.addColorStop(1, '#010403');
+    ctx.fillStyle = stageGr;
+    ctx.fillRect(0, 0, w, h);
+
     ctx.save();
-    setFont(scene);
-    drawLine(scene, text, scene.width / 2, scene.anchor, {
-      fill: EMERALD,
-      shadow: { colour: EMERALD, blur: scene.sizePx * 0.28 },
-      tracking: scene.trackingPx,
+    ctx.globalCompositeOperation = 'screen';
+    const blooms: Array<[number, number, string]> = [
+      [0.34 + 0.1 * Math.sin(t * 0.13), 0.42 + 0.08 * Math.cos(t * 0.11), 'rgba(16,185,129,0.13)'],
+      [0.66 + 0.1 * Math.cos(t * 0.09 + 2), 0.55 + 0.08 * Math.sin(t * 0.12 + 1), 'rgba(34,211,238,0.09)'],
+      [0.5 + 0.14 * Math.sin(t * 0.07 + 4), 0.3 + 0.06 * Math.cos(t * 0.15), 'rgba(45,212,191,0.07)'],
+    ];
+    for (const [bx, by, col] of blooms) {
+      const rg = ctx.createRadialGradient(w * bx, h * by, 0, w * bx, h * by, w * 0.42);
+      rg.addColorStop(0, col);
+      rg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = rg;
+      ctx.fillRect(0, 0, w, h);
+    }
+    ctx.restore();
+
+    // Stardust drifting upward
+    ctx.save();
+    for (let i = 0; i < 130; i += 1) {
+      const sx = hash(i * 13 + 2) * w;
+      const sy = (hash(i * 29 + 4) * h + t * (5 + hash(i * 7) * 9)) % h;
+      const tw = 0.5 + 0.5 * Math.sin(t * (1.2 + hash(i * 3) * 2) + i * 1.7);
+      ctx.globalAlpha = (0.05 + 0.22 * tw * hash(i * 41)) * (i % 5 === 0 ? 1 : 0.7);
+      ctx.fillStyle = i % 7 === 0 ? '#a5f3fc' : i % 3 === 0 ? '#ffffff' : '#9fffd9';
+      const r = 0.6 + hash(i * 17) * 1.5;
+      ctx.fillRect(sx, sy, r, r);
+    }
+    ctx.restore();
+
+    // Glowing filament threads (the GIF squiggles, elevated)
+    ctx.save();
+    ctx.lineCap = 'round';
+    for (let k = 0; k < 6; k += 1) {
+      const xBase = w * (0.08 + k * 0.17) + Math.sin(t * 0.05 + k * 2.3) * w * 0.02;
+      const col = k % 2 === 0 ? '52,211,153' : '34,211,238';
+      for (const [lw, alpha] of [[3, 0.05], [1.2, 0.16]] as Array<[number, number]>) {
+        ctx.strokeStyle = `rgba(${col},${alpha})`;
+        ctx.lineWidth = lw;
+        ctx.beginPath();
+        for (let y = -24; y <= h + 24; y += 22) {
+          const x =
+            xBase +
+            Math.sin(y * 0.011 + t * 0.7 + k * 2.1) * 15 +
+            Math.sin(y * 0.031 - t * 1.25 + k * 1.3) * 5;
+          if (y === -24) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+
+    // Quantum orbit rings behind the word
+    ctx.save();
+    ctx.translate(w / 2, anchor - scene.sizePx * 0.36);
+    ctx.scale(1, 0.42);
+    const ringCols = ['rgba(52,211,153,0.14)', 'rgba(34,211,238,0.10)', 'rgba(52,211,153,0.06)'];
+    ringCols.forEach((col, i) => {
+      ctx.save();
+      ctx.rotate(t * (0.1 + i * 0.05) * (i % 2 === 0 ? 1 : -1));
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([2, 9 + i * 4]);
+      ctx.lineDashOffset = -t * (14 + i * 7);
+      ctx.beginPath();
+      ctx.arc(0, 0, scene.sizePx * (2.3 + i * 1.15), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
     });
     ctx.restore();
+
+    // HUD corner ticks
+    ctx.save();
+    ctx.strokeStyle = 'rgba(110,231,183,0.28)';
+    ctx.lineWidth = 1.5;
+    const inset = Math.min(w, h) * 0.045;
+    const tickLen = Math.min(w, h) * 0.055;
+    const corners: Array<[number, number, number, number]> = [
+      [inset, inset, 1, 1],
+      [w - inset, inset, -1, 1],
+      [inset, h - inset, 1, -1],
+      [w - inset, h - inset, -1, -1],
+    ];
+    for (const [cx, cy, dx, dy] of corners) {
+      ctx.beginPath();
+      ctx.moveTo(cx + dx * tickLen, cy);
+      ctx.lineTo(cx, cy);
+      ctx.lineTo(cx, cy + dy * tickLen);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // ---- Hex-decode resolve, then per-glyph quantum tumble (the GIF behaviour)
+    const target = scene.lines.join(' ');
+    const chars = Array.from(target);
+    const lock = scene.reduced ? 1 : clamp(t / 2.4);
+    setFont(scene);
+    const widths = chars.map((ch) => ctx.measureText(ch).width);
+    const totalW = widths.reduce((a, b) => a + b, 0) + scene.trackingPx * Math.max(0, chars.length - 1);
+    let cursorX = w / 2 - totalW / 2;
+    const cy = anchor - scene.sizePx * 0.36;
+    const frameQ = Math.floor(t * 20);
+
+    chars.forEach((char, index) => {
+      const cw = widths[index] ?? scene.sizePx * 0.6;
+      const cx = cursorX + cw / 2;
+      cursorX += cw + scene.trackingPx;
+      if (char === ' ') return;
+      const locked = scene.reduced || index / Math.max(1, chars.length) < lock;
+      const glyph = locked
+        ? char
+        : '0123456789ABCDEF'[Math.floor(hash(index * 7 + frameQ) * 16)] ?? '0';
+      let tr = { sx: 1, sy: 1, rot: 0 };
+      let pop = 1;
+      if (locked && !scene.reduced) {
+        tr = quantumCharTransform(t, index);
+        const lockT = (index / Math.max(1, chars.length)) * 2.4;
+        pop = 1 + 0.2 * Math.exp(-Math.max(0, t - lockT) * 5);
+      } else if (!locked) {
+        tr = { sx: 1, sy: 1, rot: Math.sin(t * 13 + index * 2.7) * 0.05 };
+      }
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(tr.rot);
+      ctx.scale(tr.sx * pop, tr.sy * pop);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      // Emerald glow body, then a near-white neon core (the GIF's pale cyan-white letters)
+      ctx.shadowColor = EMERALD;
+      ctx.shadowBlur = scene.sizePx * (0.3 + beat * 0.18) * (locked ? 1 : 0.6);
+      ctx.fillStyle = locked ? '#46e8b4' : '#2fae86';
+      ctx.fillText(glyph, 0, 0);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = locked ? '#eafff7' : '#9fe8cc';
+      ctx.fillText(glyph, 0, 0);
+      ctx.restore();
+    });
+
+    // Resolve counter subline
     setFont(scene, Math.max(7, scene.sizePx * 0.24), 500, MONO);
-    ctx.fillStyle = 'rgba(52,211,153,0.55)';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'top';
-    ctx.fillText(`0x${Math.floor(scene.t * 97).toString(16).toUpperCase().padStart(4, '0')}_RESOLVE`, scene.width / 2, scene.anchor + scene.sizePx * 0.9);
-    scanlines(scene, 3, 0.14);
+    const hexCount = Math.floor(t * 97).toString(16).toUpperCase().padStart(4, '0');
+    ctx.fillStyle = 'rgba(153,246,228,0.55)';
+    drawTrackedCentred(ctx, `0x${hexCount}_RESOLVE`, w / 2, anchor + scene.sizePx * 0.95, scene.sizePx * 0.12);
+
+    scanlines(scene, 3, 0.1);
     vignette(scene);
   },
 });
