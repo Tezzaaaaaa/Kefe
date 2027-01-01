@@ -7,8 +7,8 @@
  * and CUB (charcoal aerosol spray-paint with boiling mist). All motion is
  * derived deterministically from the composition clock and audio bands.
  */
-import type { LyricRenderer } from '@/engine/contracts';
-import { readBoolean, readNumber, readString } from '@/engine/contracts';
+import type { ControlDefinition, LyricRenderer } from '@/engine/contracts';
+import { configFromControls, readBoolean, readNumber, readString } from '@/engine/contracts';
 import { ensureStackLoaded } from '@/features/typography/fonts';
 import { clampNum as clamp, mulberry32, surface } from './strokeEngine';
 import { KINETIC_FRAG_SRC, KINETIC_VERT_SRC } from './kinetic5Shader';
@@ -1149,125 +1149,165 @@ function wordCount(s: string): number {
   return (s || '').trim().split(/\s+/).filter(Boolean).length;
 }
 
-export const KINETIC_5_EFFECT: LyricRenderer = {
-  kind: 'lyric',
-  id: 'kinetic-5',
-  name: 'Kinetic 5',
-  description:
-    'Five kinetic lyric engines: ROLLIN\' wraps the line around a WebGL2 barrel that step-rolls through neighbouring lyric rows at the equator; HELLO is razor-tight neon-red phosphor type with smear and flicker; BOOM swirls distressed ink streaks behind hollow-every-third-word type inside a four-edge ticker; STIPPLE packs up to 920 variable dots that burst and spring-reform on the beat; CUB sprays charcoal aerosol mist in chunky rounded letters.',
-  category: 'Typography',
-  previewCycle: 8,
-  wordSync: true,
-  fontStack: FONT_BARREL,
-  controls: [
-    {
-      key: 'effectId', label: 'Engine', type: 'select', default: 'rollin', group: 'Artwork',
-      options: [
-        { value: 'rollin', label: "01 · Rollin' Barrel" },
-        { value: 'hello', label: '02 · Hello Neon' },
-        { value: 'boom', label: '03 · Boom Swirl' },
-        { value: 'stipple', label: '04 · Stipple' },
-        { value: 'cub', label: '05 · Cub Spray' },
-      ],
+type KineticKind = 'rollin' | 'hello' | 'boom' | 'stipple' | 'cub';
+
+interface KineticKindDef {
+  kind: KineticKind;
+  name: string;
+  description: string;
+  font: string;
+  previewCycle: number;
+}
+
+const KINETIC_KINDS: KineticKindDef[] = [
+  {
+    kind: 'rollin', name: "Kinetic Rollin'", font: FONT_BARREL, previewCycle: 8,
+    description: 'The 3D barrel: chunky lyric rows wrap a WebGL2 cylinder (Canvas2D fallback), step-rolling so the sung line locks at the bright equator while neighbouring lines fade toward the poles.',
+  },
+  {
+    kind: 'hello', name: 'Kinetic Hello', font: FONT_CONDENSED, previewCycle: 6,
+    description: 'Razor-tight neon-red phosphor type with a six-tap smear, treble flicker and a fast crossfade between lines.',
+  },
+  {
+    kind: 'boom', name: 'Kinetic Boom', font: FONT_CONDENSED, previewCycle: 6,
+    description: 'Distressed white ink streaks swirl behind condensed type — every third word hollow — framed by a four-edge scrolling ticker.',
+  },
+  {
+    kind: 'stipple', name: 'Kinetic Stipple', font: FONT_BARREL, previewCycle: 6,
+    description: 'Up to 920 variable-radius white dots pack the glyph, bursting outward on each new line and springing back with a kick-driven ripple wave.',
+  },
+  {
+    kind: 'cub', name: 'Kinetic Cub', font: FONT_ROUNDED, previewCycle: 6,
+    description: 'Chunky rounded letters sprayed in charcoal aerosol: layered Gaussian mist, velvety micro-grain and boiling overspray specks.',
+  },
+];
+
+function kineticControls(kind: KineticKind): ControlDefinition[] {
+  const tilt: ControlDefinition = { key: 'tilt', label: 'Tilt', type: 'slider', min: -28, max: 28, step: 0.5, default: 0, group: 'Motion' };
+  const size: ControlDefinition = { key: 'size', label: 'Size', type: 'slider', min: 0.55, max: 1.45, step: 0.01, default: 1, group: 'Type' };
+  const beat: ControlDefinition = { key: 'beat', label: 'Audio beat', type: 'switch', default: true, group: 'Motion' };
+  const invert: ControlDefinition = { key: 'invert', label: 'Invert', type: 'switch', default: false, group: 'Stage' };
+  const speed: ControlDefinition = { key: 'speed', label: 'Scroll speed', type: 'slider', min: 0, max: 2.5, step: 0.05, default: 0.55, group: 'Motion' };
+  switch (kind) {
+    case 'rollin':
+      return [
+        { key: 'bgVocal', label: 'BG vocal (even rows)', type: 'text', default: '', group: 'Artwork' },
+        speed,
+        { key: 'bulge', label: 'Barrel bulge', type: 'slider', min: 0, max: 1, step: 0.01, default: 0.56, group: 'Motion' },
+        { key: 'rows', label: 'Barrel rows', type: 'slider', min: 6, max: 20, step: 1, default: 12, group: 'Motion' },
+        tilt, size, beat, invert,
+      ];
+    case 'hello':
+      return [
+        { key: 'smear', label: 'Phosphor smear', type: 'slider', min: 0, max: 1, step: 0.01, default: 0.56, group: 'Motion' },
+        tilt, size, beat, invert,
+      ];
+    case 'boom':
+      return [
+        { key: 'bgVocal', label: 'Ticker text', type: 'text', default: '', group: 'Artwork' },
+        speed, tilt, size, beat, invert,
+      ];
+    case 'stipple':
+      return [speed, tilt, size, beat, invert];
+    case 'cub':
+      return [tilt, size, beat, invert];
+  }
+}
+
+function makeKineticEffect(def: KineticKindDef): LyricRenderer {
+  const controls = kineticControls(def.kind);
+  return {
+    kind: 'lyric',
+    id: `kinetic-${def.kind}`,
+    name: def.name,
+    description: def.description,
+    category: 'Typography',
+    previewCycle: def.previewCycle,
+    wordSync: true,
+    fontStack: def.font,
+    controls,
+    defaultConfig: configFromControls(controls),
+    draw(frame) {
+      const { ctx, width: w, height: h } = frame;
+      const text = (frame.line.text || '').trim();
+      if (!text || frame.line.upcoming) return;
+      ensureStackLoaded(FONT_BARREL);
+      ensureStackLoaded(FONT_CONDENSED);
+      ensureStackLoaded(FONT_ROUNDED);
+
+      const inv = readBoolean(frame.config, 'invert', false);
+      const speedV = readNumber(frame.config, 'speed', 0.55);
+      const beatOn = readBoolean(frame.config, 'beat', true) && !frame.reduceMotion;
+      const beatPulse = beatOn ? clamp(frame.audio.beat * 0.8 + frame.audio.bass * 0.35, 0, 1) : 0;
+      const tAbs = frame.reduceMotion ? 0 : frame.time;
+      const elapsedLine = frame.reduceMotion ? 9 : Math.max(0, frame.time - frame.line.startMs / 1000);
+      const prevText = (frame.line.previousText || '').trim();
+      const historyTexts = (frame.line.history ?? []).map((row) => row.text);
+      const lyricsCues = [...historyTexts, text].map((lead) => ({ lead }));
+      const baseWords = historyTexts.reduce((sum, t) => sum + wordCount(t), 0);
+
+      const K: KineticCtx = {
+        time: tAbs * (0.45 + speedV * 0.85),
+        speed: speedV,
+        bulge: def.kind === 'hello' ? readNumber(frame.config, 'smear', 0.56) : readNumber(frame.config, 'bulge', 0.56),
+        rows: readNumber(frame.config, 'rows', 12),
+        tilt: readNumber(frame.config, 'tilt', 0),
+        invert: inv,
+        altRows: false,
+        bandGap: 0.082,
+        barrelWidth: 0.625,
+        barrelHeight: 0.96,
+        beatPulse,
+        mid: frame.audio.mid,
+        treble: frame.audio.treble,
+        phase: tAbs * speedV,
+        autoSync: true,
+        lyricsCues,
+        activeCueIdx: historyTexts.length,
+        helloPrevWord: prevText.toUpperCase(),
+        helloTrans: clamp(elapsedLine / 0.16, 0, 1),
+        boomPrevWord: prevText.toUpperCase(),
+        boomTrans: clamp(elapsedLine / 0.18, 0, 1),
+        boomPrevBaseWordIdx: Math.max(0, baseWords - wordCount(prevText)),
+        stippleRippleAge: elapsedLine,
+        stippleAge: elapsedLine,
+      };
+      const bgVocal = readString(frame.config, 'bgVocal', '');
+      const size = readNumber(frame.config, 'size', 1);
+
+      ctx.save();
+      ctx.fillStyle = def.kind === 'cub' ? (inv ? '#0a0a0c' : '#ffffff') : inv ? '#ffffff' : '#000000';
+      ctx.fillRect(0, 0, w, h);
+      ctx.translate(w * 0.5, h * 0.5);
+      ctx.scale(size, size);
+      ctx.translate(-w * 0.5, -h * 0.5);
+      switch (def.kind) {
+        case 'hello':
+          renderHelloEffect(ctx, K, 0, 0, w, h, text);
+          break;
+        case 'boom':
+          renderBoomEffect(ctx, K, 0, 0, w, h, text, bgVocal);
+          break;
+        case 'stipple':
+          renderStippleEffect(ctx, K, 0, 0, w, h, text);
+          break;
+        case 'cub':
+          renderCubEffect(ctx, K, 0, 0, w, h, text);
+          break;
+        case 'rollin':
+        default:
+          drawRollin(
+            ctx, w, h, K, text, bgVocal,
+            frame.line.previousLines ?? [],
+            frame.line.nextLines ?? [],
+            frame.line.progress ?? 0,
+          );
+          break;
+      }
+      ctx.restore();
     },
-    { key: 'bgVocal', label: 'BG vocal / ticker', type: 'text', default: '', group: 'Artwork' },
-    { key: 'speed', label: 'Scroll speed', type: 'slider', min: 0, max: 2.5, step: 0.05, default: 0.55, group: 'Motion' },
-    { key: 'bulge', label: 'Barrel bulge', type: 'slider', min: 0, max: 1, step: 0.01, default: 0.56, group: 'Motion' },
-    { key: 'rows', label: 'Barrel rows', type: 'slider', min: 6, max: 20, step: 1, default: 12, group: 'Motion' },
-    { key: 'tilt', label: 'Tilt', type: 'slider', min: -28, max: 28, step: 0.5, default: 0, group: 'Motion' },
-    { key: 'size', label: 'Size', type: 'slider', min: 0.55, max: 1.45, step: 0.01, default: 1, group: 'Type' },
-    { key: 'beat', label: 'Audio beat', type: 'switch', default: true, group: 'Motion' },
-    { key: 'invert', label: 'Invert', type: 'switch', default: false, group: 'Stage' },
-  ],
-  defaultConfig: {
-    effectId: 'rollin',
-    bgVocal: '',
-    speed: 0.55,
-    bulge: 0.56,
-    rows: 12,
-    tilt: 0,
-    size: 1,
-    beat: true,
-    invert: false,
-  },
-  draw(frame) {
-    const { ctx, width: w, height: h } = frame;
-    const text = (frame.line.text || '').trim();
-    if (!text || frame.line.upcoming) return;
-    ensureStackLoaded(FONT_BARREL);
-    ensureStackLoaded(FONT_CONDENSED);
-    ensureStackLoaded(FONT_ROUNDED);
+  };
+}
 
-    const effectId = readString(frame.config, 'effectId', 'rollin');
-    const inv = readBoolean(frame.config, 'invert', false);
-    const speedV = readNumber(frame.config, 'speed', 0.55);
-    const beatOn = readBoolean(frame.config, 'beat', true) && !frame.reduceMotion;
-    const beatPulse = beatOn ? clamp(frame.audio.beat * 0.8 + frame.audio.bass * 0.35, 0, 1) : 0;
-    const tAbs = frame.reduceMotion ? 0 : frame.time;
-    const elapsedLine = frame.reduceMotion ? 9 : Math.max(0, frame.time - frame.line.startMs / 1000);
-    const prevText = (frame.line.previousText || '').trim();
-    const historyTexts = (frame.line.history ?? []).map((row) => row.text);
-    const lyricsCues = [...historyTexts, text].map((lead) => ({ lead }));
-    const baseWords = historyTexts.reduce((sum, t) => sum + wordCount(t), 0);
-
-    const K: KineticCtx = {
-      time: tAbs * (0.45 + speedV * 0.85),
-      speed: speedV,
-      bulge: readNumber(frame.config, 'bulge', 0.56),
-      rows: readNumber(frame.config, 'rows', 12),
-      tilt: readNumber(frame.config, 'tilt', 0),
-      invert: inv,
-      altRows: false,
-      bandGap: 0.082,
-      barrelWidth: 0.625,
-      barrelHeight: 0.96,
-      beatPulse,
-      mid: frame.audio.mid,
-      treble: frame.audio.treble,
-      phase: tAbs * speedV,
-      autoSync: true,
-      lyricsCues,
-      activeCueIdx: historyTexts.length,
-      helloPrevWord: prevText.toUpperCase(),
-      helloTrans: clamp(elapsedLine / 0.16, 0, 1),
-      boomPrevWord: prevText.toUpperCase(),
-      boomTrans: clamp(elapsedLine / 0.18, 0, 1),
-      boomPrevBaseWordIdx: Math.max(0, baseWords - wordCount(prevText)),
-      stippleRippleAge: elapsedLine,
-      stippleAge: elapsedLine,
-    };
-    const bgVocal = readString(frame.config, 'bgVocal', '');
-    const size = readNumber(frame.config, 'size', 1);
-
-    ctx.save();
-    ctx.fillStyle = effectId === 'cub' ? (inv ? '#0a0a0c' : '#ffffff') : inv ? '#ffffff' : '#000000';
-    ctx.fillRect(0, 0, w, h);
-    ctx.translate(w * 0.5, h * 0.5);
-    ctx.scale(size, size);
-    ctx.translate(-w * 0.5, -h * 0.5);
-    switch (effectId) {
-      case 'hello':
-        renderHelloEffect(ctx, K, 0, 0, w, h, text);
-        break;
-      case 'boom':
-        renderBoomEffect(ctx, K, 0, 0, w, h, text, bgVocal);
-        break;
-      case 'stipple':
-        renderStippleEffect(ctx, K, 0, 0, w, h, text);
-        break;
-      case 'cub':
-        renderCubEffect(ctx, K, 0, 0, w, h, text);
-        break;
-      case 'rollin':
-      default:
-        drawRollin(
-          ctx, w, h, K, text, bgVocal,
-          frame.line.previousLines ?? [],
-          frame.line.nextLines ?? [],
-          frame.line.progress ?? 0,
-        );
-        break;
-    }
-    ctx.restore();
-  },
-};
+/** The five Kinetic studio engines as standalone lyric effects. */
+export const KINETIC_5_EFFECTS: LyricRenderer[] = KINETIC_KINDS.map(makeKineticEffect);

@@ -14,8 +14,8 @@
  * cumulus/cloud and grain work); every renderer is the original procedural
  * Canvas2D engine, driven by the project's audio instead of its demo beat.
  */
-import type { LyricRenderer } from '@/engine/contracts';
-import { readBoolean, readNumber, readString } from '@/engine/contracts';
+import type { ControlDefinition, LyricRenderer } from '@/engine/contracts';
+import { configFromControls, readBoolean, readNumber, readString } from '@/engine/contracts';
 import { ensureStackLoaded } from '@/features/typography/fonts';
 import { clampNum as clamp, surface } from './strokeEngine';
 
@@ -2055,21 +2055,24 @@ function parseLinesAndBg(rawText: string, rawBg: string): { lines: string[]; bg:
   return { lines: lines.length ? lines : ['LIVE'], bg };
 }
 
-export const SCULPT_13_EFFECT: LyricRenderer = {
-  kind: 'lyric',
-  id: 'sculpt-13',
-  name: 'Sculpt 13',
-  description:
-    'Thirteen material lyric artworks from the Sculpt studio: tilted plaster Relief, die-cut Paper flaps, Monolith standing walls, SDF Bevel prism, hot-pink Chalk, mirror Chrome with ruby glass ribbons, Y2K Pink chrome-gel, LED Matrix board, rose-glass Gloss over cumulus, the 3D Roll scroll, amber Tunnel shells, red-phosphor CRT and teal-tape VHS.',
-  category: 'Typography',
-  previewCycle: 6,
-  wordSync: true,
-  fontStack: '"Montserrat", "Inter", sans-serif',
-  controls: [
-    {
-      key: 'presetId', label: 'Material preset', type: 'select', default: 'relief', group: 'Artwork',
-      options: PRESETS.map((p) => ({ value: p.name.toLowerCase().replace(/\s+/g, '-'), label: `${p.code} · ${p.name}` })),
-    },
+const SCULPT_BLURBS: Record<number, string> = {
+  0: 'True continuous diagonal plaster plane: type sinks into carved cavities on the left and rises as embossed gypsum block on the right, under soft studio light.',
+  1: 'Die-cut white cardstock letters hinged out of deep dark recesses, with cavity shadows and a crisp lower rim.',
+  2: 'Razor-thin white hairline cap over dense slate-indigo standing walls and a long misty cast shadow.',
+  3: 'Sculpted white-on-white chamfered prism bevel with stepped-ridge normal shading and a floating drop shadow.',
+  4: 'Hot-pink dry pastel script sweeping across heavy indigo cotton paper, carved through with authentic chalk tooth.',
+  5: 'Mirror liquid-chrome script in SDF relief, wrapped by translucent ruby-red glass ribbons.',
+  6: 'Airbrushed baby-pink chrome-gel bubble type with orbital rings, glow stars and sparkles over film grain.',
+  7: 'Crisp circular LED transit board: amber dot-matrix lettering (scrolling when long) and a white BG-vocal row.',
+  8: 'Translucent rose-glass balloon lettering with trapped bubbles and hanging drips over backlit blush cumulus clouds.',
+  9: 'Matte-black and signal-orange lyric scroll unrolling in 3D from a rotating end-cap drum, fed by neighbouring lines.',
+  10: 'Concentric stepped amber glow-tunnel shells per glyph, from a bright cream outer rim down to the glowing core.',
+  11: 'Pillow-curved red/magenta phosphor CRT screen: dark condensed type, scanlines, a rolling refresh band and beat flicker.',
+  12: 'Analog teal tape static beneath mint-cyan phosphor bloom type with RGB chromatic bleed and tracking snow.',
+};
+
+function sculptControls(): ControlDefinition[] {
+  return [
     { key: 'bgVocal', label: 'BG vocal', type: 'text', default: '', group: 'Artwork' },
     { key: 'size', label: 'Size', type: 'slider', min: 0.55, max: 1.45, step: 0.01, default: 1, group: 'Type' },
     { key: 'react', label: 'Audio reaction', type: 'slider', min: 0, max: 1, step: 0.01, default: 0.85, group: 'Motion' },
@@ -2079,80 +2082,83 @@ export const SCULPT_13_EFFECT: LyricRenderer = {
     { key: 'layerShadow', label: 'Shadow / relief', type: 'switch', default: true, group: 'Layers' },
     { key: 'layerHero', label: 'Hero type', type: 'switch', default: true, group: 'Layers' },
     { key: 'layerFg', label: 'Foreground glaze', type: 'switch', default: true, group: 'Layers' },
-  ],
-  defaultConfig: {
-    presetId: 'relief',
-    bgVocal: '',
-    size: 1,
-    react: 0.85,
-    beat: true,
-    invert: false,
-    layerBase: true,
-    layerShadow: true,
-    layerHero: true,
-    layerFg: true,
-  },
-  draw(frame) {
-    const { ctx, width: w, height: h } = frame;
-    const text = (frame.line.text || '').trim();
-    if (!text || frame.line.upcoming) return;
+  ];
+}
 
-    const presetKey = readString(frame.config, 'presetId', 'relief');
-    const preset =
-      PRESETS.find((p) => p.name.toLowerCase().replace(/\s+/g, '-') === presetKey) ?? PRESETS[0]!;
-    ensureStackLoaded(preset.font);
+function makeSculptEffect(preset: SculptPreset): LyricRenderer {
+  const controls = sculptControls();
+  return {
+    kind: 'lyric',
+    id: `sculpt-${preset.name.toLowerCase().replace(/\s+/g, '-')}`,
+    name: `Sculpt ${preset.name}`,
+    description: SCULPT_BLURBS[preset.id] ?? '',
+    category: 'Typography',
+    previewCycle: 6,
+    wordSync: true,
+    fontStack: preset.font,
+    controls,
+    defaultConfig: configFromControls(controls),
+    draw(frame) {
+      const { ctx, width: w, height: h } = frame;
+      const text = (frame.line.text || '').trim();
+      if (!text || frame.line.upcoming) return;
+      ensureStackLoaded(preset.font);
 
-    CUR.layers = {
-      base: readBoolean(frame.config, 'layerBase', true),
-      shadow: readBoolean(frame.config, 'layerShadow', true),
-      hero: readBoolean(frame.config, 'layerHero', true),
-      fg: readBoolean(frame.config, 'layerFg', true),
-    };
-    CUR.lineStart = frame.line.startMs / 1000;
-    const cues: RollCue[] = [];
-    for (const t of [...(frame.line.previousLines ?? [])].reverse()) cues.push({ text: t });
-    cues.push({ text });
-    for (const t of frame.line.nextLines ?? []) cues.push({ text: t });
-    CUR.cues = cues;
+      CUR.layers = {
+        base: readBoolean(frame.config, 'layerBase', true),
+        shadow: readBoolean(frame.config, 'layerShadow', true),
+        hero: readBoolean(frame.config, 'layerHero', true),
+        fg: readBoolean(frame.config, 'layerFg', true),
+      };
+      CUR.lineStart = frame.line.startMs / 1000;
+      const cues: RollCue[] = [];
+      for (const t of [...(frame.line.previousLines ?? [])].reverse()) cues.push({ text: t });
+      cues.push({ text });
+      for (const t of frame.line.nextLines ?? []) cues.push({ text: t });
+      CUR.cues = cues;
 
-    const parsed = parseLinesAndBg(text, readString(frame.config, 'bgVocal', ''));
-    const bgVocal = parsed.bg || preset.defaultBg;
-    const inv = readBoolean(frame.config, 'invert', false);
-    const react = readNumber(frame.config, 'react', 0.85);
-    const beatOn = readBoolean(frame.config, 'beat', true) && !frame.reduceMotion;
-    const audio: SculptAudio = {
-      bass: frame.audio.bass * react,
-      mid: frame.audio.mid * react,
-      treble: frame.audio.treble * react,
-      beatPulse: beatOn ? clamp(frame.audio.beat * 0.8 + frame.audio.bass * 0.35, 0, 1) * react : 0,
-    };
-    const t = frame.reduceMotion ? 0 : frame.time;
-    const size = readNumber(frame.config, 'size', 1);
+      const parsed = parseLinesAndBg(text, readString(frame.config, 'bgVocal', ''));
+      const bgVocal = parsed.bg || preset.defaultBg;
+      const inv = readBoolean(frame.config, 'invert', false);
+      const react = readNumber(frame.config, 'react', 0.85);
+      const beatOn = readBoolean(frame.config, 'beat', true) && !frame.reduceMotion;
+      const audio: SculptAudio = {
+        bass: frame.audio.bass * react,
+        mid: frame.audio.mid * react,
+        treble: frame.audio.treble * react,
+        beatPulse: beatOn ? clamp(frame.audio.beat * 0.8 + frame.audio.bass * 0.35, 0, 1) * react : 0,
+      };
+      const t = frame.reduceMotion ? 0 : frame.time;
+      const size = readNumber(frame.config, 'size', 1);
 
-    ctx.save();
-    ctx.fillStyle = inv ? preset.bgInv : preset.bg;
-    ctx.fillRect(0, 0, w, h);
-    ctx.translate(w * 0.5, h * 0.5);
-    ctx.scale(size, size);
-    ctx.translate(-w * 0.5, -h * 0.5);
-    ctx.beginPath();
-    ctx.rect(0, 0, w, h);
-    ctx.clip();
-    switch (preset.id) {
-      case 0: renderRelief(ctx, w, h, t, audio, inv, parsed.lines, bgVocal, preset.font); break;
-      case 1: renderPaper(ctx, w, h, t, audio, inv, parsed.lines, bgVocal, preset.font); break;
-      case 2: renderMonolith(ctx, w, h, t, audio, inv, parsed.lines, bgVocal, preset.font); break;
-      case 3: renderBevel(ctx, w, h, t, audio, inv, parsed.lines, bgVocal, preset.font); break;
-      case 4: renderChalk(ctx, w, h, t, audio, inv, parsed.lines, bgVocal, preset.font); break;
-      case 5: renderChrome(ctx, w, h, t, audio, inv, parsed.lines, bgVocal, preset.font); break;
-      case 6: renderY2KPink(ctx, w, h, t, audio, inv, parsed.lines, bgVocal, preset.font); break;
-      case 7: renderMatrix(ctx, w, h, t, audio, inv, parsed.lines, bgVocal); break;
-      case 8: renderGloss(ctx, w, h, t, audio, inv, parsed.lines, bgVocal, preset.font); break;
-      case 9: renderRoll(ctx, w, h, t, audio, inv, parsed.lines, bgVocal, preset.font); break;
-      case 10: renderTunnel(ctx, w, h, t, audio, inv, parsed.lines, bgVocal, preset.font); break;
-      case 11: renderCRT(ctx, w, h, t, audio, inv, parsed.lines, bgVocal, preset.font); break;
-      case 12: renderVHS(ctx, w, h, t, audio, inv, parsed.lines, bgVocal, preset.font); break;
-    }
-    ctx.restore();
-  },
-};
+      ctx.save();
+      ctx.fillStyle = inv ? preset.bgInv : preset.bg;
+      ctx.fillRect(0, 0, w, h);
+      ctx.translate(w * 0.5, h * 0.5);
+      ctx.scale(size, size);
+      ctx.translate(-w * 0.5, -h * 0.5);
+      ctx.beginPath();
+      ctx.rect(0, 0, w, h);
+      ctx.clip();
+      switch (preset.id) {
+        case 0: renderRelief(ctx, w, h, t, audio, inv, parsed.lines, bgVocal, preset.font); break;
+        case 1: renderPaper(ctx, w, h, t, audio, inv, parsed.lines, bgVocal, preset.font); break;
+        case 2: renderMonolith(ctx, w, h, t, audio, inv, parsed.lines, bgVocal, preset.font); break;
+        case 3: renderBevel(ctx, w, h, t, audio, inv, parsed.lines, bgVocal, preset.font); break;
+        case 4: renderChalk(ctx, w, h, t, audio, inv, parsed.lines, bgVocal, preset.font); break;
+        case 5: renderChrome(ctx, w, h, t, audio, inv, parsed.lines, bgVocal, preset.font); break;
+        case 6: renderY2KPink(ctx, w, h, t, audio, inv, parsed.lines, bgVocal, preset.font); break;
+        case 7: renderMatrix(ctx, w, h, t, audio, inv, parsed.lines, bgVocal); break;
+        case 8: renderGloss(ctx, w, h, t, audio, inv, parsed.lines, bgVocal, preset.font); break;
+        case 9: renderRoll(ctx, w, h, t, audio, inv, parsed.lines, bgVocal, preset.font); break;
+        case 10: renderTunnel(ctx, w, h, t, audio, inv, parsed.lines, bgVocal, preset.font); break;
+        case 11: renderCRT(ctx, w, h, t, audio, inv, parsed.lines, bgVocal, preset.font); break;
+        case 12: renderVHS(ctx, w, h, t, audio, inv, parsed.lines, bgVocal, preset.font); break;
+      }
+      ctx.restore();
+    },
+  };
+}
+
+/** The thirteen Sculpt material artworks as standalone lyric effects. */
+export const SCULPT_EFFECTS: LyricRenderer[] = PRESETS.map(makeSculptEffect);
