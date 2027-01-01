@@ -47,7 +47,12 @@ export function ensureRenderersRegistered(): void {
   if (done) return;
   // Studio treatments converted from the supplied standalone studios lead the
   // library: Y2K emblems, Inkbleed print presets, Lyric FX scenes, Zohran posters.
-  for (const renderer of [...Y2K_EFFECTS, ...INKBLEED_STUDIO_EFFECTS, ...LYRIC_FX_EFFECTS, ...ZOHRAN_EFFECTS]) {
+  for (const renderer of [
+    ...Y2K_EFFECTS,
+    ...INKBLEED_STUDIO_EFFECTS,
+    ...LYRIC_FX_EFFECTS,
+    ...ZOHRAN_EFFECTS,
+  ]) {
     registerLyricEffect(renderer);
   }
   for (const renderer of [...IMPORTED_EFFECTS, ...GSAP_EFFECTS, ACID_GLOW_EFFECT, JELLY_EFFECT, INK_BLEED_EFFECT, POP_STACK_EFFECT, NEON_FLOW_EFFECT, ECHO_DASH_EFFECT, RANSOM_NOTE_EFFECT, ZOOM_BURST_EFFECT, RISO_SKATE_EFFECT]) {
