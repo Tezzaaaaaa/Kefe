@@ -12,6 +12,7 @@ import { ensureStackLoaded } from '@/features/typography/fonts';
 import { alignmentX, hashNoise, prepareLine } from '../shared';
 import { blur } from './acidGlow';
 import { insideDistance } from './jelly';
+import { radialPool } from '../premiumFinish';
 
 const STACK = '"Bebas Neue", "Anton", Impact, sans-serif';
 const EM = 240;
@@ -221,8 +222,7 @@ export const NEON_GLOW_EFFECT: LyricRenderer = {
     const flicker = reduceMotion ? 0 : readNumber(frame.config, 'flicker', 0.35);
     const backing = readString(frame.config, 'stage', 'brick');
     if (backing !== 'none') {
-      ctx.fillStyle = '#050303';
-      ctx.fillRect(0, 0, width, height);
+      radialPool(ctx, width, height, [[0, '#160a07'], [0.55, '#0a0505'], [1, '#050303']], 0.5, 0.42, 0.85);
       if (backing === 'brick' && typeof document !== 'undefined') ctx.drawImage(brickWall(width, height), 0, 0);
     }
 

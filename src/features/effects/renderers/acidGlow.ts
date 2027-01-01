@@ -12,6 +12,7 @@ import { readNumber, readString } from '@/engine/contracts';
 import { drawTrackedText, fontSpec } from '@/engine/text';
 import { nearestWeight } from '@/features/typography/fonts';
 import { alignmentX, easeOutCubic, hashNoise, prepareLine, type PreparedLine } from '../shared';
+import { radialPool } from '../premiumFinish';
 
 /** Ramp stops: [density, r, g, b, a]. Density rises toward the glyph core. */
 type Stop = [number, number, number, number, number];
@@ -195,8 +196,7 @@ export const ACID_GLOW_EFFECT: LyricRenderer = {
     const { ctx, width, height, audio, reduceMotion } = frame;
     const grain = readNumber(frame.config, 'grain', 0.5);
 
-    ctx.fillStyle = '#060607';
-    ctx.fillRect(0, 0, width, height);
+    radialPool(ctx, width, height, [[0, '#101216'], [0.55, '#060607'], [1, '#020203']], 0.5, 0.44, 0.85);
     // Over a visualiser the stage above is dropped; this veil is translucent so
     // it stays, and keeps a bright backdrop from swallowing the words.
     ctx.fillStyle = 'rgba(0,0,0,0.6)';

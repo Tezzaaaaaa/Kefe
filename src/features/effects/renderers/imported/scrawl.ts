@@ -298,6 +298,14 @@ export const SCRAWL_EFFECT: LyricRenderer = makeEffect({
     const detailing = readBoolean(scene.frame.config, 'detailing', true);
     const lastLine = lineBaseline(scene, scene.lines.length - 1);
     if (detailing) goldDust(ctx, width, height, clock, metal, 36);
+    // Soft cast shadow under the written line, like ink sitting on the page.
+    ctx.save();
+    ctx.globalAlpha *= 0.5;
+    ctx.shadowColor = 'rgba(0,0,0,0.35)';
+    ctx.shadowBlur = sizePx * 0.07;
+    ctx.shadowOffsetY = sizePx * 0.03;
+    ctx.drawImage(ink, 0, 0);
+    ctx.restore();
     if (leaf === 'ink') ctx.drawImage(ink, 0, 0);
     else {
       const box = { top: lineBaseline(scene, 0) - sizePx * 0.75, bottom: lastLine + sizePx * 0.35 };
