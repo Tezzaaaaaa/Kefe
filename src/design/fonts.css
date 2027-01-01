@@ -13,6 +13,60 @@
  * real font metrics, so swapping in the webfont does not move a single line.
  */
 
+/* 1980 Portable — typodermic */
+@font-face {
+  font-family: '1980 Portable';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/1980-portable/NineteenEightyPortable-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: '1980 Portable Fallback';
+  src: local('Arial'), local('Helvetica Neue'), local('Helvetica'), local('Liberation Sans'), local('DejaVu Sans');
+  size-adjust: 55.00%;
+  ascent-override: 174.18%;
+  descent-override: 44.00%;
+  line-gap-override: 0.00%;
+  font-weight: 400;
+}
+
+/* 256 Bytes — typodermic */
+@font-face {
+  font-family: '256 Bytes';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/256-bytes/TwoFiftySixBytes-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: '256 Bytes Fallback';
+  src: local('Arial'), local('Helvetica Neue'), local('Helvetica'), local('Liberation Sans'), local('DejaVu Sans');
+  size-adjust: 92.10%;
+  ascent-override: 105.10%;
+  descent-override: 25.19%;
+  line-gap-override: 0.00%;
+  font-weight: 400;
+}
+
+/* 6809 Chargen — typodermic */
+@font-face {
+  font-family: '6809 Chargen';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/6809-chargen/SixEightZeroNineChargen-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: '6809 Chargen Fallback';
+  src: local('Courier New'), local('Courier'), local('Liberation Mono'), local('DejaVu Sans Mono'), local('Menlo');
+  size-adjust: 85.30%;
+  ascent-override: 104.22%;
+  descent-override: 36.46%;
+  line-gap-override: 0.00%;
+  font-weight: 400;
+}
+
 /* Absans — google */
 @font-face {
   font-family: 'Absans';
@@ -28,6 +82,24 @@
   size-adjust: 103.70%;
   ascent-override: 99.32%;
   descent-override: 31.82%;
+  line-gap-override: 0.00%;
+  font-weight: 400;
+}
+
+/* Adriator — typodermic */
+@font-face {
+  font-family: 'Adriator';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/adriator/Adriator-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Adriator Fallback';
+  src: local('Arial'), local('Helvetica Neue'), local('Helvetica'), local('Liberation Sans'), local('DejaVu Sans');
+  size-adjust: 77.30%;
+  ascent-override: 119.40%;
+  descent-override: 35.83%;
   line-gap-override: 0.00%;
   font-weight: 400;
 }
@@ -57,6 +129,42 @@
   descent-override: 33.45%;
   line-gap-override: 0.00%;
   font-weight: 100 900;
+}
+
+/* Angerpoise Lampshade — typodermic */
+@font-face {
+  font-family: 'Angerpoise Lampshade';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/angerpoise-lampshade/AngerpoiseLampshade-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Angerpoise Lampshade Fallback';
+  src: local('Arial'), local('Helvetica Neue'), local('Helvetica'), local('Liberation Sans'), local('DejaVu Sans');
+  size-adjust: 97.50%;
+  ascent-override: 97.74%;
+  descent-override: 25.33%;
+  line-gap-override: 0.00%;
+  font-weight: 400;
+}
+
+/* Anklepants — typodermic */
+@font-face {
+  font-family: 'Anklepants';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/anklepants/Anklepants-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Anklepants Fallback';
+  src: local('Arial'), local('Helvetica Neue'), local('Helvetica'), local('Liberation Sans'), local('DejaVu Sans');
+  size-adjust: 70.70%;
+  ascent-override: 138.19%;
+  descent-override: 31.54%;
+  line-gap-override: 0.00%;
+  font-weight: 400;
 }
 
 /* Anton — google */
@@ -371,6 +479,31 @@
   descent-override: 31.10%;
   line-gap-override: 0.00%;
   font-weight: 100 900;
+}
+
+/* Blue Highway — typodermic */
+@font-face {
+  font-family: 'Blue Highway';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/blue-highway/BlueHighway-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Blue Highway';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/blue-highway/BlueHighway-Bold.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Blue Highway Fallback';
+  src: local('Arial'), local('Helvetica Neue'), local('Helvetica'), local('Liberation Sans'), local('DejaVu Sans');
+  size-adjust: 93.80%;
+  ascent-override: 102.35%;
+  descent-override: 25.59%;
+  line-gap-override: 0.00%;
+  font-weight: 400 700;
 }
 
 /* Bodoni Moda — google, variable */
@@ -1248,6 +1381,42 @@
   font-weight: 400;
 }
 
+/* Manbow Solid — typodermic */
+@font-face {
+  font-family: 'Manbow Solid';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/manbow-solid/ManbowSolid-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Manbow Solid Fallback';
+  src: local('Arial'), local('Helvetica Neue'), local('Helvetica'), local('Liberation Sans'), local('DejaVu Sans');
+  size-adjust: 70.50%;
+  ascent-override: 136.03%;
+  descent-override: 34.18%;
+  line-gap-override: 0.00%;
+  font-weight: 400;
+}
+
+/* Mango — typodermic */
+@font-face {
+  font-family: 'Mango';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/mango/Mango-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Mango Fallback';
+  src: local('Arial'), local('Helvetica Neue'), local('Helvetica'), local('Liberation Sans');
+  size-adjust: 117.10%;
+  ascent-override: 81.47%;
+  descent-override: 21.01%;
+  line-gap-override: 0.00%;
+  font-weight: 400;
+}
+
 /* Manrope — google, variable */
 @font-face {
   font-family: 'Manrope';
@@ -1329,6 +1498,31 @@
   font-weight: 400;
 }
 
+/* Mesmerize — typodermic */
+@font-face {
+  font-family: 'Mesmerize';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/mesmerize/Mesmerize-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Mesmerize';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/mesmerize/Mesmerize-Bold.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Mesmerize Fallback';
+  src: local('Arial'), local('Helvetica Neue'), local('Helvetica'), local('Liberation Sans'), local('DejaVu Sans');
+  size-adjust: 120.00%;
+  ascent-override: 82.67%;
+  descent-override: 17.33%;
+  line-gap-override: 0.00%;
+  font-weight: 400 700;
+}
+
 /* Messapia — google */
 @font-face {
   font-family: 'Messapia';
@@ -1356,6 +1550,24 @@
   font-weight: 400 700;
 }
 
+/* Metal Lord — typodermic */
+@font-face {
+  font-family: 'Metal Lord';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/metal-lord/MetalLord-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Metal Lord Fallback';
+  src: local('Arial'), local('Helvetica Neue'), local('Helvetica'), local('Liberation Sans'), local('DejaVu Sans');
+  size-adjust: 71.10%;
+  ascent-override: 130.80%;
+  descent-override: 37.97%;
+  line-gap-override: 0.00%;
+  font-weight: 400;
+}
+
 /* Michroma — google */
 @font-face {
   font-family: 'Michroma';
@@ -1371,6 +1583,24 @@
   size-adjust: 92.20%;
   ascent-override: 125.41%;
   descent-override: 28.81%;
+  line-gap-override: 0.00%;
+  font-weight: 400;
+}
+
+/* Minisystem — typodermic */
+@font-face {
+  font-family: 'Minisystem';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/minisystem/Minisystem-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Minisystem Fallback';
+  src: local('Courier New'), local('Courier'), local('Liberation Mono'), local('DejaVu Sans Mono'), local('Menlo');
+  size-adjust: 60.30%;
+  ascent-override: 174.79%;
+  descent-override: 24.21%;
   line-gap-override: 0.00%;
   font-weight: 400;
 }
@@ -1392,6 +1622,42 @@
   descent-override: 25.02%;
   line-gap-override: 0.00%;
   font-weight: 100 900;
+}
+
+/* Neuropol — typodermic */
+@font-face {
+  font-family: 'Neuropol';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/neuropol/Neuropol-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Neuropol Fallback';
+  src: local('Arial'), local('Helvetica Neue'), local('Helvetica'), local('Liberation Sans'), local('DejaVu Sans');
+  size-adjust: 91.10%;
+  ascent-override: 108.67%;
+  descent-override: 23.05%;
+  line-gap-override: 0.00%;
+  font-weight: 400;
+}
+
+/* NK57 Monospace — typodermic */
+@font-face {
+  font-family: 'NK57 Monospace';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/nk57-monospace/NK57Monospace-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'NK57 Monospace Fallback';
+  src: local('Courier New'), local('Courier'), local('Liberation Mono'), local('DejaVu Sans Mono'), local('Menlo');
+  size-adjust: 80.30%;
+  ascent-override: 122.17%;
+  descent-override: 27.27%;
+  line-gap-override: 0.00%;
+  font-weight: 400;
 }
 
 /* Norwester — google */

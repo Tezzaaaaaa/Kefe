@@ -38,6 +38,9 @@ const SYSTEM_FAMILIES = new Set(
 const familiesOf = (stack: string | undefined) =>
   [...(stack ?? '').matchAll(/"([^"]+)"/g)].map((match) => match[1]!);
 
+/** The families bound to the UI tokens in `src/design/tokens.css`. */
+const CORE_SLUGS = new Set(['inter', 'jetbrains-mono', 'instrument-serif']);
+
 const root = process.cwd();
 const read = (path: string) => readFileSync(resolve(root, path), 'utf8');
 const css = read('src/design/fonts.css');
@@ -81,6 +84,47 @@ describe('font sources', () => {
     expect(google).toBeGreaterThan(foundries.length / 2);
     expect(foundries).toContain('velvetyne');
     expect(foundries).toContain('league-of-movable-type');
+    expect(foundries).toContain('typodermic');
+  });
+
+  it('takes Typodermic\'s CC0 public-domain faces from the official package', () => {
+    const typodermic = allFaces().filter((face) => face.foundry === 'typodermic');
+    expect(typodermic.map((face) => face.family)).toEqual(
+      expect.arrayContaining([
+        'Blue Highway',
+        'Anklepants',
+        'Mesmerize',
+        '1980 Portable',
+        '256 Bytes',
+        'Adriator',
+        'Angerpoise Lampshade',
+        'Manbow Solid',
+        'Mango',
+        'Metal Lord',
+        'Minisystem',
+        'Neuropol',
+        '6809 Chargen',
+        'NK57 Monospace',
+      ]),
+    );
+    for (const face of typodermic) {
+      // CC0 1.0: no rights reserved, so nothing is owed for commercial use.
+      expect(face.license.spdx, face.family).toBe('CC0-1.0');
+      expect(face.license.url).toBe('https://typodermicfonts.com/public-domain/');
+      const text = readFileSync(resolve(root, face.license.file), 'utf8');
+      expect(text, `${face.family} dedication`).toMatch(/CC0 1\.0 Universal/);
+      expect(text, `${face.family} waiver`).toMatch(/waived all copyright/);
+      expect(text, `${face.family} attribution`).toMatch(/No attribution is required/);
+    }
+    // All fourteen are selectable, all are static single-subset cuts, all have
+    // real metrics for the fallback face, and none is a first-paint core family.
+    for (const face of typodermic) {
+      expect(face.picker, face.family).toBe(true);
+      expect(face.subsets, face.family).toEqual(['latin']);
+      expect(face.variable, face.family).toBe(false);
+      expect(face.metric, `${face.family} metrics`).not.toBeNull();
+      expect(CORE_SLUGS.has(face.slug), `${face.family} is not core`).toBe(false);
+    }
   });
 });
 

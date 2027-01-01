@@ -4,6 +4,84 @@
 import type { VendoredFontFace } from './fontFaceTypes';
 
 export const FONT_FACE_DATA: Record<string, VendoredFontFace> = {
+  "1980-portable": {
+    "slug": "1980-portable",
+    "family": "1980 Portable",
+    "generic": "sans-serif",
+    "foundry": "typodermic",
+    "subsets": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "picker": true,
+    "license": {
+      "spdx": "CC0-1.0",
+      "holder": "Raymond Larabie (Typodermic Fonts) — CC0 1.0 public-domain dedication",
+      "url": "https://typodermicfonts.com/public-domain/",
+      "file": "src/assets/fonts/1980-portable/LICENSE.txt"
+    },
+    "source": null,
+    "metric": {
+      "sizeAdjust": 0.55,
+      "ascent": 1.7418181818181817,
+      "descent": 0.43999999999999995
+    }
+  },
+  "256-bytes": {
+    "slug": "256-bytes",
+    "family": "256 Bytes",
+    "generic": "sans-serif",
+    "foundry": "typodermic",
+    "subsets": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "picker": true,
+    "license": {
+      "spdx": "CC0-1.0",
+      "holder": "Raymond Larabie (Typodermic Fonts) — CC0 1.0 public-domain dedication",
+      "url": "https://typodermicfonts.com/public-domain/",
+      "file": "src/assets/fonts/256-bytes/LICENSE.txt"
+    },
+    "source": null,
+    "metric": {
+      "sizeAdjust": 0.921,
+      "ascent": 1.0510314875135722,
+      "descent": 0.251900108577633
+    }
+  },
+  "6809-chargen": {
+    "slug": "6809-chargen",
+    "family": "6809 Chargen",
+    "generic": "monospace",
+    "foundry": "typodermic",
+    "subsets": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "picker": true,
+    "license": {
+      "spdx": "CC0-1.0",
+      "holder": "Raymond Larabie (Typodermic Fonts) — CC0 1.0 public-domain dedication",
+      "url": "https://typodermicfonts.com/public-domain/",
+      "file": "src/assets/fonts/6809-chargen/LICENSE.txt"
+    },
+    "source": null,
+    "metric": {
+      "sizeAdjust": 0.853,
+      "ascent": 1.0422039859320047,
+      "descent": 0.3645955451348183
+    }
+  },
   "absans": {
     "slug": "absans",
     "family": "Absans",
@@ -31,6 +109,32 @@ export const FONT_FACE_DATA: Record<string, VendoredFontFace> = {
       "sizeAdjust": 1.037,
       "ascent": 0.9932497589199615,
       "descent": 0.31822565091610416
+    }
+  },
+  "adriator": {
+    "slug": "adriator",
+    "family": "Adriator",
+    "generic": "sans-serif",
+    "foundry": "typodermic",
+    "subsets": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "picker": true,
+    "license": {
+      "spdx": "CC0-1.0",
+      "holder": "Raymond Larabie (Typodermic Fonts) — CC0 1.0 public-domain dedication",
+      "url": "https://typodermicfonts.com/public-domain/",
+      "file": "src/assets/fonts/adriator/LICENSE.txt"
+    },
+    "source": null,
+    "metric": {
+      "sizeAdjust": 0.773,
+      "ascent": 1.1940491591203104,
+      "descent": 0.35834411384217335
     }
   },
   "aleo": {
@@ -69,6 +173,58 @@ export const FONT_FACE_DATA: Record<string, VendoredFontFace> = {
       "sizeAdjust": 0.882,
       "ascent": 1.026077097505669,
       "descent": 0.3344671201814059
+    }
+  },
+  "angerpoise-lampshade": {
+    "slug": "angerpoise-lampshade",
+    "family": "Angerpoise Lampshade",
+    "generic": "sans-serif",
+    "foundry": "typodermic",
+    "subsets": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "picker": true,
+    "license": {
+      "spdx": "CC0-1.0",
+      "holder": "Raymond Larabie (Typodermic Fonts) — CC0 1.0 public-domain dedication",
+      "url": "https://typodermicfonts.com/public-domain/",
+      "file": "src/assets/fonts/angerpoise-lampshade/LICENSE.txt"
+    },
+    "source": null,
+    "metric": {
+      "sizeAdjust": 0.975,
+      "ascent": 0.9774358974358974,
+      "descent": 0.25333333333333335
+    }
+  },
+  "anklepants": {
+    "slug": "anklepants",
+    "family": "Anklepants",
+    "generic": "sans-serif",
+    "foundry": "typodermic",
+    "subsets": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "picker": true,
+    "license": {
+      "spdx": "CC0-1.0",
+      "holder": "Raymond Larabie (Typodermic Fonts) — CC0 1.0 public-domain dedication",
+      "url": "https://typodermicfonts.com/public-domain/",
+      "file": "src/assets/fonts/anklepants/LICENSE.txt"
+    },
+    "source": null,
+    "metric": {
+      "sizeAdjust": 0.707,
+      "ascent": 1.381895332390382,
+      "descent": 0.31541725601131543
     }
   },
   "anton": {
@@ -503,6 +659,33 @@ export const FONT_FACE_DATA: Record<string, VendoredFontFace> = {
       "sizeAdjust": 0.852,
       "ascent": 1.097417840375587,
       "descent": 0.3110328638497653
+    }
+  },
+  "blue-highway": {
+    "slug": "blue-highway",
+    "family": "Blue Highway",
+    "generic": "sans-serif",
+    "foundry": "typodermic",
+    "subsets": [
+      "latin"
+    ],
+    "weights": [
+      400,
+      700
+    ],
+    "variable": false,
+    "picker": true,
+    "license": {
+      "spdx": "CC0-1.0",
+      "holder": "Raymond Larabie (Typodermic Fonts) — CC0 1.0 public-domain dedication",
+      "url": "https://typodermicfonts.com/public-domain/",
+      "file": "src/assets/fonts/blue-highway/LICENSE.txt"
+    },
+    "source": null,
+    "metric": {
+      "sizeAdjust": 0.938,
+      "ascent": 1.023454157782516,
+      "descent": 0.255863539445629
     }
   },
   "bodoni-moda": {
@@ -1705,6 +1888,58 @@ export const FONT_FACE_DATA: Record<string, VendoredFontFace> = {
       "descent": 0.3963618157543391
     }
   },
+  "manbow-solid": {
+    "slug": "manbow-solid",
+    "family": "Manbow Solid",
+    "generic": "sans-serif",
+    "foundry": "typodermic",
+    "subsets": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "picker": true,
+    "license": {
+      "spdx": "CC0-1.0",
+      "holder": "Raymond Larabie (Typodermic Fonts) — CC0 1.0 public-domain dedication",
+      "url": "https://typodermicfonts.com/public-domain/",
+      "file": "src/assets/fonts/manbow-solid/LICENSE.txt"
+    },
+    "source": null,
+    "metric": {
+      "sizeAdjust": 0.705,
+      "ascent": 1.3602836879432625,
+      "descent": 0.34184397163120567
+    }
+  },
+  "mango": {
+    "slug": "mango",
+    "family": "Mango",
+    "generic": "cursive",
+    "foundry": "typodermic",
+    "subsets": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "picker": true,
+    "license": {
+      "spdx": "CC0-1.0",
+      "holder": "Raymond Larabie (Typodermic Fonts) — CC0 1.0 public-domain dedication",
+      "url": "https://typodermicfonts.com/public-domain/",
+      "file": "src/assets/fonts/mango/LICENSE.txt"
+    },
+    "source": null,
+    "metric": {
+      "sizeAdjust": 1.171,
+      "ascent": 0.8146883005977796,
+      "descent": 0.21007685738684884
+    }
+  },
   "manrope": {
     "slug": "manrope",
     "family": "Manrope",
@@ -1801,6 +2036,33 @@ export const FONT_FACE_DATA: Record<string, VendoredFontFace> = {
       "descent": 0.26618705035971224
     }
   },
+  "mesmerize": {
+    "slug": "mesmerize",
+    "family": "Mesmerize",
+    "generic": "sans-serif",
+    "foundry": "typodermic",
+    "subsets": [
+      "latin"
+    ],
+    "weights": [
+      400,
+      700
+    ],
+    "variable": false,
+    "picker": true,
+    "license": {
+      "spdx": "CC0-1.0",
+      "holder": "Raymond Larabie (Typodermic Fonts) — CC0 1.0 public-domain dedication",
+      "url": "https://typodermicfonts.com/public-domain/",
+      "file": "src/assets/fonts/mesmerize/LICENSE.txt"
+    },
+    "source": null,
+    "metric": {
+      "sizeAdjust": 1.2,
+      "ascent": 0.8266666666666667,
+      "descent": 0.17333333333333334
+    }
+  },
   "messapia": {
     "slug": "messapia",
     "family": "Messapia",
@@ -1831,6 +2093,32 @@ export const FONT_FACE_DATA: Record<string, VendoredFontFace> = {
       "descent": 0.3240223463687151
     }
   },
+  "metal-lord": {
+    "slug": "metal-lord",
+    "family": "Metal Lord",
+    "generic": "sans-serif",
+    "foundry": "typodermic",
+    "subsets": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "picker": true,
+    "license": {
+      "spdx": "CC0-1.0",
+      "holder": "Raymond Larabie (Typodermic Fonts) — CC0 1.0 public-domain dedication",
+      "url": "https://typodermicfonts.com/public-domain/",
+      "file": "src/assets/fonts/metal-lord/LICENSE.txt"
+    },
+    "source": null,
+    "metric": {
+      "sizeAdjust": 0.711,
+      "ascent": 1.308016877637131,
+      "descent": 0.379746835443038
+    }
+  },
   "michroma": {
     "slug": "michroma",
     "family": "Michroma",
@@ -1858,6 +2146,32 @@ export const FONT_FACE_DATA: Record<string, VendoredFontFace> = {
       "sizeAdjust": 0.922,
       "ascent": 1.2540672451193058,
       "descent": 0.28809652928416485
+    }
+  },
+  "minisystem": {
+    "slug": "minisystem",
+    "family": "Minisystem",
+    "generic": "monospace",
+    "foundry": "typodermic",
+    "subsets": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "picker": true,
+    "license": {
+      "spdx": "CC0-1.0",
+      "holder": "Raymond Larabie (Typodermic Fonts) — CC0 1.0 public-domain dedication",
+      "url": "https://typodermicfonts.com/public-domain/",
+      "file": "src/assets/fonts/minisystem/LICENSE.txt"
+    },
+    "source": null,
+    "metric": {
+      "sizeAdjust": 0.603,
+      "ascent": 1.747927031509121,
+      "descent": 0.24212271973466
     }
   },
   "montserrat": {
@@ -1895,6 +2209,58 @@ export const FONT_FACE_DATA: Record<string, VendoredFontFace> = {
       "sizeAdjust": 1.003,
       "ascent": 0.9651046859421736,
       "descent": 0.2502492522432702
+    }
+  },
+  "neuropol": {
+    "slug": "neuropol",
+    "family": "Neuropol",
+    "generic": "sans-serif",
+    "foundry": "typodermic",
+    "subsets": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "picker": true,
+    "license": {
+      "spdx": "CC0-1.0",
+      "holder": "Raymond Larabie (Typodermic Fonts) — CC0 1.0 public-domain dedication",
+      "url": "https://typodermicfonts.com/public-domain/",
+      "file": "src/assets/fonts/neuropol/LICENSE.txt"
+    },
+    "source": null,
+    "metric": {
+      "sizeAdjust": 0.911,
+      "ascent": 1.0867178924259056,
+      "descent": 0.23051591657519208
+    }
+  },
+  "nk57-monospace": {
+    "slug": "nk57-monospace",
+    "family": "NK57 Monospace",
+    "generic": "monospace",
+    "foundry": "typodermic",
+    "subsets": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "picker": true,
+    "license": {
+      "spdx": "CC0-1.0",
+      "holder": "Raymond Larabie (Typodermic Fonts) — CC0 1.0 public-domain dedication",
+      "url": "https://typodermicfonts.com/public-domain/",
+      "file": "src/assets/fonts/nk57-monospace/LICENSE.txt"
+    },
+    "source": null,
+    "metric": {
+      "sizeAdjust": 0.803,
+      "ascent": 1.2216687422166874,
+      "descent": 0.2727272727272727
     }
   },
   "norwester": {

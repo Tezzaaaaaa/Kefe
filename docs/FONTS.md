@@ -28,21 +28,29 @@ and nothing to 404 when the network is slow or offline.
 - **Google Fonts** — the default source for every family below unless stated otherwise.
 - **Velvetyne Type Foundry** — <https://velvetyne.fr/>.
 - **The League of Moveable Type** — <https://www.theleagueofmoveabletype.com/>.
+- **Typodermic Fonts** — <https://typodermicfonts.com/public-domain/>, Raymond Larabie's
+  CC0 1.0 public-domain releases, vendored with `npm run fonts:vendor:typodermic`.
 
-Files are vendored from the official Fontsource builds of those catalogues, so each
-family keeps its upstream licence text next to its `.woff2` files in
-`src/assets/fonts/<slug>/LICENSE.txt`.
+Files are vendored from the official Fontsource builds of those catalogues (and from the
+official Typodermic public-domain package), so each family keeps its upstream licence
+text next to its `.woff2` files in `src/assets/fonts/<slug>/LICENSE.txt`.
 
-Only SIL Open Font License 1.1 and Apache-2.0 families ship. Nothing here is a
+Only SIL Open Font License 1.1, Apache-2.0 and CC0 1.0 families ship. Nothing here is a
 personal-use, demo or trial cut, and the retired Fontshare families (closed-source ITF
 Free Font License) were replaced by the licence-clean faces listed in the table below.
 
-## Bundled families (101 families, 145 files)
+## Bundled families (115 families, 161 files)
 
 | Family | Foundry | Licence | Weights | Subsets | Loading | Source package |
 | --- | --- | --- | --- | --- | --- | --- |
+| 1980 Portable | Typodermic Fonts (CC0) | CC0-1.0 | 400 | latin | lazy (on view/select) | official CC0 package |
+| 256 Bytes | Typodermic Fonts (CC0) | CC0-1.0 | 400 | latin | lazy (on view/select) | official CC0 package |
+| 6809 Chargen | Typodermic Fonts (CC0) | CC0-1.0 | 400 | latin | lazy (on view/select) | official CC0 package |
 | Absans | Google Fonts | OFL-1.1 | 400 | latin | lazy (on view/select) | `@fontsource/absans@6.0.0` |
+| Adriator | Typodermic Fonts (CC0) | CC0-1.0 | 400 | latin | lazy (on view/select) | official CC0 package |
 | Aleo | Google Fonts | OFL-1.1 | 100 900 | latin, latin-ext | lazy (on view/select) | `@fontsource-variable/aleo@6.0.2` |
+| Angerpoise Lampshade | Typodermic Fonts (CC0) | CC0-1.0 | 400 | latin | lazy (on view/select) | official CC0 package |
+| Anklepants | Typodermic Fonts (CC0) | CC0-1.0 | 400 | latin | lazy (on view/select) | official CC0 package |
 | Anton | Google Fonts | OFL-1.1 | 400 | latin, latin-ext | lazy (on view/select) | `@fontsource/anton@6.0.3` |
 | Apfel Grotezk | Google Fonts | OFL-1.1 | 400, 700 | latin | lazy (on view/select) | `@fontsource/apfel-grotezk@6.0.1` |
 | Archivo Black | Google Fonts | OFL-1.1 | 400 | latin | lazy (on view/select) | `@fontsource/archivo-black@6.0.1` |
@@ -57,6 +65,7 @@ Free Font License) were replaced by the licence-clean faces listed in the table 
 | Berkshire Swash | Google Fonts | OFL-1.1 | 400 | latin | lazy (on view/select) | `@fontsource/berkshire-swash@6.0.0` |
 | Big Shoulders Display | Google Fonts | OFL-1.1 | 100 900 | latin | lazy (on view/select) | `@fontsource-variable/big-shoulders-display@6.0.2` |
 | Bitter | Google Fonts | OFL-1.1 | 100 900 | latin, latin-ext | lazy (on view/select) | `@fontsource-variable/bitter@6.0.3` |
+| Blue Highway | Typodermic Fonts (CC0) | CC0-1.0 | 400, 700 | latin | lazy (on view/select) | official CC0 package |
 | Bodoni Moda | Google Fonts | OFL-1.1 | 400 900 | latin | lazy (on view/select) | `@fontsource-variable/bodoni-moda@6.0.2` |
 | Bricolage Grotesque | Google Fonts | OFL-1.1 | 200 800 | latin, latin-ext | lazy (on view/select) | `@fontsource-variable/bricolage-grotesque@6.0.3` |
 | Bungee | Google Fonts | OFL-1.1 | 400 | latin | lazy (on view/select) | `@fontsource/bungee@6.0.3` |
@@ -95,12 +104,19 @@ Free Font License) were replaced by the licence-clean faces listed in the table 
 | Lobster | Google Fonts | OFL-1.1 | 400 | latin | lazy (on view/select) | `@fontsource/lobster@6.0.3` |
 | Lobster Two | Google Fonts | OFL-1.1 | 400, 700 | latin | lazy (on view/select) | `@fontsource/lobster-two@6.0.0` |
 | Luckiest Guy | Google Fonts | Apache-2.0 | 400 | latin | lazy (on view/select) | `@fontsource/luckiest-guy@6.0.0` |
+| Manbow Solid | Typodermic Fonts (CC0) | CC0-1.0 | 400 | latin | lazy (on view/select) | official CC0 package |
+| Mango | Typodermic Fonts (CC0) | CC0-1.0 | 400 | latin | lazy (on view/select) | official CC0 package |
 | Manrope | Google Fonts | OFL-1.1 | 200 800 | latin, latin-ext | lazy (on view/select) | `@fontsource-variable/manrope@6.0.1` |
 | Mattone | Google Fonts | OFL-1.1 | 400, 700, 900 | latin | lazy (on view/select) | `@fontsource/mattone@6.0.0` |
 | Meow Script | Google Fonts | OFL-1.1 | 400 | latin | lazy (on view/select) | `@fontsource/meow-script@6.0.3` |
+| Mesmerize | Typodermic Fonts (CC0) | CC0-1.0 | 400, 700 | latin | lazy (on view/select) | official CC0 package |
 | Messapia | Google Fonts | OFL-1.1 | 400, 700 | latin | lazy (on view/select) | `@fontsource/messapia@6.0.0` |
+| Metal Lord | Typodermic Fonts (CC0) | CC0-1.0 | 400 | latin | lazy (on view/select) | official CC0 package |
 | Michroma | Google Fonts | OFL-1.1 | 400 | latin | lazy (on view/select) | `@fontsource/michroma@6.0.2` |
+| Minisystem | Typodermic Fonts (CC0) | CC0-1.0 | 400 | latin | lazy (on view/select) | official CC0 package |
 | Montserrat | Google Fonts | OFL-1.1 | 100 900 | latin | lazy (on view/select) | `@fontsource-variable/montserrat@6.0.2` |
+| Neuropol | Typodermic Fonts (CC0) | CC0-1.0 | 400 | latin | lazy (on view/select) | official CC0 package |
+| NK57 Monospace | Typodermic Fonts (CC0) | CC0-1.0 | 400 | latin | lazy (on view/select) | official CC0 package |
 | Norwester | Google Fonts | OFL-1.1 | 400 | latin | lazy (on view/select) | `@fontsource/norwester@6.0.0` |
 | Nunito | Google Fonts | OFL-1.1 | 200 1000 | latin | lazy (on view/select) | `@fontsource-variable/nunito@6.0.2` |
 | Oranienbaum | Google Fonts | OFL-1.1 | 400 | latin, latin-ext | lazy (on view/select) | `@fontsource/oranienbaum@6.0.0` |
@@ -162,5 +178,7 @@ tool) were retired. Each picker id still resolves, so saved projects keep workin
 - SIL OFL 1.1 families may be embedded, modified and redistributed with the licence text;
   the bundled `.woff2` files are unmodified upstream builds and keep their copyright lines.
 - Apache-2.0 families (for example Redressed) ship under the Apache License, Version 2.0.
+- CC0-1.0 families are Raymond Larabie's Typodermic public-domain releases: no rights
+  reserved, no attribution required, commercial use and redistribution unrestricted.
 - Kefe's MIT licence covers the app code, not the fonts. Each family keeps its own terms.
 

@@ -8,15 +8,20 @@ added on top of it for faces Google does not carry:
 - **Google Fonts** — <https://fonts.google.com/> (default)
 - **Velvetyne Type Foundry** — <https://velvetyne.fr/>
 - **The League of Moveable Type** — <https://www.theleagueofmoveabletype.com/>
+- **Typodermic Fonts** — <https://typodermicfonts.com/public-domain/> (CC0 1.0)
 
 Faces designed by Collletttivo (<https://collletttivo.it/>) and Open Foundry
 (<https://open-foundry.com/>) are already in the catalogue through their Google Fonts / Fontsource
 builds, so they need no separate pipeline.
 
-Only **SIL Open Font License 1.1** and **Apache-2.0** families are accepted. A face that is
-personal-use only, a demo cut, a trial, or "free but closed source" is rejected — that is why the
-Fontshare families (ITF Free Font License) are no longer shipped; see
+Only **SIL Open Font License 1.1**, **Apache-2.0** and **CC0 1.0** families are accepted. A face
+that is personal-use only, a demo cut, a trial, or "free but closed source" is rejected — that is
+why the Fontshare families (ITF Free Font License) are no longer shipped; see
 [`FONTS.md`](./FONTS.md) for the replacements and their licences.
+
+Typodermic's 311 public-domain faces are CC0 1.0: Raymond Larabie waived copyright, so nothing is
+reserved and no attribution is required. They are the most permissive option in the catalogue and
+they cover the retro, techno, pixel and dot-matrix corners that Google Fonts barely serves.
 
 ### How a typeface is added
 

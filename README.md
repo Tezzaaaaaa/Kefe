@@ -31,14 +31,15 @@ Open the local URL printed by Vite (normally [http://localhost:5173](http://loca
 Every typeface is self-hosted as a `.woff2` in `src/assets/fonts/` and declared once in the
 generated `src/design/fonts.css` — no Google Fonts or Fontshare `<link>`, so there is no
 third-party request, CORS surface or 404. Google Fonts is the default source, with Velvetyne Type
-Foundry and The League of Moveable Type added on top; only SIL OFL 1.1 and Apache-2.0 families
-ship. Fonts are downloaded on demand (three core faces at first paint, everything else when a
+Foundry, The League of Moveable Type and Typodermic's CC0 public-domain collection added on top;
+only SIL OFL 1.1, Apache-2.0 and CC0 1.0 families ship. Fonts are downloaded on demand (three core faces at first paint, everything else when a
 treatment preview scrolls into view or you pick it), and every family carries a metric-matched
 fallback so a swap never moves a line.
 
 ```bash
 npm run fonts:sync    # vendor fonts + regenerate CSS, data and docs (after editing scripts/font-sources.json)
 npm run fonts:audit   # fail on a non-commercial licence, missing file, duplicate face or external host
+npm run fonts:vendor:typodermic   # refresh the CC0 public-domain faces from the official package
 ```
 
 See [`docs/TYPOGRAPHY.md`](docs/TYPOGRAPHY.md) for the source policy and

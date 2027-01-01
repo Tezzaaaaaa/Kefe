@@ -438,6 +438,7 @@ const FOUNDRY_DOCS = {
   google: { label: 'Google Fonts', url: 'https://fonts.google.com/' },
   velvetyne: { label: 'Velvetyne Type Foundry', url: 'https://velvetyne.fr/' },
   'league-of-movable-type': { label: 'The League of Moveable Type', url: 'https://www.theleagueofmoveabletype.com/' },
+  typodermic: { label: 'Typodermic Fonts (CC0)', url: 'https://typodermicfonts.com/public-domain/' },
   bundled: { label: 'Bundled with Kefe', url: 'https://github.com/Tezzaaaaaa/Kefe' },
 };
 
@@ -481,12 +482,14 @@ async function writeDocs(rendered, target) {
     '- **Google Fonts** — the default source for every family below unless stated otherwise.',
     '- **Velvetyne Type Foundry** — <https://velvetyne.fr/>.',
     '- **The League of Moveable Type** — <https://www.theleagueofmoveabletype.com/>.',
+    '- **Typodermic Fonts** — <https://typodermicfonts.com/public-domain/>, Raymond Larabie\'s',
+    '  CC0 1.0 public-domain releases, vendored with `npm run fonts:vendor:typodermic`.',
     '',
-    'Files are vendored from the official Fontsource builds of those catalogues, so each',
-    'family keeps its upstream licence text next to its `.woff2` files in',
-    '`src/assets/fonts/<slug>/LICENSE.txt`.',
+    'Files are vendored from the official Fontsource builds of those catalogues (and from the',
+    'official Typodermic public-domain package), so each family keeps its upstream licence',
+    'text next to its `.woff2` files in `src/assets/fonts/<slug>/LICENSE.txt`.',
     '',
-    'Only SIL Open Font License 1.1 and Apache-2.0 families ship. Nothing here is a',
+    'Only SIL Open Font License 1.1, Apache-2.0 and CC0 1.0 families ship. Nothing here is a',
     'personal-use, demo or trial cut, and the retired Fontshare families (closed-source ITF',
     'Free Font License) were replaced by the licence-clean faces listed in the table below.',
     '',
@@ -498,7 +501,11 @@ async function writeDocs(rendered, target) {
 
   for (const { entry, files, license, source } of rows) {
     const foundry = FOUNDRY_DOCS[entry.foundry] ?? FOUNDRY_DOCS.google;
-    const origin = source ? `\`${source.package}@${source.version}\`` : 'committed file';
+    const origin = source
+      ? `\`${source.package}@${source.version}\``
+      : entry.foundry === 'typodermic'
+        ? 'official CC0 package'
+        : 'committed file';
     const subsets = [...new Set(files.map((file) => file.subset))].join(', ');
     const load = CORE_SLUGS.has(entry.slug) ? 'core (immediate)' : 'lazy (on view/select)';
     lines.push(`| ${entry.family} | ${foundry.label} | ${license.spdx} | ${weightLabel(files)} | ${subsets} | ${load} | ${origin} |`);
@@ -525,6 +532,8 @@ async function writeDocs(rendered, target) {
     '- SIL OFL 1.1 families may be embedded, modified and redistributed with the licence text;',
     '  the bundled `.woff2` files are unmodified upstream builds and keep their copyright lines.',
     '- Apache-2.0 families (for example Redressed) ship under the Apache License, Version 2.0.',
+    '- CC0-1.0 families are Raymond Larabie\'s Typodermic public-domain releases: no rights',
+    '  reserved, no attribution required, commercial use and redistribution unrestricted.',
     '- Kefe\'s MIT licence covers the app code, not the fonts. Each family keeps its own terms.',
     '',
   );

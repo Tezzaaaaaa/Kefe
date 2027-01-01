@@ -9,17 +9,30 @@ All typefaces are **self-hosted**: the `.woff2`/`.otf`/`.ttf` files ship in `src
 with their upstream licence text beside them, and `src/design/fonts.css` declares each face once.
 No font is requested from a third-party CDN at runtime.
 
-Only SIL Open Font License 1.1 and Apache-2.0 families are bundled — no personal-use, demo or
-trial cuts. The default source is **Google Fonts** (`https://fonts.google.com/`), files vendored
+Only SIL Open Font License 1.1, Apache-2.0 and CC0 1.0 families are bundled — no personal-use,
+demo or trial cuts. The default source is **Google Fonts** (`https://fonts.google.com/`), files vendored
 from the official Fontsource builds of that catalogue; **Velvetyne Type Foundry**
 (`https://velvetyne.fr/`) and **The League of Moveable Type**
-(`https://www.theleagueofmoveabletype.com/`) contribute their own designs on top of it.
+(`https://www.theleagueofmoveabletype.com/`) contribute their own designs on top of it, as does
+**Typodermic Fonts** (`https://typodermicfonts.com/public-domain/`).
 
 The full family-by-family table — foundry, licence, weights, subsets and how each face is loaded —
 is generated into [`docs/FONTS.md`](docs/FONTS.md) by `npm run fonts:sync` and verified by
 `npm run fonts:audit`.
 
-Two families are committed as their own files rather than through Fontsource:
+### Typodermic public-domain faces (CC0 1.0)
+
+Fourteen Typodermic families ship under the CC0 1.0 Universal public-domain dedication: Blue
+Highway, Anklepants, Mesmerize, 1980 Portable, 256 Bytes, Adriator, Angerpoise Lampshade, Manbow
+Solid, Mango, Metal Lord, Minisystem, Neuropol, 6809 Chargen and NK57 Monospace.
+
+"To the extent possible under law, Raymond Larabie has waived all copyright and related or
+neighboring rights to the fonts in this archive. This work is published from: Japan." — from the
+licence document shipped with the official public-domain package. No attribution is required;
+Kefe credits the foundry anyway. The files were converted losslessly to WOFF2 from the OTF release
+in that package; regenerate them with `npm run fonts:vendor:typodermic`.
+
+Two further families are committed as their own files rather than through Fontsource:
 
 - **Techna Sans** by Carl Enlund (SIL OFL 1.1) — `src/assets/fonts/techna-sans/`, used by the
   LyricFX treatments.

@@ -9,16 +9,18 @@
 export type FontGeneric = 'sans-serif' | 'serif' | 'monospace' | 'cursive' | 'fantasy';
 
 /**
- * Where a family comes from. Google Fonts is the default source; the two open
- * foundries below contribute their own designs, and `bundled` marks faces that
- * ship as committed files rather than through a mirror.
+ * Where a family comes from. Google Fonts is the default source; the open
+ * foundries below contribute their own designs, `typodermic` marks Raymond
+ * Larabie's CC0 public-domain releases, and `bundled` marks faces that ship as
+ * committed files rather than through a mirror.
  */
-export type FontFoundry = 'google' | 'velvetyne' | 'league-of-movable-type' | 'bundled';
+export type FontFoundry = 'google' | 'velvetyne' | 'league-of-movable-type' | 'typodermic' | 'bundled';
 
 export const FOUNDRY_LABEL: Record<FontFoundry, string> = {
   google: 'Google Fonts',
   velvetyne: 'Velvetyne Type Foundry',
   'league-of-movable-type': 'The League of Moveable Type',
+  typodermic: 'Typodermic Fonts (CC0)',
   bundled: 'Bundled with Kefe',
 };
 
@@ -26,6 +28,7 @@ export const FOUNDRY_URL: Record<FontFoundry, string> = {
   google: 'https://fonts.google.com/',
   velvetyne: 'https://velvetyne.fr/',
   'league-of-movable-type': 'https://www.theleagueofmoveabletype.com/',
+  typodermic: 'https://typodermicfonts.com/public-domain/',
   bundled: 'https://github.com/Tezzaaaaaa/Kefe',
 };
 
@@ -35,7 +38,7 @@ export interface VendoredFontFace {
   /** CSS family name exactly as declared in `src/design/fonts.css`. */
   family: string;
   generic: FontGeneric;
-  /** Upstream source: Google Fonts (default), Velvetyne, League of Moveable Type. */
+  /** Upstream source: Google Fonts (default), Velvetyne, League of Moveable Type, Typodermic. */
   foundry: FontFoundry;
   /** Subsets that were vendored (`latin`, sometimes `latin-ext`). */
   subsets: string[];

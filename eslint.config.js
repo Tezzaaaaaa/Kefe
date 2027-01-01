@@ -24,7 +24,13 @@ export default tseslint.config(
     // Node-only tooling (font sync/audit, generators).
     files: ['scripts/**/*.mjs'],
     languageOptions: {
-      globals: { process: 'readonly', Buffer: 'readonly', URL: 'readonly', console: 'readonly' },
+      globals: {
+        process: 'readonly',
+        Buffer: 'readonly',
+        URL: 'readonly',
+        console: 'readonly',
+        fetch: 'readonly',
+      },
     },
   },
   {
