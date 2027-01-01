@@ -12,6 +12,7 @@ import { readNumber, readString } from '@/engine/contracts';
 import { drawTrackedText, fontSpec, measureTracked } from '@/engine/text';
 import { ensureStackLoaded } from '@/features/typography/fonts';
 import { prepareLine } from '../shared';
+import { hairlineFrame, paperTooth, radialPool } from '../premiumFinish';
 
 const STACK = '"Jost", Futura, "Century Gothic", sans-serif';
 /** Longest crossing, in seconds. Short lines cross faster. */
@@ -109,9 +110,10 @@ export const ECHO_DASH_EFFECT: LyricRenderer = {
   draw(frame) {
     const { ctx, width, height, typography, reduceMotion, line } = frame;
     ensureStackLoaded(STACK);
-    if (readString(frame.config, 'backdrop', 'black') === 'black') {
-      ctx.fillStyle = '#151515';
-      ctx.fillRect(0, 0, width, height);
+    const charcoal = readString(frame.config, 'backdrop', 'black') === 'black';
+    if (charcoal) {
+      radialPool(ctx, width, height, [[0, '#262626'], [0.55, '#171717'], [1, '#0c0c0c']], 0.5, 0.44, 0.85);
+      paperTooth(ctx, width, height, 3, 700, 0.05, '255,255,255');
     }
 
     // Wrapped narrower than the frame so there is always room to travel.
@@ -176,5 +178,6 @@ export const ECHO_DASH_EFFECT: LyricRenderer = {
     ctx.globalAlpha *= 1 - smear * 0.8;
     drawAt(lead, '#ffffff');
     ctx.restore();
+    if (charcoal) hairlineFrame(ctx, width, height, 'rgba(255,255,255,0.08)');
   },
 };

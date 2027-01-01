@@ -12,6 +12,7 @@ import { applyCasing } from '@/engine/text';
 import { ensureStackLoaded } from '@/features/typography/fonts';
 import { alignmentX, hashNoise, prepareLine } from '../shared';
 import { blur } from './acidGlow';
+import { radialPool } from '../premiumFinish';
 import { insideDistance } from './jelly';
 
 const STACK = '"Cherry Bomb One", "Titan One", "Lilita One", sans-serif';
@@ -29,6 +30,10 @@ const FLAVOURS = [
 ];
 
 const rgbOf = (hex: string) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
+const hexA = (hex: string, alpha: number): string => {
+  const [r, g, b] = rgbOf(hex);
+  return `rgba(${r},${g},${b},${alpha})`;
+};
 
 interface Sprite {
   canvas: HTMLCanvasElement;
@@ -165,19 +170,19 @@ export const BUBBLEGUM_EFFECT: LyricRenderer = {
   draw(frame) {
     const { ctx, width, height, audio, time, reduceMotion, typography } = frame;
     ensureStackLoaded(STACK);
+    const chosen = FLAVOURS.find((f) => f.id === readString(frame.config, 'flavour', 'pink')) ?? FLAVOURS[0]!;
+    const own = /^#[0-9a-f]{6}$/i.test(typography.color) ? typography.color : FLAVOURS[0]!.body;
+    const body = chosen.body || own;
+    const edge = chosen.edge || `#${rgbOf(own).map((v) => Math.round(v * 0.55).toString(16).padStart(2, '0')).join('')}`;
     if (readString(frame.config, 'stage', 'black') === 'black') {
-      ctx.fillStyle = '#050305';
-      ctx.fillRect(0, 0, width, height);
+      radialPool(ctx, width, height, [[0, '#1d0716'], [0.55, '#0a0309'], [1, '#050305']], 0.5, 0.42, 0.85);
+      radialPool(ctx, width, height, [[0, hexA(body, 0.14)], [1, hexA(body, 0)]], 0.5, 0.5, 0.6);
       twinkles(frame);
     }
     const caps = readString(frame.config, 'caps', 'upper') === 'upper';
     const prepared = prepareLine(frame, { fontStack: STACK, sizeMultiplier: 3, maxWidthFraction: 0.74, maxLines: 3 });
     if (!prepared.visible || typeof document === 'undefined') return;
 
-    const chosen = FLAVOURS.find((f) => f.id === readString(frame.config, 'flavour', 'pink')) ?? FLAVOURS[0]!;
-    const own = /^#[0-9a-f]{6}$/i.test(typography.color) ? typography.color : FLAVOURS[0]!.body;
-    const body = chosen.body || own;
-    const edge = chosen.edge || `#${rgbOf(own).map((v) => Math.round(v * 0.55).toString(16).padStart(2, '0')).join('')}`;
     const gloss = readNumber(frame.config, 'gloss', 0.8);
     const puff = readNumber(frame.config, 'puff', 0.6);
     const bounce = readNumber(frame.config, 'bounce', 0.5);
@@ -207,34 +212,48 @@ export const BUBBLEGUM_EFFECT: LyricRenderer = {
     const stagger = Math.min(0.045, (prepared.lineDuration * 0.35) / Math.max(1, count));
 
     ctx.save();
-    ctx.globalAlpha *= Math.max(0, Math.min(1, prepared.remaining / 0.18));
-    ctx.shadowColor = 'rgba(0,0,0,0.45)';
-    ctx.shadowBlur = EM * scale * 0.12;
-    ctx.shadowOffsetY = EM * scale * 0.06;
-    let n = 0;
-    rows.forEach((row, r) => {
-      const full = row.full * scale;
-      let cursor = typography.align === 'center' ? x - full / 2 : typography.align === 'right' ? x - full : x;
-      const baseline = top + rowHeight * r + EM * scale * 0.82;
-      for (const { sprite, advance } of row.letters) {
-        const centre = cursor + (advance * scale) / 2;
-        cursor += (advance + gap) * scale;
-        const i = n;
-        n += 1;
-        const local = prepared.elapsed - i * stagger;
-        if (!sprite || (!reduceMotion && local <= 0)) continue;
-        const grow = reduceMotion ? 1 : spring(local);
-        const wobble = reduceMotion ? 0 : Math.sin(time * 4.2 - i * 0.7) * bounce;
-        const squash = wobble * 0.028 + (reduceMotion ? 0 : audio.beat * bounce * 0.09);
-        ctx.save();
-        // Scale about the letter's middle so it inflates rather than rises.
-        ctx.translate(centre, baseline - EM * scale * 0.34 - audio.bass * Math.max(0, wobble) * EM * scale * 0.08);
-        ctx.rotate((hashNoise(i + 4) - 0.5) * 0.09 + wobble * 0.02);
-        ctx.scale(scale * grow * (1 - squash * 0.6), scale * grow * (1 + squash));
-        ctx.drawImage(sprite.canvas, -advance / 2 - PAD, -EM * 0.64 - PAD);
-        ctx.restore();
+    const fade = Math.max(0, Math.min(1, prepared.remaining / 0.18));
+    // Two passes: a wide flavour-tinted glow under the tight contact shadow.
+    const drawPass = (glow: boolean) => {
+      ctx.save();
+      ctx.globalAlpha *= fade * (glow ? 0.55 : 1);
+      if (glow) {
+        ctx.shadowColor = hexA(body, 0.6);
+        ctx.shadowBlur = EM * scale * 0.3;
+        ctx.shadowOffsetY = 0;
+      } else {
+        ctx.shadowColor = 'rgba(0,0,0,0.45)';
+        ctx.shadowBlur = EM * scale * 0.12;
+        ctx.shadowOffsetY = EM * scale * 0.06;
       }
-    });
+      let n = 0;
+      rows.forEach((row, r) => {
+        const full = row.full * scale;
+        let cursor = typography.align === 'center' ? x - full / 2 : typography.align === 'right' ? x - full : x;
+        const baseline = top + rowHeight * r + EM * scale * 0.82;
+        for (const { sprite, advance } of row.letters) {
+          const centre = cursor + (advance * scale) / 2;
+          cursor += (advance + gap) * scale;
+          const i = n;
+          n += 1;
+          const local = prepared.elapsed - i * stagger;
+          if (!sprite || (!reduceMotion && local <= 0)) continue;
+          const grow = reduceMotion ? 1 : spring(local);
+          const wobble = reduceMotion ? 0 : Math.sin(time * 4.2 - i * 0.7) * bounce;
+          const squash = wobble * 0.028 + (reduceMotion ? 0 : audio.beat * bounce * 0.09);
+          ctx.save();
+          // Scale about the letter's middle so it inflates rather than rises.
+          ctx.translate(centre, baseline - EM * scale * 0.34 - audio.bass * Math.max(0, wobble) * EM * scale * 0.08);
+          ctx.rotate((hashNoise(i + 4) - 0.5) * 0.09 + wobble * 0.02);
+          ctx.scale(scale * grow * (1 - squash * 0.6), scale * grow * (1 + squash));
+          ctx.drawImage(sprite.canvas, -advance / 2 - PAD, -EM * 0.64 - PAD);
+          ctx.restore();
+        }
+      });
+      ctx.restore();
+    };
+    drawPass(true);
+    drawPass(false);
     ctx.restore();
   },
 };

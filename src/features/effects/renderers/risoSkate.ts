@@ -13,6 +13,7 @@ import type { LyricFrame, LyricRenderer } from '@/engine/contracts';
 import { readNumber, readString } from '@/engine/contracts';
 import { ensureStackLoaded } from '@/features/typography/fonts';
 import { alignmentX, hashNoise, prepareLine } from '../shared';
+import { paperTooth, shadeHex, softVignette } from '../premiumFinish';
 
 const STACK = '"Risaltyp", "Playfair Display", Georgia, serif';
 const PAPER = '#f3ecdc';
@@ -88,8 +89,12 @@ export const RISO_SKATE_EFFECT: LyricRenderer = {
     ensureStackLoaded(STACK);
     const paper = readString(frame.config, 'stage', 'paper') === 'paper';
     if (paper) {
-      ctx.fillStyle = PAPER;
+      const grad = ctx.createLinearGradient(0, 0, 0, height);
+      grad.addColorStop(0, shadeHex(PAPER, 0.04));
+      grad.addColorStop(1, shadeHex(PAPER, -0.06));
+      ctx.fillStyle = grad;
       ctx.fillRect(0, 0, width, height);
+      paperTooth(ctx, width, height, 7, Math.round(500 + readNumber(frame.config, 'grain', 0.5) * 1000), 0.055);
     }
     const prepared = prepareLine(frame, { fontStack: STACK, sizeMultiplier: 3.6, maxWidthFraction: 0.78, maxLines: 3 });
     if (!prepared.visible || typeof document === 'undefined') return;
@@ -167,6 +172,7 @@ export const RISO_SKATE_EFFECT: LyricRenderer = {
         ctx.restore();
       });
     });
+    if (paper) softVignette(ctx, width, height, 0.12);
     ctx.restore();
   },
 };

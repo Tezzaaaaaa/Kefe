@@ -10,6 +10,7 @@ import { drawTrackedText, fontSpec, measureTracked } from '@/engine/text';
 import { ensureStackLoaded } from '@/features/typography/fonts';
 import { alignmentX, easeOutCubic, hashNoise, prepareLine } from '../shared';
 import { blur } from './acidGlow';
+import { shadeHex, softVignette } from '../premiumFinish';
 
 const STACK = '"Archivo Black", "Anton", Impact, sans-serif';
 
@@ -61,13 +62,30 @@ export const INK_BLEED_EFFECT: LyricRenderer = {
     const stock = INKS[stockId] ?? INKS.night!;
     const grain = readNumber(frame.config, 'grain', 0.5);
     if (stock.paper) {
-      ctx.fillStyle = stock.paper;
+      const paperGrad = ctx.createLinearGradient(0, 0, 0, height);
+      paperGrad.addColorStop(0, shadeHex(stock.paper, 0.05));
+      paperGrad.addColorStop(0.55, stock.paper);
+      paperGrad.addColorStop(1, shadeHex(stock.paper, -0.07));
+      ctx.fillStyle = paperGrad;
       ctx.fillRect(0, 0, width, height);
       const dot = Math.max(1, Math.min(width, height) / 600);
       ctx.fillStyle = `rgb(${stock.ink.join(',')})`;
       for (let i = 0; i < Math.round(grain * 1400); i += 1) {
         ctx.globalAlpha = 0.05 + hashNoise(i + 0.3) * 0.18;
         ctx.fillRect(hashNoise(i) * width, hashNoise(i + 501) * height, dot, dot);
+      }
+      // Short fibre flecks for a handmade stock feel.
+      ctx.strokeStyle = `rgb(${stock.ink.join(',')})`;
+      ctx.lineWidth = 1;
+      for (let i = 0; i < Math.round(grain * 260); i += 1) {
+        ctx.globalAlpha = 0.04 + hashNoise(i + 900) * 0.07;
+        const fx = hashNoise(i + 901) * width;
+        const fy = hashNoise(i + 902) * height;
+        const len = 2 + hashNoise(i + 903) * 7;
+        ctx.beginPath();
+        ctx.moveTo(fx, fy);
+        ctx.lineTo(fx + len, fy + (hashNoise(i + 904) - 0.5) * 1.6);
+        ctx.stroke();
       }
       ctx.globalAlpha = 1;
     }
@@ -147,9 +165,12 @@ export const INK_BLEED_EFFECT: LyricRenderer = {
           // Speckled voids where the ink did not take.
           const void_ = hashNoise(x * 3.7 + y * 91.3) < grain * 0.07 ? 0.45 : 1;
           const i = at * 4;
-          image.data[i] = stock.ink[0];
-          image.data[i + 1] = stock.ink[1];
-          image.data[i + 2] = stock.ink[2];
+          // Dense cores take the ink deepest: darker on paper stocks,
+          // brighter where pale ink sits on the night stock.
+          const core = stockId === 'night' ? 0.88 + solid * 0.12 : 1 - 0.2 * solid;
+          image.data[i] = stock.ink[0]! * core;
+          image.data[i + 1] = stock.ink[1]! * core;
+          image.data[i + 2] = stock.ink[2]! * core;
           image.data[i + 3] = solid * void_ * 255;
         }
       }
@@ -160,6 +181,7 @@ export const INK_BLEED_EFFECT: LyricRenderer = {
     ctx.save();
     ctx.globalAlpha *= Math.max(0, Math.min(1, prepared.remaining / 0.2));
     ctx.drawImage(surface, 0, 0, width, height);
+    softVignette(ctx, width, height, stock.paper ? 0.14 : 0.22);
     ctx.restore();
   },
 };
