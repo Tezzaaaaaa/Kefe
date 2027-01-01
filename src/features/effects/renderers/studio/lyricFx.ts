@@ -516,7 +516,7 @@ const helloControls: ControlDefinition[] = [
 const HELLO_EFFECT: LyricRenderer = baseRenderer({
   id: 'hello-neon',
   name: 'Hello Neon',
-  description: 'Apple-keynote glass tube: the bespoke monoline “hello” spline drawn on in spectral neon, other lines in flowing Sacramento cursive.',
+  description: 'Apple-keynote glass tube: the bespoke monoline “hello” spline lights up along the stroke as if being written, other lines written on in flowing Sacramento cursive.',
   category: 'Neon & Light',
   fontStack: '"Sacramento", cursive, sans-serif',
   previewCycle: 4.8,
@@ -534,6 +534,16 @@ const HELLO_EFFECT: LyricRenderer = baseRenderer({
   const shimmer = 0.94 + Math.sin(st.elapsed * 2.1) * 0.06;
   const glowAmt = glowIntensity * beatBoost * shimmer;
   const phase = st.elapsed * 0.35 * ribbonSpeed;
+  // Deterministic ignition sputter for the writing nib: mostly steady, with
+  // occasional dips as a real neon tube struggles to catch.
+  const hash1 = (n: number): number => {
+    const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+    return x - Math.floor(x);
+  };
+  const flickerAt = (): number => {
+    const sputter = hash1(Math.floor(st.elapsed * 24) + 7);
+    return sputter < 0.14 ? 0.35 : 0.78 + sputter * 0.45;
+  };
   let drawProgress = 1;
   if (helloMode === 'draw') drawProgress = easeInOutSine(clamp(st.lineProgress / 0.62, 0, 1));
   else if (helloMode === 'loop') drawProgress = clamp(easeInOutSine(clamp(st.transitionT * 1.35, 0, 1)), 0, 1);
@@ -556,17 +566,17 @@ const HELLO_EFFECT: LyricRenderer = baseRenderer({
     const tubeR = Math.max(8, 22 * scale * tubeThickness);
     const maxIdx = Math.max(2, Math.floor((HELLO_SAMPLES.length - 1) * drawProgress));
     const sampleColorAt = (pt: HelloPt, alpha: number) => sampleSpectrumCSS(pt.u * 2.15 + phase * 0.32, alpha);
-    const drawChunkPass = (lineWidth: number, alpha: number, blurPx: number, compositeOp: GlobalCompositeOperation, shiftX: number, shiftY: number, whiteCore: boolean) => {
+    const drawChunkPass = (lineWidth: number, alpha: number, blurPx: number, compositeOp: GlobalCompositeOperation, shiftX: number, shiftY: number, whiteCore: boolean, startIdx = 0, endIdx = maxIdx, glass = false) => {
       c.save();
       c.translate(offsetX + shiftX, offsetY + shiftY); c.scale(scale, scale);
       c.lineCap = 'round'; c.lineJoin = 'round';
       c.lineWidth = lineWidth / scale;
       c.globalCompositeOperation = compositeOp;
       const step = 2;
-      for (let i = 0; i < maxIdx; i += step) {
-        const end = Math.min(maxIdx, i + step);
+      for (let i = startIdx; i < endIdx; i += step) {
+        const end = Math.min(endIdx, i + step);
         const mid = HELLO_SAMPLES[Math.floor((i + end) * 0.5)]!;
-        const col = whiteCore ? `rgba(255, 255, 255, ${alpha})` : sampleColorAt(mid, alpha);
+        const col = glass ? `rgba(235, 242, 255, ${alpha})` : whiteCore ? `rgba(255, 255, 255, ${alpha})` : sampleColorAt(mid, alpha);
         c.shadowColor = blurPx > 0 ? col : 'transparent';
         c.shadowBlur = blurPx;
         c.strokeStyle = col;
@@ -577,14 +587,22 @@ const HELLO_EFFECT: LyricRenderer = baseRenderer({
       }
       c.restore();
     };
+    // The unlit glass tube sits ahead of the nib, faintly visible in the dark,
+    // so the word reads as lighting up stroke by stroke as it is written.
+    if (drawProgress < 0.995 && helloMode !== 'beat') {
+      drawChunkPass(tubeR * 1.04, 0.05, 0, 'screen', 0, 0, false, 0, HELLO_SAMPLES.length - 1, true);
+      drawChunkPass(tubeR * 0.55, 0.075, 0, 'screen', 0, 0, false, 0, HELLO_SAMPLES.length - 1, true);
+    }
     c.save();
     c.globalCompositeOperation = 'lighter';
     for (let i = 0; i <= maxIdx; i += 14) {
       const pt = HELLO_SAMPLES[i]!;
       const gx = offsetX + pt.x * scale; const gy = offsetY + pt.y * scale;
-      const hr = tubeR * (3.4 + glowAmt * 1.15);
+      // Freshly written tube burns hotter and brighter, then cools behind the nib.
+      const heat = drawProgress < 0.995 ? Math.exp(-(maxIdx - i) / 30) : 0;
+      const hr = tubeR * (3.4 + glowAmt * 1.15) * (1 + heat * 0.35);
       const g = c.createRadialGradient(gx, gy, 0, gx, gy, hr);
-      g.addColorStop(0, sampleColorAt(pt, Math.min(0.24, 0.085 * glowAmt)));
+      g.addColorStop(0, sampleColorAt(pt, Math.min(0.4, 0.085 * glowAmt * (1 + heat * 1.4))));
       g.addColorStop(1, 'rgba(0,0,0,0)');
       c.fillStyle = g; c.beginPath(); c.arc(gx, gy, hr, 0, Math.PI * 2); c.fill();
     }
@@ -595,16 +613,45 @@ const HELLO_EFFECT: LyricRenderer = baseRenderer({
     drawChunkPass(tubeR * 0.68, 0.46, 0, 'lighter', 0, 0, false);
     const specShift = Math.max(0.9, tubeR * 0.13);
     drawChunkPass(tubeR * 0.20, Math.min(0.86, 0.64 * shimmer), Math.min(5, tubeR * 0.20), 'lighter', -specShift, -specShift, true);
-    if (helloMode === 'draw' && drawProgress > 0.02 && drawProgress < 0.995) {
+    const writingIconic = (helloMode === 'draw' || helloMode === 'loop') && drawProgress > 0.02 && drawProgress < 0.995;
+    if (writingIconic) {
+      // White-hot segment right behind the nib, cooling to spectral colour.
+      drawChunkPass(tubeR * 0.52, 0.5, tubeR * 0.3, 'lighter', 0, 0, true, Math.max(0, maxIdx - 44), maxIdx);
+    }
+    if (writingIconic) {
       const headPt = HELLO_SAMPLES[maxIdx]!;
-      const hx = offsetX + headPt.x * scale; const hy = offsetY + headPt.y * scale;
-      const sparkR = tubeR * 2.25 * Math.min(1.5, glowAmt);
+      const prevPt = HELLO_SAMPLES[Math.max(0, maxIdx - 3)]!;
+      let tx = (headPt.x - prevPt.x) * scale; let ty = (headPt.y - prevPt.y) * scale;
+      const tLen = Math.hypot(tx, ty) || 1;
+      tx /= tLen; ty /= tLen;
+      // Hand jitter perpendicular to travel, plus ignition sputter.
+      const wob = Math.sin(st.elapsed * 13.7) * Math.max(0.8, tubeR * 0.05);
+      const hx = offsetX + headPt.x * scale - ty * wob;
+      const hy = offsetY + headPt.y * scale + tx * wob;
+      const flick = flickerAt();
+      const sparkR = tubeR * 2.6 * Math.min(1.5, glowAmt) * flick;
       c.save(); c.globalCompositeOperation = 'lighter';
       const sg = c.createRadialGradient(hx, hy, 0, hx, hy, sparkR);
-      sg.addColorStop(0, 'rgba(255,255,255,0.98)');
-      sg.addColorStop(0.22, sampleColorAt(headPt, 0.78));
+      sg.addColorStop(0, `rgba(255,255,255,${Math.min(0.98, 0.9 * flick)})`);
+      sg.addColorStop(0.22, sampleColorAt(headPt, Math.min(0.85, 0.7 * flick)));
       sg.addColorStop(1, 'rgba(0,0,0,0)');
       c.fillStyle = sg; c.beginPath(); c.arc(hx, hy, sparkR, 0, Math.PI * 2); c.fill();
+      // Nib core and spark streaks thrown back along the stroke.
+      c.fillStyle = `rgba(255,255,255,${Math.min(1, 0.95 * flick)})`;
+      c.beginPath(); c.arc(hx, hy, Math.max(1.2, tubeR * 0.2), 0, Math.PI * 2); c.fill();
+      c.strokeStyle = `rgba(255,255,255,${0.5 * flick})`;
+      c.lineWidth = Math.max(1, tubeR * 0.06);
+      c.lineCap = 'round';
+      const seedB = Math.floor(st.elapsed * 18);
+      const backAngle = Math.atan2(ty, tx) + Math.PI;
+      c.beginPath();
+      for (let k = 0; k < 4; k += 1) {
+        const ang = backAngle + (hash1(seedB * 4 + k) - 0.5) * 1.15;
+        const len = tubeR * (0.5 + hash1(seedB * 7 + k * 3) * 0.95) * flick;
+        c.moveTo(hx, hy);
+        c.lineTo(hx + Math.cos(ang) * len, hy + Math.sin(ang) * len);
+      }
+      c.stroke();
       c.restore();
     }
   } else {
@@ -634,33 +681,77 @@ const HELLO_EFFECT: LyricRenderer = baseRenderer({
       return g;
     };
     const strokeBase = Math.max(3, fontSize * 0.055 * tubeThickness);
-    const perLine = (paint: (line: string, y: number) => void) => textLines.forEach((line, i) => paint(line, centerY + (i - (textLines.length - 1) / 2) * fontSize * 1.12));
-    const wipeW = finalW * Math.min(1.06, drawProgress * 1.06);
-    c.save();
-    c.beginPath(); c.rect(leftX - fontSize * 0.35, 0, wipeW + fontSize * 0.5, h); c.clip();
-    c.font = textFont; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineCap = 'round';
-    c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = makeSpectralGrad(Math.min(0.45, 0.28 * glowAmt));
-    c.lineWidth = strokeBase * 2.45; c.shadowColor = sampleSpectrumCSS(phase * 0.35, 0.72); c.shadowBlur = Math.min(38, fontSize * 0.25 * glowAmt);
-    perLine((line, y) => c.strokeText(line, w * 0.5, y)); c.restore();
-    c.save(); c.globalCompositeOperation = 'screen'; c.strokeStyle = makeSpectralGrad(Math.min(0.85, 0.65 * glowAmt));
-    c.lineWidth = strokeBase * 1.4; perLine((line, y) => c.strokeText(line, w * 0.5, y)); c.restore();
-    c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = makeSpectralGrad(0.78);
-    c.lineWidth = strokeBase * 0.90; perLine((line, y) => c.strokeText(line, w * 0.5, y));
-    c.fillStyle = makeSpectralGrad(0.44); perLine((line, y) => c.fillText(line, w * 0.5, y)); c.restore();
+    // Written on row by row, left to right: each row's nib edge (gently wavy,
+    // like a hand) sweeps its own line before the pen drops to the next.
     const specOff = Math.max(0.75, strokeBase * 0.14);
-    c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = `rgba(255,255,255,${Math.min(0.80, 0.56 * shimmer)})`;
-    c.lineWidth = Math.max(1.1, strokeBase * 0.24); perLine((line, y) => c.strokeText(line, w * 0.5 - specOff, y - specOff)); c.restore();
-    c.restore();
-    if (helloMode === 'draw' && drawProgress > 0.02 && drawProgress < 0.98) {
-      const sx = leftX + wipeW - fontSize * 0.05; const sr = Math.max(16, fontSize * 0.22 * glowAmt);
-      c.save(); c.globalCompositeOperation = 'lighter';
-      const sg = c.createRadialGradient(sx, centerY, 0, sx, centerY, sr);
-      sg.addColorStop(0, 'rgba(255,255,255,0.95)');
-      sg.addColorStop(0.28, sampleSpectrumCSS(drawProgress * 1.2 - phase * 0.28, 0.72));
-      sg.addColorStop(1, 'rgba(0,0,0,0)');
-      c.fillStyle = sg; c.beginPath(); c.arc(sx, centerY, sr, 0, Math.PI * 2); c.fill();
+    const totalChars = Math.max(1, textLines.reduce((sum, line) => sum + line.length, 0));
+    let accChars = 0;
+    textLines.forEach((line, rowIdx) => {
+      const rowY = centerY + (rowIdx - (textLines.length - 1) / 2) * fontSize * 1.12;
+      const rowFrac = Math.max(0.001, line.length / totalChars);
+      const rowP = helloMode === 'beat' ? 1 : clamp((drawProgress - accChars / totalChars) / rowFrac, 0, 1);
+      accChars += line.length;
+      c.font = textFont;
+      const rowW = Math.min(finalW, Math.max(fontSize, c.measureText(line).width));
+      const rowLeft = w * 0.5 - rowW / 2;
+      const edgeX = rowLeft + rowW * Math.min(1.08, rowP * 1.08);
+      const bandTop = rowY - fontSize * 0.62;
+      const bandBot = rowY + fontSize * 0.62;
+      const edgeAt = (yy: number): number =>
+        edgeX + Math.sin(yy * 0.055 + st.elapsed * 2.4) * fontSize * 0.05 + Math.sin(yy * 0.017 - st.elapsed * 1.1) * fontSize * 0.045;
+      const writingRow = rowP > 0.02 && rowP < 0.99 && helloMode !== 'beat';
+      c.save();
+      c.beginPath();
+      c.moveTo(rowLeft - fontSize * 0.45, bandTop);
+      const edgeSegs = 10;
+      for (let sIdx = 0; sIdx <= edgeSegs; sIdx += 1) {
+        const yy = bandTop + (sIdx / edgeSegs) * (bandBot - bandTop);
+        c.lineTo(edgeAt(yy), yy);
+      }
+      c.lineTo(rowLeft - fontSize * 0.45, bandBot);
+      c.closePath();
+      c.clip();
+      c.font = textFont; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineCap = 'round';
+      c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = makeSpectralGrad(Math.min(0.45, 0.28 * glowAmt));
+      c.lineWidth = strokeBase * 2.45; c.shadowColor = sampleSpectrumCSS(phase * 0.35, 0.72); c.shadowBlur = Math.min(38, fontSize * 0.25 * glowAmt);
+      c.strokeText(line, w * 0.5, rowY); c.restore();
+      c.save(); c.globalCompositeOperation = 'screen'; c.strokeStyle = makeSpectralGrad(Math.min(0.85, 0.65 * glowAmt));
+      c.lineWidth = strokeBase * 1.4; c.strokeText(line, w * 0.5, rowY); c.restore();
+      c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = makeSpectralGrad(0.78);
+      c.lineWidth = strokeBase * 0.90; c.strokeText(line, w * 0.5, rowY);
+      c.fillStyle = makeSpectralGrad(0.44); c.fillText(line, w * 0.5, rowY); c.restore();
+      c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = `rgba(255,255,255,${Math.min(0.80, 0.56 * shimmer)})`;
+      c.lineWidth = Math.max(1.1, strokeBase * 0.24); c.strokeText(line, w * 0.5 - specOff, rowY - specOff); c.restore();
+      // White-hot fresh ink just behind the nib edge, cooling as the pen moves on.
+      if (writingRow) {
+        c.save();
+        c.beginPath();
+        c.rect(edgeX - fontSize * 1.15, bandTop, fontSize * 1.15, bandBot - bandTop);
+        c.clip();
+        c.globalCompositeOperation = 'lighter';
+        c.strokeStyle = 'rgba(255,255,255,0.4)';
+        c.lineWidth = strokeBase * 0.55;
+        c.strokeText(line, w * 0.5, rowY);
+        c.restore();
+      }
       c.restore();
-    }
+      // The nib itself, riding the row being written with ignition flicker.
+      if (writingRow && (helloMode === 'draw' || helloMode === 'loop')) {
+        const flick = flickerAt();
+        const sx = edgeAt(rowY);
+        const sy = rowY + Math.sin(st.elapsed * 9.3) * fontSize * 0.03;
+        const sr = Math.max(16, fontSize * 0.22 * glowAmt) * flick;
+        c.save(); c.globalCompositeOperation = 'lighter';
+        const sg = c.createRadialGradient(sx, sy, 0, sx, sy, sr);
+        sg.addColorStop(0, `rgba(255,255,255,${Math.min(0.98, 0.92 * flick)})`);
+        sg.addColorStop(0.28, sampleSpectrumCSS(drawProgress * 1.2 - phase * 0.28, Math.min(0.8, 0.7 * flick)));
+        sg.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = sg; c.beginPath(); c.arc(sx, sy, sr, 0, Math.PI * 2); c.fill();
+        c.fillStyle = `rgba(255,255,255,${Math.min(1, 0.95 * flick)})`;
+        c.beginPath(); c.arc(sx, sy, Math.max(1.2, fontSize * 0.022), 0, Math.PI * 2); c.fill();
+        c.restore();
+      }
+    });
   }
   const atelier = readBoolean(frame.config, 'atelier', true);
   if (atelier) {
