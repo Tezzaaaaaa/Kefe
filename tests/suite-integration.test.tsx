@@ -91,7 +91,7 @@ describe('ported effect and visualiser suites', () => {
     const total = listLyricEffects().length;
     await user.type(screen.getByLabelText('Filter treatments'), 'bubblegum');
     expect(await screen.findByText(`1 of ${total} treatments`)).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: 'Bubblegum' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3, name: 'Bubblegum' })).toBeInTheDocument();
 
     await user.clear(screen.getByLabelText('Filter treatments'));
     const lyricFxCount = listLyricEffects().filter((effect) => effect.category === 'LyricFX').length;
