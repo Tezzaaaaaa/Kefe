@@ -146,6 +146,12 @@ export function migrateProject(raw: unknown, ctx: NormaliseContext): ProjectDocu
     effect: {
       id: str(effectRaw.id, ctx.effectId),
       config: { ...ctx.effectConfig, ...config(effectRaw.config) },
+      // Kinetic motion is optional and inert when unknown: keep any non-empty
+      // id (the scene ignores ids with no motion definition) plus its config.
+      ...(typeof effectRaw.motionId === 'string' && effectRaw.motionId.trim().length > 0
+        ? { motionId: effectRaw.motionId }
+        : {}),
+      ...(isRecord(effectRaw.motionConfig) ? { motionConfig: config(effectRaw.motionConfig) } : {}),
     },
     typography: {
       familyId: str(typographyRaw.familyId, base.familyId),

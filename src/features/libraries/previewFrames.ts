@@ -10,6 +10,7 @@ import type { LyricView } from '@/engine/contracts';
 import { defaultTypography } from '@/domain/project';
 import { ensureStackLoaded, fontStackFor } from '@/features/typography/fonts';
 import { applyStageFinish } from '@/engine/finish';
+import { drawKineticMotion, getMotionSurface, type KineticMotionDefinition } from '@/engine/motions';
 
 const DEMO_LINE = 'Hold the light';
 const DEMO_NEXT = 'until it answers';
@@ -705,6 +706,46 @@ export function effectPreviewFrame(
       accent: previewTypography.accentColor,
       level: audio.level,
     });
+  };
+}
+
+/**
+ * Live preview of a kinetic motion layered over a base treatment: the
+ * treatment's catalogue frame is rendered to the motion surface and drawn
+ * back through the motion, exactly as the scene composites it in a project.
+ */
+export function motionPreviewFrame(
+  renderer: LyricRenderer,
+  motion: KineticMotionDefinition,
+  typography: TypographySettings = defaultTypography(),
+) {
+  const base = effectPreviewFrame(renderer, 0, typography);
+  const cycle = renderer.previewCycle ?? 4;
+  return (ctx: CanvasRenderingContext2D, width: number, height: number, cycleTime: number) => {
+    const surface = getMotionSurface(width, height);
+    if (!surface) {
+      base(ctx, width, height, cycleTime);
+      return;
+    }
+    surface.ctx.setTransform(1, 0, 0, 1, 0, 0);
+    surface.ctx.globalAlpha = 1;
+    surface.ctx.globalCompositeOperation = 'source-over';
+    surface.ctx.clearRect(0, 0, width, height);
+    base(surface.ctx, width, height, cycleTime);
+    drawKineticMotion(
+      ctx,
+      surface.canvas,
+      motion,
+      {
+        elapsed: cycleTime,
+        progress: cycle > 0 ? (cycleTime % cycle) / cycle : 0,
+        audio: demoBands(cycleTime),
+        reduceMotion: false,
+        config: {},
+      },
+      width,
+      height,
+    );
   };
 }
 
