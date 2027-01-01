@@ -56,7 +56,12 @@ function drawRoughLettering(scene: Scene, line: string, baseline: number, lineIn
   });
   const gap = sizePx * 0.095;
   const total = glyphs.reduce((sum, item) => sum + item.width, 0) + gap * Math.max(0, glyphs.length - 1);
+  const fitScale = Math.min(1, (width * 0.86) / Math.max(1, total));
   let cursor = (width - total) / 2;
+  ctx.save();
+  ctx.translate(width / 2, baseline - sizePx * 0.9);
+  ctx.scale(fitScale, 1);
+  ctx.translate(-width / 2, -(baseline - sizePx * 0.9));
 
   glyphs.forEach(({ char, glyph, width: glyphWidth }, index) => {
     const seed = char.charCodeAt(0) * 19.7 + index * 83.1 + lineIndex * 241.3;
@@ -117,7 +122,8 @@ function drawRoughLettering(scene: Scene, line: string, baseline: number, lineIn
     ctx.restore();
     cursor += glyphWidth + gap;
   });
-  return total;
+  ctx.restore();
+  return total * fitScale;
 }
 
 function drawBrushSwash(ctx: CanvasRenderingContext2D, startX: number, endX: number, y: number, thickness: number, progress: number): void {
@@ -194,6 +200,7 @@ export const DRY_BRUSH_EFFECT: LyricRenderer = makeEffect({
 
     // A compact top line and a larger lower line reproduce the reference's
     // hand-composed poster hierarchy when the lyric has two lines.
+    let lastLineWidth = 0;
     lines.forEach((line, index) => {
       const baseline = lineBaseline(scene, index);
       const topLineScale = lines.length === 2 && index === 0 ? 0.72 : 1;
@@ -203,15 +210,15 @@ export const DRY_BRUSH_EFFECT: LyricRenderer = makeEffect({
         ctx.scale(topLineScale, topLineScale);
         ctx.translate(-width / 2, -(baseline - sizePx * 0.2));
       }
-      drawRoughLettering(scene, line, baseline, index, texture);
+      const paintedWidth = drawRoughLettering(scene, line, baseline, index, texture);
+      if (index === lines.length - 1) lastLineWidth = paintedWidth;
       ctx.restore();
     });
 
     if (readBoolean(scene.frame.config, 'underline', true) && lines.length) {
       const baseline = lineBaseline(scene, lines.length - 1);
-      const lastWidth = ctx.measureText(lines[lines.length - 1]!).width;
-      const startX = width / 2 - lastWidth * 0.44;
-      const endX = width / 2 + lastWidth * 0.49;
+      const startX = width / 2 - lastLineWidth * 0.44;
+      const endX = width / 2 + lastLineWidth * 0.49;
       const y = baseline + sizePx * 0.27;
       const reveal = reduced ? 1 : clamp((scene.t - 0.18) / 0.56);
       ctx.save();
