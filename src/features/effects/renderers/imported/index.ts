@@ -6,6 +6,7 @@ import { SIGNATURE_PREMIUM_EFFECTS } from './premium';
 import { LYRICFX_EFFECTS } from './lyricfx';
 import { CLASSIC_EFFECTS } from './classic';
 import { MARGIN_NOTE_EFFECT } from './marginNote';
+import { DRY_BRUSH_EFFECT } from './dryBrush';
 
 /**
  * The complete imported catalogue, in the reference studio's order:
@@ -20,4 +21,5 @@ export const IMPORTED_EFFECTS: LyricRenderer[] = [
   ...LYRICFX_EFFECTS,
   ...CLASSIC_EFFECTS,
   MARGIN_NOTE_EFFECT,
+  DRY_BRUSH_EFFECT,
 ];
