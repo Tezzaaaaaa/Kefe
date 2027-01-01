@@ -30,6 +30,7 @@ import { RANSOM_NOTE_EFFECT } from './effects/renderers/ransomNote';
 import { RISO_SKATE_EFFECT } from './effects/renderers/risoSkate';
 import { ZOOM_BURST_EFFECT } from './effects/renderers/zoomBurst';
 import { NEON_FLOW_EFFECT } from './effects/renderers/neonFlow';
+import { TEXT_GRAD_EFFECT } from './effects/renderers/textGrad';
 import { POP_STACK_EFFECT } from './effects/renderers/popStack';
 import { CORE_EFFECTS } from './effects/renderers/core';
 import { APPLE_MUSIC_LYRICS_EFFECT } from './effects/renderers/appleMusicLyrics';
@@ -50,7 +51,7 @@ export function ensureRenderersRegistered(): void {
   for (const renderer of [...Y2K_EFFECTS, ...INKBLEED_STUDIO_EFFECTS, ...LYRIC_FX_EFFECTS, ...ZOHRAN_EFFECTS]) {
     registerLyricEffect(renderer);
   }
-  for (const renderer of [...IMPORTED_EFFECTS, ...GSAP_EFFECTS, ACID_GLOW_EFFECT, JELLY_EFFECT, INK_BLEED_EFFECT, POP_STACK_EFFECT, NEON_FLOW_EFFECT, ECHO_DASH_EFFECT, RANSOM_NOTE_EFFECT, ZOOM_BURST_EFFECT, RISO_SKATE_EFFECT]) {
+  for (const renderer of [...IMPORTED_EFFECTS, ...GSAP_EFFECTS, ACID_GLOW_EFFECT, JELLY_EFFECT, INK_BLEED_EFFECT, POP_STACK_EFFECT, NEON_FLOW_EFFECT, TEXT_GRAD_EFFECT, ECHO_DASH_EFFECT, RANSOM_NOTE_EFFECT, ZOOM_BURST_EFFECT, RISO_SKATE_EFFECT]) {
     registerLyricEffect(renderer);
   }
   // Register the full lyric-treatment catalogue in the Effects Library.
