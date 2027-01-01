@@ -4,8 +4,8 @@
  *
  * The echo is the line redrawn where it was a few milliseconds earlier, so the
  * trail stretches with speed and folds away as the words settle. Each lyric
- * line gets a stable, varied travel direction, with the echo always trailing
- * behind the moving text. Easing and ramp were measured from a GIF.
+ * line gets a stable travel direction (across, up, down or diagonal), with the
+ * echo always trailing behind the moving text. Easing and ramp were measured from a GIF.
  */
 import type { LyricRenderer } from '@/engine/contracts';
 import { readNumber, readString } from '@/engine/contracts';
@@ -61,20 +61,51 @@ export function dashEase(x: number): number {
   return 3 * (1 - s) * s * s + s * s * s;
 }
 
+/** Heading of each dash as [x, y] signs. */
+export const DASH_DIRECTIONS: Record<string, [number, number]> = {
+  right: [1, 0],
+  left: [-1, 0],
+  down: [0, 1],
+  up: [0, -1],
+  'down-right': [1, 1],
+  'up-left': [-1, -1],
+  'down-left': [-1, 1],
+  'up-right': [1, -1],
+};
+
+/** "Mixed" walks all eight headings, never repeating one back to back. */
+export function dashHeading(choice: string, lineIndex: number): [number, number] {
+  const fixed = DASH_DIRECTIONS[choice];
+  if (fixed) return fixed;
+  const all = Object.values(DASH_DIRECTIONS);
+  return all[(Math.max(0, lineIndex) * 3) % all.length]!;
+}
+
 export const ECHO_DASH_EFFECT: LyricRenderer = {
   kind: 'lyric',
   id: 'echo-dash',
   name: 'Echo Dash',
-  description: 'Bold geometric caps that dash side to side with a warm colour echo trailing behind.',
+  description: 'Bold geometric caps that dash across, up, down or diagonally with a warm colour echo trailing behind.',
   category: 'Typography',
   fontStack: STACK,
   previewCycle: 4,
   controls: [
     { key: 'backdrop', label: 'Backdrop', type: 'select', default: 'black', options: [{ value: 'black', label: 'Charcoal' }, { value: 'overlay', label: 'Over background' }] },
+    { key: 'direction', label: 'Direction', type: 'select', default: 'mixed', options: [
+      { value: 'mixed', label: 'Mixed (every way)' },
+      { value: 'right', label: 'Left to right' },
+      { value: 'left', label: 'Right to left' },
+      { value: 'down', label: 'Top to bottom' },
+      { value: 'up', label: 'Bottom to top' },
+      { value: 'down-right', label: 'Diagonal down right' },
+      { value: 'down-left', label: 'Diagonal down left' },
+      { value: 'up-right', label: 'Diagonal up right' },
+      { value: 'up-left', label: 'Diagonal up left' },
+    ] },
     { key: 'travel', label: 'Travel time', type: 'slider', min: 0.6, max: 3, step: 0.1, default: TRAVEL_SECONDS, format: (v: number) => `${v.toFixed(1)}s` },
     { key: 'trail', label: 'Trail length', type: 'slider', min: 0, max: 2.5, step: 0.05, default: 1, format: (v: number) => `${Math.round(v * 100)}%` },
   ],
-  defaultConfig: { backdrop: 'black', travel: TRAVEL_SECONDS, trail: 1 },
+  defaultConfig: { backdrop: 'black', direction: 'mixed', travel: TRAVEL_SECONDS, trail: 1 },
   draw(frame) {
     const { ctx, width, height, typography, reduceMotion, line } = frame;
     ensureStackLoaded(STACK);
@@ -95,27 +126,31 @@ export const ECHO_DASH_EFFECT: LyricRenderer = {
       ctx.font = fontSpec(size, 700, STACK);
       return Math.max(1, ...layout.lines.map((text) => measureTracked(ctx, text, size * TRACKING).width));
     };
-    const fit = Math.min(1, (width * 0.6) / measure(layout.sizePx), (height * 0.8) / (layout.sizePx * 1.05 * layout.lines.length));
+    const [dx, dy] = dashHeading(readString(frame.config, 'direction', 'mixed'), line.index);
+    // Vertical dashes need a shorter block so there is height left to cross.
+    const fit = Math.min(1, (width * 0.6) / measure(layout.sizePx), (height * (dy ? 0.5 : 0.8)) / (layout.sizePx * 1.05 * layout.lines.length));
     const size = layout.sizePx * fit;
     const block = measure(size);
     const step = size * 1.05;
     const top = Math.max(height * 0.08, Math.min(height * 0.92 - step * layout.lines.length, prepared.anchor - (step * layout.lines.length) / 2));
 
     const travel = Math.max(0.5, Math.min(readNumber(frame.config, 'travel', TRAVEL_SECONDS), prepared.lineDuration * 0.85));
-    // Use a stable integer hash so directions feel varied, but never flicker
-    // or change while a line is animating. The echo follows positionAt, so its
-    // glow naturally trails on the correct side in either direction.
-    const directionHash = Math.imul(line.index + 1, 0x45d9f3b);
-    const leftward = ((directionHash >>> 16) & 1) === 1;
-    const start = width * MARGIN;
-    const distance = Math.max(0, width - start * 2 - block);
-    const positionAt = (elapsed: number) => {
+    // A heading with no sideways part stays centred; one with no vertical part
+    // stays on the typography anchor. Otherwise it crosses margin to margin.
+    const along = (sign: number, low: number, high: number, rest: number, eased: number) =>
+      (sign === 0 ? rest : low + (high - low) * (sign > 0 ? eased : 1 - eased));
+    const left = width * MARGIN;
+    const right = Math.max(left, width - left - block);
+    const upper = height * 0.08;
+    const lower = Math.max(upper, height * 0.92 - step * layout.lines.length);
+    const positionAt = (elapsed: number): [number, number] => {
       const eased = reduceMotion ? 1 : dashEase(elapsed / travel);
-      return start + distance * (leftward ? 1 - eased : eased);
+      return [along(dx, left, right, (width - block) / 2, eased), along(dy, upper, lower, top, eased)];
     };
-    const drawAt = (x: number, colour: string) => {
+    const apart = (p: [number, number], q: [number, number]) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+    const drawAt = ([x, y]: [number, number], colour: string) => {
       layout.lines.forEach((text, index) => {
-        drawTrackedText(ctx, text, x, top + step * index + size * 0.87, size * TRACKING, 'left', colour);
+        drawTrackedText(ctx, text, x, y + step * index + size * 0.87, size * TRACKING, 'left', colour);
       });
     };
 
@@ -127,16 +162,16 @@ export const ECHO_DASH_EFFECT: LyricRenderer = {
     const stretch = readNumber(frame.config, 'trail', 1) * (travel / TRAVEL_SECONDS);
     const last = RAMP[RAMP.length - 1]![0];
     let drawn = lead;
-    const echoes: [number, number][] = [];
+    const echoes: [[number, number], number][] = [];
     for (let age = 3; age < last; age += 4) {
-      const x = positionAt(prepared.elapsed - (age * stretch) / 1000);
-      if (Math.abs(x - drawn) < 0.75) continue;
-      drawn = x;
-      echoes.push([x, age]);
+      const at = positionAt(prepared.elapsed - (age * stretch) / 1000);
+      if (apart(at, drawn) < 0.75) continue;
+      drawn = at;
+      echoes.push([at, age]);
     }
     // At speed the lead turns translucent and the newest echoes warm to
     // yellow, standing in for motion blur.
-    const smear = Math.min(1, Math.abs(lead - positionAt(prepared.elapsed - 0.035)) / (size * 0.5));
+    const smear = Math.min(1, apart(lead, positionAt(prepared.elapsed - 0.035)) / (size * 0.5));
     for (let i = echoes.length - 1; i >= 0; i -= 1) drawAt(echoes[i]![0], echoColour(echoes[i]![1] + smear * 16));
     ctx.globalAlpha *= 1 - smear * 0.8;
     drawAt(lead, '#ffffff');
