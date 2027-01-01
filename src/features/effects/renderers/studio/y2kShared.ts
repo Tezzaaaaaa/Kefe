@@ -556,59 +556,188 @@ export function shadeAcidChromeField(field: NormalField, t: number, kick: number
 /* ------------------------------------------------------------------ fisheye */
 
 export function getFisheyeCanvas(text: string, subText: string, size: number, bend: number, invert: boolean, rollX: number, fontFamily: string): HTMLCanvasElement | null {
-  const key = `fish|${text}|${subText}|${size}|${invert ? 1 : 0}|${fontFamily}`;
+  const s = Math.max(150, Math.min(360, Math.round(size)));
+  // Animated parameters are quantised into cache buckets: the caller feeds a
+  // breathing bend and a rocking roll, and re-baking every frame would hitch.
+  const bendQ = Math.round(clamp(bend, 0.7, 1.2) * 20);
+  const bendV = bendQ / 20;
+  const rollQ = Math.round((clamp(rollX, -1, 1) * 0.6) / 0.06);
+  const rollV = rollQ * 0.06;
+  const key = `fish2|${text}|${subText}|${s}|${bendQ}|${rollQ}|${invert ? 1 : 0}|${fontFamily}`;
   const hit = cache.get(key);
   if (hit) return hit;
-  const s = Math.max(150, Math.min(360, Math.round(size)));
-  const src = makeOffscreen(Math.round(s * 1.5), Math.round(s * 1.5));
+
+  // Equirectangular sphere texture: lyric rows and sub-captions tile seamlessly
+  // around the globe, with a latitude/longitude grid under the ink.
+  const tw = Math.max(512, Math.round(s * 3));
+  const th = Math.round(tw / 2);
+  const src = makeOffscreen(tw, th);
   const dst = makeOffscreen(s, s);
   if (!src || !dst) return null;
+  const base = invert ? '#101216' : '#eceaf1';
+  const ink = invert ? '#f4f3f6' : '#16141c';
   const sg = src.ctx;
-  sg.fillStyle = invert ? '#0d0d10' : '#f4f3f6'; sg.fillRect(0, 0, src.canvas.width, src.canvas.height);
-  sg.fillStyle = invert ? '#f4f3f6' : '#0d0d10';
-  sg.textAlign = 'center'; sg.textBaseline = 'middle';
-  const rows = 5;
-  for (let i = 0; i < rows; i++) {
-    const fs = fitFontSize(sg, text, src.canvas.width * 1.3, '900', '', fontFamily, s * 0.34, s * 0.08);
-    sg.font = resolveFont('900', '', fs, fontFamily);
-    sg.fillText(text.toUpperCase(), src.canvas.width / 2, src.canvas.height * (0.16 + i * 0.17) + rollX * 6);
+  sg.fillStyle = base;
+  sg.fillRect(0, 0, tw, th);
+  const poleShade = sg.createLinearGradient(0, 0, 0, th);
+  poleShade.addColorStop(0, 'rgba(0,0,0,0.24)');
+  poleShade.addColorStop(0.3, 'rgba(0,0,0,0)');
+  poleShade.addColorStop(0.7, 'rgba(0,0,0,0)');
+  poleShade.addColorStop(1, 'rgba(0,0,0,0.24)');
+  sg.fillStyle = poleShade;
+  sg.fillRect(0, 0, tw, th);
+  sg.strokeStyle = invert ? 'rgba(244,243,246,0.10)' : 'rgba(22,20,28,0.10)';
+  sg.lineWidth = Math.max(1, tw * 0.0016);
+  sg.beginPath();
+  for (let i = 0; i < 12; i += 1) {
+    sg.moveTo((i * tw) / 12, 0);
+    sg.lineTo((i * tw) / 12, th);
   }
-  sg.font = resolveFont('700', '', Math.max(9, s * 0.05), fontFamily);
-  sg.fillText(subText.toUpperCase(), src.canvas.width / 2, src.canvas.height * 0.92);
-  const dg = dst.ctx;
-  let srcData: ImageData; let dstImg: ImageData;
-  try {
-    srcData = sg.getImageData(0, 0, src.canvas.width, src.canvas.height);
-    dstImg = dg.createImageData(s, s);
-  } catch { return dst.canvas; }
-  const sd = srcData.data; const dd = dstImg.data;
-  const sw = src.canvas.width; const sh = src.canvas.height;
-  const strength = clamp(bend, 0.65, 1);
-  for (let y = 0; y < s; y++) {
-    for (let x = 0; x < s; x++) {
-      const nx = (x / s - 0.5) * 2; const ny = (y / s - 0.5) * 2;
-      const r = Math.hypot(nx, ny);
-      if (r > 1) { dd[(y * s + x) * 4 + 3] = 0; continue; }
-      const theta = Math.asin(clamp(r * strength, 0, 1)) / Math.PI * 0.5 + r * (1 - strength) * 0.5;
-      const scale = r > 0.0001 ? (theta / r) : 1;
-      const sxp = clamp(((nx * scale) * 0.5 + 0.5) * sw, 0, sw - 1.001);
-      const syp = clamp(((ny * scale) * 0.5 + 0.5) * sh, 0, sh - 1.001);
-      const x0 = Math.floor(sxp); const y0 = Math.floor(syp);
-      const fx = sxp - x0; const fy = syp - y0;
-      const idx = (y * s + x) * 4;
-      for (let c = 0; c < 4; c++) {
-        const v00 = sd[(y0 * sw + x0) * 4 + c]!; const v10 = sd[(y0 * sw + x0 + 1) * 4 + c]!;
-        const v01 = sd[((y0 + 1) * sw + x0) * 4 + c]!; const v11 = sd[((y0 + 1) * sw + x0 + 1) * 4 + c]!;
-        dd[idx + c] = Math.round(lerp(lerp(v00, v10, fx), lerp(v01, v11, fx), fy));
-      }
-      if (r > 0.985) dd[idx + 3] = Math.round(dd[idx + 3]! * (1 - r) * 40);
+  for (let i = 1; i < 6; i += 1) {
+    sg.moveTo(0, (i * th) / 6);
+    sg.lineTo(tw, (i * th) / 6);
+  }
+  sg.stroke();
+
+  sg.textAlign = 'center';
+  sg.textBaseline = 'middle';
+  const upper = text.toUpperCase() || 'KEFE';
+  const tileRow = (value: string, v: number, weight: string, maxPx: number, minPx: number, targetW: number, alpha: number, offsetFrac: number) => {
+    const fsWanted = fitFontSize(sg, value, tw * targetW, weight, '', fontFamily, maxPx, minPx);
+    sg.font = resolveFont(weight, '', fsWanted, fontFamily);
+    const textW = Math.max(1, sg.measureText(value).width);
+    const n = Math.max(2, Math.min(6, Math.round(tw / (textW * 1.22))));
+    const spacing = tw / n;
+    const fs = fitFontSize(sg, value, spacing * 0.94, weight, '', fontFamily, fsWanted, minPx * 0.7);
+    sg.font = resolveFont(weight, '', fs, fontFamily);
+    sg.globalAlpha = alpha;
+    for (let k = 0; k < n; k += 1) {
+      const cx = (k + offsetFrac) * spacing;
+      // Drawn three times so a glyph crossing the seam wraps seamlessly.
+      sg.fillText(value, cx - tw, v * th);
+      sg.fillText(value, cx, v * th);
+      sg.fillText(value, cx + tw, v * th);
     }
+    sg.globalAlpha = 1;
+  };
+  sg.fillStyle = ink;
+  tileRow(upper, 0.24, '900', th * 0.3, th * 0.07, 0.4, 0.92, 0);
+  tileRow(upper, 0.5, '900', th * 0.36, th * 0.08, 0.44, 1, 0.5);
+  tileRow(upper, 0.76, '900', th * 0.3, th * 0.07, 0.4, 0.92, 0.25);
+  const sub = (subText || 'OPTIC').toUpperCase();
+  tileRow(sub, 0.37, '700', th * 0.1, th * 0.035, 0.22, 0.75, 0.3);
+  tileRow(sub, 0.63, '700', th * 0.1, th * 0.035, 0.22, 0.75, 0.8);
+
+  let srcData: ImageData;
+  let dstImg: ImageData;
+  try {
+    srcData = sg.getImageData(0, 0, tw, th);
+    dstImg = dst.ctx.createImageData(s, s);
+  } catch { return null; }
+  const sd = srcData.data;
+  const dd = dstImg.data;
+
+  // Disc geometry for this size/bend: texture longitude/latitude per pixel
+  // plus the fixed spherical shading (the roll only scrolls longitude, so a
+  // re-bake after a roll step is a cheap resample of cached geometry).
+  const geoKey = `${s}|${bendQ}`;
+  let geo = fishGeometry.get(geoKey);
+  if (!geo) {
+    const count = s * s;
+    const lon = new Float32Array(count);
+    const row0 = new Int32Array(count);
+    const rowF = new Float32Array(count);
+    const shade = new Float32Array(count);
+    const spec = new Float32Array(count);
+    const rim = new Float32Array(count);
+    const fade = new Float32Array(count);
+    const thetaMax = (Math.PI / 2) * (0.85 + 0.25 * bendV);
+    const tilt = -0.38;
+    const cosTilt = Math.cos(tilt);
+    const sinTilt = Math.sin(tilt);
+    const lLen = Math.hypot(-0.52, -0.6, 0.62);
+    const lx = -0.52 / lLen; const ly = -0.6 / lLen; const lz = 0.62 / lLen;
+    const hLen = Math.hypot(-0.52 / lLen, -0.6 / lLen, 0.62 / lLen + 1);
+    const hx = -0.52 / lLen / hLen; const hy = -0.6 / lLen / hLen; const hz = (0.62 / lLen + 1) / hLen;
+    for (let y = 0; y < s; y += 1) {
+      for (let x = 0; x < s; x += 1) {
+        const i = y * s + x;
+        const nx = ((x + 0.5) / s - 0.5) * 2;
+        const ny = ((y + 0.5) / s - 0.5) * 2;
+        const r = Math.hypot(nx, ny);
+        if (r > 1) continue;
+        const theta = r * thetaMax;
+        const sinTheta = Math.sin(theta);
+        const px = r > 1e-6 ? (sinTheta * nx) / r : 0;
+        const py = r > 1e-6 ? (sinTheta * ny) / r : 0;
+        const pz = Math.cos(theta);
+        const y1 = py * cosTilt - pz * sinTilt;
+        const z1 = py * sinTilt + pz * cosTilt;
+        lon[i] = Math.atan2(px, z1);
+        const lat = Math.asin(clamp(y1, -1, 1));
+        const vPos = (0.5 - lat / Math.PI) * th - 0.5;
+        const y0 = Math.max(0, Math.min(th - 2, Math.floor(vPos)));
+        row0[i] = y0;
+        rowF[i] = clamp(vPos - y0, 0, 1);
+        const dot = px * lx + py * ly + pz * lz;
+        shade[i] = 0.34 + 0.74 * clamp((dot + 0.35) / 1.35, 0, 1);
+        const dotH = px * hx + py * hy + pz * hz;
+        spec[i] = Math.pow(Math.max(dotH, 0), 44) * 0.9;
+        rim[i] = Math.pow(1 - Math.abs(pz), 2.4) * 0.4;
+        fade[i] = r > 0.985 ? clamp((1 - r) / 0.015, 0, 1) : 1;
+      }
+    }
+    geo = { lon, row0, rowF, shade, spec, rim, fade };
+    if (fishGeometry.size >= 4) {
+      const oldest = fishGeometry.keys().next().value;
+      if (oldest !== undefined) fishGeometry.delete(oldest);
+    }
+    fishGeometry.set(geoKey, geo);
   }
-  dg.putImageData(dstImg, 0, 0);
-  if (cache.size > 24) cache.clear();
+
+  const rimR = invert ? 120 : 205;
+  const rimG = invert ? 170 : 216;
+  const rimB = invert ? 255 : 232;
+  const twoPi = Math.PI * 2;
+  for (let i = 0; i < s * s; i += 1) {
+    const fade = geo.fade[i]!;
+    if (fade <= 0) continue;
+    let u = (geo.lon[i]! + rollV) / twoPi + 0.5;
+    u -= Math.floor(u);
+    const uPos = u * tw - 0.5;
+    const x0 = Math.floor(uPos);
+    const fx = uPos - x0;
+    const xa = ((x0 % tw) + tw) % tw;
+    const xb = (xa + 1) % tw;
+    const y0 = geo.row0[i]!;
+    const fy = geo.rowF[i]!;
+    const shade = geo.shade[i]!;
+    const specAdd = geo.spec[i]! * 255;
+    const rimAmt = geo.rim[i]!;
+    const idx = i * 4;
+    const topRow = y0 * tw;
+    const botRow = (y0 + 1) * tw;
+    for (let c = 0; c < 3; c += 1) {
+      const v00 = sd[(topRow + xa) * 4 + c]!;
+      const v10 = sd[(topRow + xb) * 4 + c]!;
+      const v01 = sd[(botRow + xa) * 4 + c]!;
+      const v11 = sd[(botRow + xb) * 4 + c]!;
+      const tex = lerp(lerp(v00, v10, fx), lerp(v01, v11, fx), fy);
+      const rimC = c === 0 ? rimR : c === 1 ? rimG : rimB;
+      dd[idx + c] = clamp(Math.round(tex * shade + specAdd + rimAmt * rimC), 0, 255);
+    }
+    dd[idx + 3] = Math.round(255 * fade);
+  }
+  dst.ctx.putImageData(dstImg, 0, 0);
+  if (cache.size > 40) cache.clear();
   cache.set(key, dst.canvas);
   return dst.canvas;
 }
+
+const fishGeometry = new Map<string, {
+  lon: Float32Array; row0: Int32Array; rowF: Float32Array;
+  shade: Float32Array; spec: Float32Array; rim: Float32Array; fade: Float32Array;
+}>();
 
 export function ensureFxSize(boxW: number, boxH: number): { rw: number; rh: number } {
   const clampW = Math.max(1, Math.min(1400, boxW));

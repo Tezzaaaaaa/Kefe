@@ -466,7 +466,7 @@ const sliceEffect: LyricRenderer = makeEffect({
   id: 'slice',
   name: 'Slice',
   category: 'Typography',
-  description: 'Slot-machine glitch lettering cut into horizontal bands that jitter before locking.',
+  description: 'Slot-machine glitch lettering cut into horizontal bands that jitter before locking, over a futuristic tech stage with chromatic ghost echoes.',
   font: MONO,
   weight: 800,
   casing: 'upper',
@@ -476,7 +476,42 @@ const sliceEffect: LyricRenderer = makeEffect({
   duration: 3.6,
   draw(scene) {
     const { ctx, width, height, t } = scene;
-    stage(scene, '#000');
+    // Futuristic tech stage: near-black gradient, faint circuit grid and low
+    // magenta/cyan glow pools that the white type cuts through.
+    const bg = ctx.createLinearGradient(0, 0, 0, height);
+    bg.addColorStop(0, '#05060b');
+    bg.addColorStop(0.5, '#020308');
+    bg.addColorStop(1, '#04020a');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, width, height);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(34,211,238,0.045)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    const gridStep = Math.max(26, width * 0.042);
+    for (let gx = gridStep; gx < width; gx += gridStep) {
+      ctx.moveTo(gx, 0);
+      ctx.lineTo(gx, height);
+    }
+    for (let gy = gridStep; gy < height; gy += gridStep) {
+      ctx.moveTo(0, gy);
+      ctx.lineTo(width, gy);
+    }
+    ctx.stroke();
+    ctx.globalCompositeOperation = 'screen';
+    const glowPool = (gx: number, gy: number, radius: number, colour: string) => {
+      const glow = ctx.createRadialGradient(gx, gy, 0, gx, gy, radius);
+      glow.addColorStop(0, colour);
+      glow.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(gx, gy, radius, 0, Math.PI * 2);
+      ctx.fill();
+    };
+    glowPool(width * 0.24, height * 0.42, width * 0.34, 'rgba(255,0,76,0.10)');
+    glowPool(width * 0.78, height * 0.58, width * 0.34, 'rgba(0,255,240,0.09)');
+    ctx.restore();
+
     const bands = 10;
     const lock = clamp(t / 2.4);
     ctx.save();
@@ -489,6 +524,22 @@ const sliceEffect: LyricRenderer = makeEffect({
       ctx.rect(0, top, width, height / bands);
       ctx.clip();
       ctx.translate(glitch ? jitter * 2.2 : jitter, 0);
+      // Chromatic-split ghost echoes ride behind the locked white type and
+      // burn off as the bands settle.
+      if (lock < 0.98) {
+        const ghostAlpha = (1 - lock) * 0.45;
+        const ghostShift = scene.sizePx * 0.05;
+        scene.lines.forEach((line, index) => {
+          drawLine(scene, line, width / 2 - ghostShift, lineBaseline(scene, index), {
+            fill: '#00fff0',
+            alpha: ghostAlpha,
+          });
+          drawLine(scene, line, width / 2 + ghostShift, lineBaseline(scene, index), {
+            fill: '#ff004c',
+            alpha: ghostAlpha,
+          });
+        });
+      }
       scene.lines.forEach((line, index) => {
         drawLine(scene, line, width / 2, lineBaseline(scene, index), {
           fill: glitch ? (band % 2 ? '#ff004c' : '#00fff0') : '#f5f5f5',
@@ -496,6 +547,21 @@ const sliceEffect: LyricRenderer = makeEffect({
         });
       });
       ctx.restore();
+    }
+    ctx.restore();
+
+    // Pixel debris sparking in the side margins; the bucket steps with time
+    // so the field crackles without ever breaking scrub determinism.
+    ctx.save();
+    const bucket = Math.floor(t * 12);
+    for (let i = 0; i < 26; i += 1) {
+      const leftSide = hash(i * 3 + bucket) < 0.5;
+      const x = leftSide ? hash(i * 7 + bucket * 3) * width * 0.14 : width * (0.86 + hash(i * 7 + bucket * 3) * 0.13);
+      const y = hash(i * 11 + bucket * 5) * height;
+      const size = 2 + hash(i * 13 + bucket) * 4;
+      ctx.fillStyle = i % 3 === 0 ? '#00fff0' : i % 3 === 1 ? '#ff004c' : '#f5f5f5';
+      ctx.globalAlpha = 0.25 + hash(i * 17 + bucket * 7) * 0.5;
+      ctx.fillRect(x, y, size, size * (0.5 + hash(i * 19 + bucket) * 0.8));
     }
     ctx.restore();
     scanlines(scene, 3, 0.16);

@@ -76,7 +76,13 @@ interface PreviewShowpiece {
   cycle: number;
   typography: Partial<TypographySettings>;
   /** Animated premium stage, painted after the clean demo backdrop. */
-  backdrop: (ctx: CanvasRenderingContext2D, width: number, height: number, time: number) => void;
+  backdrop?: (ctx: CanvasRenderingContext2D, width: number, height: number, time: number) => void;
+  /**
+   * Foreground frame graphics painted after the effect itself. For
+   * treatments that paint their own full stage (a backdrop behind them would
+   * be covered), the premium presentation lives in the margins instead.
+   */
+  overlay?: (ctx: CanvasRenderingContext2D, width: number, height: number, time: number) => void;
 }
 
 /** Deterministic 0..1 hash so preview frames never shimmer between visits. */
@@ -397,6 +403,144 @@ function kineticPopBackdrop(ctx: CanvasRenderingContext2D, w: number, h: number,
   showParticles(ctx, w, h, time, 44, ['#f9a8d4', '#fde68a', '#ffffff', '#93c5fd'], 15);
 }
 
+
+/** Corner brackets for the tech-frame overlays, optionally misregistered. */
+function showCorners(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  inset: number,
+  len: number,
+  colour: string,
+  lineWidth: number,
+  offX = 0,
+  offY = 0,
+): void {
+  ctx.save();
+  ctx.strokeStyle = colour;
+  ctx.lineWidth = lineWidth;
+  ctx.beginPath();
+  for (const [cx, cy, dx, dy] of [
+    [inset, inset, 1, 1],
+    [width - inset, inset, -1, 1],
+    [inset, height - inset, 1, -1],
+    [width - inset, height - inset, -1, -1],
+  ] as const) {
+    ctx.moveTo(cx + offX + dx * len, cy + offY);
+    ctx.lineTo(cx + offX, cy + offY);
+    ctx.lineTo(cx + offX, cy + offY + dy * len);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
+/** Cyber HUD: futuristic console frame — double brackets, ruler ticks, animated level meters and a rotating reticle. */
+function cyberHudOverlay(ctx: CanvasRenderingContext2D, w: number, h: number, time: number): void {
+  const inset = Math.max(10, w * 0.028);
+  const len = Math.min(w, h) * 0.075;
+  showCorners(ctx, w, h, inset, len, 'rgba(251,191,36,0.85)', 2);
+  showCorners(ctx, w, h, inset + 5, len * 0.7, 'rgba(34,211,238,0.35)', 1);
+  ctx.save();
+  // Ruler ticks along the top and bottom edges.
+  ctx.lineWidth = 1;
+  const step = Math.max(13, w * 0.024);
+  let tickIndex = 0;
+  for (let x = inset + len; x <= w - inset - len; x += step, tickIndex += 1) {
+    const tall = tickIndex % 5 === 0;
+    const tickLen = tall ? 9 : 5;
+    ctx.strokeStyle = tall ? 'rgba(251,191,36,0.5)' : 'rgba(251,191,36,0.28)';
+    ctx.beginPath();
+    ctx.moveTo(x, inset);
+    ctx.lineTo(x, inset + tickLen);
+    ctx.moveTo(x, h - inset);
+    ctx.lineTo(x, h - inset - tickLen);
+    ctx.stroke();
+  }
+  // Segmented level meters down both sides, breathing with the demo signal.
+  const meter = (x: number, phase: number, on: string, off: string) => {
+    const segs = 12;
+    const y0 = h * 0.3;
+    const stepY = (h * 0.4) / segs;
+    const level = Math.round(6 + 3 * Math.sin(time * 1.6 + phase) + 2 * Math.sin(time * 4.1 + phase * 2));
+    for (let i = 0; i < segs; i += 1) {
+      ctx.fillStyle = i < level ? on : off;
+      ctx.fillRect(x, y0 + i * stepY, 5, stepY * 0.52);
+    }
+  };
+  meter(w * 0.035, 0, 'rgba(251,191,36,0.85)', 'rgba(251,191,36,0.14)');
+  meter(w * 0.965 - 5, 2.2, 'rgba(34,211,238,0.85)', 'rgba(34,211,238,0.14)');
+  // Reticle dead ahead above the plate, its dashed ring slowly turning.
+  ctx.save();
+  ctx.translate(w / 2, h * 0.17);
+  const rr = Math.min(w, h) * 0.032;
+  ctx.strokeStyle = 'rgba(34,211,238,0.55)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.arc(0, 0, rr, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([4, 6]);
+  ctx.lineDashOffset = -time * 20;
+  ctx.beginPath();
+  ctx.arc(0, 0, rr * 1.4, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+    ctx.moveTo(dx * rr * 1.15, dy * rr * 1.15);
+    ctx.lineTo(dx * rr * 1.65, dy * rr * 1.65);
+  }
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(34,211,238,0.8)';
+  ctx.fillRect(-1, -1, 2, 2);
+  ctx.restore();
+  ctx.restore();
+}
+
+/** Slice: misregistered RGB corner brackets, crackling pixel blocks and edge slice bars. */
+function sliceOverlay(ctx: CanvasRenderingContext2D, w: number, h: number, time: number): void {
+  const inset = Math.max(11, w * 0.03);
+  const len = Math.min(w, h) * 0.075;
+  showCorners(ctx, w, h, inset, len, 'rgba(255,255,255,0.75)', 2, 0, 0);
+  showCorners(ctx, w, h, inset, len, 'rgba(0,255,240,0.5)', 1.5, 3, -2);
+  showCorners(ctx, w, h, inset, len, 'rgba(255,0,76,0.5)', 1.5, -3, 2);
+  const bucket = Math.floor(time * 8);
+  ctx.save();
+  // Alternating cyan/magenta ruler ticks along the top edge.
+  ctx.lineWidth = 1;
+  const step = Math.max(13, w * 0.024);
+  let tickIndex = 0;
+  for (let x = inset + len; x <= w - inset - len; x += step, tickIndex += 1) {
+    ctx.strokeStyle = tickIndex % 2 === 0 ? 'rgba(0,255,240,0.4)' : 'rgba(255,0,76,0.4)';
+    const tickLen = tickIndex % 5 === 0 ? 9 : 5;
+    ctx.beginPath();
+    ctx.moveTo(x, inset);
+    ctx.lineTo(x, inset + tickLen);
+    ctx.stroke();
+  }
+  // Pixel blocks crackling in the margins, kept mostly clear of the type band.
+  const colours = ['#00fff0', '#ff004c', '#f5f5f5'];
+  for (let i = 0; i < 36; i += 1) {
+    const x = showHash(i * 13 + bucket * 7) * w;
+    const y = showHash(i * 29 + bucket * 11) * h;
+    if (y > h * 0.3 && y < h * 0.7 && showHash(i * 3 + bucket) > 0.3) continue;
+    const size = 2 + showHash(i * 7 + bucket) * 6;
+    ctx.globalAlpha = 0.2 + showHash(i * 17 + bucket * 3) * 0.5;
+    ctx.fillStyle = colours[i % colours.length]!;
+    ctx.fillRect(x, y, size, size * (0.4 + showHash(i * 19 + bucket) * 0.9));
+  }
+  ctx.globalAlpha = 1;
+  // Short slice bars firing in from the left and right edges.
+  for (let k = 0; k < 6; k += 1) {
+    const fromLeft = k % 2 === 0;
+    const y = showHash(k * 17 + bucket * 3) * h;
+    const barLen = 18 + showHash(k * 23 + bucket) * 64;
+    const x = fromLeft ? 6 : w - 6 - barLen;
+    ctx.fillStyle = fromLeft ? 'rgba(0,255,240,0.65)' : 'rgba(255,0,76,0.65)';
+    ctx.fillRect(x, y, barLen, 2 + showHash(k * 31 + bucket) * 2);
+  }
+  ctx.restore();
+}
+
 const PREVIEW_SHOWPIECES: Record<string, PreviewShowpiece> = {
   'gsap-choreography': {
     line: 'Make it move',
@@ -461,6 +605,18 @@ const PREVIEW_SHOWPIECES: Record<string, PreviewShowpiece> = {
     },
     backdrop: kineticPopBackdrop,
   },
+  'cyber-hud': {
+    line: 'System online',
+    cycle: 4,
+    typography: { accentColor: '#f59e0b' },
+    overlay: cyberHudOverlay,
+  },
+  'slice': {
+    line: 'Data breach',
+    cycle: 3.6,
+    typography: { accentColor: '#22d3ee' },
+    overlay: sliceOverlay,
+  },
 };
 
 export function effectPreviewFrame(
@@ -507,7 +663,7 @@ export function effectPreviewFrame(
     sheen.addColorStop(1, 'rgba(232,210,160,0)');
     ctx.fillStyle = sheen;
     ctx.fillRect(0, 0, width, height);
-    if (showpiece) showpiece.backdrop(ctx, width, height, cycleTime);
+    showpiece?.backdrop?.(ctx, width, height, cycleTime);
     renderer.draw({
       ctx,
       width,
@@ -522,6 +678,7 @@ export function effectPreviewFrame(
       reduceMotion: false,
       line: demoLine(cycleTime + time, showpiece?.cycle ?? renderer.previewCycle ?? 4, showpiece?.line),
     });
+    showpiece?.overlay?.(ctx, width, height, cycleTime);
     if (!renderer.openingCard) {
       // Every treatment preview is presented as a real song card, not an anonymous lyric demo.
       // Keep the track identity separate from the animated lyric renderer so every style
