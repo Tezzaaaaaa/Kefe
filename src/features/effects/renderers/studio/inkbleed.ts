@@ -12,6 +12,7 @@ import type { ControlDefinition, LyricFrame, LyricRenderer } from '@/engine/cont
 import { configFromControls, readNumber, readString } from '@/engine/contracts';
 import { ensureStackLoaded } from '@/features/typography/fonts';
 import { clamp, lerp, makeOffscreen, type C } from './y2kShared';
+import { softVignette } from '../../premiumFinish';
 
 type Id = 'pixelated' | 'receipt' | 'encore' | 'grunge' | 'blurry' | 'halftone';
 
@@ -378,7 +379,8 @@ function print(p: Preset, mask: Field, out: Uint8ClampedArray, u: number, ink: n
         if (noise(rx / 5, ry / 2.5, 37) > 0.955 && hash((rx / 40) | 0, (ry / 40) | 0, 38) > 0.95) paperShade -= 80 * wear;
       } else {
         a = mask.data[i]!;
-        paperShade = speck * 4 * grain;
+        // Encore's flat signal red gets a gentle top-light falloff.
+        paperShade = speck * 4 * grain + (0.5 - y / h) * 10 * grain;
       }
 
       a = clamp(a, 0, 1);
@@ -444,6 +446,7 @@ function makeRenderer(p: Preset): LyricRenderer {
       const hit = cache.get(key);
       if (hit) {
         ctx.drawImage(hit, 0, 0, w, h);
+        softVignette(ctx, w, h, 0.07);
         return;
       }
 
@@ -477,6 +480,7 @@ function makeRenderer(p: Preset): LyricRenderer {
       print(p, field, image.data, u, hexRgb(inkHex, p.ink), hexRgb(paperHex, p.paper), printed);
       card.ctx.putImageData(image, 0, 0);
       ctx.drawImage(card.canvas, 0, 0, w, h);
+      softVignette(ctx, w, h, 0.07);
       if (cache.size >= 8) cache.delete(cache.keys().next().value!);
       cache.set(key, card.canvas);
     },

@@ -15,6 +15,7 @@ import { configFromControls, readBoolean, readNumber, readString } from '@/engin
 import { clamp, makeOffscreen, type C } from './y2kShared';
 import { engravedFrame, flourish, goldDust, METALS } from '../luxe';
 import { HELLO_SEGMENTS } from './helloSegments';
+import { radialPool, shadeHex } from '../../premiumFinish';
 
 /* ------------------------------------------------------------------ shared utils */
 
@@ -402,7 +403,11 @@ const POLESTAR_EFFECT: LyricRenderer = baseRenderer({
   const isPortrait = h > w * 1.15;
   const isSquare = !isPortrait && Math.abs(w - h) / Math.max(w, h) < 0.12;
   c.save();
-  c.fillStyle = theme.bg; c.fillRect(0, 0, w, h);
+  const surfaceGrad = c.createLinearGradient(0, 0, 0, h);
+  surfaceGrad.addColorStop(0, shadeHex(theme.bg, 0.03));
+  surfaceGrad.addColorStop(0.55, theme.bg);
+  surfaceGrad.addColorStop(1, shadeHex(theme.bg, -0.05));
+  c.fillStyle = surfaceGrad; c.fillRect(0, 0, w, h);
   const marginX = isPortrait ? w * 0.085 : isSquare ? w * 0.08 : w * 0.075;
   const contentW = w - marginX * 2;
   const fontSize = Math.round(isPortrait ? Math.min(w * 0.105, h * 0.056) : isSquare ? Math.min(w * 0.086, h * 0.086) : Math.min(w * 0.074, h * 0.122));
@@ -802,7 +807,11 @@ const AUX_EFFECT: LyricRenderer = baseRenderer({
   const auxGrain = readBoolean(frame.config, 'auxGrain', true);
   const auxCursor = readBoolean(frame.config, 'auxCursor', true);
   c.save();
-  c.fillStyle = '#616161'; c.fillRect(0, 0, w, h);
+  const auxStage = c.createLinearGradient(0, 0, 0, h);
+  auxStage.addColorStop(0, '#6d6d6d');
+  auxStage.addColorStop(0.55, '#616161');
+  auxStage.addColorStop(1, '#525252');
+  c.fillStyle = auxStage; c.fillRect(0, 0, w, h);
   if (auxGrain) {
     const grain = buildAuxGrain();
     if (grain) {
@@ -836,8 +845,13 @@ const AUX_EFFECT: LyricRenderer = baseRenderer({
     const idx = winStart + row;
     const isActive = idx === activeIdx;
     const y = Math.round(startY + row * (stripH + gap));
+    c.save();
+    c.shadowColor = 'rgba(0,0,0,0.35)';
+    c.shadowBlur = Math.max(4, stripH * 0.18);
+    c.shadowOffsetY = stripH * 0.06;
     c.fillStyle = isActive ? '#1d1d1f' : '#141414';
     c.fillRect(padX, y, innerW, stripH);
+    c.restore();
     if (isActive) {
       c.fillStyle = '#ece7e5';
       c.fillRect(padX, y, Math.max(3, Math.round(stripH * 0.075)), stripH);
@@ -908,7 +922,7 @@ const VHS_EFFECT: LyricRenderer = baseRenderer({
   const scanlines = readBoolean(frame.config, 'vhsScanlines', true);
   const jitterOn = readBoolean(frame.config, 'vhsJitter', true);
   c.save();
-  c.fillStyle = '#0324b8'; c.fillRect(0, 0, w, h);
+  radialPool(c, w, h, [[0, '#0736d4'], [0.55, '#0324b8'], [1, '#021a8f']], 0.5, 0.44, 0.85);
   const isPortrait = h > w * 1.15;
   const padX = isPortrait ? w * 0.08 : w * 0.085;
   const padY = isPortrait ? h * 0.065 : h * 0.07;
@@ -1091,6 +1105,9 @@ const SUNSET_EFFECT: LyricRenderer = baseRenderer({
     }
     c.save();
     c.beginPath(); c.rect(padX, heroTop - 4, bw * easeT + 2, bh + 8); c.clip();
+    c.shadowColor = 'rgba(20,19,18,0.28)';
+    c.shadowBlur = Math.max(3, h * 0.008);
+    c.shadowOffsetY = Math.max(2, h * 0.004);
     c.drawImage(headline.canvas, padX + (1 - easeT) * 18, heroMidY - bh * 0.52);
     c.restore();
   } else {
@@ -1143,8 +1160,13 @@ const SUNSET_EFFECT: LyricRenderer = baseRenderer({
   const cardTxtSize = Math.max(8, Math.min(13, cardH * 0.18));
   cardLabels.forEach((rowsArr, i) => {
     const cx = padX + i * (cardW + cardGap);
+    c.save();
+    c.shadowColor = 'rgba(20,19,18,0.32)';
+    c.shadowBlur = Math.max(3, h * 0.006);
+    c.shadowOffsetY = Math.max(2, h * 0.003);
     c.fillStyle = 'rgba(20, 19, 18, 0.90)';
     c.fillRect(cx, cardY, cardW, cardH);
+    c.restore();
     c.fillStyle = '#f2b33d';
     c.font = `400 ${Math.round(cardTxtSize)}px "Share Tech Mono", monospace`;
     c.textAlign = 'left'; c.textBaseline = 'top';

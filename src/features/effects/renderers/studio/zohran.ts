@@ -15,6 +15,7 @@ import { configFromControls, readBoolean, readString } from '@/engine/contracts'
 import { clamp, drawRoundRectPath, type C } from './y2kShared';
 import { balanceLines } from './inkbleed';
 import { ZOHRAN_GLYPHS } from './zohranGlyphs';
+import { shadeHex, softVignette } from '../../premiumFinish';
 
 interface Colorway { id: string; name: string; bg: string; primary: string; shadow: string; alt: string; ink: string; stripe: string; }
 const COLORWAYS: Colorway[] = [
@@ -162,9 +163,13 @@ function drawExtrudedText(g: C, text: string, x: number, y: number, size: number
       g.restore();
     }
   }
-  g.fillStyle = fill;
   for (const gp of glyphPositions) {
     g.save(); g.translate(gp.cx, gp.cy); g.rotate(gp.rot); g.scale(gp.scale, gp.scale);
+    const faceGrad = g.createLinearGradient(0, -size * 0.55, 0, size * 0.45);
+    faceGrad.addColorStop(0, shadeHex(fill, 0.10));
+    faceGrad.addColorStop(0.55, fill);
+    faceGrad.addColorStop(1, shadeHex(fill, -0.12));
+    g.fillStyle = faceGrad;
     renderGlyphOp(g, gp, 'fill', size, spec);
     g.restore();
   }
@@ -917,6 +922,7 @@ const mamdanistan: LyricRenderer = {
       && elapsed >= 0 && elapsed < PUSH_MS;
     if (!pushing) {
       drawPoster(frame, current, text);
+      softVignette(g, W, H, 0.1);
       return;
     }
     const eased = 1 - (1 - elapsed / PUSH_MS) ** 3;
@@ -931,6 +937,7 @@ const mamdanistan: LyricRenderer = {
     };
     panel(-W * eased, POSTERS[slideFor(line.index - 1, per)]!, line.previousText);
     panel(W * (1 - eased), current, text);
+    softVignette(g, W, H, 0.1);
   },
 };
 
