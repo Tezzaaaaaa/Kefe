@@ -1,11 +1,19 @@
 /**
- * Typography registry.
+ * Typography registry for the studio's typeface picker.
  *
- * The default source for new typefaces is docs/TYPOGRAPHY.md. Web fonts come from
- * Google Fonts and Fontshare (`index.html`) or `@fontsource` packages; every entry
- * also declares a local fallback stack so text renders before fonts load and
- * when the network is unavailable.
+ * Every entry maps to a webfont Kefe self-hosts: the files live in
+ * `src/assets/fonts/<slug>/`, the `@font-face` rules in `src/design/fonts.css`,
+ * and the licence for each family in its folder plus
+ * `THIRD_PARTY_NOTICES.md`. Only SIL OFL 1.1 / Apache-2.0 families are listed —
+ * no personal-use, demo or trial faces.
+ *
+ * Families are downloaded only when they are actually used (see
+ * `fontLoading.ts`), so a long picker list costs nothing at first paint.
  */
+import { FONT_FACE_DATA } from './fontFaceData';
+import type { FontFoundry, VendoredFontFace } from './fontFaceTypes';
+import { faceForFamily, getFace, loadFace, stackForFace, warmStack } from './fontLoading';
+
 export interface FontDefinition {
   id: string;
   label: string;
@@ -16,346 +24,134 @@ export interface FontDefinition {
   /** Short specimen sentence shown in the font picker. */
   specimen: string;
   description: string;
+  /** Upstream source of the family, shown next to the description. */
+  foundry: FontFoundry;
 }
 
-export const FONTS: FontDefinition[] = [
-  {
-    id: 'techna-sans',
-    label: 'Techna Sans',
-    family: 'Techna Sans',
-    stack: '"Techna Sans", ui-sans-serif, system-ui, sans-serif',
-    category: 'Sans',
-    weights: [400],
-    specimen: 'A consistent lyric voice',
-    description: 'Bundled regular sans used by the LyricFX treatment family.',
-  },
-  {
-    id: 'inter',
-    label: 'Inter',
-    family: 'Inter',
-    stack: '"Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif',
-    category: 'Sans',
-    weights: [400, 500, 600, 700],
-    specimen: 'Clear as morning',
-    description: 'Neutral interface sans. The default for restraint.',
-  },
-  {
-    id: 'space-grotesk',
-    label: 'Space Grotesk',
-    family: 'Space Grotesk',
-    stack: '"Space Grotesk", "Inter", ui-sans-serif, sans-serif',
-    category: 'Sans',
-    weights: [500, 700],
-    specimen: 'Signal over noise',
-    description: 'Geometric grotesk with a technical edge.',
-  },
-  {
-    id: 'anton',
-    label: 'Anton',
-    family: 'Anton',
-    stack: '"Anton", Impact, "Arial Narrow", sans-serif',
-    category: 'Display',
-    weights: [400],
-    specimen: 'LOUD AND CLEAR',
-    description: 'Tall condensed display face for impact lines.',
-  },
-  {
-    id: 'bebas-neue',
-    label: 'Bebas Neue',
-    family: 'Bebas Neue',
-    stack: '"Bebas Neue", "Anton", Impact, sans-serif',
-    category: 'Display',
-    weights: [400],
-    specimen: 'POSTER TYPE',
-    description: 'Caps-only condensed classic, poster and title energy.',
-  },
-  {
-    id: 'playfair',
-    label: 'Playfair Display',
-    family: 'Playfair Display',
-    stack: '"Playfair Display", Georgia, "Times New Roman", serif',
-    category: 'Serif',
-    weights: [500, 700],
-    specimen: 'Elegant, editorial',
-    description: 'High-contrast editorial serif with real presence.',
-  },
-  {
-    id: 'instrument-serif',
-    label: 'Instrument Serif',
-    family: 'Instrument Serif',
-    stack: '"Instrument Serif", "Playfair Display", Georgia, serif',
-    category: 'Serif',
-    weights: [400],
-    specimen: 'Quietly cinematic',
-    description: 'Fine-stroke serif for understated lyric cards.',
-  },
-  {
-    id: 'permanent-marker',
-    label: 'Permanent Marker',
-    family: 'Permanent Marker',
-    stack: '"Permanent Marker", "Caveat Brush", "Comic Sans MS", cursive',
-    category: 'Script',
-    weights: [400],
-    specimen: 'Written by hand',
-    description: 'Thick marker lettering for hand-cut, annotated lyrics.',
-  },
-  {
-    id: 'caveat-brush',
-    label: 'Caveat Brush',
-    family: 'Caveat Brush',
-    stack: '"Caveat Brush", "Permanent Marker", cursive',
-    category: 'Script',
-    weights: [400],
-    specimen: 'A quick note',
-    description: 'A lighter brush script for informal asides.',
-  },
-  {
-    id: 'jetbrains-mono',
-    label: 'JetBrains Mono',
-    family: 'JetBrains Mono',
-    stack: '"JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace',
-    category: 'Mono',
-    weights: [500, 700],
-    specimen: 'TIMECODE 00:12',
-    description: 'Monospaced texture for technical or terminal treatments.',
-  },
-  {
-    id: 'courier-prime',
-    label: 'Courier Prime',
-    family: 'Courier Prime',
-    stack: '"Courier Prime", "Courier New", monospace',
-    category: 'Mono',
-    weights: [400, 700],
-    specimen: 'A typed confession',
-    description: 'Typewriter face for letter and archive treatments.',
-  },
-  {
-    id: 'vt323',
-    label: 'VT323',
-    family: 'VT323',
-    stack: '"VT323", "Courier Prime", monospace',
-    category: 'Mono',
-    weights: [400],
-    specimen: 'SIGNAL RECEIVED',
-    description: 'Pixel terminal face; use sparingly and at large sizes.',
-  },
-  // Awwwards Free Fonts collection (docs/TYPOGRAPHY.md).
-  {
-    id: 'geist',
-    label: 'Geist',
-    family: 'Geist',
-    stack: '"Geist", "Inter", ui-sans-serif, sans-serif',
-    category: 'Sans',
-    weights: [400, 500, 700],
-    specimen: 'Sharp and modern',
-    description: 'Swiss-style interface sans by Vercel.',
-  },
-  {
-    id: 'absans',
-    label: 'Absans',
-    family: 'Absans',
-    stack: '"Absans", "Anton", Impact, sans-serif',
-    category: 'Display',
-    weights: [400],
-    specimen: 'Round the edges',
-    description: 'Soft geometric display sans.',
-  },
-  {
-    id: 'archivo-narrow',
-    label: 'Archivo Narrow',
-    family: 'Archivo Narrow',
-    stack: '"Archivo Narrow", "Inter", ui-sans-serif, sans-serif',
-    category: 'Sans',
-    weights: [400, 700],
-    specimen: 'Fits a long line',
-    description: 'Narrow grotesque for dense lyrics.',
-  },
-  {
-    id: 'bagnard',
-    label: 'Bagnard',
-    family: 'Bagnard',
-    stack: '"Bagnard", Georgia, "Times New Roman", serif',
-    category: 'Serif',
-    weights: [400],
-    specimen: 'Old stone capitals',
-    description: 'Carved, historical serif.',
-  },
-  {
-    id: 'bagnard-sans',
-    label: 'Bagnard Sans',
-    family: 'Bagnard Sans',
-    stack: '"Bagnard Sans", "Inter", ui-sans-serif, sans-serif',
-    category: 'Sans',
-    weights: [400],
-    specimen: 'Carved, no serifs',
-    description: 'Sans companion to Bagnard.',
-  },
-  {
-    id: 'trispace',
-    label: 'Trispace',
-    family: 'Trispace',
-    stack: '"Trispace", ui-monospace, Menlo, monospace',
-    category: 'Mono',
-    weights: [400, 700],
-    specimen: 'THREE WIDTHS',
-    description: 'Semi-monospaced technical face.',
-  },
-  {
-    id: 'mattone',
-    label: 'Mattone',
-    family: 'Mattone',
-    stack: '"Mattone", "Anton", Impact, sans-serif',
-    category: 'Display',
-    weights: [400, 700, 900],
-    specimen: 'Brick by brick',
-    description: 'Chunky contemporary display.',
-  },
-  {
-    id: 'reglo',
-    label: 'Reglo',
-    family: 'Reglo',
-    stack: '"Reglo", "Anton", Impact, sans-serif',
-    category: 'Display',
-    weights: [700],
-    specimen: 'HEAVY RULE',
-    description: 'Tough, blocky bold.',
-  },
-  {
-    id: 'spectral',
-    label: 'Spectral',
-    family: 'Spectral',
-    stack: '"Spectral", Georgia, "Times New Roman", serif',
-    category: 'Serif',
-    weights: [400, 500, 700],
-    specimen: 'Read me slowly',
-    description: 'Screen-first literary serif.',
-  },
-  {
-    id: 'poetsen-one',
-    label: 'Poetsen One',
-    family: 'Poetsen One',
-    stack: '"Poetsen One", "Anton", Impact, sans-serif',
-    category: 'Display',
-    weights: [400],
-    specimen: 'Sweet and bold',
-    description: 'Rounded heavy display.',
-  },
-  {
-    id: 'aleo',
-    label: 'Aleo',
-    family: 'Aleo',
-    stack: '"Aleo", Georgia, "Times New Roman", serif',
-    category: 'Serif',
-    weights: [400, 700],
-    specimen: 'Friendly slab',
-    description: 'Contemporary slab serif.',
-  },
-  {
-    id: 'bitter',
-    label: 'Bitter',
-    family: 'Bitter',
-    stack: '"Bitter", Georgia, "Times New Roman", serif',
-    category: 'Serif',
-    weights: [400, 700],
-    specimen: 'Strong slab',
-    description: 'Sturdy slab for long lines.',
-  },
-  {
-    id: 'redressed',
-    label: 'Redressed',
-    family: 'Redressed',
-    stack: '"Redressed", "Caveat Brush", cursive',
-    category: 'Script',
-    weights: [400],
-    specimen: 'Signed with love',
-    description: 'Connected calligraphic script.',
-  },
-  {
-    id: 'grand-hotel',
-    label: 'Grand Hotel',
-    family: 'Grand Hotel',
-    stack: '"Grand Hotel", "Caveat Brush", cursive',
-    category: 'Script',
-    weights: [400],
-    specimen: 'Late checkout',
-    description: 'Vintage title-card script.',
-  },
-  {
-    id: 'oranienbaum',
-    label: 'Oranienbaum',
-    family: 'Oranienbaum',
-    stack: '"Oranienbaum", Georgia, "Times New Roman", serif',
-    category: 'Serif',
-    weights: [400],
-    specimen: 'Fine contrast',
-    description: 'High-contrast antiqua.',
-  },
-  {
-    id: 'norwester',
-    label: 'Norwester',
-    family: 'Norwester',
-    stack: '"Norwester", "Anton", Impact, sans-serif',
-    category: 'Display',
-    weights: [400],
-    specimen: 'NORTH BY WEST',
-    description: 'Condensed geometric caps.',
-  },
-  {
-    id: 'satoshi',
-    label: 'Satoshi',
-    family: 'Satoshi',
-    stack: '"Satoshi", "Inter", ui-sans-serif, sans-serif',
-    category: 'Sans',
-    weights: [400, 500, 700],
-    specimen: 'Modern and even',
-    description: 'Geometric-grotesque sans from Fontshare.',
-  },
-  {
-    id: 'clash-display',
-    label: 'Clash Display',
-    family: 'Clash Display',
-    stack: '"Clash Display", "Anton", Impact, sans-serif',
-    category: 'Display',
-    weights: [400, 600, 700],
-    specimen: 'Make it clash',
-    description: 'Punchy display sans from Fontshare.',
-  },
-  {
-    id: 'cabinet-grotesk',
-    label: 'Cabinet Grotesk',
-    family: 'Cabinet Grotesk',
-    stack: '"Cabinet Grotesk", "Inter", ui-sans-serif, sans-serif',
-    category: 'Sans',
-    weights: [400, 700, 800],
-    specimen: 'Filed with flair',
-    description: 'Expressive grotesque from Fontshare.',
-  },
-  {
-    id: 'chillax',
-    label: 'Chillax',
-    family: 'Chillax',
-    stack: '"Chillax", "Inter", ui-sans-serif, sans-serif',
-    category: 'Sans',
-    weights: [400, 500, 700],
-    specimen: 'Take it easy',
-    description: 'Relaxed rounded-geometric sans from Fontshare.',
-  },
-  {
-    id: 'ranade',
-    label: 'Ranade',
-    family: 'Ranade',
-    stack: '"Ranade", "Inter", ui-sans-serif, sans-serif',
-    category: 'Sans',
-    weights: [400, 500, 700],
-    specimen: 'Warm and plain',
-    description: 'Warm humanist sans from Fontshare.',
-  },
+interface PickerEntry {
+  id: string;
+  label: string;
+  category: FontDefinition['category'];
+  specimen: string;
+  description: string;
+  /** Restrict the weight menu; defaults to every weight the file offers. */
+  weights?: number[];
+}
+
+/**
+ * Curated order: workhorse UI faces first, then display, serif, mono and
+ * script. Every id is also the folder name under `src/assets/fonts/`.
+ */
+const PICKER: PickerEntry[] = [
+  // ---- Sans / bilingual workhorses -------------------------------------
+  { id: 'inter', label: 'Inter', category: 'Sans', specimen: 'Clear as morning', description: 'Neutral interface sans. The default for restraint.' },
+  { id: 'instrument-sans', label: 'Instrument Sans', category: 'Sans', specimen: 'Modern and even', description: 'Geometric-grotesque sans with a width axis; replaces Fontshare Satoshi.' },
+  { id: 'geist', label: 'Geist', category: 'Sans', specimen: 'Sharp and modern', description: 'Swiss-style interface sans by Vercel (OFL).' },
+  { id: 'space-grotesk', label: 'Space Grotesk', category: 'Sans', specimen: 'Signal over noise', description: 'Geometric grotesk with a technical edge.' },
+  { id: 'familjen-grotesk', label: 'Familjen Grotesk', category: 'Sans', specimen: 'Filed with flair', description: 'Expressive Swedish grotesque; replaces Fontshare Cabinet Grotesk.' },
+  { id: 'manrope', label: 'Manrope', category: 'Sans', specimen: 'Warm and plain', description: 'Warm semi-geometric sans; replaces Fontshare Ranade.' },
+  { id: 'fredoka', label: 'Fredoka', category: 'Sans', specimen: 'Take it easy', description: 'Rounded geometric sans with real weight range; replaces Fontshare Chillax.' },
+  { id: 'apfel-grotezk', label: 'Apfel Grotezk', category: 'Sans', specimen: 'Quietly offbeat', description: 'Collletttivo grotesque with softened, slightly odd shapes.' },
+  { id: 'junction', label: 'Junction', category: 'Sans', specimen: 'A quiet workhorse', description: 'Humanist sans from The League of Moveable Type.' },
+  { id: 'archivo-narrow', label: 'Archivo Narrow', category: 'Sans', specimen: 'Fits a long line', description: 'Narrow grotesque for dense lyrics.' },
+  { id: 'techna-sans', label: 'Techna Sans', category: 'Sans', specimen: 'A consistent lyric voice', description: 'Bundled sharp geometric sans used by the LyricFX treatments.' },
+  // ---- Display ----------------------------------------------------------
+  { id: 'bricolage-grotesque', label: 'Bricolage Grotesque', category: 'Display', specimen: 'Make it clash', description: 'Punchy display grotesque with optical size; replaces Fontshare Clash Display.' },
+  { id: 'anton', label: 'Anton', category: 'Display', specimen: 'LOUD AND CLEAR', description: 'Tall condensed display face for impact lines.' },
+  { id: 'bebas-neue', label: 'Bebas Neue', category: 'Display', specimen: 'POSTER TYPE', description: 'Caps-only condensed classic, poster and title energy.' },
+  { id: 'absans', label: 'Absans', category: 'Display', specimen: 'Round the edges', description: 'Soft geometric display sans.' },
+  { id: 'norwester', label: 'Norwester', category: 'Display', specimen: 'NORTH BY WEST', description: 'Condensed geometric caps.' },
+  { id: 'mattone', label: 'Mattone', category: 'Display', specimen: 'Brick by brick', description: 'Chunky contemporary display.' },
+  { id: 'reglo', label: 'Reglo', category: 'Display', specimen: 'HEAVY RULE', description: 'Tough, blocky bold.' },
+  { id: 'poetsen-one', label: 'Poetsen One', category: 'Display', specimen: 'Sweet and bold', description: 'Rounded heavy display.' },
+  { id: 'sprat', label: 'Sprat', category: 'Display', specimen: 'Hairline extended', description: 'Collletttivo display grotesque, thin to extended.' },
+  { id: 'ostrich-sans', label: 'Ostrich Sans', category: 'Display', specimen: 'LEAN AND TALL', description: 'Condensed display sans from The League of Moveable Type.' },
+  { id: 'chunk-five', label: 'Chunk Five', category: 'Display', specimen: 'HEAVY SLAB', description: 'Poster slab from The League of Moveable Type.' },
+  // ---- Serif ------------------------------------------------------------
+  { id: 'instrument-serif', label: 'Instrument Serif', category: 'Serif', specimen: 'Quietly cinematic', description: 'Fine-stroke serif for understated lyric cards.' },
+  { id: 'playfair-display', label: 'Playfair Display', category: 'Serif', specimen: 'Elegant, editorial', description: 'High-contrast editorial serif with real presence.' },
+  { id: 'spectral', label: 'Spectral', category: 'Serif', specimen: 'Read me slowly', description: 'Screen-first literary serif.' },
+  { id: 'aleo', label: 'Aleo', category: 'Serif', specimen: 'Friendly slab', description: 'Contemporary slab serif.' },
+  { id: 'bitter', label: 'Bitter', category: 'Serif', specimen: 'Strong slab', description: 'Sturdy slab for long lines.' },
+  { id: 'oranienbaum', label: 'Oranienbaum', category: 'Serif', specimen: 'Fine contrast', description: 'High-contrast antiqua.' },
+  { id: 'bagnard', label: 'Bagnard', category: 'Serif', specimen: 'Old stone capitals', description: 'Carved, historical serif.' },
+  { id: 'bagnard-sans', label: 'Bagnard Sans', category: 'Sans', specimen: 'Carved, no serifs', description: 'Sans companion to Bagnard.' },
+  { id: 'basteleur', label: 'Basteleur', category: 'Serif', specimen: 'Carved and singing', description: 'Velvetyne display serif drawn for posters and protest type.' },
+  { id: 'coconat', label: 'Coconat', category: 'Serif', specimen: 'A held breath', description: 'Collletttivo serif with high-contrast, lyrical forms.' },
+  { id: 'messapia', label: 'Messapia', category: 'Serif', specimen: 'Ancient, but new', description: 'Collletttivo display serif with antique, carved proportions.' },
+  { id: 'sorts-mill-goudy', label: 'Sorts Mill Goudy', category: 'Serif', specimen: 'Set in good company', description: 'The League of Moveable Type revival of Goudy’s Mill Sorts.' },
+  { id: 'fanwood-text', label: 'Fanwood Text', category: 'Serif', specimen: 'Letters with a past', description: 'Book serif from The League of Moveable Type.' },
+  { id: 'risaltyp', label: 'Risaltyp', category: 'Serif', specimen: 'Rough-cut letters', description: 'Bundled gluk serif used by the Riso Skate treatment.' },
+  // ---- Mono -------------------------------------------------------------
+  { id: 'jetbrains-mono', label: 'JetBrains Mono', category: 'Mono', specimen: 'TIMECODE 00:12', description: 'Monospaced texture for technical or terminal treatments.' },
+  { id: 'courier-prime', label: 'Courier Prime', category: 'Mono', specimen: 'A typed confession', description: 'Typewriter face for letter and archive treatments.' },
+  { id: 'trispace', label: 'Trispace', category: 'Mono', specimen: 'THREE WIDTHS', description: 'Semi-monospaced technical face.' },
+  { id: 'vt323', label: 'VT323', category: 'Mono', specimen: 'SIGNAL RECEIVED', description: 'Pixel terminal face; use sparingly and at large sizes.' },
+  // ---- Script / handwriting --------------------------------------------
+  { id: 'permanent-marker', label: 'Permanent Marker', category: 'Script', specimen: 'Written by hand', description: 'Thick marker lettering for hand-cut, annotated lyrics.' },
+  { id: 'caveat-brush', label: 'Caveat Brush', category: 'Script', specimen: 'A quick note', description: 'A lighter brush script for informal asides.' },
+  { id: 'redressed', label: 'Redressed', category: 'Script', specimen: 'Signed with love', description: 'Connected calligraphic script (Apache-2.0).' },
+  { id: 'grand-hotel', label: 'Grand Hotel', category: 'Script', specimen: 'Late checkout', description: 'Vintage title-card script.' },
 ];
+
+/**
+ * Ids used by projects saved before the Fontshare families were replaced.
+ * They now resolve to the licence-clean face that took their place, so old
+ * projects keep their layout instead of silently falling back to Inter.
+ */
+export const LEGACY_FONT_ALIASES: Record<string, string> = {
+  satoshi: 'instrument-sans',
+  'clash-display': 'bricolage-grotesque',
+  'cabinet-grotesk': 'familjen-grotesk',
+  chillax: 'fredoka',
+  ranade: 'manrope',
+};
+
+/** Weights worth offering in a menu, keeping the underlying axis intact. */
+const MENU_WEIGHTS = [300, 400, 500, 600, 700, 800, 900];
+
+function pickerWeights(face: VendoredFontFace, override?: number[]): number[] {
+  if (override) return override;
+  const common = face.weights.filter((weight) => MENU_WEIGHTS.includes(weight));
+  return common.length > 0 ? common : face.weights;
+}
+
+function definitionFor(entry: PickerEntry, face: VendoredFontFace): FontDefinition {
+  return {
+    id: entry.id,
+    label: entry.label,
+    family: face.family,
+    stack: stackForFace(face),
+    category: entry.category,
+    weights: pickerWeights(face, entry.weights),
+    specimen: entry.specimen,
+    description: entry.description,
+    foundry: face.foundry,
+  };
+}
+
+export const FONTS: FontDefinition[] = PICKER.flatMap((entry) => {
+  const face = getFace(entry.id);
+  return face ? [definitionFor(entry, face)] : [];
+});
 
 const FONT_BY_ID = new Map(FONTS.map((font) => [font.id, font]));
 
+export function resolveFontId(id: string): string {
+  if (FONT_BY_ID.has(id)) return id;
+  return LEGACY_FONT_ALIASES[id] ?? id;
+}
+
 export function getFont(id: string): FontDefinition {
-  return FONT_BY_ID.get(id) ?? (FONT_BY_ID.get('inter') as FontDefinition);
+  return (
+    FONT_BY_ID.get(resolveFontId(id)) ??
+    (FONT_BY_ID.get('inter') as FontDefinition)
+  );
+}
+
+/** The bundled face behind a picker entry, for licence and metric data. */
+export function fontFaceFor(id: string): VendoredFontFace | null {
+  return getFace(resolveFontId(id)) ?? faceForFamily(getFont(id).family);
 }
 
 export function fontStackFor(id: string): string {
@@ -377,38 +173,41 @@ export function nearestWeight(id: string, weight: number): number {
 
 /**
  * Ensure a family/weight is ready for canvas drawing.
- * Resolves even when the font fails to load, because the fallback stack is
- * already usable.
+ * Resolves even when the font fails to load, because the metric-matched
+ * fallback is already usable.
  */
 export async function ensureFontLoaded(id: string, weight: number): Promise<void> {
+  const face = fontFaceFor(id);
+  if (!face) return;
+  await loadFace(face.slug);
   if (typeof document === 'undefined' || !document.fonts) return;
-  const font = getFont(id);
-  const resolvedWeight = nearestWeight(id, weight);
+  const resolvedWeight = face.weights.reduce(
+    (best, candidate) => (Math.abs(candidate - weight) < Math.abs(best - weight) ? candidate : best),
+    face.weights[0] ?? weight,
+  );
   try {
-    await document.fonts.load(`${resolvedWeight} 64px "${font.family}"`);
+    await document.fonts.load(`${resolvedWeight} 64px "${face.family}"`);
   } catch {
-    /* Fall back to the declared local stack. */
+    /* Fall back to the declared metric-matched stack. */
   }
 }
-
-const warmedStacks = new Set<string>();
 
 /**
- * Warm the web fonts a renderer forces on top of the project stack.
+ * Warm the faces a renderer forces on top of the project stack.
  *
- * A canvas draw never triggers a webfont fetch on its own — the family is
- * declared in `index.html` but only loaded when the DOM uses it — so without
- * this call treatments like Bubblegum or Brush silently render in a system
- * fallback. Memoised per stack; resolves fire-and-forget because every caller
- * keeps drawing frames and picks the faces up as soon as they arrive.
+ * Canvas drawing never triggers a webfont fetch on its own, so without this a
+ * treatment like Bubblegum or Brush would paint its authored system fallback
+ * for a few frames. Memoised inside `fontLoading`; fire-and-forget because
+ * every caller keeps drawing frames and picks the faces up when they arrive.
  */
 export function ensureStackLoaded(stack?: string): void {
-  if (!stack || warmedStacks.has(stack) || typeof document === 'undefined' || !document.fonts) return;
-  warmedStacks.add(stack);
-  for (const match of stack.matchAll(/"([^"]+)"/g)) {
-    const family = match[1]!;
-    for (const weight of [400, 500, 600, 700, 800, 900]) {
-      void document.fonts.load(`${weight} 64px "${family}"`).catch(() => undefined);
-    }
-  }
+  warmStack(stack);
 }
+
+/** Warm a picker typeface before it is painted (used when selecting a face). */
+export function warmFont(id: string): void {
+  const face = fontFaceFor(id);
+  if (face) void loadFace(face.slug);
+}
+
+export { FONT_FACE_DATA };

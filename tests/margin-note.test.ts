@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createSilentBands, type LyricFrame, type LyricView } from '@/engine/contracts';
 import { defaultTypography } from '@/domain/project';
 import { getLyricEffect } from '@/engine/registries';
 import { ensureRenderersRegistered } from '@/features/registry';
 import { fontStackFor } from '@/features/typography/fonts';
+import { getFace } from '@/features/typography/fontLoading';
+import { TREATMENT_FONTS } from '@/features/typography/treatmentFonts';
 import { createRecordingContext } from './helpers/canvas';
 
 ensureRenderersRegistered();
@@ -126,10 +128,20 @@ describe('Margin Note', () => {
   });
 
   it('asks for its handwriting face before the first frame', () => {
-    const html = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8');
-    for (const family of ['Waiting+for+the+Sunrise', 'Caveat', 'JetBrains+Mono']) {
-      expect(html).toContain(`family=${family}`);
+    // The face is self-hosted and listed in the treatment manifest, so the
+    // preview card can await it instead of racing a network stylesheet.
+    const faces = TREATMENT_FONTS['margin-note'] ?? [];
+    expect(faces).toContain('waiting-for-the-sunrise');
+    expect(faces).toContain('caveat');
+    for (const slug of faces) {
+      const face = getFace(slug);
+      expect(face, `${slug} is missing from the font data`).toBeTruthy();
+      expect(existsSync(resolve(process.cwd(), 'src/assets/fonts', slug))).toBe(true);
     }
+    // And nothing about it is fetched from a third party.
+    const html = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8');
+    expect(html).not.toContain('fonts.googleapis.com');
+    expect(html).not.toContain('fontshare');
   });
 
   it('dusts a retired note on a clock, and is reproducible frame for frame', () => {

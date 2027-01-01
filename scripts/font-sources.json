@@ -1,0 +1,1434 @@
+{
+  "comment": "Curated source list for Kefe Studio's self-hosted webfonts. Google Fonts is the default source (vendored through its Fontsource builds); Velvetyne Type Foundry and The League of Moveable Type contribute their own open-source designs on top of it. Every family ships under the SIL Open Font License 1.1 or Apache-2.0 - never personal-use, demo or trial terms. Run `npm run fonts:sync` after editing; it vendors the .woff2 files and their licence texts, then regenerates src/design/fonts.css and src/features/typography/fontFaceData.ts.",
+  "generated": {
+    "css": "src/design/fonts.css",
+    "data": "src/features/typography/fontFaceData.ts",
+    "fontsDir": "src/assets/fonts"
+  },
+  "families": [
+    {
+      "family": "Absans",
+      "slug": "absans",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": true,
+      "foundry": "google"
+    },
+    {
+      "family": "Aleo",
+      "slug": "aleo",
+      "generic": "serif",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "kind": "variable",
+      "weights": [],
+      "picker": true,
+      "foundry": "google"
+    },
+    {
+      "family": "Anton",
+      "slug": "anton",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": true,
+      "foundry": "google"
+    },
+    {
+      "family": "Apfel Grotezk",
+      "slug": "apfel-grotezk",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "kind": "static",
+      "weights": [
+        400,
+        700
+      ],
+      "picker": true,
+      "foundry": "google"
+    },
+    {
+      "family": "Archivo Black",
+      "slug": "archivo-black",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Archivo Narrow",
+      "slug": "archivo-narrow",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "kind": "variable",
+      "weights": [],
+      "picker": true,
+      "foundry": "google"
+    },
+    {
+      "family": "Arimo",
+      "slug": "arimo",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "variable",
+      "weights": [],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Bagel Fat One",
+      "slug": "bagel-fat-one",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Bagnard",
+      "slug": "bagnard",
+      "generic": "serif",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": true,
+      "foundry": "google"
+    },
+    {
+      "family": "Bagnard Sans",
+      "slug": "bagnard-sans",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": true,
+      "foundry": "google"
+    },
+    {
+      "family": "Barlow Condensed",
+      "slug": "barlow-condensed",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        700,
+        900
+      ],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Basteleur",
+      "slug": "basteleur",
+      "generic": "serif",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "kind": "static",
+      "weights": [
+        400,
+        700
+      ],
+      "picker": true,
+      "foundry": "velvetyne"
+    },
+    {
+      "family": "Bebas Neue",
+      "slug": "bebas-neue",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": true,
+      "foundry": "google"
+    },
+    {
+      "family": "Berkshire Swash",
+      "slug": "berkshire-swash",
+      "generic": "cursive",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Big Shoulders Display",
+      "slug": "big-shoulders-display",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "variable",
+      "weights": [],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Bitter",
+      "slug": "bitter",
+      "generic": "serif",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "kind": "variable",
+      "weights": [],
+      "picker": true,
+      "foundry": "google"
+    },
+    {
+      "family": "Bodoni Moda",
+      "slug": "bodoni-moda",
+      "generic": "serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "variable",
+      "weights": [],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Bricolage Grotesque",
+      "slug": "bricolage-grotesque",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "kind": "variable",
+      "weights": [],
+      "picker": true,
+      "foundry": "google"
+    },
+    {
+      "family": "Bungee",
+      "slug": "bungee",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Bungee Shade",
+      "slug": "bungee-shade",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Caveat",
+      "slug": "caveat",
+      "generic": "cursive",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "variable",
+      "weights": [],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Caveat Brush",
+      "slug": "caveat-brush",
+      "generic": "cursive",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": true,
+      "foundry": "google"
+    },
+    {
+      "family": "Cherry Bomb One",
+      "slug": "cherry-bomb-one",
+      "generic": "cursive",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Chunk Five",
+      "slug": "chunk-five",
+      "generic": "serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": true,
+      "foundry": "league-of-movable-type"
+    },
+    {
+      "family": "Cinzel",
+      "slug": "cinzel",
+      "generic": "serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400,
+        700
+      ],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Coconat",
+      "slug": "coconat",
+      "generic": "serif",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "kind": "static",
+      "weights": [
+        400,
+        700
+      ],
+      "picker": true,
+      "foundry": "google"
+    },
+    {
+      "family": "Courier Prime",
+      "slug": "courier-prime",
+      "generic": "monospace",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "kind": "static",
+      "weights": [
+        400,
+        700
+      ],
+      "picker": true,
+      "foundry": "google"
+    },
+    {
+      "family": "Dancing Script",
+      "slug": "dancing-script",
+      "generic": "cursive",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "variable",
+      "weights": [],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Familjen Grotesk",
+      "slug": "familjen-grotesk",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "kind": "variable",
+      "weights": [],
+      "picker": true,
+      "foundry": "google"
+    },
+    {
+      "family": "Fanwood Text",
+      "slug": "fanwood-text",
+      "generic": "serif",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": true,
+      "foundry": "league-of-movable-type"
+    },
+    {
+      "family": "Fraunces",
+      "slug": "fraunces",
+      "generic": "serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "variable",
+      "weights": [],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Fredoka",
+      "slug": "fredoka",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "kind": "variable",
+      "weights": [],
+      "picker": true,
+      "foundry": "google"
+    },
+    {
+      "family": "Geist",
+      "slug": "geist",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "kind": "variable",
+      "weights": [],
+      "picker": true,
+      "foundry": "google"
+    },
+    {
+      "family": "Grand Hotel",
+      "slug": "grand-hotel",
+      "generic": "cursive",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": true,
+      "foundry": "google"
+    },
+    {
+      "family": "Great Vibes",
+      "slug": "great-vibes",
+      "generic": "cursive",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Instrument Sans",
+      "slug": "instrument-sans",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "kind": "variable",
+      "weights": [],
+      "picker": true,
+      "foundry": "google"
+    },
+    {
+      "family": "Instrument Serif",
+      "slug": "instrument-serif",
+      "generic": "serif",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": true,
+      "foundry": "google"
+    },
+    {
+      "family": "Inter",
+      "slug": "inter",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "kind": "variable",
+      "weights": [],
+      "picker": true,
+      "foundry": "google"
+    },
+    {
+      "family": "Italianno",
+      "slug": "italianno",
+      "generic": "cursive",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "JetBrains Mono",
+      "slug": "jetbrains-mono",
+      "generic": "monospace",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "kind": "variable",
+      "weights": [],
+      "picker": true,
+      "foundry": "google"
+    },
+    {
+      "family": "Josefin Sans",
+      "slug": "josefin-sans",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "variable",
+      "weights": [],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Jost",
+      "slug": "jost",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "variable",
+      "weights": [],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Junction",
+      "slug": "junction",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "kind": "static",
+      "weights": [
+        400,
+        700
+      ],
+      "picker": true,
+      "foundry": "league-of-movable-type"
+    },
+    {
+      "family": "Kanit",
+      "slug": "kanit",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400,
+        700,
+        900
+      ],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Kaushan Script",
+      "slug": "kaushan-script",
+      "generic": "cursive",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Kavoon",
+      "slug": "kavoon",
+      "generic": "cursive",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Kristi",
+      "slug": "kristi",
+      "generic": "cursive",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "League Gothic",
+      "slug": "league-gothic",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "variable",
+      "weights": [],
+      "picker": false,
+      "foundry": "league-of-movable-type"
+    },
+    {
+      "family": "League Spartan",
+      "slug": "league-spartan",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "variable",
+      "weights": [],
+      "picker": false,
+      "foundry": "league-of-movable-type"
+    },
+    {
+      "family": "Leckerli One",
+      "slug": "leckerli-one",
+      "generic": "cursive",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Lilita One",
+      "slug": "lilita-one",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Lobster",
+      "slug": "lobster",
+      "generic": "cursive",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Lobster Two",
+      "slug": "lobster-two",
+      "generic": "cursive",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400,
+        700
+      ],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Luckiest Guy",
+      "slug": "luckiest-guy",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Manrope",
+      "slug": "manrope",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "kind": "variable",
+      "weights": [],
+      "picker": true,
+      "foundry": "google"
+    },
+    {
+      "family": "Mattone",
+      "slug": "mattone",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "kind": "static",
+      "weights": [
+        400,
+        700,
+        900
+      ],
+      "picker": true,
+      "foundry": "google"
+    },
+    {
+      "family": "Meow Script",
+      "slug": "meow-script",
+      "generic": "cursive",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Messapia",
+      "slug": "messapia",
+      "generic": "serif",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "kind": "static",
+      "weights": [
+        400,
+        700
+      ],
+      "picker": true,
+      "foundry": "google"
+    },
+    {
+      "family": "Michroma",
+      "slug": "michroma",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Montserrat",
+      "slug": "montserrat",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "variable",
+      "weights": [],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Norwester",
+      "slug": "norwester",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": true,
+      "foundry": "google"
+    },
+    {
+      "family": "Nunito",
+      "slug": "nunito",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "variable",
+      "weights": [],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Oranienbaum",
+      "slug": "oranienbaum",
+      "generic": "serif",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": true,
+      "foundry": "google"
+    },
+    {
+      "family": "Orbitron",
+      "slug": "orbitron",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "variable",
+      "weights": [],
+      "picker": false,
+      "foundry": "league-of-movable-type"
+    },
+    {
+      "family": "Ostrich Sans",
+      "slug": "ostrich-sans",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400,
+        700
+      ],
+      "picker": true,
+      "foundry": "league-of-movable-type"
+    },
+    {
+      "family": "Oswald",
+      "slug": "oswald",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "variable",
+      "weights": [],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Oxanium",
+      "slug": "oxanium",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "variable",
+      "weights": [],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Pacifico",
+      "slug": "pacifico",
+      "generic": "cursive",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Permanent Marker",
+      "slug": "permanent-marker",
+      "generic": "cursive",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": true,
+      "foundry": "google"
+    },
+    {
+      "family": "Playfair Display",
+      "slug": "playfair-display",
+      "generic": "serif",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "kind": "variable",
+      "weights": [],
+      "picker": true,
+      "foundry": "google"
+    },
+    {
+      "family": "Plus Jakarta Sans",
+      "slug": "plus-jakarta-sans",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "variable",
+      "weights": [],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Poetsen One",
+      "slug": "poetsen-one",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": true,
+      "foundry": "google"
+    },
+    {
+      "family": "Redressed",
+      "slug": "redressed",
+      "generic": "cursive",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": true,
+      "foundry": "google"
+    },
+    {
+      "family": "Reglo",
+      "slug": "reglo",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "kind": "static",
+      "weights": [
+        700
+      ],
+      "picker": true,
+      "foundry": "google"
+    },
+    {
+      "family": "Risaltyp",
+      "slug": "risaltyp",
+      "generic": "serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "local",
+      "weights": [
+        400
+      ],
+      "picker": true,
+      "local": {
+        "files": [
+          {
+            "path": "Risaltyp.ttf",
+            "format": "truetype",
+            "weight": "400"
+          }
+        ],
+        "license": {
+          "spdx": "OFL-1.1",
+          "holder": "Copyright (c) 2014, gluk (glukfonts.pl)",
+          "url": "https://www.glukfonts.pl"
+        }
+      },
+      "foundry": "bundled"
+    },
+    {
+      "family": "Roboto",
+      "slug": "roboto",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "variable",
+      "weights": [],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Roboto Mono",
+      "slug": "roboto-mono",
+      "generic": "monospace",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "variable",
+      "weights": [],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Rozha One",
+      "slug": "rozha-one",
+      "generic": "serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Rubik",
+      "slug": "rubik",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "variable",
+      "weights": [],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Rye",
+      "slug": "rye",
+      "generic": "serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Sacramento",
+      "slug": "sacramento",
+      "generic": "cursive",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Sancreek",
+      "slug": "sancreek",
+      "generic": "serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Share Tech Mono",
+      "slug": "share-tech-mono",
+      "generic": "monospace",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Shrikhand",
+      "slug": "shrikhand",
+      "generic": "cursive",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Sorts Mill Goudy",
+      "slug": "sorts-mill-goudy",
+      "generic": "serif",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": true,
+      "foundry": "league-of-movable-type"
+    },
+    {
+      "family": "Space Grotesk",
+      "slug": "space-grotesk",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "kind": "variable",
+      "weights": [],
+      "picker": true,
+      "foundry": "google"
+    },
+    {
+      "family": "Space Mono",
+      "slug": "space-mono",
+      "generic": "monospace",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400,
+        700
+      ],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Spectral",
+      "slug": "spectral",
+      "generic": "serif",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "kind": "static",
+      "weights": [
+        400,
+        500,
+        700
+      ],
+      "picker": true,
+      "foundry": "google"
+    },
+    {
+      "family": "Sprat",
+      "slug": "sprat",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "kind": "variable",
+      "weights": [],
+      "picker": true,
+      "foundry": "google"
+    },
+    {
+      "family": "Syncopate",
+      "slug": "syncopate",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400,
+        700
+      ],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Syne",
+      "slug": "syne",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "variable",
+      "weights": [],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Techna Sans",
+      "slug": "techna-sans",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "local",
+      "weights": [
+        400
+      ],
+      "picker": true,
+      "local": {
+        "files": [
+          {
+            "path": "TechnaSans-Regular.otf",
+            "format": "opentype",
+            "weight": "400"
+          }
+        ],
+        "license": {
+          "spdx": "OFL-1.1",
+          "holder": "Copyright (c) 2019, Carl Enlund",
+          "url": "https://github.com/carlenlund/techna-sans"
+        }
+      },
+      "foundry": "bundled"
+    },
+    {
+      "family": "Teko",
+      "slug": "teko",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "variable",
+      "weights": [],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Titan One",
+      "slug": "titan-one",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Trispace",
+      "slug": "trispace",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "variable",
+      "weights": [],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Unbounded",
+      "slug": "unbounded",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "variable",
+      "weights": [],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "VT323",
+      "slug": "vt323",
+      "generic": "monospace",
+      "subsets": [
+        "latin",
+        "latin-ext"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": true,
+      "foundry": "google"
+    },
+    {
+      "family": "Waiting for the Sunrise",
+      "slug": "waiting-for-the-sunrise",
+      "generic": "cursive",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Yellowtail",
+      "slug": "yellowtail",
+      "generic": "cursive",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Yeseva One",
+      "slug": "yeseva-one",
+      "generic": "serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Zen Dots",
+      "slug": "zen-dots",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": false,
+      "foundry": "google"
+    }
+  ]
+}

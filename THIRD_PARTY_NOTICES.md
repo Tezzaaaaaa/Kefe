@@ -5,9 +5,31 @@ third-party software, fonts, artwork, trademarks or network services.
 
 ## Bundled fonts
 
-**Risaltyp** 0.24 by gluk (<https://www.glukfonts.pl>), Copyright (c) 2014, SIL Open Font License 1.1 with
-Reserved Font Name Risaltyp. Shipped unmodified as `public/fonts/Risaltyp.ttf`; licence in
-`public/fonts/Risaltyp-OFL.txt`. Used by the Riso Skate lyric treatment.
+All typefaces are **self-hosted**: the `.woff2`/`.otf`/`.ttf` files ship in `src/assets/fonts/`
+with their upstream licence text beside them, and `src/design/fonts.css` declares each face once.
+No font is requested from a third-party CDN at runtime.
+
+Only SIL Open Font License 1.1 and Apache-2.0 families are bundled — no personal-use, demo or
+trial cuts. The default source is **Google Fonts** (`https://fonts.google.com/`), files vendored
+from the official Fontsource builds of that catalogue; **Velvetyne Type Foundry**
+(`https://velvetyne.fr/`) and **The League of Moveable Type**
+(`https://www.theleagueofmoveabletype.com/`) contribute their own designs on top of it.
+
+The full family-by-family table — foundry, licence, weights, subsets and how each face is loaded —
+is generated into [`docs/FONTS.md`](docs/FONTS.md) by `npm run fonts:sync` and verified by
+`npm run fonts:audit`.
+
+Two families are committed as their own files rather than through Fontsource:
+
+- **Techna Sans** by Carl Enlund (SIL OFL 1.1) — `src/assets/fonts/techna-sans/`, used by the
+  LyricFX treatments.
+- **Risaltyp** by gluk (SIL OFL 1.1 with Reserved Font Name Risaltyp) —
+  `src/assets/fonts/risaltyp/`, used by the Riso Skate treatment.
+
+The Fontshare families (Satoshi, Clash Display, Cabinet Grotesk, Chillax, Ranade) are **not**
+shipped: they are closed-source under the ITF Free Font License, which forbids redistributing the
+files and forbids offering them as selectable fonts in a design tool such as this one. The picker
+ids still resolve to licence-clean replacements (see `docs/FONTS.md`).
 
 ## Runtime dependencies
 
@@ -50,19 +72,6 @@ Vite, Vitest, TypeScript, ESLint, Tailwind CSS, Playwright, Testing Library, jsd
 `fake-indexeddb` are development-only dependencies and retain their own licences (MIT or
 Apache-2.0). They are not part of the deployed bundle except for the compiled output of Vite
 and Tailwind.
-
-## Fonts
-
-Geist, Absans, Archivo Narrow, Bagnard, Bagnard Sans, Trispace, Mattone, Reglo, Spectral, Poetsen One, Aleo, Bitter, Redressed, Grand Hotel, Oranienbaum, Norwester are bundled at build time from `@fontsource/*` packages; each package carries its licence
-(SIL OFL 1.1; Redressed is Apache 2.0).
-
-Satoshi, Clash Display, Cabinet Grotesk, Chillax, Ranade are requested from **Fontshare** at runtime under the ITF Free Font Licence; no files are
-redistributed here.
-
-Typefaces are requested from **Google Fonts** at runtime; font files are not redistributed in this
-repository. Each family keeps its upstream licence (generally the SIL Open Font License 1.1, with
-some Apache-2.0 families such as Caveat Brush and Permanent Marker). Offline, the app falls back to
-system fonts. See <https://fonts.google.com/> for per-family licence text.
 
 ## Network services
 

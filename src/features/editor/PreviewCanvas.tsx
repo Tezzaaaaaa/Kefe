@@ -2,8 +2,8 @@ import * as React from 'react';
 import type { ProjectDocument } from '@/domain/project';
 import type { CompositionClock } from '@/engine/audio';
 import { renderScene } from '@/engine/scene';
-import { getLyricEffect } from '@/engine/registries';
-import { ensureFontLoaded, ensureStackLoaded, fontStackFor } from '@/features/typography/fonts';
+import { ensureFontLoaded, fontStackFor } from '@/features/typography/fonts';
+import { loadTreatmentFont } from '@/features/typography/treatmentFonts';
 
 interface PreviewCanvasProps {
   project: ProjectDocument;
@@ -34,10 +34,13 @@ export function PreviewCanvas({
   const stateRef = React.useRef({ project, clock, video, reduceMotion, resolution });
   stateRef.current = { project, clock, video, reduceMotion, resolution };
 
-  // Make sure the chosen family is rasterisable before the next frame.
+  // Make sure the chosen family and the treatment's display face are
+  // rasterisable before the next frame. Both are self-hosted, so this is a
+  // local fetch; the draw loop keeps running and simply uses the
+  // metric-matched fallback until the face arrives.
   React.useEffect(() => {
     void ensureFontLoaded(project.typography.familyId, project.typography.weight);
-    ensureStackLoaded(getLyricEffect(project.effect.id)?.fontStack);
+    void loadTreatmentFont(project.effect.id);
   }, [project.typography.familyId, project.typography.weight, project.effect.id]);
 
   React.useEffect(() => {

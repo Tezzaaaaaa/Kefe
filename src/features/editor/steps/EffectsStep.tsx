@@ -166,6 +166,7 @@ export function EffectsStep() {
             category: effect.category,
             preview: effectPreviewFrame(effect, 0, previewTypography),
             cycle: effect.previewCycle ?? 4,
+            effectId: effect.id,
           }))}
           onSelect={(id) => {
             const next = getLyricEffect(id);

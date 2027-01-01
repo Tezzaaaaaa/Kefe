@@ -1,11 +1,46 @@
 # Typography
 
-**Default source for new Kefe typefaces:** the Awwwards [Free Fonts](https://www.awwwards.com/awwwards/collections/free-fonts/) collection (index below, copied 2026-12-29).
+## Source policy
 
-Pick from this list first. "Free" there does not always allow redistribution or commercial use, so check the foundry licence before adding a file.
-Open-licensed families come from `@fontsource/*`; Fontshare families load from Fontshare's CDN. Both are registered in `src/features/typography/fonts.ts`.
+**Google Fonts is the default source for new Kefe typefaces.** Two open-source foundries are
+added on top of it for faces Google does not carry:
+
+- **Google Fonts** — <https://fonts.google.com/> (default)
+- **Velvetyne Type Foundry** — <https://velvetyne.fr/>
+- **The League of Moveable Type** — <https://www.theleagueofmoveabletype.com/>
+
+Faces designed by Collletttivo (<https://collletttivo.it/>) and Open Foundry
+(<https://open-foundry.com/>) are already in the catalogue through their Google Fonts / Fontsource
+builds, so they need no separate pipeline.
+
+Only **SIL Open Font License 1.1** and **Apache-2.0** families are accepted. A face that is
+personal-use only, a demo cut, a trial, or "free but closed source" is rejected — that is why the
+Fontshare families (ITF Free Font License) are no longer shipped; see
+[`FONTS.md`](./FONTS.md) for the replacements and their licences.
+
+### How a typeface is added
+
+1. Add an entry to `scripts/font-sources.json` (`family`, `slug`, `generic`, `subsets`, `kind`,
+   `weights`, `picker`, `foundry`).
+2. Run `npm run fonts:sync`. It vendors the Latin `.woff2` files and the upstream licence text into
+   `src/assets/fonts/<slug>/`, then regenerates `src/design/fonts.css`,
+   `src/features/typography/fontFaceData.ts` and `docs/FONTS.md`.
+3. If the face should be selectable, add it to the `PICKER` list in
+   `src/features/typography/fonts.ts`.
+4. Run `npm run fonts:audit` — it fails on a non-commercial licence, a missing file, a duplicate
+   `@font-face`, or any family a renderer uses that is not bundled.
+
+Fonts are **declared once and downloaded on demand**: `@font-face` rules cost a few kilobytes of
+CSS, and a `.woff2` is only fetched when text or a canvas draw uses that family. Every family also
+gets a metric-matched `<Family> Fallback` face so a swap never moves a line.
 
 ## Catalogue index (288 items)
+
+The [Awwwards Free Fonts](https://www.awwwards.com/awwwards/collections/free-fonts/) collection
+below is kept as a **discovery index only**: "free" there does not always allow commercial use or
+redistribution, so check the foundry licence before adding a file. Nothing is added to the bundle
+without an OFL/Apache licence and an entry in `scripts/font-sources.json`.
+
 
 Includes the collection's non-font entries (foundry sites, articles).
 

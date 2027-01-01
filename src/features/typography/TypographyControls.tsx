@@ -4,6 +4,8 @@ import type { TypographySettings } from '@/domain/project';
 import { Field, Select, Slider, Switch } from '@/design/primitives';
 import { cn } from '@/lib/cn';
 import { FONTS, getFont, nearestWeight } from './fonts';
+import { FOUNDRY_LABEL } from './fontFaceTypes';
+import { warmFont } from './fonts';
 import { ColorField } from '@/features/editor/Controls';
 
 interface TypographyControlsProps {
@@ -61,12 +63,19 @@ export function TypographyControls({ typography, onChange, idPrefix }: Typograph
 
   return (
     <div className="grid gap-3">
-      <Field label="Typeface" htmlFor={`${idPrefix}-family`} hint={font.description}>
+      <Field
+        label="Typeface"
+        htmlFor={`${idPrefix}-family`}
+        hint={`${font.description} Source: ${FOUNDRY_LABEL[font.foundry]}.`}
+      >
         <Select
           id={`${idPrefix}-family`}
           aria-label="Typeface"
           value={typography.familyId}
           onValueChange={(value) => {
+            // Fetch the face before the canvas asks for it, so the first frame
+            // after switching typeface is already set in the real font.
+            warmFont(value);
             onChange({ familyId: value, weight: nearestWeight(value, typography.weight) });
           }}
           options={FONTS.map((entry) => ({

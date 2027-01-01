@@ -135,12 +135,17 @@ describe('ported effect and visualiser suites', () => {
     });
   });
 
-  it('loads the display families used by the imported catalogue', () => {
+  it('serves the display families used by the imported catalogue locally', () => {
+    // No font CDN in the document shell; every face is declared once in the
+    // generated stylesheet and fetched from our own assets on demand.
     const html = readFileSync(resolve(process.cwd(), 'index.html'), 'utf8');
-    expect(html).toContain('family=Indie+Flower');
-    expect(html).toContain('family=Meow+Script');
-    expect(html).toContain('family=Bodoni+Moda');
-    expect(html).toContain('family=Titan+One');
+    expect(html).not.toContain('fonts.googleapis.com');
+    expect(html).not.toContain('fontshare');
+
+    const css = readFileSync(resolve(process.cwd(), 'src/design/fonts.css'), 'utf8');
+    for (const family of ['Meow Script', 'Bodoni Moda', 'Titan One', 'Great Vibes']) {
+      expect(css).toContain(`font-family: '${family}';`);
+    }
   });
 
   it('ships the ports as canvas code with no embedded frames, scripts or remote assets', () => {
