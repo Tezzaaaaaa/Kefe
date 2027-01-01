@@ -23,6 +23,13 @@ import { useEditor } from '../EditorContext';
 import { useCatalogueOrder } from '@/features/libraries/useCatalogueOrder';
 import { defaultTypography } from '@/domain/project';
 import { effectPreviewFrame } from '@/features/libraries/previewFrames';
+import { motionPreviewFrame } from '@/features/libraries/previewFrames';
+import {
+  DEFAULT_MOTION_CONFIG,
+  KINETIC_MOTIONS,
+  MOTION_CONTROLS,
+  getKineticMotion,
+} from '@/engine/motions';
 
 export function EffectsStep() {
   ensureRenderersRegistered();
@@ -37,6 +44,7 @@ export function EffectsStep() {
   const darkFade = readNumber(project.effect.config, 'darkFade', 0);
   const visibleWords = visibleWordCount(project.effect.config);
   const wordSync = Boolean(renderer?.wordSync);
+  const selectedMotion = getKineticMotion(project.effect.motionId);
 
   const patchConfig = (key: string, value: number | string | boolean) =>
     patch({ effect: { ...project.effect, config: { ...project.effect.config, [key]: value } } });
@@ -48,6 +56,8 @@ export function EffectsStep() {
         typography: project.typography,
         effectId: project.effect.id,
         effectConfig: project.effect.config,
+        motionId: project.effect.motionId,
+        motionConfig: project.effect.motionConfig,
       });
       setPresets(next);
       setPresetName('');
@@ -72,7 +82,7 @@ export function EffectsStep() {
                   size="sm"
                   variant="ghost"
                   onClick={() =>
-                    patch({ effect: { id: renderer.id, config: { ...renderer.defaultConfig, darkFade, visibleWords } } })
+                    patch({ effect: { ...project.effect, id: renderer.id, config: { ...renderer.defaultConfig, darkFade, visibleWords } } })
                   }
                 >
                   <RotateCcw className="size-3.5" aria-hidden="true" />
@@ -160,9 +170,90 @@ export function EffectsStep() {
           onSelect={(id) => {
             const next = getLyricEffect(id);
             if (!next) return;
-            patch({ effect: { id: next.id, config: { ...next.defaultConfig, darkFade, visibleWords } } });
+            patch({ effect: { ...project.effect, id: next.id, config: { ...next.defaultConfig, darkFade, visibleWords } } });
           }}
         />
+      </section>
+
+      <Divider />
+      <section className="grid gap-2.5">
+        <SectionLabel aside={<Badge tone="outline">{selectedMotion ? selectedMotion.name : 'None'}</Badge>}>
+          Kinetic motion
+        </SectionLabel>
+        <p className="text-2xs leading-relaxed text-[var(--text-tertiary)]">
+          Optional movement layered over the treatment above. It replaces how the finished layer travels,
+          masks and pulses through each line — the treatment's look stays exactly as authored. Previews
+          show your current treatment under each motion.
+        </p>
+        {renderer ? (
+          <>
+            <TreatmentPicker
+              label="Kinetic motion"
+              value={selectedMotion ? selectedMotion.id : 'none'}
+              items={[
+                {
+                  id: 'none',
+                  name: 'None',
+                  description: 'No motion layer — the treatment plays exactly as authored.',
+                  category: 'Off',
+                },
+                ...KINETIC_MOTIONS.map((motion) => ({
+                  id: motion.id,
+                  name: motion.name,
+                  description: motion.description,
+                  category: 'Motion',
+                  preview: motionPreviewFrame(renderer, motion, previewTypography),
+                  cycle: renderer.previewCycle ?? 4,
+                })),
+              ]}
+              onSelect={(id) => {
+                if (id === 'none') {
+                  patch({ effect: { id: project.effect.id, config: project.effect.config } });
+                  return;
+                }
+                patch({
+                  effect: {
+                    ...project.effect,
+                    motionId: id,
+                    motionConfig: project.effect.motionConfig ?? { ...DEFAULT_MOTION_CONFIG },
+                  },
+                });
+              }}
+            />
+            {selectedMotion ? (
+              <RendererControls
+                idPrefix="kinetic-motion"
+                controls={MOTION_CONTROLS}
+                config={project.effect.motionConfig ?? DEFAULT_MOTION_CONFIG}
+                onChange={(key, value) =>
+                  patch({
+                    effect: {
+                      ...project.effect,
+                      motionConfig: { ...(project.effect.motionConfig ?? DEFAULT_MOTION_CONFIG), [key]: value },
+                    },
+                  })
+                }
+              />
+            ) : null}
+            {project.effect.motionId && !selectedMotion ? (
+              <p className="text-2xs leading-relaxed text-[var(--text-tertiary)]">
+                The saved motion “{project.effect.motionId}” is not available in this catalogue, so the
+                treatment is playing unlayered.{' '}
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => patch({ effect: { id: project.effect.id, config: project.effect.config } })}
+                >
+                  Remove it
+                </Button>
+              </p>
+            ) : null}
+          </>
+        ) : (
+          <p className="text-2xs leading-relaxed text-[var(--text-tertiary)]">
+            Choose a lyric treatment above to preview motions over it.
+          </p>
+        )}
       </section>
 
       <Divider />
@@ -224,7 +315,12 @@ export function EffectsStep() {
                   onClick={() => {
                     patch({
                       typography: { ...preset.typography },
-                      effect: { id: preset.effectId, config: { ...preset.effectConfig } },
+                      effect: {
+                        id: preset.effectId,
+                        config: { ...preset.effectConfig },
+                        ...(preset.motionId ? { motionId: preset.motionId } : {}),
+                        ...(preset.motionConfig ? { motionConfig: { ...preset.motionConfig } } : {}),
+                      },
                     });
                     toast({ title: 'Preset applied', description: preset.name, tone: 'success' });
                   }}

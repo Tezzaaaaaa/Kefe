@@ -6,7 +6,7 @@ import userEvent from '@testing-library/user-event';
 import { App } from '@/app/App';
 import { ProjectRepository } from '@/data/projectRepository';
 import { catalogueDefaults, ensureRenderersRegistered } from '@/features/registry';
-import { listLyricEffects, listVisualisers } from '@/engine/registries';
+import { getLyricEffect, listLyricEffects, listVisualisers } from '@/engine/registries';
 import { resetDatabase } from './helpers/db';
 
 ensureRenderersRegistered();
@@ -56,7 +56,16 @@ describe('ported effect and visualiser suites', () => {
     const effects = listLyricEffects();
     const visualisers = listVisualisers();
 
-    for (const id of EFFECT_IDS) expect(effects.map((effect) => effect.id)).toContain(id);
+    // LyricFX catalogue entries are kinetic motions now: still registered
+    // (hidden) so saved projects resolve, but no longer library treatments.
+    for (const id of EFFECT_IDS) expect(getLyricEffect(id)?.id).toBe(id);
+    for (const id of EFFECT_IDS) {
+      if (getLyricEffect(id)?.category === 'LyricFX') {
+        expect(effects.map((effect) => effect.id)).not.toContain(id);
+      } else {
+        expect(effects.map((effect) => effect.id)).toContain(id);
+      }
+    }
     for (const id of VISUALISER_IDS) expect(visualisers.map((visualiser) => visualiser.id)).toContain(id);
 
     expect(new Set(effects.map((effect) => effect.id)).size).toBe(effects.length);
@@ -67,8 +76,11 @@ describe('ported effect and visualiser suites', () => {
     expect(effects[0]?.id).toBe('y2k-netwrkz');
     expect(effects[0]?.category).toBe('Typography');
     expect(effects.some((effect) => effect.id === 'void' || effect.id === 'script')).toBe(false);
-    expect(effects.find((effect) => effect.id === 'crossfade')?.category).toBe('LyricFX');
-    expect(effects.find((effect) => effect.id === 'typewriter')?.category).toBe('LyricFX');
+    expect(getLyricEffect('crossfade')?.category).toBe('LyricFX');
+    expect(getLyricEffect('crossfade')?.hidden).toBe(true);
+    expect(getLyricEffect('typewriter')?.category).toBe('LyricFX');
+    expect(getLyricEffect('typewriter')?.hidden).toBe(true);
+    expect(effects.some((effect) => effect.category === 'LyricFX')).toBe(false);
     expect(effects.find((effect) => effect.id === 'cyber-hud')?.category).toBe('Typography');
     expect(effects.find((effect) => effect.id === 'lets-boil')?.category).toBe('Typography');
     expect(effects.find((effect) => effect.id === 'neon-flow')?.category).toBe('Neon & Light');
@@ -76,7 +88,7 @@ describe('ported effect and visualiser suites', () => {
     expect(effects.find((effect) => effect.id === 'pop-stack')?.category).toBe('Typography');
     expect(effects.find((effect) => effect.id === 'echo-dash')?.category).toBe('Typography');
     expect(effects.find((effect) => effect.id === 'jelly')?.category).toBe('Editorial');
-    const allowedLyricCategories = new Set(['LyricFX', 'Typography', 'Handwriting & Ink', 'Neon & Light', 'Editorial']);
+    const allowedLyricCategories = new Set(['Typography', 'Handwriting & Ink', 'Neon & Light', 'Editorial']);
     expect(effects.every((effect) => allowedLyricCategories.has(effect.category))).toBe(true);
     expect(visualisers.find((visualiser) => visualiser.id === 'fluid-aurora')?.category).toBe('Gradients');
     expect(visualisers.find((visualiser) => visualiser.id === 'plasma-eye')?.category).toBe('Light & Spectrum');
@@ -94,9 +106,9 @@ describe('ported effect and visualiser suites', () => {
     expect(screen.getByRole('heading', { level: 3, name: 'Bubblegum' })).toBeInTheDocument();
 
     await user.clear(screen.getByLabelText('Filter treatments'));
-    const lyricFxCount = listLyricEffects().filter((effect) => effect.category === 'LyricFX').length;
-    await user.click(screen.getByRole('button', { name: 'LyricFX' }));
-    expect(await screen.findByText(`${lyricFxCount} of ${total} treatments`)).toBeInTheDocument();
+    // LyricFX is a motion layer now, not a library group.
+    expect(screen.queryByRole('button', { name: 'LyricFX' })).toBeNull();
+    expect(await screen.findByText(`${total} of ${total} treatments`)).toBeInTheDocument();
   });
 
   it('creates a project from a ported visualiser', async () => {

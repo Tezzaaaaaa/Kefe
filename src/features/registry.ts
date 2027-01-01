@@ -16,6 +16,7 @@ import {
   getVisualiser,
 } from '@/engine/registries';
 import type { NormaliseContext } from '@/domain/migrations';
+import type { LyricRenderer } from '@/engine/contracts';
 import { IMPORTED_EFFECTS } from './effects/renderers/imported';
 import { Y2K_EFFECTS } from './effects/renderers/studio/y2k';
 import { INKBLEED_STUDIO_EFFECTS } from './effects/renderers/studio/inkbleed';
@@ -47,26 +48,30 @@ export function ensureRenderersRegistered(): void {
   if (done) return;
   // Studio treatments converted from the supplied standalone studios lead the
   // library: Y2K emblems, Inkbleed print presets, Lyric FX scenes, Zohran posters.
+  // LyricFX-category entries are kinetic motions now (see engine/motions.ts):
+  // hidden from the treatment catalogue but still resolvable so projects
+  // saved against them keep rendering exactly as they did.
+  const motionOnly = (renderer: LyricRenderer) => renderer.category === 'LyricFX';
   for (const renderer of [
     ...Y2K_EFFECTS,
     ...INKBLEED_STUDIO_EFFECTS,
     ...LYRIC_FX_EFFECTS,
     ...ZOHRAN_EFFECTS,
   ]) {
-    registerLyricEffect(renderer);
+    registerLyricEffect(renderer, motionOnly(renderer));
   }
   for (const renderer of [...IMPORTED_EFFECTS, ...GSAP_EFFECTS, ACID_GLOW_EFFECT, JELLY_EFFECT, INK_BLEED_EFFECT, POP_STACK_EFFECT, NEON_FLOW_EFFECT, ECHO_DASH_EFFECT, RANSOM_NOTE_EFFECT, ZOOM_BURST_EFFECT, RISO_SKATE_EFFECT]) {
-    registerLyricEffect(renderer);
+    registerLyricEffect(renderer, motionOnly(renderer));
   }
   // Register the full lyric-treatment catalogue in the Effects Library.
   // Existing registrations keep their original renderer and visibility.
   for (const renderer of [...CORE_EFFECTS.map((item) => item.id === 'apple' ? APPLE_MUSIC_LYRICS_EFFECT : item), ...EDITORIAL_EFFECTS, ...SIGNATURE_EFFECTS]) {
-    if (!getLyricEffect(renderer.id)) registerLyricEffect(renderer);
+    if (!getLyricEffect(renderer.id)) registerLyricEffect(renderer, motionOnly(renderer));
   }
   // Karaoke is a separate, browsable family while sharing the exact same
   // renderer registry and canvas/export pipeline as every other treatment.
   for (const renderer of KARAOKE_EFFECTS) {
-    if (!getLyricEffect(renderer.id)) registerLyricEffect(renderer);
+    if (!getLyricEffect(renderer.id)) registerLyricEffect(renderer, motionOnly(renderer));
   }
   for (const renderer of BACKGROUND_RENDERERS) registerBackground(renderer);
   for (const renderer of IMPORTED_VISUALISERS) registerVisualiser(renderer);

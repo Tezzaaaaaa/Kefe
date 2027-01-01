@@ -18,6 +18,8 @@ export interface TypePreset {
   typography: TypographySettings;
   effectId: string;
   effectConfig: LayerConfig;
+  motionId?: string;
+  motionConfig?: LayerConfig;
 }
 
 interface StoredShape {
@@ -68,6 +70,8 @@ export function createPreset(input: {
   typography: TypographySettings;
   effectId: string;
   effectConfig: LayerConfig;
+  motionId?: string;
+  motionConfig?: LayerConfig;
 }): TypePreset[] {
   const name = input.name.trim().slice(0, 64);
   if (!name) throw new Error('Give the preset a name.');
@@ -79,6 +83,8 @@ export function createPreset(input: {
     typography: { ...input.typography },
     effectId: input.effectId,
     effectConfig: { ...input.effectConfig },
+    ...(input.motionId ? { motionId: input.motionId } : {}),
+    ...(input.motionConfig ? { motionConfig: { ...input.motionConfig } } : {}),
   };
   const next = [preset, ...presets].slice(0, 24);
   write(next);

@@ -11,6 +11,7 @@ import { limitVisibleWords, resolveLyricView, visibleWordCount } from './text';
 import { applyStageFinish } from './finish';
 import { overVisualiser } from './backdrop';
 import { applyDarkFade, darkFade } from './fade';
+import { drawKineticMotion, getKineticMotion, getMotionSurface } from './motions';
 import { readNumber } from './contracts';
 
 export interface SceneState {
@@ -92,7 +93,36 @@ export function renderScene(
     // textures but drops its own opaque poster stage so the visualiser shows.
     const effectCtx = visualiserPainted ? overVisualiser(ctx, width, height) : ctx;
     ctx.save();
-    effect.draw({ ...base, ctx: effectCtx, config: project.effect.config, line });
+    const motion = getKineticMotion(project.effect.motionId);
+    const surface = motion ? getMotionSurface(width, height) : null;
+    if (motion && surface) {
+      // Optional kinetic motion: render the treatment to its surface (with
+      // the same frame it would normally receive), then draw it back through
+      // the motion lifecycle. The treatment's look is untouched; only how
+      // the finished layer moves, masks and pulses changes.
+      surface.ctx.setTransform(1, 0, 0, 1, 0, 0);
+      surface.ctx.globalAlpha = 1;
+      surface.ctx.globalCompositeOperation = 'source-over';
+      surface.ctx.clearRect(0, 0, width, height);
+      const surfaceCtx = visualiserPainted ? overVisualiser(surface.ctx, width, height) : surface.ctx;
+      effect.draw({ ...base, ctx: surfaceCtx, config: project.effect.config, line });
+      drawKineticMotion(
+        ctx,
+        surface.canvas,
+        motion,
+        {
+          elapsed: Math.max(0, lyricTime - line.startMs / 1000),
+          progress: line.progress,
+          audio: state.audio,
+          reduceMotion: state.reduceMotion,
+          config: project.effect.motionConfig ?? {},
+        },
+        width,
+        height,
+      );
+    } else {
+      effect.draw({ ...base, ctx: effectCtx, config: project.effect.config, line });
+    }
     ctx.restore();
   }
 

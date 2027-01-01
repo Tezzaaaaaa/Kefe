@@ -69,6 +69,9 @@ export interface TypographySettings {
 export interface LyricEffectSettings {
   id: string;
   config: LayerConfig;
+  /** Optional kinetic motion (former LyricFX catalogue) layered over the treatment. */
+  motionId?: string;
+  motionConfig?: LayerConfig;
 }
 
 export interface BackgroundSettings {
