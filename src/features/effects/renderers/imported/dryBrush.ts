@@ -48,6 +48,27 @@ const BRUSH_GLYPHS: Record<string, BrushGlyph> = {
   '-': { width: 0.48, strokes: [[[0.06, 0.55], [0.42, 0.52]]] },
 };
 
+function traceBrushStroke(ctx: CanvasRenderingContext2D, points: readonly Point[], scale: number, offsetX = 0, offsetY = 0): void {
+  if (points.length < 2) return;
+  const point = (p: Point): Point => [p[0] * scale + offsetX, p[1] * scale + offsetY];
+  const first = point(points[0]!);
+  ctx.beginPath();
+  ctx.moveTo(first[0], first[1]);
+  if (points.length === 2) {
+    const last = point(points[1]!);
+    ctx.lineTo(last[0], last[1]);
+    return;
+  }
+  for (let i = 1; i < points.length - 1; i += 1) {
+    const current = point(points[i]!);
+    const next = point(points[i + 1]!);
+    const midpoint: Point = [(current[0] + next[0]) / 2, (current[1] + next[1]) / 2];
+    ctx.quadraticCurveTo(current[0], current[1], midpoint[0], midpoint[1]);
+  }
+  const last = point(points[points.length - 1]!);
+  ctx.lineTo(last[0], last[1]);
+}
+
 function drawRoughLettering(scene: Scene, line: string, baseline: number, lineIndex: number, texture: number): number {
   const { ctx, width, sizePx } = scene;
   const glyphs = Array.from(line).map((char) => {
@@ -79,19 +100,25 @@ function drawRoughLettering(scene: Scene, line: string, baseline: number, lineIn
     if (glyph) {
       glyph.strokes.forEach((points, strokeIndex) => {
         const strokeWidth = sizePx * (0.105 + hash(seed + strokeIndex * 11) * 0.045);
+        ctx.save();
         ctx.strokeStyle = '#f7f6f2';
         ctx.lineWidth = strokeWidth;
         ctx.globalAlpha *= strokeIndex === 0 ? 1 : 0.94;
-        ctx.beginPath();
-        points.forEach(([px, py], pointIndex) => {
-          const jitterX = (hash(seed + pointIndex * 7.1 + strokeIndex * 31) - 0.5) * sizePx * 0.018;
-          const jitterY = (hash(seed + pointIndex * 9.3 + strokeIndex * 37) - 0.5) * sizePx * 0.018;
-          const pointX = (px * sizePx) + jitterX;
-          const pointY = (py * sizePx) + jitterY;
-          if (pointIndex === 0) ctx.moveTo(pointX, pointY);
-          else ctx.lineTo(pointX, pointY);
-        });
+        const unsettled = points.map(([px, py], pointIndex): Point => [
+          px + (hash(seed + pointIndex * 7.1 + strokeIndex * 31) - 0.5) * 0.018,
+          py + (hash(seed + pointIndex * 9.3 + strokeIndex * 37) - 0.5) * 0.018,
+        ]);
+        traceBrushStroke(ctx, unsettled, sizePx);
         ctx.stroke();
+        // Offset feather passes soften the geometric skeleton into loaded, uneven paint.
+        ctx.save();
+        ctx.globalAlpha *= 0.2 + texture * 0.14;
+        ctx.lineWidth = strokeWidth * (0.58 + hash(seed + strokeIndex * 23) * 0.2);
+        ctx.lineCap = 'butt';
+        traceBrushStroke(ctx, unsettled, sizePx, sizePx * 0.018, -sizePx * 0.012);
+        ctx.stroke();
+        ctx.restore();
+        ctx.restore();
 
         // Bristle channels sit inside the broad painted stroke.
         ctx.save();
@@ -100,14 +127,7 @@ function drawRoughLettering(scene: Scene, line: string, baseline: number, lineIn
         ctx.lineWidth = Math.max(0.55, sizePx * 0.006);
         for (let strand = 0; strand < Math.round(2 + texture * 5); strand += 1) {
           const offset = (strand - 2) * strokeWidth * 0.11;
-          ctx.beginPath();
-          for (let pointIndex = 0; pointIndex < points.length; pointIndex += 1) {
-            const [px, py] = points[pointIndex]!;
-            const pointX = px * sizePx + offset;
-            const pointY = py * sizePx + offset * 0.22;
-            if (pointIndex === 0) ctx.moveTo(pointX, pointY);
-            else ctx.lineTo(pointX, pointY);
-          }
+          traceBrushStroke(ctx, points, sizePx, offset, offset * 0.22);
           ctx.stroke();
         }
         ctx.restore();
