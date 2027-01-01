@@ -8,10 +8,11 @@
  * are preserved where the demo named an effect; the implementation is new.
  */
 import type { LyricFrame, LyricRenderer } from '@/engine/contracts';
-import { readBoolean, readNumber, readString } from '@/engine/contracts';
+import { readBoolean, readNumber } from '@/engine/contracts';
 import { drawTrackedText, fontSpec, measureTracked, withAlpha } from '@/engine/text';
 import { nearestWeight } from '@/features/typography/fonts';
 import { freehand } from './chalkboard';
+import { typewriterFill } from './typewriterFill';
 import { titleSequence } from './titleSequence';
 import {
   alignmentX,
@@ -609,176 +610,6 @@ const typewriter: LyricRenderer = {
   },
 };
 
-
-
-/* ---------------------------------------------------------- typewriter fill */
-
-/**
- * The Swash template is a single text object with three ordered treatments:
- * Typewriter Fill, Pixelate, then Bloom. Keep the intermediate surfaces cached
- * per output context so the downsample/upsample pass does not allocate per frame.
- */
-interface TypewriterFillSurfaces {
-  full: HTMLCanvasElement;
-  fullCtx: CanvasRenderingContext2D;
-  pixels: HTMLCanvasElement;
-  pixelCtx: CanvasRenderingContext2D;
-}
-const typewriterFillSurfaces = new WeakMap<CanvasRenderingContext2D, TypewriterFillSurfaces>();
-
-function getTypewriterFillSurfaces(
-  output: CanvasRenderingContext2D,
-  width: number,
-  height: number,
-  pixelSize: number,
-): TypewriterFillSurfaces | null {
-  if (typeof document === 'undefined') return null;
-  let surfaces = typewriterFillSurfaces.get(output);
-  if (!surfaces) {
-    const full = document.createElement('canvas');
-    const pixels = document.createElement('canvas');
-    const fullCtx = full.getContext('2d');
-    const pixelCtx = pixels.getContext('2d');
-    if (!fullCtx || !pixelCtx) return null;
-    surfaces = { full, fullCtx, pixels, pixelCtx };
-    typewriterFillSurfaces.set(output, surfaces);
-  }
-  if (surfaces.full.width !== width || surfaces.full.height !== height) {
-    surfaces.full.width = width;
-    surfaces.full.height = height;
-  }
-  const pixelWidth = Math.max(1, Math.ceil(width / pixelSize));
-  const pixelHeight = Math.max(1, Math.ceil(height / pixelSize));
-  if (surfaces.pixels.width !== pixelWidth || surfaces.pixels.height !== pixelHeight) {
-    surfaces.pixels.width = pixelWidth;
-    surfaces.pixels.height = pixelHeight;
-  }
-  return surfaces;
-}
-
-const typewriterFill: LyricRenderer = {
-  kind: 'lyric',
-  id: 'typewriter-fill',
-  name: 'Typewriter Fill',
-  description:
-    'Swash-style Typewriter Fill with sequential writing, full-frame line fitting, a true pixelation pass and a separate bloom pass.',
-  category: 'Typography',
-  fontStack: '"Big Shoulders Display", Impact, "Arial Narrow", sans-serif',
-  previewCycle: 6,
-  controls: [
-    { key: 'speed', label: 'Typing speed', type: 'slider', min: 0.35, max: 2.5, step: 0.05, default: 1, format: (v: number) => `${v.toFixed(2)}×` },
-    { key: 'padding', label: 'Frame padding', type: 'slider', min: 0, max: 0.18, step: 0.005, default: 0.055, format: (v: number) => `${Math.round(v * 100)}%` },
-    { key: 'gap', label: 'Line gap', type: 'slider', min: 0, max: 0.12, step: 0.005, default: 0.018, format: (v: number) => `${Math.round(v * 100)}%` },
-    { key: 'bloom', label: 'Bloom', type: 'slider', min: 0, max: 1.5, step: 0.05, default: 0.8, format: (v: number) => `${Math.round(v * 100)}%` },
-    { key: 'pixelSize', label: 'Pixel size', type: 'slider', min: 2, max: 24, step: 1, default: 8, format: (v: number) => `${Math.round(v)} px` },
-    { key: 'colour', label: 'Type colour', type: 'color', default: '#ff6a00' },
-    { key: 'cursor', label: 'Block cursor', type: 'switch', default: false },
-  ],
-  defaultConfig: { speed: 1, padding: 0.055, gap: 0.018, bloom: 0.8, pixelSize: 8, colour: '#ff6a00', cursor: false },
-  draw(frame) {
-    const prepared = prepareLine(frame, {
-      maxWidthFraction: 0.96,
-      maxLines: 6,
-      fontStack: '"Big Shoulders Display", Impact, "Arial Narrow", sans-serif',
-    });
-    if (!prepared.visible) return;
-    const { ctx, width, height } = frame;
-    const speed = readNumber(frame.config, 'speed', 1);
-    const padding = Math.max(0, Math.min(0.18, readNumber(frame.config, 'padding', 0.055)));
-    const gap = Math.max(0, Math.min(0.12, readNumber(frame.config, 'gap', 0.018)));
-    const bloom = Math.max(0, readNumber(frame.config, 'bloom', 0.8));
-    const pixelSize = Math.max(2, Math.min(24, readNumber(frame.config, 'pixelSize', 8)));
-    const colour = readString(frame.config, 'colour', '#ff6a00');
-    const showCursor = readBoolean(frame.config, 'cursor', false);
-    const lines = prepared.layout.lines.filter((line) => line.length > 0);
-    if (lines.length === 0) return;
-
-    const insetX = width * padding;
-    const insetY = height * padding;
-    const availableWidth = Math.max(1, width - insetX * 2);
-    const availableHeight = Math.max(1, height - insetY * 2 - height * gap * (lines.length - 1));
-    const rowHeight = availableHeight / lines.length;
-    const fontSize = rowHeight * 0.82;
-    const weight = 900;
-    const stack = '"Big Shoulders Display", Impact, "Arial Narrow", sans-serif';
-    const surfaces = getTypewriterFillSurfaces(ctx, width, height, pixelSize);
-    const paint = surfaces?.fullCtx ?? ctx;
-    const alpha = lineAlpha(prepared);
-    paint.save();
-    paint.globalAlpha *= alpha;
-    paint.fillStyle = '#080706';
-    paint.fillRect(0, 0, width, height);
-
-    paint.font = fontSpec(fontSize, weight, stack);
-    const tracking = Math.max(0, prepared.layout.trackingPx * (fontSize / Math.max(1, prepared.layout.sizePx)));
-    const widths = lines.map((line) => Math.max(1, measureTracked(paint, line, tracking).width));
-    const scales = widths.map((lineWidth) => availableWidth / lineWidth);
-    const charCounts = lines.map((line) => Array.from(line).length);
-    const totalChars = charCounts.reduce((sum, count) => sum + count, 0);
-    const typeDuration = Math.max(0.35, prepared.lineDuration * 0.88 / Math.max(0.1, speed));
-    const progress = frame.reduceMotion ? 1 : clamp01(prepared.elapsed / typeDuration);
-    const typedCount = Math.min(totalChars, Math.floor(progress * totalChars));
-    let charsBefore = 0;
-    const cursor: { current: { x: number; y: number; h: number } | null } = { current: null };
-
-    lines.forEach((line, index) => {
-      const chars = Array.from(line);
-      const visibleCount = Math.max(0, Math.min(chars.length, typedCount - charsBefore));
-      const visibleText = chars.slice(0, visibleCount).join('');
-      const baseline = insetY + rowHeight * (index + 0.5) + fontSize * 0.34;
-      const scaleX = scales[index] ?? 1;
-
-      if (visibleText) {
-        paint.save();
-        paint.translate(insetX, baseline);
-        paint.scale(scaleX, 1);
-        paint.font = fontSpec(fontSize, weight, stack);
-        paint.textAlign = 'left';
-        paint.textBaseline = 'alphabetic';
-        paint.fillStyle = colour;
-        drawTrackedText(paint, visibleText, 0, 0, tracking, 'left', colour);
-        paint.restore();
-      }
-
-      if (typedCount <= charsBefore + chars.length) {
-        paint.font = fontSpec(fontSize, weight, stack);
-        const typedWidth = measureTracked(paint, visibleText, tracking).width * scaleX;
-        cursor.current = { x: insetX + typedWidth, y: baseline - fontSize * 0.82, h: rowHeight * 0.82 };
-      }
-      charsBefore += chars.length;
-    });
-
-    const activeCursor = cursor.current;
-    if (showCursor && activeCursor && (frame.reduceMotion || (frame.time % 0.8) < 0.4)) {
-      paint.fillStyle = colour;
-      paint.fillRect(Math.min(width - insetX, activeCursor.x), activeCursor.y, Math.max(2, fontSize * 0.075), activeCursor.h);
-    }
-    paint.restore();
-
-    if (!surfaces) return;
-    // Pixelate is a real nearest-neighbour downsample/upsample pass, not a
-    // decorative grid drawn over otherwise smooth vector text.
-    const { pixels, pixelCtx } = surfaces;
-    pixelCtx.clearRect(0, 0, pixels.width, pixels.height);
-    pixelCtx.imageSmoothingEnabled = true;
-    pixelCtx.drawImage(surfaces.full, 0, 0, pixels.width, pixels.height);
-
-    ctx.save();
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(pixels, 0, 0, width, height);
-    ctx.restore();
-
-    // Bloom is deliberately applied after pixelation, as in the Swash stack.
-    if (bloom > 0.001 && typedCount > 0) {
-      ctx.save();
-      ctx.globalCompositeOperation = 'screen';
-      ctx.globalAlpha *= Math.min(0.62, bloom * 0.28);
-      ctx.filter = `blur(${Math.max(1, fontSize * (0.045 + bloom * 0.13)).toFixed(1)}px)`;
-      ctx.drawImage(pixels, 0, 0, width, height);
-      ctx.restore();
-    }
-  },
-};
 
 
 import { insomnyacs, verdia } from './kineticType';
