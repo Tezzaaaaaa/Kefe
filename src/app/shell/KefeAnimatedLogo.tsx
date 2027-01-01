@@ -39,6 +39,8 @@ export function KefeAnimatedLogo({ className }: { className?: string }) {
         <source srcSet={`${base}.webp`} type="image/webp" />
         <img
           src={`${base}.gif`}
+          width={560}
+          height={146}
           alt=""
           aria-hidden="true"
           draggable={false}

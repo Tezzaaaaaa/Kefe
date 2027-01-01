@@ -691,10 +691,13 @@ export function effectPreviewFrame(
       ctx.shadowBlur = Math.max(4, width * 0.008);
       ctx.fillStyle = 'rgba(255,255,255,0.9)';
       ctx.font = `600 ${Math.max(10, width * 0.018)}px ui-sans-serif, system-ui, sans-serif`;
-      ctx.fillText('M83', width * 0.055, height * 0.075);
+      // Apple's rows fill the upper frame, so its card sits in the lower-left corner.
+      const lowerCard = renderer.id === 'apple';
+      const badgeY = lowerCard ? height * 0.8 : height * 0.075;
+      ctx.fillText('M83', width * 0.055, badgeY);
       ctx.fillStyle = 'rgba(255,255,255,0.62)';
       ctx.font = `500 ${Math.max(9, width * 0.014)}px ui-sans-serif, system-ui, sans-serif`;
-      ctx.fillText('MIDNIGHT CITY', width * 0.055, height * 0.125);
+      ctx.fillText('MIDNIGHT CITY', width * 0.055, badgeY + height * 0.05);
       ctx.restore();
       }
     const audio = demoBands(cycleTime);

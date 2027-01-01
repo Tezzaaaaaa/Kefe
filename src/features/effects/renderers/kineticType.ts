@@ -445,9 +445,10 @@ const goldenHour: LyricRenderer = {
     g.fillRect(0, 0, w, h);
 
     const lines = getDisplayLines(frame.line.text, w, h);
-    const maxLineW = w * 0.84;
-    const maxTotalH = h * 0.66;
-    let fontSize = Math.min(w * 0.27, h * 0.29);
+    // Keep a clear margin so the bounce-pop never crowds the frame edge.
+    const maxLineW = w * 0.74;
+    const maxTotalH = h * 0.56;
+    let fontSize = Math.min(w * 0.24, h * 0.26);
 
     const pf = resolveFont(frame, 'golden');
     g.font = `${pf.weight} ${fontSize}px ${pf.family}`;
