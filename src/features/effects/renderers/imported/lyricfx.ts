@@ -22,6 +22,7 @@ import {
   wordUnits,
   type Scene,
 } from './runtime';
+import { mulberry32, surface } from './strokeEngine';
 
 const SANS = '"Inter", ui-sans-serif, system-ui, sans-serif';
 const DISPLAY = '"Space Grotesk", "Inter", ui-sans-serif, sans-serif';
@@ -545,47 +546,273 @@ const crtPhosphor: LyricRenderer = makeEffect({
 
 /* ------------------------------------------------------------------ vhs tracking */
 
+/* --------------------------------------------------------------- vhs tracking
+ * Rebuilt from the reference GIF: near-black tape signal with drifting
+ * vertical RGB banding, rolling horizontal tears, a head-switch flare,
+ * channel-split pixel type with confetti noise, dot grille and dropouts. */
+
+const vhsCanvases: Record<'text' | 'red' | 'cyan' | 'green', HTMLCanvasElement | null> = {
+  text: null,
+  red: null,
+  cyan: null,
+  green: null,
+};
+
+function vhsLayer(key: 'text' | 'red' | 'cyan' | 'green', w: number, h: number): HTMLCanvasElement {
+  let el = vhsCanvases[key];
+  if (!el) {
+    el = surface(w, h);
+    vhsCanvases[key] = el;
+  }
+  if (el.width !== w || el.height !== h) {
+    el.width = w;
+    el.height = h;
+  }
+  return el;
+}
+
+let vhsBandTileEl: HTMLCanvasElement | null = null;
+function vhsBandTile(): HTMLCanvasElement {
+  if (vhsBandTileEl) return vhsBandTileEl;
+  const c = surface(240, 4);
+  const g = c.getContext('2d')!;
+  const stripes: Array<[number, number, string]> = [
+    [0, 30, 'rgba(255,26,18,0.50)'],
+    [34, 18, 'rgba(24,60,255,0.45)'],
+    [70, 60, 'rgba(120,10,8,0.32)'],
+    [120, 22, 'rgba(18,255,96,0.20)'],
+    [150, 40, 'rgba(30,40,200,0.30)'],
+    [200, 26, 'rgba(255,40,30,0.40)'],
+  ];
+  for (const [x, sw, col] of stripes) {
+    const clear = col.replace(/[0-9.]+\)$/, '0)');
+    const gr = g.createLinearGradient(x, 0, x + sw, 0);
+    gr.addColorStop(0, clear);
+    gr.addColorStop(0.3, col);
+    gr.addColorStop(0.7, col);
+    gr.addColorStop(1, clear);
+    g.fillStyle = gr;
+    g.fillRect(x, 0, sw, 4);
+  }
+  vhsBandTileEl = c;
+  return c;
+}
+
+let vhsDotTile: { pitch: number; el: HTMLCanvasElement } | null = null;
+function vhsDotPattern(ctx: CanvasRenderingContext2D, width: number): CanvasPattern | null {
+  const pitch = Math.max(3, Math.min(10, Math.round(width / 160)));
+  if (!vhsDotTile || vhsDotTile.pitch !== pitch) {
+    const el = surface(pitch, pitch);
+    const g = el.getContext('2d')!;
+    const dot = Math.max(1, Math.round(pitch * 0.42));
+    g.fillStyle = 'rgba(0,0,0,0.38)';
+    g.fillRect(0, 0, dot, dot);
+    g.fillStyle = 'rgba(255,255,255,0.05)';
+    g.fillRect(pitch - 1, pitch - 1, 1, 1);
+    vhsDotTile = { pitch, el };
+  }
+  return ctx.createPattern(vhsDotTile.el, 'repeat');
+}
+
+function drawTrackedCentred(
+  g: CanvasRenderingContext2D,
+  text: string,
+  cx: number,
+  y: number,
+  trackingPx: number,
+): void {
+  const chars = Array.from(text);
+  const widths = chars.map((ch) => g.measureText(ch).width);
+  const total = widths.reduce((a, b) => a + b, 0) + trackingPx * Math.max(0, chars.length - 1);
+  let x = cx - total / 2;
+  g.textAlign = 'left';
+  g.textBaseline = 'alphabetic';
+  chars.forEach((ch, i) => {
+    g.fillText(ch, x, y);
+    x += widths[i]! + trackingPx;
+  });
+}
+
 const vhsTracking: LyricRenderer = makeEffect({
   id: 'vhs-tracking',
   name: 'VHS Tracking',
   category: 'Typography',
-  description: 'Analog tape tracking error with amber type, glitch bands and a PLAY timestamp.',
+  description: 'Crusty VHS tracking decay: drifting RGB banding, rolling tears and a head-switch flare behind channel-split pixel type with confetti noise, dot grille and dropouts.',
   font: MONO,
-  weight: 600,
+  weight: 700,
   casing: 'upper',
-  size: 0.11,
-  maxWidth: 0.8,
+  size: 0.15,
+  maxWidth: 0.88,
   duration: 4,
   draw(scene) {
-    stage(scene, '#050505');
-    const { ctx, width, height } = scene;
-    const jitter = Math.sin(scene.t * 13) * 4;
-    const bands = 5;
-    for (let band = 0; band < bands; band += 1) {
-      const y = ((scene.t * 18 + band * 74) % (height + 40)) - 20;
-      ctx.fillStyle = 'rgba(255,255,255,0.06)';
-      ctx.fillRect(0, y, width, 2);
+    const { ctx, width: w, height: h } = scene;
+    const t = scene.reduced ? 0 : scene.elapsed;
+    const beat = scene.reduced ? 0 : clamp(scene.audio.beat * 0.8 + scene.audio.bass * 0.35);
+    const q = Math.floor(t * 12);
+    const rnd = mulberry32(q * 7919 + 13);
+    const dropout = hash(q * 3 + 1) > 0.94 ? 0.3 : 1;
+
+    // Base tape black
+    ctx.fillStyle = '#070809';
+    ctx.fillRect(0, 0, w, h);
+
+    // Drifting vertical RGB banding (misaligned heads / moire)
+    const bandPulse = hash(q + 50) > 0.78 ? 0.35 : 0;
+    const bandAlpha = Math.min(
+      0.6,
+      (0.10 + 0.30 * (0.5 + 0.5 * Math.sin(t * 0.9 + 1.3)) + bandPulse) * (0.7 + beat * 0.6) * dropout,
+    );
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    ctx.globalAlpha = bandAlpha;
+    const bandPat = ctx.createPattern(vhsBandTile(), 'repeat');
+    if (bandPat) {
+      ctx.fillStyle = bandPat;
+      ctx.translate(-((t * 14) % 240), 0);
+      ctx.fillRect(0, 0, w + 240, h);
     }
+    ctx.restore();
+
+    // Slow red smear bands + the dark tracking band rolling through the text
     ctx.save();
-    ctx.translate(jitter, 0);
-    scene.lines.forEach((line, index) => {
-      drawLine(scene, line, width / 2, lineBaseline(scene, index), {
-        fill: AMBER,
-        shadow: { colour: 'rgba(251,191,36,0.35)', blur: scene.sizePx * 0.2 },
-      });
+    ctx.globalCompositeOperation = 'screen';
+    for (let i = 0; i < 3; i += 1) {
+      const y = ((t * (0.045 + i * 0.016) + i * 0.37) % 1.3 - 0.15) * h;
+      const bh = h * (0.10 + i * 0.05);
+      const a = (0.06 + hash(q + i * 7) * 0.10) * (0.8 + beat * 0.7) * dropout;
+      const gr = ctx.createLinearGradient(0, y - bh, 0, y + bh);
+      gr.addColorStop(0, 'rgba(255,36,24,0)');
+      gr.addColorStop(0.5, `rgba(255,36,24,${a.toFixed(3)})`);
+      gr.addColorStop(1, 'rgba(255,36,24,0)');
+      ctx.fillStyle = gr;
+      ctx.fillRect(0, y - bh, w, bh * 2);
+    }
+    ctx.restore();
+    const darkY = ((t * 0.055 + 0.3) % 1.35 - 0.175) * h;
+    const darkH = h * 0.045;
+    const darkGr = ctx.createLinearGradient(0, darkY - darkH, 0, darkY + darkH);
+    darkGr.addColorStop(0, 'rgba(0,0,0,0)');
+    darkGr.addColorStop(0.5, `rgba(0,0,0,${(0.30 * dropout).toFixed(3)})`);
+    darkGr.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = darkGr;
+    ctx.fillRect(0, darkY - darkH, w, darkH * 2);
+
+    // Head-switch flare sweeping through
+    const fy = ((t * 0.11 + 0.62) % 1.35 - 0.175) * h;
+    const fh = h * 0.045;
+    const flare = (0.5 + 0.5 * Math.sin(t * 2.1)) ** 3 * dropout;
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    const fg = ctx.createLinearGradient(0, fy - fh, 0, fy + fh);
+    fg.addColorStop(0, 'rgba(220,245,255,0)');
+    fg.addColorStop(0.42, `rgba(210,240,255,${(0.22 * flare).toFixed(3)})`);
+    fg.addColorStop(0.5, `rgba(255,255,255,${(0.80 * flare).toFixed(3)})`);
+    fg.addColorStop(0.58, `rgba(210,240,255,${(0.22 * flare).toFixed(3)})`);
+    fg.addColorStop(1, 'rgba(220,245,255,0)');
+    ctx.fillStyle = fg;
+    ctx.fillRect(0, fy - fh, w, fh * 2);
+    ctx.restore();
+
+    // --- Pixel type on its own layer: white core, confetti noise, channel tints
+    const lines = scene.lines;
+    const firstBase = lineBaseline(scene, 0);
+    const lastBase = lineBaseline(scene, lines.length - 1);
+    const pad = Math.max(8, scene.sizePx * 0.4);
+    const maxLineW = Math.max(1, ...lines.map((line) => lineWidth(scene, line)));
+    const bw = Math.ceil(maxLineW + pad * 2 + scene.sizePx * 0.3);
+    const bh = Math.ceil(lastBase - firstBase + scene.sizePx * 1.25 + pad);
+    const bx = Math.round(w / 2 - bw / 2);
+    const by = Math.round(firstBase - scene.sizePx * 0.9 - pad / 2);
+
+    const textCv = vhsLayer('text', bw, bh);
+    const tg = textCv.getContext('2d')!;
+    tg.clearRect(0, 0, bw, bh);
+    tg.font = fontSpec(scene.textSizePx, scene.weight, MONO);
+    tg.fillStyle = '#ffffff';
+    lines.forEach((line, i) => {
+      drawTrackedCentred(tg, line, bw / 2, lineBaseline(scene, i) - by, scene.trackingPx);
     });
-    ctx.restore();
+    // Confetti static living inside the letters
+    const speckle = ['#ff2a2a', '#27e2ff', '#37ff7a', '#ffffff', '#ff5df2'];
+    tg.save();
+    tg.beginPath();
+    tg.rect(0, 0, bw, bh);
+    tg.clip();
+    tg.globalCompositeOperation = 'source-atop';
+    for (let i = 0; i < 380; i += 1) {
+      tg.globalAlpha = 0.3 + rnd() * 0.55;
+      tg.fillStyle = speckle[Math.floor(rnd() * speckle.length)]!;
+      const s = 1 + rnd() * scene.sizePx * 0.03;
+      tg.fillRect(rnd() * bw, rnd() * bh, s, s);
+    }
+    tg.restore();
+    tg.globalAlpha = 1;
+
+    const tint = (key: 'red' | 'cyan' | 'green', colour: string): HTMLCanvasElement => {
+      const cv = vhsLayer(key, bw, bh);
+      const g = cv.getContext('2d')!;
+      g.clearRect(0, 0, bw, bh);
+      g.drawImage(textCv, 0, 0);
+      g.globalCompositeOperation = 'source-in';
+      g.fillStyle = colour;
+      g.fillRect(0, 0, bw, bh);
+      g.globalCompositeOperation = 'source-over';
+      return cv;
+    };
+    const redCv = tint('red', '#ff1e1e');
+    const cyanCv = tint('cyan', '#1ec8ff');
+    const greenCv = tint('green', '#2bff5e');
+
+    // Tracking roll + wobble carries the whole word
+    const jump = hash(q * 5 + 2) > 0.9 ? (hash(q * 5 + 3) - 0.5) * h * 0.12 : 0;
+    const rollY = jump + Math.sin(t * 0.8) * h * 0.006 * (1 + beat * 2);
+    const wobX = Math.sin(t * 9.3) * 1.5 + (hash(q + 21) > 0.85 ? (hash(q + 22) - 0.5) * scene.sizePx * 0.3 : 0);
+    const split = scene.sizePx * (0.035 + beat * 0.05) * (0.8 + 0.4 * hash(q + 31));
+
     ctx.save();
-    ctx.globalAlpha *= 0.7;
-    ctx.fillStyle = '#000';
-    ctx.fillRect(0, height - scene.sizePx * 0.55, width, scene.sizePx * 0.55);
-    setFont(scene, Math.max(7, scene.sizePx * 0.24), 500, MONO);
-    ctx.fillStyle = EMERALD;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('PLAY ► 0:02:14', width / 2, height - scene.sizePx * 0.27);
+    ctx.translate(wobX, rollY);
+    ctx.globalCompositeOperation = 'screen';
+    // Halo ghosts
+    ctx.globalAlpha = 0.30;
+    ctx.drawImage(textCv, bx - split * 0.4, by, bw + split * 0.8, bh);
+    ctx.globalAlpha = 0.85;
+    ctx.drawImage(redCv, bx - split, by, bw, bh);
+    ctx.globalAlpha = 0.35;
+    ctx.drawImage(greenCv, bx - split * 0.35, by + 1, bw, bh);
+    ctx.globalAlpha = 0.85;
+    ctx.drawImage(cyanCv, bx + split, by, bw, bh);
+    // White core, torn into horizontal strips
+    ctx.globalAlpha = 0.97;
+    const tearRnd = mulberry32(q * 104729 + 7);
+    const stripH = Math.max(2, Math.round(bh / 26));
+    for (let sy = 0; sy < bh; sy += stripH) {
+      const r = tearRnd();
+      let dx = 0;
+      if (r > 0.82) dx = (tearRnd() - 0.5) * scene.sizePx * (0.22 + beat * 0.3);
+      else if (r > 0.66) dx = (tearRnd() - 0.5) * scene.sizePx * 0.06;
+      ctx.drawImage(textCv, 0, sy, bw, stripH, bx + dx, by + sy, bw, stripH);
+    }
     ctx.restore();
-    scanlines(scene, 3, 0.24);
+
+    // Brief white tape-noise dashes
+    ctx.save();
+    ctx.fillStyle = '#ffffff';
+    for (let i = 0; i < 6; i += 1) {
+      ctx.globalAlpha = 0.05 + rnd() * 0.05;
+      ctx.fillRect(rnd() * w * 0.7, rnd() * h, w * (0.05 + rnd() * 0.25), Math.max(1, h * 0.003));
+    }
+    ctx.restore();
+
+    // Dot grille + scanlines + flicker/dropout dimming + vignette
+    const dotPat = vhsDotPattern(ctx, w);
+    if (dotPat) {
+      ctx.fillStyle = dotPat;
+      ctx.fillRect(0, 0, w, h);
+    }
+    scanlines(scene, 3, 0.16);
+    const dip = (dropout < 1 ? 0.55 : 0) + 0.03 + 0.03 * Math.sin(t * 40) * hash(q);
+    ctx.fillStyle = `rgba(0,0,0,${Math.min(0.65, Math.max(0, dip)).toFixed(3)})`;
+    ctx.fillRect(0, 0, w, h);
     vignette(scene);
   },
 });
