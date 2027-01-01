@@ -7,12 +7,12 @@ import { engravedFrame, ensureFace, flourish, gilt, glint, goldDust, metalFor, v
 import type { LyricRenderer } from '@/engine/contracts';
 import { SCRAWL_EFFECT } from './scrawl';
 import { BUBBLEGUM_EFFECT } from '../bubblegum';
+import { dustEffect } from './dustOff';
 import { withAlpha } from '@/engine/text';
 import {
   clamp,
   drawLine,
   drawUnit,
-  dustField,
   easeOutCubic,
   easeOutExpo,
   grain,
@@ -713,130 +713,6 @@ const spinEffect: LyricRenderer = makeEffect({
 });
 
 
-
-/* --------------------------------------------------------------- 20 dust off */
-
-/** Single-entry cache of glyph sample points for the dust formation. */
-let dustCache: { key: string; points: Array<{ x: number; y: number }> } | null = null;
-
-/**
- * Sample the laid-out line from an offscreen render so the grains converge
- * onto the real letterforms. Returns null where readback is unavailable
- * (jsdom tests), in which case the box fallback keeps the effect honest.
- */
-function sampleGlyphPoints(scene: Scene): Array<{ x: number; y: number }> | null {
-  try {
-    if (typeof document === 'undefined') return null;
-    const off = document.createElement('canvas');
-    off.width = scene.width;
-    off.height = scene.height;
-    const octx = off.getContext('2d');
-    if (!octx) return null;
-    setFont(scene);
-    octx.font = scene.ctx.font;
-    octx.textAlign = 'center';
-    octx.textBaseline = 'alphabetic';
-    octx.fillStyle = '#fff';
-    scene.lines.forEach((line, index) => octx.fillText(line, scene.width / 2, lineBaseline(scene, index)));
-    const data = octx.getImageData(0, 0, scene.width, scene.height).data;
-    const found: Array<{ x: number; y: number }> = [];
-    const stride = 3;
-    for (let y = 0; y < scene.height; y += stride) {
-      for (let x = 0; x < scene.width; x += stride) {
-        if (data[(y * scene.width + x) * 4 + 3]! > 120) found.push({ x, y });
-      }
-    }
-    if (!found.length) return null;
-    const keep = Math.max(1, Math.ceil(found.length / 700));
-    return found.filter((_, index) => index % keep === 0);
-  } catch {
-    return null;
-  }
-}
-
-function boxFallbackPoints(scene: Scene): Array<{ x: number; y: number }> {
-  const points: Array<{ x: number; y: number }> = [];
-  for (const unit of lineUnits(scene)) {
-    const cols = Math.max(6, Math.round(unit.width / Math.max(4, scene.sizePx * 0.14)));
-    for (let row = 0; row < 3; row += 1) {
-      for (let col = 0; col < cols; col += 1) {
-        points.push({
-          x: unit.x - unit.width / 2 + ((col + 0.5) / cols) * unit.width,
-          y: unit.y - scene.sizePx * 0.45 + ((row + 0.5) / 3) * scene.sizePx * 0.8,
-        });
-      }
-    }
-  }
-  return points;
-}
-
-const dustEffect: LyricRenderer = makeEffect({
-  id: 'dust-off',
-  name: 'Dust Off',
-  category: 'Handwriting & Ink',
-  description: 'Wind-swept dust converging onto the real letterforms, solidifying into the line, then blowing away.',
-  font: '"Big Shoulders Display", "Anton", Impact, sans-serif',
-  weight: 800,
-  casing: 'upper',
-  size: 0.28,
-  maxWidth: 0.8,
-  duration: 4.4,
-  draw(scene) {
-    const { ctx, width, height, t } = scene;
-    radial(scene, [[0, '#1d1812'], [0.75, '#080706']], 0.5, 0.5, 0.85);
-    const calm = scene.reduced ? 0.35 : 1;
-    const solidify = clamp((t - 1.35) / 0.8);
-    const leave = t > 3.2 ? clamp((t - 3.2) / 1.2) : 0;
-    const textAlpha = easeOutCubic(solidify) * (1 - leave);
-
-    // Dust converges onto the real glyph shapes: the laid-out line is sampled
-    // once per layout, then every grain flies into its pixel.
-    const key = `${scene.lines.join('\n')}@${width}x${height}@${scene.sizePx.toFixed(2)}@${scene.stack}`;
-    let targets = dustCache && dustCache.key === key ? dustCache.points : null;
-    if (!targets) {
-      targets = sampleGlyphPoints(scene) ?? boxFallbackPoints(scene);
-      dustCache = { key, points: targets };
-    }
-
-    for (let i = 0; i < targets.length; i += 1) {
-      const target = targets[i]!;
-      const seed = hash(i * 7 + 1);
-      const delay = hash(i * 13) * 0.6;
-      const arrive = easeOutCubic(clamp((t - delay) / 1.05));
-      const drift = (1 - arrive) * calm;
-      const angle = hash(i * 11) * Math.PI * 2;
-      const radius = scene.sizePx * (2.5 + hash(i * 23) * 6) * drift ** 1.3;
-      const swirl = (t * (0.5 + hash(i * 31) * 0.7) + i) * calm;
-      const burst = leave * scene.sizePx * (2 + hash(i * 41) * 3);
-      const x =
-        target.x +
-        Math.cos(angle + swirl * 0.35) * radius +
-        Math.sin(t * 0.8 + i) * scene.sizePx * 0.05 * drift +
-        leave * (hash(i * 53) - 0.5) * scene.sizePx * 6;
-      const y = target.y + Math.sin(angle + swirl * 0.35) * radius * 0.8 + burst;
-      const size = 0.6 + seed * 2;
-      const a = (0.3 + seed * 0.65) * (1 - leave) * (1 - solidify * 0.88);
-      if (a <= 0.01) continue;
-      ctx.fillStyle = withAlpha(seed > 0.75 ? '#ffe9c4' : '#d8c49a', a);
-      ctx.fillRect(x, y, size, size);
-    }
-
-    if (textAlpha > 0.004) {
-      const grad = ctx.createLinearGradient(0, scene.anchor - scene.sizePx, 0, scene.anchor + scene.sizePx);
-      grad.addColorStop(0, '#f6e7c2');
-      grad.addColorStop(1, '#cbb183');
-      scene.lines.forEach((line, index) => {
-        drawLine(scene, line, width / 2, lineBaseline(scene, index), {
-          fill: grad as unknown as string,
-          alpha: textAlpha,
-          shadow: { colour: 'rgba(255,220,160,0.35)', blur: scene.sizePx * 0.18 },
-        });
-      });
-    }
-    dustField(scene, 70, '#d6c09a', 0.3, scene.reduced ? 2 : 9);
-    vignette(scene);
-  },
-});
 
 export const SIGNATURE_BASE_EFFECTS: LyricRenderer[] = [
   bratEffect,
