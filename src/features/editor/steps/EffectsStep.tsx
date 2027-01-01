@@ -14,7 +14,7 @@ import { readNumber } from '@/engine/contracts';
 import { MAX_VISIBLE_WORDS, visibleWordCount } from '@/engine/text';
 import { listLyricEffects } from '@/engine/registries';
 import { ensureRenderersRegistered } from '@/features/registry';
-import { getLyricEffect } from '@/engine/registries';
+import { getLyricEffect, getVisualiser } from '@/engine/registries';
 import { TypographyControls } from '@/features/typography/TypographyControls';
 import { createPreset, loadPresets, removePreset, type TypePreset } from '@/features/typography/presets';
 import { RendererControls, TreatmentPicker } from '../Controls';
@@ -32,6 +32,7 @@ export function EffectsStep() {
   const previewTypography = React.useMemo(() => ({ ...defaultTypography(), sizePct: 7.2, weight: 600 }), []);
   const { ordered: orderedEffects } = useCatalogueOrder(effects, 'kefe.lyric-effects.order.v2');
   const renderer = getLyricEffect(project.effect.id);
+  const previewVisualiser = getVisualiser(project.visualiser.id);
   const [presets, setPresets] = React.useState<TypePreset[]>(() => loadPresets());
   const [presetName, setPresetName] = React.useState('');
   const darkFade = readNumber(project.effect.config, 'darkFade', 0);
@@ -62,56 +63,62 @@ export function EffectsStep() {
   };
 
   return (
-    <div className="grid gap-5">
+    <div className="grid min-w-0 gap-5">
       {renderer ? (
         <>
-          <section className="grid gap-2.5">
+          <section className="grid min-w-0 gap-2.5">
             <SectionLabel
               aside={
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() =>
-                    patch({ effect: { id: renderer.id, config: { ...renderer.defaultConfig, darkFade, visibleWords } } })
-                  }
-                >
-                  <RotateCcw className="size-3.5" aria-hidden="true" />
-                  Reset
-                </Button>
+                <div className="flex items-center gap-1.5">
+                  <Badge tone="outline">{renderer.controls.length} controls</Badge>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() =>
+                      patch({ effect: { id: renderer.id, config: { ...renderer.defaultConfig, darkFade, visibleWords } } })
+                    }
+                  >
+                    <RotateCcw className="size-3.5" aria-hidden="true" />
+                    Reset
+                  </Button>
+                </div>
               }
             >
               {renderer.name} settings
             </SectionLabel>
-            <Slider
-              id="effect-dark-fade"
-              label="Dark fade"
-              tone="dark"
-              value={darkFade}
-              min={0}
-              max={1}
-              step={0.01}
-              format={(value: number) => `${Math.round(value * 100)}%`}
-              hint="Dims the stage behind this treatment, so its type reads clearly over a visualiser."
-              onValueChange={(value) => patchConfig('darkFade', value)}
-            />
-            {wordSync ? (
-              <p className="text-2xs leading-relaxed text-[var(--text-tertiary)]">
-                Word-synced treatment · the full line and its word clock are used automatically.
-              </p>
-            ) : (
+            <div className="grid gap-3 rounded-[var(--r-md)] border border-[var(--border-subtle)] bg-[var(--surface-2)] p-3">
+              <p className="eyebrow">Stage & readability</p>
               <Slider
-                id="effect-visible-words"
-                label="Words on screen"
-                tone="mint"
-                value={visibleWords}
-                min={1}
-                max={MAX_VISIBLE_WORDS}
-                step={1}
-                format={(value) => `${Math.round(value)} ${Math.round(value) === 1 ? 'word' : 'words'}`}
-                hint="Controls how many words from the current lyric line appear at once across every treatment."
-                onValueChange={(value) => patchConfig('visibleWords', value)}
+                id="effect-dark-fade"
+                label="Dark fade"
+                tone="dark"
+                value={darkFade}
+                min={0}
+                max={1}
+                step={0.01}
+                format={(value: number) => `${Math.round(value * 100)}%`}
+                hint="Dims the stage behind this treatment, so its type reads clearly over a visualiser."
+                onValueChange={(value) => patchConfig('darkFade', value)}
               />
-            )}
+              {wordSync ? (
+                <p className="text-2xs leading-relaxed text-[var(--text-tertiary)]">
+                  Word-synced treatment · the full line and its word clock are used automatically.
+                </p>
+              ) : (
+                <Slider
+                  id="effect-visible-words"
+                  label="Words on screen"
+                  tone="mint"
+                  value={visibleWords}
+                  min={1}
+                  max={MAX_VISIBLE_WORDS}
+                  step={1}
+                  format={(value) => `${Math.round(value)} ${Math.round(value) === 1 ? 'word' : 'words'}`}
+                  hint="Controls how many words from the current lyric line appear at once across every treatment."
+                  onValueChange={(value) => patchConfig('visibleWords', value)}
+                />
+              )}
+            </div>
             <RendererControls
               idPrefix={`effect-${renderer.id}`}
               controls={renderer.controls}
@@ -125,7 +132,7 @@ export function EffectsStep() {
                   lines={project.lyrics.lines}
                   value={String(project.effect.config.bratFrameMap ?? '{}')}
                   wordsPerFrame={project.effect.config.bratWordsPerFrame === 'all'
-                    ? Math.max(1, ...project.lyrics.lines.map((line) => line.text.trim().split(/\s+/).filter(Boolean).length))
+                    ? Math.max(1, ...project.lyrics.lines.map((line) => line.text.trim().split(/\\s+/).filter(Boolean).length))
                     : Math.max(1, Number(project.effect.config.bratWordsPerFrame ?? 1) || 1)}
                   defaultColour={String(project.effect.config.bratPalette ?? 'green')}
                   peaks={clock.peaks}
@@ -148,13 +155,18 @@ export function EffectsStep() {
         </p>
         <TreatmentPicker
           label="Lyric treatment"
+          selectionNavigation
           value={project.effect.id}
           items={orderedEffects.map((effect) => ({
             id: effect.id,
             name: effect.name,
             description: effect.description,
             category: effect.category,
-            preview: effectPreviewFrame(effect, 0, previewTypography),
+            preview: effectPreviewFrame(effect, 0, previewTypography, previewVisualiser ? {
+              renderer: previewVisualiser,
+              config: project.visualiser.config,
+              enabled: project.visualiser.enabled,
+            } : undefined),
             cycle: effect.previewCycle ?? 4,
           }))}
           onSelect={(id) => {

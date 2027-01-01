@@ -36,6 +36,7 @@ export interface StoredAsset {
 export interface NewProjectOptions {
   name?: string;
   aspect?: ProjectDocument['aspect'];
+  export?: Partial<ProjectDocument['export']>;
 }
 
 export interface ProjectRepositoryDeps {
@@ -99,6 +100,7 @@ export class ProjectRepository {
       visualiserConfig: this.ctx.visualiserConfig,
     });
     if (options.aspect) doc.aspect = options.aspect;
+    if (options.export) doc.export = { ...doc.export, ...options.export };
     await this.save(doc);
     return doc;
   }

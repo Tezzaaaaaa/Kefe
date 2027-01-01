@@ -2,11 +2,13 @@ import * as React from 'react';
 import { useProjectRepository } from '@/app/services';
 import { navigate } from '@/app/router';
 import { useToast } from '@/design/primitives';
+import { usePreferences } from '@/app/preferences';
 
 /** Creates a project, opens it, and reports the result. */
 export function useNewProject() {
   const repository = useProjectRepository();
   const { toast } = useToast();
+  const { defaultAspect, defaultResolution, defaultFps, defaultBitrate, defaultIncludeAudio } = usePreferences();
   const [creating, setCreating] = React.useState(false);
 
   const create = React.useCallback(
@@ -14,7 +16,11 @@ export function useNewProject() {
       if (creating) return null;
       setCreating(true);
       try {
-        const doc = await repository.create({ name });
+        const doc = await repository.create({
+          name,
+          aspect: defaultAspect,
+          export: { resolution: defaultResolution, fps: defaultFps, bitrateMbps: defaultBitrate, includeAudio: defaultIncludeAudio },
+        });
         navigate({ name: 'editor', projectId: doc.id });
         toast({ title: 'Project created', description: doc.name, tone: 'success' });
         return doc;
@@ -30,7 +36,7 @@ export function useNewProject() {
         setCreating(false);
       }
     },
-    [creating, repository, toast],
+    [creating, repository, toast, defaultAspect, defaultResolution, defaultFps, defaultBitrate, defaultIncludeAudio],
   );
 
   return { create, creating };

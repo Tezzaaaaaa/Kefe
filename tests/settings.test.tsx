@@ -54,6 +54,22 @@ describe('settings', () => {
     expect(document.documentElement.dataset.reduceMotion).toBe('true');
   });
 
+  it('persists the new-project canvas and export defaults', async () => {
+    const user = await renderSettings();
+    expect(screen.getByRole('combobox', { name: 'Default aspect ratio' })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Default export resolution' })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Default frame rate' })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Default video bitrate' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('combobox', { name: 'Default aspect ratio' }));
+    await user.click(await screen.findByRole('option', { name: /Portrait/ }));
+    await waitFor(() => expect(localStorage.getItem('kefe-studio:default-aspect')).toBe('9:16'));
+
+    const audio = screen.getByRole('switch', { name: /include source audio in exports/i });
+    await user.click(audio);
+    await waitFor(() => expect(localStorage.getItem('kefe-studio:default-include-audio')).toBe('false'));
+  });
+
   it('clears projects, media and preferences behind a confirmation', async () => {
     const repository = new ProjectRepository({ defaults: { ...catalogueDefaults() } });
     const project = await repository.create({ name: 'Doomed project' });

@@ -1140,20 +1140,21 @@ function controlsFor(mode: Mode) {
         const step = def[4];
         return step >= 1 ? String(Math.round(v)) : v.toFixed(Math.min(2, String(step).split('.')[1]?.length || 2));
       },
+      group: ({ shape: 'Shape', motion: 'Motion', look: 'Appearance', audio: 'Audio response' } as const)[def[6] as 'shape' | 'motion' | 'look' | 'audio'],
     });
   }
   // audio tab: gain / band multipliers / idle + autogain behaviour
-  out.push({ key: 'idle', label: 'Idle motion when paused', type: 'switch', default: true });
-  out.push({ key: 'autogain', label: 'Auto gain', type: 'switch', default: true });
+  out.push({ key: 'idle', label: 'Idle motion when paused', type: 'switch', default: true, group: 'Audio response' });
+  out.push({ key: 'autogain', label: 'Auto gain', type: 'switch', default: true, group: 'Audio response' });
   if (mode !== 'liquid') {
-    out.push({ key: 'tint', label: 'Tint', type: 'color', default: '#ffffff' });
+    out.push({ key: 'tint', label: 'Tint', type: 'color', default: '#ffffff', group: 'Appearance' });
   }
   if (mode === 'glass') {
-    out.push({ key: 'lensText', label: 'Lens text', type: 'text', default: DEFAULT_S.lensText });
+    out.push({ key: 'lensText', label: 'Lens text', type: 'text', default: DEFAULT_S.lensText, group: 'Typography' });
   }
   if (mode === 'liquid') {
-    out.push({ key: 'lbpal', label: 'Colours', type: 'select', default: '0', options: LB_PALETTES.map((label, i) => ({ value: String(i), label })) });
-    out.push({ key: 'lblens', label: 'Round lens mask', type: 'switch', default: false });
+    out.push({ key: 'lbpal', label: 'Colours', type: 'select', default: '0', options: LB_PALETTES.map((label, i) => ({ value: String(i), label })), group: 'Appearance' });
+    out.push({ key: 'lblens', label: 'Round lens mask', type: 'switch', default: false, group: 'Appearance' });
   }
   return out;
 }

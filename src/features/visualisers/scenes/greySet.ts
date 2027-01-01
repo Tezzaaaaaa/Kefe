@@ -92,11 +92,12 @@ function stage(gl: WebGLRenderingContext, variant: Variant): Stage | null {
 }
 
 const SPHERE_CONTROLS = [
-  { key: 'density', label: 'Dot density', type: 'slider' as const, min: 60, max: 280, step: 1, default: 155, format: (v: number) => v.toFixed(0) },
-  { key: 'aperture', label: 'Dot size', type: 'slider' as const, min: 0.08, max: 0.45, step: 0.005, default: 0.285, format: (v: number) => v.toFixed(3) },
-  { key: 'chromatic', label: 'Chromatic rim', type: 'slider' as const, min: 0, max: 3, step: 0.05, default: 1.25, format: (v: number) => `${v.toFixed(2)}×` },
-  { key: 'motion', label: 'Drift', type: 'slider' as const, min: 0, max: 2, step: 0.05, default: 0.6, format: (v: number) => `${v.toFixed(2)}×` },
-  { key: 'reactivity', label: 'Audio reactivity', type: 'slider' as const, min: 0, max: 3, step: 0.05, default: 1, format: (v: number) => `${v.toFixed(2)}×` },
+  { key: 'speed', label: 'Rotation speed', type: 'slider' as const, min: 0, max: 3, step: 0.05, default: 1, format: (v: number) => `${v.toFixed(2)}×`, group: 'Motion' },
+  { key: 'density', label: 'Dot density', type: 'slider' as const, min: 60, max: 280, step: 1, default: 155, format: (v: number) => v.toFixed(0), group: 'Surface' },
+  { key: 'aperture', label: 'Dot size', type: 'slider' as const, min: 0.08, max: 0.45, step: 0.005, default: 0.285, format: (v: number) => v.toFixed(3), group: 'Surface' },
+  { key: 'chromatic', label: 'Chromatic rim', type: 'slider' as const, min: 0, max: 3, step: 0.05, default: 1.25, format: (v: number) => `${v.toFixed(2)}×`, group: 'Surface' },
+  { key: 'motion', label: 'Drift', type: 'slider' as const, min: 0, max: 2, step: 0.05, default: 0.6, format: (v: number) => `${v.toFixed(2)}×`, group: 'Motion' },
+  { key: 'reactivity', label: 'Audio reactivity', type: 'slider' as const, min: 0, max: 3, step: 0.05, default: 1, format: (v: number) => `${v.toFixed(2)}×`, group: 'Audio response' },
 ];
 
 export const greyOpArt = shaderScene({

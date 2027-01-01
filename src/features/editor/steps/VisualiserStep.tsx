@@ -1,4 +1,6 @@
 import { Badge, Divider, SectionLabel, Slider, Switch } from '@/design/primitives';
+import { RotateCcw } from 'lucide-react';
+import { Button } from '@/design/primitives';
 import { readNumber } from '@/engine/contracts';
 import { getVisualiser, listVisualisers } from '@/engine/registries';
 import { ensureRenderersRegistered } from '@/features/registry';
@@ -26,8 +28,8 @@ export function VisualiserStep() {
     });
 
   return (
-    <div className="grid gap-5">
-      <section className="grid gap-2.5">
+    <div className="grid min-w-0 gap-5">
+      <section className="grid min-w-0 gap-2.5">
         <SectionLabel aside={<Badge tone={project.visualiser.enabled ? 'success' : 'outline'}>{project.visualiser.enabled ? 'On' : 'Off'}</Badge>}>
           Visualiser
         </SectionLabel>
@@ -45,27 +47,42 @@ export function VisualiserStep() {
             and see the real response.
           </p>
         ) : null}
-        <Slider
-          id="visualiser-dark-fade"
-          label="Dark fade"
-          tone="dark"
-          value={darkFade}
-          min={0}
-          max={1}
-          step={0.01}
-          format={(value: number) => `${Math.round(value * 100)}%`}
-          hint="Fades the visualiser towards black, so lyric type stays legible in front of it."
-          onValueChange={(value) => patchConfig('darkFade', value)}
-        />
+        <div className="grid gap-3 rounded-[var(--r-md)] border border-[var(--border-subtle)] bg-[var(--surface-2)] p-3">
+          <p className="eyebrow">Stage & readability</p>
+          <Slider
+            id="visualiser-dark-fade"
+            label="Dark fade"
+            tone="dark"
+            value={darkFade}
+            min={0}
+            max={1}
+            step={0.01}
+            format={(value: number) => `${Math.round(value * 100)}%`}
+            hint="Fades the visualiser towards black, so lyric type stays legible in front of it."
+            onValueChange={(value) => patchConfig('darkFade', value)}
+          />
+        </div>
       </section>
 
-      {/* The selected visualiser's settings sit above the catalogue so changing
-          them never means scrolling past every other card. */}
+      {/* Configuration stays available while output is hidden; disabling a layer
+          must never lock its controls or prevent choosing a different renderer. */}
       {renderer ? (
         <>
           <Divider />
-          <section className={project.visualiser.enabled ? 'grid gap-2.5' : 'pointer-events-none grid gap-2.5 opacity-45'}>
-            <SectionLabel aside={<Badge tone="outline">Selected</Badge>}>{renderer.name} settings</SectionLabel>
+          <section className="grid gap-2.5">
+            <SectionLabel
+              aside={
+                <div className="flex items-center gap-1.5">
+                  <Badge tone="outline">{renderer.controls.length} controls</Badge>
+                  <Button size="sm" variant="ghost" onClick={() =>
+                    patch({ visualiser: { ...project.visualiser, config: { ...renderer.defaultConfig, darkFade } } })
+                  }>
+                    <RotateCcw className="size-3.5" aria-hidden="true" />
+                    Reset
+                  </Button>
+                </div>
+              }
+            >{renderer.name} settings</SectionLabel>
             <RendererControls
               idPrefix={`visualiser-${renderer.id}`}
               controls={renderer.controls}
@@ -77,14 +94,20 @@ export function VisualiserStep() {
       ) : null}
 
       <Divider />
-      <section className={project.visualiser.enabled ? 'grid gap-2.5' : 'pointer-events-none grid gap-2.5 opacity-45'}>
+      <section className="grid gap-2.5">
         <SectionLabel aside={<Badge tone="outline">{visualisers.length}</Badge>}>Choose a visualiser</SectionLabel>
+        {!project.visualiser.enabled ? (
+          <p className="text-2xs leading-relaxed text-[var(--text-tertiary)]">
+            Output is hidden. You can still choose and configure a visualiser; turn it on whenever you are ready to preview it.
+          </p>
+        ) : null}
         <p className="text-2xs leading-relaxed text-[var(--text-tertiary)]">
           The current visualiser is selected. Picking another one keeps your dark fade and loads its own settings
           above this list.
         </p>
         <TreatmentPicker
           label="Visualiser"
+          selectionNavigation
           value={project.visualiser.id}
           items={orderedVisualisers.map((visualiser) => ({
             id: visualiser.id,

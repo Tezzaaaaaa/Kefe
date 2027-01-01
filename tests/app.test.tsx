@@ -82,6 +82,25 @@ describe('application integration', () => {
     );
   });
 
+  it('applies saved canvas and export defaults to new projects', async () => {
+    localStorage.setItem('kefe-studio:default-aspect', '9:16');
+    localStorage.setItem('kefe-studio:default-resolution', '720');
+    localStorage.setItem('kefe-studio:default-fps', '60');
+    localStorage.setItem('kefe-studio:default-bitrate', '12');
+    localStorage.setItem('kefe-studio:default-include-audio', 'false');
+
+    const { user } = await renderAt('#/');
+    await screen.findByRole('heading', { level: 1, name: 'Studio' });
+    await user.click(screen.getAllByRole('button', { name: /new project/i })[0]!);
+    await screen.findByRole('heading', { name: 'Media' });
+    const projectId = window.location.hash.split('/editor/')[1];
+    expect(projectId).toBeTruthy();
+
+    const saved = await makeRepository().get(decodeURIComponent(projectId!));
+    expect(saved?.aspect).toBe('9:16');
+    expect(saved?.export).toMatchObject({ resolution: 720, fps: 60, bitrateMbps: 12, includeAudio: false });
+  });
+
   it('explains unavailable recording honestly instead of faking an export', async () => {
     const { user } = await renderAt('#/');
     await screen.findByRole('heading', { level: 1, name: 'Studio' });
