@@ -547,7 +547,7 @@ const PREVIEW_SHOWPIECES: Record<string, PreviewShowpiece> = {
     line: 'Make it move',
     cycle: 3.2,
     typography: {
-      familyId: 'clash-display', weight: 700, sizePct: 10.5, color: '#ffffff', accentColor: '#f59e0b',
+      familyId: 'bricolage-grotesque', weight: 700, sizePct: 10.5, color: '#ffffff', accentColor: '#f59e0b',
       tracking: 0.01, shadow: true, casing: 'upper',
     },
     backdrop: choreographyBackdrop,

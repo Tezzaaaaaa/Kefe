@@ -5,9 +5,49 @@ third-party software, fonts, artwork, trademarks or network services.
 
 ## Bundled fonts
 
-**Risaltyp** 0.24 by gluk (<https://www.glukfonts.pl>), Copyright (c) 2014, SIL Open Font License 1.1 with
-Reserved Font Name Risaltyp. Shipped unmodified as `public/fonts/Risaltyp.ttf`; licence in
-`public/fonts/Risaltyp-OFL.txt`. Used by the Riso Skate lyric treatment.
+All typefaces are **self-hosted**: the `.woff2`/`.otf`/`.ttf` files ship in `src/assets/fonts/`
+with their upstream licence text beside them, and `src/design/fonts.css` declares each face once.
+No font is requested from a third-party CDN at runtime.
+
+Only SIL Open Font License 1.1, Apache-2.0 and CC0 1.0 families are bundled — no personal-use,
+demo or trial cuts. The default source is **Google Fonts** (`https://fonts.google.com/`), files vendored
+from the official Fontsource builds of that catalogue; **Velvetyne Type Foundry**
+(`https://velvetyne.fr/`) and **The League of Moveable Type**
+(`https://www.theleagueofmoveabletype.com/`) contribute their own designs on top of it, as does
+**Typodermic Fonts** (`https://typodermicfonts.com/public-domain/`).
+
+The full family-by-family table — foundry, licence, weights, subsets and how each face is loaded —
+is generated into [`docs/FONTS.md`](docs/FONTS.md) by `npm run fonts:sync` and verified by
+`npm run fonts:audit`.
+
+### Typodermic public-domain faces (CC0 1.0)
+
+Fourteen Typodermic families ship under the CC0 1.0 Universal public-domain dedication: Blue
+Highway, Anklepants, Mesmerize, 1980 Portable, 256 Bytes, Adriator, Angerpoise Lampshade, Manbow
+Solid, Mango, Metal Lord, Minisystem, Neuropol, 6809 Chargen and NK57 Monospace.
+
+"To the extent possible under law, Raymond Larabie has waived all copyright and related or
+neighboring rights to the fonts in this archive. This work is published from: Japan." — from the
+licence document shipped with the official public-domain package. No attribution is required;
+Kefe credits the foundry anyway. The files were converted losslessly to WOFF2 from the OTF release
+in that package; regenerate them with `npm run fonts:vendor:typodermic`.
+
+Two further families are committed as their own files rather than through Fontsource:
+
+- **Techna Sans** by Carl Enlund (SIL OFL 1.1) — `src/assets/fonts/techna-sans/`, used by the
+  LyricFX treatments.
+- **Risaltyp** by gluk (SIL OFL 1.1 with Reserved Font Name Risaltyp) —
+  `src/assets/fonts/risaltyp/`, used by the Riso Skate treatment.
+
+The standalone player pages under `public/footage/pages/` (TC-90 Hi-Fi and the visualisers) are
+iframed on demand and keep their own stylesheets; they self-host copies of Inter and IBM Plex Mono
+in `public/footage/pages/fonts/` under the same OFL-1.1 terms, so no page in the repository reaches
+for a font CDN.
+
+The Fontshare families (Satoshi, Clash Display, Cabinet Grotesk, Chillax, Ranade) are **not**
+shipped: they are closed-source under the ITF Free Font License, which forbids redistributing the
+files and forbids offering them as selectable fonts in a design tool such as this one. The picker
+ids still resolve to licence-clean replacements (see `docs/FONTS.md`).
 
 ## Runtime dependencies
 
@@ -50,19 +90,6 @@ Vite, Vitest, TypeScript, ESLint, Tailwind CSS, Playwright, Testing Library, jsd
 `fake-indexeddb` are development-only dependencies and retain their own licences (MIT or
 Apache-2.0). They are not part of the deployed bundle except for the compiled output of Vite
 and Tailwind.
-
-## Fonts
-
-Geist, Absans, Archivo Narrow, Bagnard, Bagnard Sans, Trispace, Mattone, Reglo, Spectral, Poetsen One, Aleo, Bitter, Redressed, Grand Hotel, Oranienbaum, Norwester are bundled at build time from `@fontsource/*` packages; each package carries its licence
-(SIL OFL 1.1; Redressed is Apache 2.0).
-
-Satoshi, Clash Display, Cabinet Grotesk, Chillax, Ranade are requested from **Fontshare** at runtime under the ITF Free Font Licence; no files are
-redistributed here.
-
-Typefaces are requested from **Google Fonts** at runtime; font files are not redistributed in this
-repository. Each family keeps its upstream licence (generally the SIL Open Font License 1.1, with
-some Apache-2.0 families such as Caveat Brush and Permanent Marker). Offline, the app falls back to
-system fonts. See <https://fonts.google.com/> for per-family licence text.
 
 ## Network services
 

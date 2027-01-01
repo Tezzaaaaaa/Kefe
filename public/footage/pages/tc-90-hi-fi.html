@@ -2,19 +2,27 @@
 <title>TC-90 Hi-Fi</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="claude:search" content="Audio visualiser and music player styled as a vintage hi-fi stack with a turntable. Upload songs to spin them on vinyl with their album art, and watch the spectrum and VU meters. Controls include knobs, cassette keys, tuner seek and a queue.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Self-hosted: no font CDN. Inter is the studio's variable core face; IBM Plex Mono is
+   the studio's terminal mono. Each has a metric-matched fallback so a swap never moves
+   the panel layout. Files live next to this page in ./fonts/. */
+@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-var.woff2) format('woff2')}
+@font-face{font-family:'Inter Fallback';src:local('Arial'),local('Helvetica Neue'),local('Helvetica'),local('Liberation Sans'),local('DejaVu Sans');size-adjust:95%;ascent-override:101.97%;descent-override:25.39%;line-gap-override:0%;font-weight:100 900}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/ibm-plex-mono-500.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Mono Fallback';src:local('Courier New'),local('Courier'),local('Liberation Mono'),local('DejaVu Sans Mono'),local('Menlo');size-adjust:81.7%;ascent-override:125.46%;descent-override:33.66%;line-gap-override:0%;font-weight:400 700}
+</style>
 <style>
 /* layout: turntable + player, then the rack; two columns when wide */
 :root{--face:#d8cdbb;--face2:#cbbfac;--ink:#1d1a16;--mute:#655d50;--glass:#16130f;--amber:#f2b54c;--lamp:#e2432d;--wall:#211a14;color-scheme:light}
 *{box-sizing:border-box}
-body{background:var(--wall);color:var(--ink);font:500 12px/1.35 Inter,Helvetica,Arial,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+body{background:var(--wall);color:var(--ink);font:500 12px/1.35 Inter,'Inter Fallback',Helvetica,Arial,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 main{max-width:470px;margin:0 auto;padding-block:14px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:10px}
 .col{display:grid;gap:10px;align-content:start;min-width:0}
 @media(min-width:900px){main{max-width:960px;grid-template-columns:1fr 1fr;align-items:start}}
 .unit{background:linear-gradient(#ded4c3,#d2c7b4);border-radius:6px;padding:16px 16px 14px;position:relative;box-shadow:inset 0 1px 0 #f3ebdd,0 6px 16px #0008;min-width:0}
 .unit:before,.unit:after{content:"";position:absolute;width:9px;height:9px;top:7px;border-radius:50%;background:radial-gradient(circle,#222 0 25%,#aaa297 30% 55%,#57514a 70%)}
 .unit:before{left:5px}.unit:after{right:5px}
-h2{font:500 13px Inter,sans-serif;letter-spacing:.08em;margin:0;text-align:center}
+h2{font:500 13px Inter,'Inter Fallback',sans-serif;letter-spacing:.08em;margin:0;text-align:center}
 .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:2px solid #b4541f;outline-offset:2px}
@@ -29,7 +37,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 #sub{color:#bcae97;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #now>div{min-width:0}
 #seek{width:100%;margin:12px 0 0;accent-color:var(--amber);height:24px}
-.times{display:flex;justify-content:space-between;font:500 11px 'IBM Plex Mono',ui-monospace,monospace;color:#bcae97}
+.times{display:flex;justify-content:space-between;font:500 11px 'IBM Plex Mono','IBM Plex Mono Fallback',ui-monospace,monospace;color:#bcae97}
 .ctl{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
 .ctl button{background:none;border:0;color:#efe6d6;width:52px;height:48px;font-size:11px;display:grid;place-items:center;border-radius:10px}
 .ctl svg{width:24px;height:24px;fill:currentColor}
@@ -631,7 +639,7 @@ function vu(dt){
   });
   signal=loud>.01;
 }
-const txt=(s,x,y,size,col,w=400)=>{fx.font=`${w} ${size}px Inter,Helvetica,sans-serif`;fx.textAlign='center';fx.textBaseline='middle';fx.fillStyle=col;fx.fillText(s,x,y)};
+const txt=(s,x,y,size,col,w=400)=>{fx.font=`${w} ${size}px Inter,'Inter Fallback',Helvetica,sans-serif`;fx.textAlign='center';fx.textBaseline='middle';fx.fillStyle=col;fx.fillText(s,x,y)};
 function cap(x,y,r,v){
   const a=v*270*Math.PI/180-Math.PI*1.25;fx.lineCap='round';
   const line=(dx,col)=>{fx.strokeStyle=col;fx.lineWidth=4.5;fx.beginPath();fx.moveTo(x+Math.cos(a)*r*.5+dx,y+Math.sin(a)*r*.5+dx);fx.lineTo(x+Math.cos(a)*r*.82+dx,y+Math.sin(a)*r*.82+dx);fx.stroke()};
@@ -648,7 +656,7 @@ function stack(dt){
   if(!audio.paused&&power)ra+=dt*2.6;
   const p=prog();
   [[383,1148,1.25-p*.45],[582,1148,.8+p*.45]].forEach(([x,y,k])=>{fx.save();fx.beginPath();fx.arc(x,y,27,0,TAU);fx.clip();fx.translate(x,y);fx.rotate(ra*k);fx.drawImage(rackI,x-12,y-28,56,56,-28,-28,56,56);fx.restore()});
-  const tr=list[cur];if(tr){fx.fillStyle='#e8dfc8e8';fx.fillRect(322,1064,322,32);let s=tr.title+(tr.artist?' – '+tr.artist:'');fx.font='500 19px Inter,sans-serif';while(s.length>4&&fx.measureText(s).width>300)s=s.slice(0,-2)+'…';txt(s,483,1081,19,'#2b2620',500)}
+  const tr=list[cur];if(tr){fx.fillStyle='#e8dfc8e8';fx.fillRect(322,1064,322,32);let s=tr.title+(tr.artist?' – '+tr.artist:'');fx.font='500 19px Inter,'Inter Fallback',sans-serif';while(s.length>4&&fx.measureText(s).width>300)s=s.slice(0,-2)+'…';txt(s,483,1081,19,'#2b2620',500)}
   press(224,84,down.kload);press(316,84,down.krew);press(409,83,!audio.paused||down.kplay);press(501,82,down.kff);press(592,82,down.kstop);press(684,82,down.kpause||(audio.paused&&audio.currentTime>0));
   /* controls */
   cap(154,831,56,state.vol);cap(811,831,56,state.bal);cap(871,1605,52,prog());cap(80,1876,37,state.bass);cap(80,2028,37,state.treb);

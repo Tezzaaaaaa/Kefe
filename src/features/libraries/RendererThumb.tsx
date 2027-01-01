@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { cn } from '@/lib/cn';
+import { useTreatmentFont } from '@/features/typography/useTreatmentFont';
 
 interface RendererThumbProps {
   /** Draws one frame. `time` is a looping demo time in seconds. */
@@ -8,6 +9,12 @@ interface RendererThumbProps {
   className?: string;
   /** Loop length in seconds. */
   cycle?: number;
+  /**
+   * Lyric treatment this thumbnail previews. When set, the treatment's display
+   * font is fetched as soon as the card scrolls into view and the first frame
+   * waits for it, so previews never flash a fallback face.
+   */
+  effectId?: string;
 }
 
 /**
@@ -19,7 +26,7 @@ interface RendererThumbProps {
  * keep that canvas frame visible while off-screen instead of replacing it with
  * the loading placeholder during scroll.
  */
-export function RendererThumb({ draw, label, className, cycle = 4 }: RendererThumbProps) {
+export function RendererThumb({ draw, label, className, cycle = 4, effectId }: RendererThumbProps) {
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
   const [visible, setVisible] = React.useState(false);
   const [hasRendered, setHasRendered] = React.useState(false);
@@ -44,8 +51,11 @@ export function RendererThumb({ draw, label, className, cycle = 4 }: RendererThu
     return () => observer.disconnect();
   }, []);
 
+  // Load the treatment's display font only once the card is on screen.
+  const fontReady = useTreatmentFont(effectId, visible);
+
   React.useEffect(() => {
-    if (!visible) return;
+    if (!visible || !fontReady) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d', { alpha: false });
@@ -74,7 +84,7 @@ export function RendererThumb({ draw, label, className, cycle = 4 }: RendererThu
       disposed = true;
       cancelAnimationFrame(frame);
     };
-  }, [cycle, visible]);
+  }, [cycle, visible, fontReady]);
 
   return (
     <div className={cn('relative aspect-[16/9] w-full overflow-hidden bg-[var(--bg-stage)]', className)}>
