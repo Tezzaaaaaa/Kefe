@@ -9,61 +9,113 @@ import {
   type Scene,
 } from './runtime';
 
+type Point = readonly [number, number];
+type BrushGlyph = { width: number; strokes: readonly (readonly Point[])[] };
+
+// Hand-built uppercase skeletons. Coordinates are normalised to a 1 × 1 brush cell.
+const BRUSH_GLYPHS: Record<string, BrushGlyph> = {
+  A: { width: 0.78, strokes: [[[0.04, 0.98], [0.43, 0.05], [0.77, 0.96]], [[0.18, 0.62], [0.62, 0.57]]] },
+  B: { width: 0.72, strokes: [[[0.08, 0.98], [0.08, 0.05]], [[0.08, 0.07], [0.42, 0.06], [0.66, 0.2], [0.65, 0.38], [0.48, 0.49], [0.1, 0.51]], [[0.12, 0.51], [0.48, 0.5], [0.69, 0.66], [0.66, 0.85], [0.45, 0.97], [0.08, 0.97]]] },
+  C: { width: 0.76, strokes: [[[0.7, 0.16], [0.5, 0.05], [0.25, 0.1], [0.08, 0.31], [0.06, 0.69], [0.25, 0.91], [0.52, 0.97], [0.73, 0.84]]] },
+  D: { width: 0.8, strokes: [[[0.08, 0.97], [0.08, 0.06]], [[0.08, 0.06], [0.4, 0.06], [0.66, 0.22], [0.75, 0.49], [0.67, 0.76], [0.43, 0.95], [0.08, 0.97]]] },
+  E: { width: 0.68, strokes: [[[0.61, 0.07], [0.1, 0.1], [0.08, 0.96], [0.65, 0.91]], [[0.1, 0.51], [0.52, 0.49]]] },
+  F: { width: 0.67, strokes: [[[0.1, 0.98], [0.1, 0.08], [0.64, 0.05]], [[0.11, 0.5], [0.53, 0.48]]] },
+  G: { width: 0.82, strokes: [[[0.72, 0.17], [0.51, 0.05], [0.27, 0.1], [0.08, 0.32], [0.07, 0.7], [0.28, 0.92], [0.58, 0.96], [0.77, 0.8], [0.76, 0.55], [0.48, 0.55]]] },
+  H: { width: 0.78, strokes: [[[0.09, 0.06], [0.08, 0.97]], [[0.7, 0.05], [0.68, 0.96]], [[0.1, 0.51], [0.68, 0.49]]] },
+  I: { width: 0.3, strokes: [[[0.15, 0.06], [0.15, 0.96]]] },
+  J: { width: 0.66, strokes: [[[0.57, 0.06], [0.57, 0.72], [0.48, 0.91], [0.26, 0.98], [0.08, 0.86]]] },
+  K: { width: 0.76, strokes: [[[0.1, 0.05], [0.08, 0.97]], [[0.68, 0.07], [0.12, 0.54], [0.73, 0.96]]] },
+  L: { width: 0.65, strokes: [[[0.1, 0.06], [0.08, 0.96], [0.61, 0.92]]] },
+  M: { width: 0.98, strokes: [[[0.08, 0.97], [0.12, 0.06], [0.49, 0.65], [0.85, 0.05], [0.91, 0.96]]] },
+  N: { width: 0.84, strokes: [[[0.08, 0.97], [0.1, 0.06], [0.75, 0.95], [0.78, 0.05]]] },
+  O: { width: 0.82, strokes: [[[0.42, 0.05], [0.18, 0.13], [0.06, 0.38], [0.09, 0.72], [0.29, 0.94], [0.56, 0.95], [0.76, 0.72], [0.78, 0.35], [0.61, 0.1], [0.42, 0.05]]] },
+  P: { width: 0.73, strokes: [[[0.09, 0.98], [0.1, 0.06]], [[0.1, 0.07], [0.45, 0.06], [0.68, 0.21], [0.66, 0.4], [0.46, 0.52], [0.1, 0.51]]] },
+  Q: { width: 0.84, strokes: [[[0.42, 0.05], [0.18, 0.13], [0.06, 0.38], [0.09, 0.72], [0.29, 0.94], [0.56, 0.95], [0.76, 0.72], [0.78, 0.35], [0.61, 0.1], [0.42, 0.05]], [[0.5, 0.72], [0.84, 1.02]]] },
+  R: { width: 0.76, strokes: [[[0.09, 0.98], [0.1, 0.06]], [[0.1, 0.07], [0.44, 0.06], [0.67, 0.2], [0.65, 0.4], [0.45, 0.52], [0.1, 0.51]], [[0.39, 0.52], [0.72, 0.97]]] },
+  S: { width: 0.72, strokes: [[[0.65, 0.13], [0.45, 0.04], [0.2, 0.13], [0.09, 0.31], [0.2, 0.47], [0.52, 0.55], [0.66, 0.72], [0.56, 0.9], [0.31, 0.97], [0.08, 0.86]]] },
+  T: { width: 0.78, strokes: [[[0.04, 0.1], [0.74, 0.06]], [[0.4, 0.08], [0.38, 0.97]]] },
+  U: { width: 0.8, strokes: [[[0.09, 0.06], [0.1, 0.7], [0.25, 0.92], [0.52, 0.97], [0.73, 0.8], [0.74, 0.06]]] },
+  V: { width: 0.8, strokes: [[[0.05, 0.06], [0.4, 0.97], [0.76, 0.05]]] },
+  W: { width: 1.04, strokes: [[[0.05, 0.06], [0.22, 0.96], [0.51, 0.38], [0.79, 0.96], [0.99, 0.05]]] },
+  X: { width: 0.78, strokes: [[[0.08, 0.06], [0.72, 0.96]], [[0.7, 0.06], [0.08, 0.96]]] },
+  Y: { width: 0.78, strokes: [[[0.06, 0.06], [0.4, 0.49], [0.73, 0.05]], [[0.4, 0.49], [0.39, 0.97]]] },
+  Z: { width: 0.74, strokes: [[[0.08, 0.08], [0.67, 0.06], [0.09, 0.94], [0.69, 0.91]]] },
+  '!': { width: 0.28, strokes: [[[0.14, 0.05], [0.12, 0.68]], [[0.12, 0.92], [0.12, 0.94]]] },
+  '?': { width: 0.65, strokes: [[[0.08, 0.22], [0.2, 0.07], [0.45, 0.06], [0.62, 0.22], [0.56, 0.39], [0.34, 0.55], [0.32, 0.69]], [[0.31, 0.92], [0.31, 0.94]]] },
+  '.': { width: 0.24, strokes: [[[0.1, 0.92], [0.12, 0.94]]] },
+  ',': { width: 0.25, strokes: [[[0.14, 0.89], [0.08, 1.03]]] },
+  "'": { width: 0.24, strokes: [[[0.12, 0.05], [0.08, 0.25]]] },
+  '-': { width: 0.48, strokes: [[[0.06, 0.55], [0.42, 0.52]]] },
+};
+
 function drawRoughLettering(scene: Scene, line: string, baseline: number, lineIndex: number, texture: number): number {
   const { ctx, width, sizePx } = scene;
-  const chars = Array.from(line);
-  const widths = chars.map((char) => ctx.measureText(char).width);
-  const gap = sizePx * 0.012;
-  const total = widths.reduce((sum, value) => sum + value, 0) + gap * Math.max(0, chars.length - 1);
+  const glyphs = Array.from(line).map((char) => {
+    const glyph = BRUSH_GLYPHS[char];
+    return { char, glyph, width: glyph ? glyph.width * sizePx : ctx.measureText(char).width };
+  });
+  const gap = sizePx * 0.095;
+  const total = glyphs.reduce((sum, item) => sum + item.width, 0) + gap * Math.max(0, glyphs.length - 1);
   let cursor = (width - total) / 2;
 
-  chars.forEach((char, index) => {
-    const charWidth = widths[index] ?? sizePx * 0.5;
+  glyphs.forEach(({ char, glyph, width: glyphWidth }, index) => {
     const seed = char.charCodeAt(0) * 19.7 + index * 83.1 + lineIndex * 241.3;
-    const rotation = (hash(seed) - 0.5) * 0.075;
+    const rotation = (hash(seed) - 0.5) * 0.085;
     const scaleX = 0.94 + hash(seed + 4) * 0.12;
     const scaleY = 0.94 + hash(seed + 8) * 0.12;
     const driftY = (hash(seed + 12) - 0.5) * sizePx * 0.075;
-    const x = cursor + charWidth / 2;
+    const x = cursor + glyphWidth / 2;
     ctx.save();
-    ctx.translate(x, baseline + driftY);
+    ctx.translate(x, baseline + driftY - sizePx * 0.9);
     ctx.rotate(rotation);
     ctx.scale(scaleX, scaleY);
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'alphabetic';
-    ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
-
-    // Build each character from overlapping paint passes, not a clean font fill.
-    ctx.globalAlpha *= 0.35;
-    ctx.strokeStyle = '#fff';
-    ctx.lineWidth = sizePx * (0.105 + hash(seed + 15) * 0.035);
-    ctx.strokeText(char, sizePx * 0.008, sizePx * 0.012);
-    ctx.globalAlpha *= 2.1;
-    ctx.fillStyle = '#f7f6f2';
-    ctx.fillText(char, 0, 0);
-    ctx.strokeStyle = '#f7f6f2';
-    ctx.lineWidth = sizePx * 0.045;
-    ctx.strokeText(char, 0, 0);
-
-    // Fine parallel dry-brush streaks follow the direction of the painted stroke.
-    if (texture > 0.05 && char.trim()) {
-      ctx.globalAlpha *= 0.22 + texture * 0.38;
-      ctx.strokeStyle = '#fff';
-      ctx.lineWidth = Math.max(0.65, sizePx * 0.004);
-      const streaks = Math.round(5 + texture * 10);
-      for (let streak = 0; streak < streaks; streak += 1) {
-        const sy = -sizePx * (0.78 - hash(seed + streak * 3.1) * 0.62);
-        const sx = (hash(seed + streak * 5.7) - 0.5) * charWidth * 0.72;
-        const length = charWidth * (0.12 + hash(seed + streak * 7.9) * 0.34);
+    ctx.lineJoin = 'round';
+    if (glyph) {
+      glyph.strokes.forEach((points, strokeIndex) => {
+        const strokeWidth = sizePx * (0.105 + hash(seed + strokeIndex * 11) * 0.045);
+        ctx.strokeStyle = '#f7f6f2';
+        ctx.lineWidth = strokeWidth;
+        ctx.globalAlpha *= strokeIndex === 0 ? 1 : 0.94;
         ctx.beginPath();
-        ctx.moveTo(sx, sy);
-        ctx.lineTo(sx + length, sy + sizePx * (hash(seed + streak * 9.2) - 0.5) * 0.035);
+        points.forEach(([px, py], pointIndex) => {
+          const jitterX = (hash(seed + pointIndex * 7.1 + strokeIndex * 31) - 0.5) * sizePx * 0.018;
+          const jitterY = (hash(seed + pointIndex * 9.3 + strokeIndex * 37) - 0.5) * sizePx * 0.018;
+          const pointX = (px * sizePx) + jitterX;
+          const pointY = (py * sizePx) + jitterY;
+          if (pointIndex === 0) ctx.moveTo(pointX, pointY);
+          else ctx.lineTo(pointX, pointY);
+        });
         ctx.stroke();
-      }
+
+        // Bristle channels sit inside the broad painted stroke.
+        ctx.save();
+        ctx.globalAlpha *= 0.22 + texture * 0.28;
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = Math.max(0.55, sizePx * 0.006);
+        for (let strand = 0; strand < Math.round(2 + texture * 5); strand += 1) {
+          const offset = (strand - 2) * strokeWidth * 0.11;
+          ctx.beginPath();
+          for (let pointIndex = 0; pointIndex < points.length; pointIndex += 1) {
+            const [px, py] = points[pointIndex]!;
+            const pointX = px * sizePx + offset;
+            const pointY = py * sizePx + offset * 0.22;
+            if (pointIndex === 0) ctx.moveTo(pointX, pointY);
+            else ctx.lineTo(pointX, pointY);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      });
+    } else {
+      ctx.font = scene.ctx.font;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = '#f7f6f2';
+      ctx.fillText(char, 0, sizePx * 0.9);
     }
     ctx.restore();
-    cursor += charWidth + gap;
+    cursor += glyphWidth + gap;
   });
   return total;
 }
@@ -151,9 +203,8 @@ export const DRY_BRUSH_EFFECT: LyricRenderer = makeEffect({
         ctx.scale(topLineScale, topLineScale);
         ctx.translate(-width / 2, -(baseline - sizePx * 0.2));
       }
-      const textWidth = drawRoughLettering(scene, line, baseline, index, texture);
+      drawRoughLettering(scene, line, baseline, index, texture);
       ctx.restore();
-
     });
 
     if (readBoolean(scene.frame.config, 'underline', true) && lines.length) {
