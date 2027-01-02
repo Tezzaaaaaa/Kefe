@@ -105,6 +105,26 @@ export const TREATMENT_FONTS: Record<string, string[]> = {
   'y2k-warehouse-strobe': ['barlow-condensed', 'anton', 'orbitron'],
   'y2k-xenon-oval': ['anton', 'oswald', 'teko'],
   'zoom-burst': ['inter', 'archivo-black'],
+  // Cinema Titles and Spectral Tunnel reference suites. Each list starts with
+  // the face used by the default preset; the remaining faces warm the authored
+  // fallback stack without introducing any remote font requests.
+  'gothic': ['bagnard', 'risaltyp', 'playfair-display'],
+  'cracked': ['chunk-five', 'bitter'],
+  'a24': ['archivo-black', 'bricolage-grotesque', 'inter'],
+  'highway': ['inter', 'archivo-narrow'],
+  'panel': ['bodoni-moda', 'playfair-display'],
+  'summit': ['shrikhand', 'pacifico', 'playfair-display'],
+  'spectral': ['archivo-black', 'anton', 'inter'],
+  'collage': ['courier-prime'],
+  'rain': ['bitter', 'chunk-five', 'spectral'],
+  'mural': ['bodoni-moda', 'playfair-display', 'cinzel', 'spectral'],
+  'rosehill': ['grand-hotel', 'pacifico', 'yellowtail', 'redressed', 'caveat-brush', 'spectral', 'bodoni-moda', 'playfair-display'],
+  'alpine': ['bricolage-grotesque', 'anton'],
+  'beach': ['bagel-fat-one', 'poetsen-one', 'fredoka'],
+  'meadow': ['caveat-brush', 'permanent-marker', 'grand-hotel'],
+  'linen': ['pacifico', 'grand-hotel', 'yellowtail', 'bebas-neue', 'oswald', 'anton'],
+  'poster-bloom': ['michroma', 'syncopate', 'unbounded', 'space-grotesk'],
+  'groove': ['shrikhand', 'fraunces', 'bagnard'],
 };
 
 /**

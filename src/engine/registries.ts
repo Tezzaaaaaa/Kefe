@@ -16,6 +16,12 @@ const lyricEffects = new Map<string, LyricRenderer>();
 const backgrounds = new Map<string, BackgroundRenderer>();
 const visualisers = new Map<string, VisualiserRenderer>();
 
+// IDs used by projects saved from the spectral studio. Aliases resolve to the
+// canonical renderer without creating duplicate catalogue entries.
+const LYRIC_EFFECT_ALIASES: Record<string, string> = {
+  lotus: 'mural',
+};
+
 // Neon & Light catalogue entries are restricted to these four treatments.
 const VISIBLE_NEON_LIGHT_EFFECT_IDS = new Set([
   'hello-neon',
@@ -47,7 +53,7 @@ export function registerVisualiser(renderer: VisualiserRenderer, hidden = false)
 }
 
 export function getLyricEffect(id: string): LyricRenderer | null {
-  return lyricEffects.get(id) ?? null;
+  return lyricEffects.get(LYRIC_EFFECT_ALIASES[id] ?? id) ?? null;
 }
 
 export function getBackground(id: string): BackgroundRenderer | null {
