@@ -149,9 +149,9 @@ export const APPLE_MUSIC_LYRICS_EFFECT: LyricRenderer = {
     previous.slice(0, 5).forEach((text, index) => {
       const distance = index + 1;
       const opacity = distance === 1
-        ? INACTIVE_OPACITY + (ACTIVE_OPACITY - INACTIVE_OPACITY) * (1 - handoff) * 0.15
+        ? INACTIVE_OPACITY + (ACTIVE_OPACITY - INACTIVE_OPACITY) * (1 - handoff)
         : INACTIVE_OPACITY;
-      drawRow(frame, text, focusY - rowPitch * distance * handoff, size, opacity, false);
+      drawRow(frame, text, focusY - rowPitch * (distance - 1 + handoff), size, opacity, false);
     });
 
     drawRow(frame, line.text, activeY, size, ACTIVE_OPACITY, true);
