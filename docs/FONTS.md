@@ -39,7 +39,7 @@ Only SIL Open Font License 1.1, Apache-2.0 and CC0 1.0 families ship. Nothing he
 personal-use, demo or trial cut, and the retired Fontshare families (closed-source ITF
 Free Font License) were replaced by the licence-clean faces listed in the table below.
 
-## Bundled families (116 families, 167 files)
+## Bundled families (120 families, 171 files)
 
 | Family | Foundry | Licence | Weights | Subsets | Loading | Source package |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -64,6 +64,7 @@ Free Font License) were replaced by the licence-clean faces listed in the table 
 | Bebas Neue | Google Fonts | OFL-1.1 | 400 | latin, latin-ext | lazy (on view/select) | `@fontsource/bebas-neue@6.0.2` |
 | Berkshire Swash | Google Fonts | OFL-1.1 | 400 | latin | lazy (on view/select) | `@fontsource/berkshire-swash@6.0.0` |
 | Big Shoulders Display | Google Fonts | OFL-1.1 | 100 900 | latin | lazy (on view/select) | `@fontsource-variable/big-shoulders-display@6.0.2` |
+| Bigshot One | Google Fonts | OFL-1.1 | 400 | latin | lazy (on view/select) | `@fontsource/bigshot-one@6.0.0` |
 | Bitter | Google Fonts | OFL-1.1 | 100 900 | latin, latin-ext | lazy (on view/select) | `@fontsource-variable/bitter@6.0.3` |
 | Blue Highway | Typodermic Fonts (CC0) | CC0-1.0 | 400, 700 | latin | lazy (on view/select) | official CC0 package |
 | Bodoni Moda | Google Fonts | OFL-1.1 | 400 900 | latin | lazy (on view/select) | `@fontsource-variable/bodoni-moda@6.0.2` |
@@ -77,6 +78,7 @@ Free Font License) were replaced by the licence-clean faces listed in the table 
 | Cinzel | Google Fonts | OFL-1.1 | 400, 700 | latin | lazy (on view/select) | `@fontsource/cinzel@6.0.1` |
 | Coconat | Google Fonts | OFL-1.1 | 400, 600 | latin | lazy (on view/select) | `@fontsource/coconat@6.0.0` |
 | Courier Prime | Google Fonts | OFL-1.1 | 400, 700 | latin, latin-ext | lazy (on view/select) | `@fontsource/courier-prime@6.0.2` |
+| Damion | Google Fonts | OFL-1.1 | 400 | latin | lazy (on view/select) | `@fontsource/damion@6.0.1` |
 | Dancing Script | Google Fonts | OFL-1.1 | 400 700 | latin | lazy (on view/select) | `@fontsource-variable/dancing-script@6.0.2` |
 | Familjen Grotesk | Google Fonts | OFL-1.1 | 400 700 | latin, latin-ext | lazy (on view/select) | `@fontsource-variable/familjen-grotesk@6.0.3` |
 | Fanwood Text | The League of Moveable Type | OFL-1.1 | 400 | latin | lazy (on view/select) | `@fontsource/fanwood-text@6.0.2` |
@@ -126,6 +128,7 @@ Free Font License) were replaced by the licence-clean faces listed in the table 
 | Oswald | Google Fonts | OFL-1.1 | 200 700 | latin | lazy (on view/select) | `@fontsource-variable/oswald@6.0.2` |
 | Oxanium | Google Fonts | OFL-1.1 | 200 800 | latin | lazy (on view/select) | `@fontsource-variable/oxanium@6.0.1` |
 | Pacifico | Google Fonts | OFL-1.1 | 400 | latin | lazy (on view/select) | `@fontsource/pacifico@6.0.2` |
+| Patrick Hand SC | Google Fonts | OFL-1.1 | 400 | latin | lazy (on view/select) | `@fontsource/patrick-hand-sc@6.0.2` |
 | Permanent Marker | Google Fonts | Apache-2.0 | 400 | latin | lazy (on view/select) | `@fontsource/permanent-marker@6.0.0` |
 | Playfair Display | Google Fonts | OFL-1.1 | 400 900 | latin, latin-ext | lazy (on view/select) | `@fontsource-variable/playfair-display@6.0.2` |
 | Plus Jakarta Sans | Google Fonts | OFL-1.1 | 200 800 | latin | lazy (on view/select) | `@fontsource-variable/plus-jakarta-sans@6.0.2` |
@@ -140,6 +143,7 @@ Free Font License) were replaced by the licence-clean faces listed in the table 
 | Rye | Google Fonts | OFL-1.1 | 400 | latin | lazy (on view/select) | `@fontsource/rye@6.0.0` |
 | Sacramento | Google Fonts | OFL-1.1 | 400 | latin | lazy (on view/select) | `@fontsource/sacramento@6.0.0` |
 | Sancreek | Google Fonts | OFL-1.1 | 400 | latin | lazy (on view/select) | `@fontsource/sancreek@6.0.1` |
+| Secular One | Google Fonts | OFL-1.1 | 400 | latin | lazy (on view/select) | `@fontsource/secular-one@6.0.1` |
 | Share Tech Mono | Google Fonts | OFL-1.1 | 400 | latin | lazy (on view/select) | `@fontsource/share-tech-mono@6.0.0` |
 | Shrikhand | Google Fonts | OFL-1.1 | 400 | latin | lazy (on view/select) | `@fontsource/shrikhand@6.0.0` |
 | Sorts Mill Goudy | The League of Moveable Type | OFL-1.1 | 400 | latin, latin-ext | lazy (on view/select) | `@fontsource/sorts-mill-goudy@6.0.1` |

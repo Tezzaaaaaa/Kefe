@@ -90,6 +90,7 @@ export const TREATMENT_FONTS: Record<string, string[]> = {
   'vaporwave-grid': ['space-grotesk', 'inter'],
   'vhs-osd': ['vt323', 'share-tech-mono'],
   'vhs-tracking': ['jetbrains-mono'],
+  'vintage-bundle': ['bigshot-one', 'damion', 'patrick-hand-sc', 'secular-one'],
   'wrap-slide': ['space-mono'],
   'y2k-acid-smiley': ['rubik', 'fredoka', 'bungee', 'orbitron'],
   'y2k-adp-oval': ['bungee', 'rubik'],

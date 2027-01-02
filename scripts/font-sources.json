@@ -1850,6 +1850,62 @@
       ],
       "picker": false,
       "foundry": "google"
+    },
+    {
+      "family": "Bigshot One",
+      "slug": "bigshot-one",
+      "generic": "serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Damion",
+      "slug": "damion",
+      "generic": "cursive",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Patrick Hand SC",
+      "slug": "patrick-hand-sc",
+      "generic": "cursive",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": false,
+      "foundry": "google"
+    },
+    {
+      "family": "Secular One",
+      "slug": "secular-one",
+      "generic": "sans-serif",
+      "subsets": [
+        "latin"
+      ],
+      "kind": "static",
+      "weights": [
+        400
+      ],
+      "picker": false,
+      "foundry": "google"
     }
   ]
 }

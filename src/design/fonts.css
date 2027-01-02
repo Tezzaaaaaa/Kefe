@@ -2608,3 +2608,79 @@
   font-weight: 400;
 }
 
+/* Bigshot One — google */
+@font-face {
+  font-family: 'Bigshot One';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/bigshot-one/bigshot-one-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2BC, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2039-203A, U+2044, U+20AC, U+2212, U+2215;
+}
+@font-face {
+  font-family: 'Bigshot One Fallback';
+  src: local('Times New Roman'), local('Times'), local('Liberation Serif'), local('DejaVu Serif'), local('Georgia');
+  size-adjust: 99.60%;
+  ascent-override: 87.25%;
+  descent-override: 17.97%;
+  line-gap-override: 0.00%;
+  font-weight: 400;
+}
+
+/* Damion — google */
+@font-face {
+  font-family: 'Damion';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/damion/damion-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+20-7E, U+A0-AC, U+AE-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212;
+}
+@font-face {
+  font-family: 'Damion Fallback';
+  src: local('Arial'), local('Helvetica Neue'), local('Helvetica'), local('Liberation Sans');
+  size-adjust: 148.30%;
+  ascent-override: 68.09%;
+  descent-override: 24.56%;
+  line-gap-override: 0.00%;
+  font-weight: 400;
+}
+
+/* Patrick Hand SC — google */
+@font-face {
+  font-family: 'Patrick Hand SC';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/patrick-hand-sc/patrick-hand-sc-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+D, U+20-7E, U+A0-B4, U+B6-FF, U+152-153, U+1FA-1FB, U+2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303, U+309, U+323, U+1EA0-1EA1, U+1EA4-1EAD, U+1EB8-1EB9, U+1EBE-1EC7, U+1ECC-1ECD, U+1ED0-1ED9, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212;
+}
+@font-face {
+  font-family: 'Patrick Hand SC Fallback';
+  src: local('Arial'), local('Helvetica Neue'), local('Helvetica'), local('Liberation Sans');
+  size-adjust: 112.50%;
+  ascent-override: 92.62%;
+  descent-override: 27.73%;
+  line-gap-override: 0.00%;
+  font-weight: 400;
+}
+
+/* Secular One — google */
+@font-face {
+  font-family: 'Secular One';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/secular-one/secular-one-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+20-7E, U+A0-AC, U+AE-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212;
+}
+@font-face {
+  font-family: 'Secular One Fallback';
+  src: local('Arial'), local('Helvetica Neue'), local('Helvetica'), local('Liberation Sans'), local('DejaVu Sans');
+  size-adjust: 99.20%;
+  ascent-override: 103.02%;
+  descent-override: 43.65%;
+  line-gap-override: 0.00%;
+  font-weight: 400;
+}
+

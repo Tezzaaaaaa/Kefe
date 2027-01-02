@@ -29,6 +29,7 @@ import { INK_BLEED_EFFECT } from './effects/renderers/inkBleed';
 import { JELLY_EFFECT } from './effects/renderers/jelly';
 import { RANSOM_NOTE_EFFECT } from './effects/renderers/ransomNote';
 import { RISO_SKATE_EFFECT } from './effects/renderers/risoSkate';
+import { VINTAGE_BUNDLE_EFFECT } from './effects/renderers/vintageBundle';
 import { ZOOM_BURST_EFFECT } from './effects/renderers/zoomBurst';
 import { NEON_FLOW_EFFECT } from './effects/renderers/neonFlow';
 import { POP_STACK_EFFECT } from './effects/renderers/popStack';
@@ -60,7 +61,7 @@ export function ensureRenderersRegistered(): void {
   ]) {
     registerLyricEffect(renderer, motionOnly(renderer));
   }
-  for (const renderer of [...IMPORTED_EFFECTS, ...GSAP_EFFECTS, ACID_GLOW_EFFECT, JELLY_EFFECT, INK_BLEED_EFFECT, POP_STACK_EFFECT, NEON_FLOW_EFFECT, ECHO_DASH_EFFECT, RANSOM_NOTE_EFFECT, ZOOM_BURST_EFFECT, RISO_SKATE_EFFECT]) {
+  for (const renderer of [...IMPORTED_EFFECTS, ...GSAP_EFFECTS, ACID_GLOW_EFFECT, JELLY_EFFECT, INK_BLEED_EFFECT, POP_STACK_EFFECT, NEON_FLOW_EFFECT, ECHO_DASH_EFFECT, RANSOM_NOTE_EFFECT, ZOOM_BURST_EFFECT, RISO_SKATE_EFFECT, VINTAGE_BUNDLE_EFFECT]) {
     registerLyricEffect(renderer, motionOnly(renderer));
   }
   // Register the full lyric-treatment catalogue in the Effects Library.

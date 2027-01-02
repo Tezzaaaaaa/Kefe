@@ -3572,5 +3572,121 @@ export const FONT_FACE_DATA: Record<string, VendoredFontFace> = {
       "ascent": 0.9217046580773044,
       "descent": 0.26759167492566904
     }
+  },
+  "bigshot-one": {
+    "slug": "bigshot-one",
+    "family": "Bigshot One",
+    "generic": "serif",
+    "foundry": "google",
+    "subsets": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "picker": false,
+    "license": {
+      "spdx": "OFL-1.1",
+      "holder": "Copyright (c) 2011, Gesine Todt (hallo@gesine-todt.de),",
+      "url": "https://fontsource.org/fonts/bigshot-one",
+      "file": "src/assets/fonts/bigshot-one/LICENSE.txt"
+    },
+    "source": {
+      "package": "@fontsource/bigshot-one",
+      "version": "6.0.0"
+    },
+    "metric": {
+      "sizeAdjust": 0.996,
+      "ascent": 0.8724899598393574,
+      "descent": 0.17971887550200802
+    }
+  },
+  "damion": {
+    "slug": "damion",
+    "family": "Damion",
+    "generic": "cursive",
+    "foundry": "google",
+    "subsets": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "picker": false,
+    "license": {
+      "spdx": "OFL-1.1",
+      "holder": "Copyright 2014 The Damion Project Authors (https://github.com/googlefonts/damionFont)",
+      "url": "https://fontsource.org/fonts/damion",
+      "file": "src/assets/fonts/damion/LICENSE.txt"
+    },
+    "source": {
+      "package": "@fontsource/damion",
+      "version": "6.0.1"
+    },
+    "metric": {
+      "sizeAdjust": 1.483,
+      "ascent": 0.6808938806473365,
+      "descent": 0.2456222606203641
+    }
+  },
+  "patrick-hand-sc": {
+    "slug": "patrick-hand-sc",
+    "family": "Patrick Hand SC",
+    "generic": "cursive",
+    "foundry": "google",
+    "subsets": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "picker": false,
+    "license": {
+      "spdx": "OFL-1.1",
+      "holder": "Copyright 2012 The Patrick Hand Authors (mail@patrickwagesreiter.at)",
+      "url": "https://fontsource.org/fonts/patrick-hand-sc",
+      "file": "src/assets/fonts/patrick-hand-sc/LICENSE.txt"
+    },
+    "source": {
+      "package": "@fontsource/patrick-hand-sc",
+      "version": "6.0.2"
+    },
+    "metric": {
+      "sizeAdjust": 1.125,
+      "ascent": 0.9262222222222223,
+      "descent": 0.2773333333333333
+    }
+  },
+  "secular-one": {
+    "slug": "secular-one",
+    "family": "Secular One",
+    "generic": "sans-serif",
+    "foundry": "google",
+    "subsets": [
+      "latin"
+    ],
+    "weights": [
+      400
+    ],
+    "variable": false,
+    "picker": false,
+    "license": {
+      "spdx": "OFL-1.1",
+      "holder": "Copyright 2016 The Secular One Project Authors (https://github.com/googlefonts/secular)",
+      "url": "https://fontsource.org/fonts/secular-one",
+      "file": "src/assets/fonts/secular-one/LICENSE.txt"
+    },
+    "source": {
+      "package": "@fontsource/secular-one",
+      "version": "6.0.1"
+    },
+    "metric": {
+      "sizeAdjust": 0.992,
+      "ascent": 1.030241935483871,
+      "descent": 0.43649193548387094
+    }
   }
 };
