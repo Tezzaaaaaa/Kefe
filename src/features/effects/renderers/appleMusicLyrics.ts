@@ -48,13 +48,15 @@ function drawRow(
   const glyphs = measureTracked(ctx, text, 0).glyphs;
   const measuredWidth = glyphs.reduce((sum, glyph) => sum + ctx.measureText(glyph).width, 0);
   const fit = Math.min(1, availableWidth / Math.max(1, measuredWidth));
-  const x = (width - measuredWidth * fit) / 2;
-  const baseline = centerY + size * 0.34;
+  ctx.translate(width / 2, centerY);
+  ctx.scale(fit, fit);
+  const x = -measuredWidth / 2;
+  const baseline = size * 0.34;
 
   ctx.globalAlpha = opacity;
   if (!active) {
     ctx.fillStyle = typography.color;
-    ctx.fillText(text, x, baseline, availableWidth / fit);
+    ctx.fillText(text, x, baseline);
     ctx.restore();
     return;
   }
