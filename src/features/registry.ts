@@ -39,6 +39,13 @@ import { EDITORIAL_EFFECTS } from './effects/renderers/editorial';
 import { SIGNATURE_EFFECTS } from './effects/renderers/signature';
 import { KARAOKE_EFFECTS } from './effects/renderers/karaoke';
 import { BACKGROUND_RENDERERS } from './backgrounds/renderers';
+import { CINEMA_EFFECTS } from './effects/renderers/cinema';
+import { SPECTRAL_TUNNEL_EFFECT } from './effects/renderers/spectralTunnel';
+import { PAPER_COLLAGE_EFFECT } from './effects/renderers/paperCollage';
+import { RAIN_MARQUEE_EFFECT } from './effects/renderers/rainMarquee';
+import { GILDED_MURAL_EFFECT } from './effects/renderers/gildedMural';
+import { ROSEHILL_PRESS_EFFECT } from './effects/renderers/rosehillPress';
+import { POSTER_PACK_EFFECTS } from './effects/renderers/posterPack';
 import { VISUALISER_RENDERERS } from './visualisers/renderers';
 import { SUITE_VISUALISERS } from './visualisers/scenes';
 import { IMPORTED_VISUALISERS } from './visualisers/imported';
@@ -73,6 +80,20 @@ export function ensureRenderersRegistered(): void {
   // renderer registry and canvas/export pipeline as every other treatment.
   for (const renderer of KARAOKE_EFFECTS) {
     if (!getLyricEffect(renderer.id)) registerLyricEffect(renderer, motionOnly(renderer));
+  }
+  // Native conversions of the two supplied reference suites. IDs are stable
+  // project references; poster-bloom avoids the legacy hidden motion renderer
+  // that already owns the bare `bloom` ID.
+  for (const renderer of [
+    ...CINEMA_EFFECTS,
+    SPECTRAL_TUNNEL_EFFECT,
+    PAPER_COLLAGE_EFFECT,
+    RAIN_MARQUEE_EFFECT,
+    GILDED_MURAL_EFFECT,
+    ROSEHILL_PRESS_EFFECT,
+    ...POSTER_PACK_EFFECTS,
+  ]) {
+    registerLyricEffect(renderer);
   }
   for (const renderer of BACKGROUND_RENDERERS) registerBackground(renderer);
   for (const renderer of IMPORTED_VISUALISERS) registerVisualiser(renderer);

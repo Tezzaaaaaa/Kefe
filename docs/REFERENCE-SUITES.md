@@ -41,6 +41,23 @@ expose 6–8 (palette, scale/radius, sensitivity, glow, grain/density, opacity).
 enforced by `tests/registry.test.ts`; every treatment is exercised against seven lyric states
 (active, first, last, empty, upcoming, no lyrics, very long line) plus audio and reduced motion.
 
+## Cinema Titles and Spectral Tunnel Studio
+
+The two additionally supplied lyric studios are also native Canvas2D treatments, not embedded
+pages. The six Cinema Titles cards are `gothic`, `cracked`, `a24`, `highway`, `panel` and `summit`.
+The eleven Spectral Tunnel entries are `spectral`, `collage`, `rain`, `mural`, `rosehill`,
+`alpine`, `beach`, `meadow`, `linen`, `poster-bloom` and `groove`. The source's `lotus` alias
+resolves to `mural`; the source's bare `bloom` preset is named `poster-bloom` because Kefe's
+legacy hidden motion renderer already owns `bloom`.
+
+Their 23 extracted photographic and ephemera plates live in `public/effects/` and are loaded as
+local assets with procedural fallbacks while decoding. The shared layout, tracked-text, image,
+grain and finishing helpers are in `renderers/referenceSuiteShared.ts`. Preset-specific type
+stacks use Kefe's bundled OFL faces (with local system fallbacks); the treatment font manifest
+preloads those faces for catalogue thumbnails, editor preview and export. Standalone studio
+features such as iframe srcdoc, remote LRCLIB/font requests, uploaded custom fonts and the
+standalone export UI are intentionally not part of the composition runtime.
+
 ## Visualisers
 
 | Studio name | Category | Suite scene(s) | Port notes |
