@@ -19,11 +19,11 @@ export default defineConfig({
     port: 5173,
     strictPort: false,
     // The Arena preview proxy serves the app from a generated *.e2b.app host.
-    allowedHosts: true,
+    allowedHosts: ['.e2b.app'],
   },
   preview: {
     host: '0.0.0.0',
-    allowedHosts: true,
+    allowedHosts: ['.e2b.app'],
   },
   // Vite drops licence comments by default. Keep them, at the end of each
   // chunk: GSAP's licence does not allow its notices to be removed.
