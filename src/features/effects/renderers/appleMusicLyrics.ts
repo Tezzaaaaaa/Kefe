@@ -1,188 +1,116 @@
 /**
- * Apple Music-inspired scrolling lyric treatment, informed by the row layout,
- * focus contrast and handoff timing in LyricsFlow's player-core reference.
+ * Apple Music-style lyric animation, reimplemented for Kefe's deterministic
+ * Canvas renderer from the interaction demonstrated by akshayjadhav4/lyrics-animation:
+ * auto-following lyric rows, low-opacity surrounding lines, and sequential
+ * per-letter reveals driven by enhanced-LRC word timestamps.
  *
- * Timed lyrics use a continuous left-to-right fill; ordinary LRC remains
- * line-synced. The renderer is deterministic at any composition timestamp.
+ * No React Native, Reanimated, Skia, timers, or external runtime are required.
+ * The composition clock drives every frame, keeping preview, scrubbing, and
+ * export visually identical.
  */
 import type { LyricFrame, LyricRenderer } from '@/engine/contracts';
 import { fontSpec, measureTracked, withAlpha } from '@/engine/text';
 
 const APPLE_SYSTEM_STACK =
   '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, sans-serif';
-const LINE_HEIGHT = 1.1818181818;
-const ACTIVE_ALPHA = 0.85;
-const UPCOMING_ALPHA = 0.3;
-const INACTIVE_ALPHA = 0.175;
-const WORD_FADE_HEIGHT = 0.4;
-const ROW_STAGGER_SECONDS = 0.05;
-const OPACITY_SPRING = { frequency: 10, decay: 5 };
+const INACTIVE_OPACITY = 0.1;
+const ACTIVE_OPACITY = 1;
+const ROW_GAP = 35;
+const HANDOFF_SECONDS = 0.32;
 
-interface SpringParameters {
-  frequency: number;
-  decay: number;
+function clamp01(value: number): number {
+  return Math.max(0, Math.min(1, value));
 }
 
-function lineSpringParams(gapMs: number): SpringParameters {
-  const blend = Math.max(0, Math.min(1, (gapMs - 200) / 550));
-  const response = 0.48 + 0.27 * blend;
-  const frequency = (2 * Math.PI) / response;
-  const dampingRatio = 0.9 - 0.12 * blend;
-  return { frequency, decay: dampingRatio * frequency };
+function easeOutCubic(value: number): number {
+  const t = clamp01(value);
+  return 1 - (1 - t) ** 3;
 }
 
-function springPosition(time: number, frequency: number, decay: number): number {
-  if (time <= 0) return 1;
-  const dampedFrequency = Math.sqrt(Math.max(0.0001, frequency * frequency - decay * decay));
-  const envelope = Math.exp(-decay * time);
-  return envelope * (
-    Math.cos(dampedFrequency * time) + (decay / dampedFrequency) * Math.sin(dampedFrequency * time)
-  );
-}
-
-function springProgress(time: number, spring: SpringParameters): number {
-  return Math.max(0, Math.min(1, 1 - springPosition(time, spring.frequency, spring.decay)));
-}
-
-function sustainedWordProgress(time: number, response: number): number {
-  if (time <= 0) return 0;
-  const phase = (2 * Math.PI * time) / Math.max(0.001, response);
-  return 1 - (1 + phase) * Math.exp(-phase);
-}
-
-function syllableProgress(time: number): number {
-  if (time <= 0) return 0;
-  if (time >= 2) return 1;
-  return 1 - springPosition(time, Math.sqrt(14), 3.5);
-}
-
-function wordRiseOffset(elapsedMs: number): number {
-  if (elapsedMs <= 0) return 0;
-  if (elapsedMs >= 2000) return -3;
-  return -3 * syllableProgress(elapsedMs / 1000);
-}
-
-function blurEase(time: number): number {
-  const progress = Math.max(0, Math.min(1, time / 0.12));
-  let low = 0;
-  let high = 1;
-  for (let i = 0; i < 20; i += 1) {
-    const t = (low + high) / 2;
-    const inverse = 1 - t;
-    const x = 3 * inverse * inverse * t * 0.33 + 3 * inverse * t * t * 0.2 + t * t * t;
-    if (x < progress) low = t;
-    else high = t;
-  }
-  const t = (low + high) / 2;
-  return 3 * (1 - t) * t * t * 0.1 + t * t * t;
-}
-
-function drawTrackedText(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  x: number,
-  y: number,
-  fill: string | CanvasGradient,
-): void {
-  const { glyphs } = measureTracked(ctx, text, 0);
-  ctx.fillStyle = fill;
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'alphabetic';
-  let cursor = x;
-  for (const glyph of glyphs) {
-    ctx.fillText(glyph, cursor, y);
-    cursor += ctx.measureText(glyph).width;
-  }
-}
-
-function drawAppleLine(
+function drawRow(
   frame: LyricFrame,
   text: string,
   centerY: number,
   size: number,
   opacity: number,
-  blur: number,
-  scale: number,
-  active = false,
+  active: boolean,
+  handoff: number,
 ): void {
-  const { ctx, width, typography } = frame;
-  if (!text) return;
+  if (!text.trim() || opacity <= 0.001) return;
 
+  const { ctx, width, typography, line } = frame;
   ctx.save();
-  ctx.font = fontSpec(size, 700, APPLE_SYSTEM_STACK);
-  const left = width * 0.01 + size * 0.7;
-  const maxWidth = Math.max(1, width - left * 2);
-  const measured = measureTracked(ctx, text, 0).width;
-  const fit = Math.min(1, maxWidth / Math.max(1, measured));
-  ctx.translate(left, centerY);
-  ctx.scale(scale * fit, scale * fit);
-  ctx.globalAlpha = opacity;
-  ctx.filter = blur > 0 ? `blur(${blur}px)` : 'none';
+  ctx.font = fontSpec(size, 800, APPLE_SYSTEM_STACK);
+  ctx.textBaseline = 'alphabetic';
+  ctx.textAlign = 'left';
 
-  const baseline = size * 0.36;
-  const wordProgress = frame.line.wordProgress;
-  const wordTexts = frame.line.wordTexts;
-  const wordElapsedMs = frame.line.wordElapsedMs ?? [];
-  const wordDurationMs = frame.line.wordDurationMs ?? [];
-  if (active && wordProgress?.length && wordTexts?.length === wordProgress.length) {
-    // Timed words lift on their own spring. Sustained short Latin words also
-    // receive a restrained glow while their independent fill advances.
-    const dimRatio = Math.min(opacity, UPCOMING_ALPHA) / Math.max(0.001, opacity);
-    let cursor = 0;
-    const feather = size * LINE_HEIGHT * WORD_FADE_HEIGHT;
-    ctx.filter = 'none';
-    wordTexts.forEach((segment, index) => {
-      const segmentWidth = measureTracked(ctx, segment, 0).width;
-      const elapsedMs = (wordElapsedMs[index] ?? 0) + 100;
-      const durationMs = wordDurationMs[index] ?? 0;
-      const elapsedSec = elapsedMs / 1000;
-      const durationSec = durationMs / 1000;
-      const rise = wordRiseOffset(elapsedMs);
-      const progress = durationMs > 0
-        ? Math.max(0, Math.min(1, elapsedMs / durationMs))
-        : Math.max(0, Math.min(1, wordProgress[index] ?? 0));
-      const glyphCount = Array.from(segment).filter((glyph) => glyph.trim().length > 0).length;
-      const latin = segment.toLowerCase() !== segment.toUpperCase();
-      const ramp = durationSec >= 1 && latin && glyphCount >= 2 && glyphCount <= 7
-        ? Math.min(2, durationSec) - 1
-        : 0;
-      const response = Math.min(3, Math.max(0.001, durationSec));
-      const glow = ramp > 0
-        ? 0.4 * ramp * Math.max(0, sustainedWordProgress(elapsedSec, response) - syllableProgress(elapsedSec - durationSec))
-        : 0;
-      ctx.globalAlpha = opacity;
-      drawTrackedText(ctx, segment, cursor, baseline + rise, withAlpha(typography.color, dimRatio));
-      if (glow > 0.001) {
-        ctx.save();
-        ctx.shadowColor = withAlpha(typography.color, glow);
-        ctx.shadowBlur = size * 0.22 * glow;
-        drawTrackedText(ctx, segment, cursor, baseline + rise, withAlpha(typography.color, dimRatio));
-        ctx.restore();
-      }
-      ctx.globalAlpha = opacity;
-      if (progress >= 1) {
-        drawTrackedText(ctx, segment, cursor, baseline + rise, typography.color);
-      } else if (progress > 0) {
-        const revealWidth = segmentWidth * progress;
-        const featherStart = Math.max(0, revealWidth - feather);
-        const gradient = ctx.createLinearGradient(cursor, 0, cursor + revealWidth, 0);
-        gradient.addColorStop(0, typography.color);
-        gradient.addColorStop(Math.min(1, featherStart / Math.max(0.001, revealWidth)), typography.color);
-        gradient.addColorStop(1, withAlpha(typography.color, dimRatio));
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(cursor, -size, revealWidth, size * 1.6);
-        ctx.clip();
-        drawTrackedText(ctx, segment, cursor, baseline + rise, gradient);
-        ctx.restore();
-      }
-      cursor += segmentWidth;
-    });
-  } else {
-    ctx.filter = 'none';
-    ctx.globalAlpha = opacity;
-    drawTrackedText(ctx, text, 0, baseline, typography.color);
+  const left = width * 0.055;
+  const availableWidth = Math.max(1, width - left * 2);
+  const glyphs = measureTracked(ctx, text, 0).glyphs;
+  const measuredWidth = glyphs.reduce((sum, glyph) => sum + ctx.measureText(glyph).width, 0);
+  const fit = Math.min(1, availableWidth / Math.max(1, measuredWidth));
+  const x = (width - measuredWidth * fit) / 2;
+  const baseline = centerY + size * 0.34;
+
+  ctx.globalAlpha = opacity;
+  if (!active) {
+    ctx.fillStyle = typography.color;
+    ctx.fillText(text, x, baseline, availableWidth / fit);
+    ctx.restore();
+    return;
   }
+
+  // Enhanced LRC supplies an independent clock for each word. Plain LRC is
+  // supported too: its line progress is distributed over the words in order.
+  const timedTexts = line.wordTexts;
+  const timedElapsed = line.wordElapsedMs;
+  const timedDurations = line.wordDurationMs;
+  let segments: Array<{ text: string; elapsed: number; duration: number }>;
+
+  if (timedTexts?.length && timedElapsed?.length === timedTexts.length) {
+    segments = timedTexts.map((word, index) => ({
+      text: word,
+      elapsed: timedElapsed[index] ?? -1,
+      duration: Math.max(1, timedDurations?.[index] ?? 180),
+    }));
+  } else {
+    const parts = text.match(/\\s+|[^\\s]+/gu) ?? [text];
+    const duration = Math.max(500, (line.endMs - line.startMs) || 4000);
+    const spoken = parts.filter((part) => !/^\\s+$/u.test(part));
+    const step = duration / Math.max(1, spoken.length);
+    let wordIndex = 0;
+    segments = parts.map((part) => {
+      if (/^\\s+$/u.test(part)) return { text: part, elapsed: line.progress * duration, duration: 1 };
+      const elapsed = line.progress * duration - wordIndex * step;
+      wordIndex += 1;
+      return { text: part, elapsed, duration: step };
+    });
+  }
+
+  let cursorX = x;
+  const scaledSize = size * fit;
+  const baseColour = typography.color;
+  const fadeColour = withAlpha(baseColour, 0.5);
+
+  for (const segment of segments) {
+    const chars = Array.from(segment.text);
+    if (/^\\s+$/u.test(segment.text)) {
+      cursorX += ctx.measureText(segment.text).width * fit;
+      continue;
+    }
+    const perLetterDuration = Math.max(24, segment.duration / Math.max(1, chars.length));
+    chars.forEach((char, index) => {
+      const glyphElapsed = segment.elapsed - index * perLetterDuration;
+      const reveal = frame.reduceMotion ? 1 : clamp01(glyphElapsed / perLetterDuration);
+      const eased = easeOutCubic(reveal);
+      const glyphWidth = ctx.measureText(char).width * fit;
+      ctx.globalAlpha = opacity * (0.5 + 0.5 * eased);
+      ctx.fillStyle = reveal >= 1 ? baseColour : fadeColour;
+      ctx.fillText(char, cursorX, baseline + (frame.reduceMotion ? 0 : -2 * eased));
+      cursorX += glyphWidth;
+    });
+  }
+
   ctx.restore();
 }
 
@@ -190,72 +118,49 @@ export const APPLE_MUSIC_LYRICS_EFFECT: LyricRenderer = {
   kind: 'lyric',
   id: 'apple',
   name: 'Apple',
-  description: 'Apple Music-inspired scrolling lyric rows with spring handoffs, progressive blur and timed word fill.',
+  description: 'Apple-style auto-following lyrics with dimmed context rows and sequential, word-timed letter reveals.',
   category: 'Editorial',
   controls: [],
   defaultConfig: {},
+  wordSync: true,
+  previewCycle: 5,
   fontStack: APPLE_SYSTEM_STACK,
   draw(frame) {
     const { width, height, line, time, reduceMotion } = frame;
     if (!line.hasLyrics) return;
 
-    // LyricsFlow uses a 7cqw type scale bounded by 1.85rem and 3.5rem.
-    const size = Math.max(29.6, Math.min(width * 0.07, 56));
-    const rowPitch = size * (LINE_HEIGHT + 0.56) + Math.max(14, Math.min(size * 0.45, 32));
-    const focusY = height * 0.3815;
-    const previousLines = line.previousLines ?? (line.previousText ? [line.previousText] : []);
-    const nextLines = line.nextLines ?? (line.nextText ? [line.nextText] : []);
+    const size = Math.max(28, Math.min(width * 0.052, 58));
+    const rowPitch = size * 1.55 + ROW_GAP;
+    const focusY = height * 0.43;
+    const previous = line.previousLines ?? (line.previousText ? [line.previousText] : []);
+    const following = line.nextLines ?? (line.nextText ? [line.nextText] : []);
 
-    // Before the first timestamp the first upcoming row occupies the focus
-    // position, just as the player keeps its first lyric anchored in place.
     if (line.index < 0) {
-      nextLines.slice(0, 5).forEach((text, index) => {
-        const distance = index;
-        const blur = Math.min(6, (distance + 0.75) * 1.25);
-        drawAppleLine(frame, text, focusY + rowPitch * distance, size,
-          INACTIVE_ALPHA, blur, 1);
+      following.slice(0, 5).forEach((text, index) => {
+        drawRow(frame, text, focusY + rowPitch * index, size, INACTIVE_OPACITY, false, 1);
       });
       return;
     }
 
     const elapsed = Math.max(0, time - line.startMs / 1000);
-    const gapMs = Math.max(0, line.startMs - (line.previousEndMs ?? line.startMs));
-    const spring = lineSpringParams(gapMs);
-    const handoff = (delay: number) => reduceMotion || line.index === 0
+    const handoff = reduceMotion || line.index === 0
       ? 1
-      : springProgress(elapsed - delay, spring);
-    const opacityProgress = reduceMotion || line.index === 0
-      ? 1
-      : springProgress(elapsed, OPACITY_SPRING);
-    const blurProgress = reduceMotion ? 1 : blurEase(elapsed);
-    const activeOpacity = INACTIVE_ALPHA + (ACTIVE_ALPHA - INACTIVE_ALPHA) * opacityProgress;
-    const previousOpacity = ACTIVE_ALPHA + (INACTIVE_ALPHA - ACTIVE_ALPHA) * opacityProgress;
+      : easeOutCubic(elapsed / HANDOFF_SECONDS);
+    const activeY = focusY + rowPitch * (1 - handoff);
 
-    previousLines.slice(0, 5).forEach((text, index) => {
+    previous.slice(0, 5).forEach((text, index) => {
       const distance = index + 1;
-      const progress = handoff((previousLines.length - distance) * ROW_STAGGER_SECONDS);
-      const targetBlur = Math.min(6, (distance + 0.75) * 1.25);
-      const startBlur = distance === 1 ? 0 : Math.min(6, (distance - 0.25) * 1.25);
-      const blur = startBlur + (targetBlur - startBlur) * blurProgress;
-      drawAppleLine(frame, text,
-        focusY - rowPitch * (distance - 1 + progress), size,
-        distance === 1 ? previousOpacity : INACTIVE_ALPHA, blur, 1);
+      const opacity = distance === 1
+        ? INACTIVE_OPACITY + (ACTIVE_OPACITY - INACTIVE_OPACITY) * (1 - handoff) * 0.15
+        : INACTIVE_OPACITY;
+      drawRow(frame, text, focusY - rowPitch * distance * handoff, size, opacity, false, handoff);
     });
 
-    const activeStartBlur = line.index === 0 ? 0.9375 : 2.1875;
-    drawAppleLine(frame, line.text,
-      focusY + rowPitch * (1 - handoff(previousLines.length * ROW_STAGGER_SECONDS)),
-      size, activeOpacity, activeStartBlur * (1 - blurProgress), 1, true);
+    drawRow(frame, line.text, activeY, size, ACTIVE_OPACITY, true, handoff);
 
-    nextLines.slice(0, 5).forEach((text, index) => {
+    following.slice(0, 5).forEach((text, index) => {
       const distance = index + 1;
-      const progress = handoff((previousLines.length + distance) * ROW_STAGGER_SECONDS);
-      const targetBlur = Math.min(6, (distance + 0.75) * 1.25);
-      const startBlur = Math.min(6, (distance + 1.75) * 1.25);
-      const blur = startBlur + (targetBlur - startBlur) * blurProgress;
-      drawAppleLine(frame, text,
-        focusY + rowPitch * (distance + 1 - progress), size,
-        INACTIVE_ALPHA, blur, 1);
+      drawRow(frame, text, focusY + rowPitch * (distance + 1 - handoff), size, INACTIVE_OPACITY, false, handoff);
     });
   },
 };
