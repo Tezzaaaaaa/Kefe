@@ -15,6 +15,14 @@ interface RendererThumbProps {
    * waits for it, so previews never flash a fallback face.
    */
   effectId?: string;
+  /**
+   * Size the drawing buffer to the box's real pixel size (device pixel ratio
+   * aware) instead of the fixed 640×360 thumbnail buffer. A number caps the
+   * buffer width in pixels (default 1280). Used where a preview is shown large.
+   */
+  crisp?: boolean | number;
+  /** Frames per second while on screen. Defaults to 20. */
+  fps?: number;
 }
 
 /**
@@ -26,8 +34,9 @@ interface RendererThumbProps {
  * keep that canvas frame visible while off-screen instead of replacing it with
  * the loading placeholder during scroll.
  */
-export function RendererThumb({ draw, label, className, cycle = 4, effectId }: RendererThumbProps) {
+export function RendererThumb({ draw, label, className, cycle = 4, effectId, crisp = false, fps = 20 }: RendererThumbProps) {
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
+  const wrapRef = React.useRef<HTMLDivElement>(null);
   const [visible, setVisible] = React.useState(false);
   const [hasRendered, setHasRendered] = React.useState(false);
   const hasRenderedRef = React.useRef(false);
@@ -51,6 +60,32 @@ export function RendererThumb({ draw, label, className, cycle = 4, effectId }: R
     return () => observer.disconnect();
   }, []);
 
+  // Crisp mode keeps the drawing buffer matched to the rendered size so large
+  // previews stay sharp on high-density screens without oversizing the buffer.
+  React.useEffect(() => {
+    if (!crisp) return;
+    const wrap = wrapRef.current;
+    const canvas = canvasRef.current;
+    if (!wrap || !canvas) return;
+    const sync = () => {
+      const cssWidth = wrap.clientWidth;
+      if (!cssWidth) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cap = typeof crisp === 'number' ? crisp : 1280;
+      const width = Math.min(cap, Math.round(cssWidth * dpr));
+      const height = Math.round((width * 9) / 16);
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+      }
+    };
+    sync();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(sync);
+    observer.observe(wrap);
+    return () => observer.disconnect();
+  }, [crisp]);
+
   // Load the treatment's display font only once the card is on screen.
   const fontReady = useTreatmentFont(effectId, visible);
 
@@ -70,7 +105,7 @@ export function RendererThumb({ draw, label, className, cycle = 4, effectId }: R
       frame = requestAnimationFrame(loop);
       if (document.hidden) return;
       // 20fps is enough for a thumbnail and keeps the grid light.
-      if (now - lastDraw < 50) return;
+      if (now - lastDraw < 1000 / fps) return;
       lastDraw = now;
       const time = ((now - start) / 1000) % cycle;
       drawRef.current(ctx, canvas.width, canvas.height, time);
@@ -84,10 +119,10 @@ export function RendererThumb({ draw, label, className, cycle = 4, effectId }: R
       disposed = true;
       cancelAnimationFrame(frame);
     };
-  }, [cycle, visible, fontReady]);
+  }, [cycle, visible, fontReady, fps]);
 
   return (
-    <div className={cn('relative aspect-[16/9] w-full overflow-hidden bg-[var(--bg-stage)]', className)}>
+    <div ref={wrapRef} className={cn('relative aspect-[16/9] w-full overflow-hidden bg-[var(--bg-stage)]', className)}>
       <canvas
         ref={canvasRef}
         width={640}

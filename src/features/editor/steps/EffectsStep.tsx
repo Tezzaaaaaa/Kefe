@@ -23,6 +23,7 @@ import { useEditor } from '../EditorContext';
 import { useCatalogueOrder } from '@/features/libraries/useCatalogueOrder';
 import { defaultTypography } from '@/domain/project';
 import { effectPreviewFrame } from '@/features/libraries/previewFrames';
+import { recordEffectUse } from '@/features/libraries/libraryPreferences';
 import { motionPreviewFrame } from '@/features/libraries/previewFrames';
 import {
   DEFAULT_MOTION_CONFIG,
@@ -171,6 +172,7 @@ export function EffectsStep() {
           onSelect={(id) => {
             const next = getLyricEffect(id);
             if (!next) return;
+            recordEffectUse(next.id);
             patch({ effect: { ...project.effect, id: next.id, config: { ...next.defaultConfig, darkFade, visibleWords } } });
           }}
         />

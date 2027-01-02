@@ -11,6 +11,7 @@ import { defaultTypography } from '@/domain/project';
 import { ensureStackLoaded, fontStackFor } from '@/features/typography/fonts';
 import { applyStageFinish } from '@/engine/finish';
 import { drawKineticMotion, getMotionSurface, type KineticMotionDefinition } from '@/engine/motions';
+import { SPECIMEN_FIT } from './effectCatalogueMeta';
 
 const DEMO_LINE = 'Hold the light';
 const DEMO_NEXT = 'until it answers';
@@ -620,15 +621,33 @@ const PREVIEW_SHOWPIECES: Record<string, PreviewShowpiece> = {
   },
 };
 
+/**
+ * Sample copy shown on a preview. Every field is optional: an omitted field
+ * keeps the default (the treatment's showcase line, M83 and MIDNIGHT CITY),
+ * and an empty string hides that line.
+ */
+export interface PreviewSample {
+  line?: string;
+  title?: string;
+  artist?: string;
+}
+
 export function effectPreviewFrame(
   renderer: LyricRenderer,
   time: number,
   typography: TypographySettings = defaultTypography(),
+  sample: PreviewSample = {},
 ) {
   const projectStack = fontStackFor(typography.familyId);
   const showpiece = PREVIEW_SHOWPIECES[renderer.id];
-  const previewTypography = showpiece ? { ...typography, ...showpiece.typography } : typography;
+  const fit = SPECIMEN_FIT[renderer.id] ?? 1;
+  const baseTypography = showpiece ? { ...typography, ...showpiece.typography } : typography;
+  const previewTypography = fit === 1 ? baseTypography : { ...baseTypography, sizePct: baseTypography.sizePct * fit };
   const previewStack = showpiece ? fontStackFor(previewTypography.familyId) : projectStack;
+  const sampleLine = sample.line?.trim() ? sample.line.trim() : undefined;
+  const lineText = sampleLine ?? showpiece?.line;
+  const artist = sample.artist ?? 'M83';
+  const title = sample.title ?? 'MIDNIGHT CITY';
   ensureStackLoaded(renderer.fontStack ?? previewStack);
   return (ctx: CanvasRenderingContext2D, width: number, height: number, cycleTime: number) => {
     // The demo stage: a posh, period-quiet backdrop for treatments that paint
@@ -677,7 +696,7 @@ export function effectPreviewFrame(
       fontStack: previewStack,
       video: null,
       reduceMotion: false,
-      line: demoLine(cycleTime + time, showpiece?.cycle ?? renderer.previewCycle ?? 4, showpiece?.line),
+      line: demoLine(cycleTime + time, showpiece?.cycle ?? renderer.previewCycle ?? 4, lineText),
     });
     showpiece?.overlay?.(ctx, width, height, cycleTime);
     if (!renderer.openingCard) {
@@ -692,12 +711,14 @@ export function effectPreviewFrame(
       ctx.fillStyle = 'rgba(255,255,255,0.9)';
       ctx.font = `600 ${Math.max(10, width * 0.018)}px ui-sans-serif, system-ui, sans-serif`;
       // Apple's rows fill the upper frame, so its card sits in the lower-left corner.
+      // Apple's rows fill the upper frame, so its card sits lower left. Vintage
+      // Bundle's header rule takes the top edge, so its card drops below it.
       const lowerCard = renderer.id === 'apple';
-      const badgeY = lowerCard ? height * 0.8 : height * 0.075;
-      ctx.fillText('M83', width * 0.055, badgeY);
+      const badgeY = lowerCard ? height * 0.8 : renderer.id === 'vintage-bundle' ? height * 0.14 : height * 0.075;
+      if (artist) ctx.fillText(artist, width * 0.055, badgeY);
       ctx.fillStyle = 'rgba(255,255,255,0.62)';
       ctx.font = `500 ${Math.max(9, width * 0.014)}px ui-sans-serif, system-ui, sans-serif`;
-      ctx.fillText('MIDNIGHT CITY', width * 0.055, badgeY + height * 0.05);
+      if (title) ctx.fillText(title.toUpperCase(), width * 0.055, badgeY + height * 0.05);
       ctx.restore();
       }
     const audio = demoBands(cycleTime);
