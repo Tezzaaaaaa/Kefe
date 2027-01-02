@@ -34,7 +34,6 @@ function drawRow(
   size: number,
   opacity: number,
   active: boolean,
-  handoff: number,
 ): void {
   if (!text.trim() || opacity <= 0.001) return;
 
@@ -88,7 +87,6 @@ function drawRow(
   }
 
   let cursorX = x;
-  const scaledSize = size * fit;
   const baseColour = typography.color;
   const fadeColour = withAlpha(baseColour, 0.5);
 
@@ -137,7 +135,7 @@ export const APPLE_MUSIC_LYRICS_EFFECT: LyricRenderer = {
 
     if (line.index < 0) {
       following.slice(0, 5).forEach((text, index) => {
-        drawRow(frame, text, focusY + rowPitch * index, size, INACTIVE_OPACITY, false, 1);
+        drawRow(frame, text, focusY + rowPitch * index, size, INACTIVE_OPACITY, false);
       });
       return;
     }
@@ -153,14 +151,14 @@ export const APPLE_MUSIC_LYRICS_EFFECT: LyricRenderer = {
       const opacity = distance === 1
         ? INACTIVE_OPACITY + (ACTIVE_OPACITY - INACTIVE_OPACITY) * (1 - handoff) * 0.15
         : INACTIVE_OPACITY;
-      drawRow(frame, text, focusY - rowPitch * distance * handoff, size, opacity, false, handoff);
+      drawRow(frame, text, focusY - rowPitch * distance * handoff, size, opacity, false);
     });
 
-    drawRow(frame, line.text, activeY, size, ACTIVE_OPACITY, true, handoff);
+    drawRow(frame, line.text, activeY, size, ACTIVE_OPACITY, true);
 
     following.slice(0, 5).forEach((text, index) => {
       const distance = index + 1;
-      drawRow(frame, text, focusY + rowPitch * (distance + 1 - handoff), size, INACTIVE_OPACITY, false, handoff);
+      drawRow(frame, text, focusY + rowPitch * (distance + 1 - handoff), size, INACTIVE_OPACITY, false);
     });
   },
 };
